@@ -12,6 +12,7 @@ import {
 } from '../db/schema';
 import { getEnv } from '../env';
 import { checkSequence, type AutomationStepInput } from '../automations/editing';
+import { SHOP_QUOTE_FOLLOWUP_STEPS } from '../automations/quote-followup-steps';
 import { listTenantSecretStatus, writeTenantSecret } from '../secrets';
 import { generateServiceToken } from '../service-auth/token';
 import { asTenantAdmin } from './tenant-admin';
@@ -28,18 +29,7 @@ export const BOOKING_TOKEN_SCOPES = ['appointments:write', 'calls:write'];
 
 /** Kynetic-written starting copy. Each passes the same compliance gate as a client edit. */
 export const DEFAULT_SEQUENCES: Record<string, AutomationStepInput[]> = {
-  quote_followup: [
-    {
-      channel: 'sms',
-      delayMinutes: 1440,
-      body: 'Hi, this is a follow-up on the quote we sent. Happy to answer any questions. Reply STOP to opt out.'
-    },
-    {
-      channel: 'sms',
-      delayMinutes: 4320,
-      body: 'Just checking in on your quote. Want to set up a time to go over it?'
-    }
-  ],
+  quote_followup: [...SHOP_QUOTE_FOLLOWUP_STEPS],
   reactivation: [
     {
       channel: 'sms',

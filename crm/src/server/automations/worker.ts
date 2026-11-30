@@ -13,6 +13,7 @@ import { sendSms } from '../messaging';
 import { subscribe } from '../events';
 import { withTenant } from '../tenancy';
 import { ModuleDisabledError, requireModule } from '../modules';
+import { quoteFollowUpWhen } from './quote-followup-steps';
 
 export type AutomationStepJob = { tenantId: string; runId: string };
 const moduleKeys = [
@@ -122,7 +123,11 @@ export async function deliverAutomationStep(
       if (!run) return null;
       if (run.nextRunAt && new Date(run.nextRunAt).getTime() > Date.now()) return null;
       const [step] = await tx
-        .select({ step: automationSteps, template: automationTemplates })
+        .select({
+          step: automationSteps,
+          template: automationTemplates,
+          templateKey: automations.templateKey
+        })
         .from(automationSteps)
         .innerJoin(automations, eq(automations.id, automationSteps.automationId))
         .leftJoin(automationTemplates, eq(automationTemplates.key, automations.templateKey))
@@ -228,7 +233,14 @@ export async function deliverAutomationStep(
           )
         )
         .limit(1);
-      const nextAt = next ? new Date(Date.now() + next.delay * 60000) : null;
+      // Quote follow-up delays are on the enrollment clock (1 hour, day 1, 3, 7, 14).
+      // Every other sequence still waits its delay after the message that just went out.
+      const scheduled = next
+        ? step.templateKey === 'quote_followup'
+          ? quoteFollowUpWhen(new Date(run.createdAt), next.delay)
+          : new Date(Date.now() + next.delay * 60_000)
+        : null;
+      const nextAt = scheduled && scheduled.getTime() < Date.now() ? new Date() : scheduled;
       await tx
         .update(automationRuns)
         .set({

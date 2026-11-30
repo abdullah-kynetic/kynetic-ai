@@ -4,6 +4,7 @@ import type postgres from 'postgres';
 type Sql = postgres.Sql;
 
 /** Every row this seed writes is recorded under this batch, and contacts and deals carry it as `imported_source`. */
+import { SHOP_QUOTE_FOLLOWUP_STEPS } from '../../automations/quote-followup-steps';
 import { SHOP_DEMO_TAG } from '../../shop/demo';
 export const SHOP_DEMO_BATCH = SHOP_DEMO_TAG;
 export const SHOP_DEMO_SLUG = 'aa-auto-body-shop';
@@ -178,7 +179,7 @@ const plannedRows = () =>
   4 +
   5 +
   5 +
-  3 +
+  SHOP_QUOTE_FOLLOWUP_STEPS.length +
   4;
 
 async function ledger(
@@ -434,14 +435,10 @@ async function seedTenant(sql: Sql, tenantId: string, now: Date): Promise<number
       values (${automationId}, ${tenantId}, 'template', 'quote_followup', 'Quote follow-up', false)`;
     await ledger(sql, tenantId, 'automations', automationId);
     count++;
-    for (const [i, [delay, body]] of [
-      [0, 'Sample: thanks for stopping by, here is your estimate.'],
-      [1440, 'Sample: checking in on the estimate.'],
-      [4320, 'Sample: last check-in on the estimate.']
-    ].entries()) {
+    for (const [i, step] of SHOP_QUOTE_FOLLOWUP_STEPS.entries()) {
       const stepId = id(`step:${i}`);
       await sql`insert into automation_steps (id, tenant_id, automation_id, position, channel, delay_minutes, body)
-        values (${stepId}, ${tenantId}, ${automationId}, ${i + 1}, 'sms', ${delay as number}, ${body as string})`;
+        values (${stepId}, ${tenantId}, ${automationId}, ${i + 1}, 'sms', ${step.delayMinutes}, ${step.body})`;
       await ledger(sql, tenantId, 'automation_steps', stepId);
       count++;
     }
