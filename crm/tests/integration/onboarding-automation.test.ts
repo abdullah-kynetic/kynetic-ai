@@ -76,7 +76,7 @@ describe('new client onboarding automation', () => {
     expect(autos.every((a) => a.enabled === false)).toBe(true);
     const steps =
       await tdb.admin`select count(*)::int as n from automation_steps where tenant_id = ${tenantId}`;
-    expect(steps[0].n).toBe(3);
+    expect(steps[0].n).toBe(6);
     const versions =
       await tdb.admin`select status from automation_versions where tenant_id = ${tenantId}`;
     expect(versions.map((v) => v.status)).toEqual(['approved', 'approved']);

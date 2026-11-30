@@ -359,7 +359,9 @@ export async function moveDeal(
     await emitOutcome(tx, ctx, after, to, opts.origin);
     return { after, contactId, stageName: to.name };
   });
-  if (moved.stageName && opts.origin !== 'service-api') {
+  // Only after this function's own transaction has committed. A caller that passed `tx` still holds
+  // the only pooled connection, and opening another one here waits forever.
+  if (moved.stageName && opts.origin !== 'service-api' && !opts.tx) {
     await sendShopStatusText(
       ctx,
       { contactId: moved.contactId, dealId: moved.after.id, stageName: moved.stageName },
