@@ -56,6 +56,8 @@ describe('F-78 outbound kill switches', () => {
   it('checks the tenant switch when the global switch allows outbound', async () => {
     config.OUTBOUND_ENABLED = true;
     const { tx, limit } = transaction([
+      [{ timezone: 'UTC' }],
+      [],
       [{ outboundPaused: false }],
       [{ status: 'active' }],
       [{ config: { outbound_kill_switch: true } }]
@@ -65,12 +67,40 @@ describe('F-78 outbound kill switches', () => {
         tx
       })
     ).toEqual({ allowed: false, reason: 'outbound_disabled' });
-    expect(limit).toHaveBeenCalledTimes(3);
+    // Away lookup (tenant zone, then no away row), then pause, tenant, and the kill switch.
+    expect(limit).toHaveBeenCalledTimes(5);
+    expect(canContact).not.toHaveBeenCalled();
+  });
+
+  it('holds every channel while shop away mode covers today', async () => {
+    const { tx, select } = transaction([
+      [{ timezone: 'UTC' }],
+      [
+        {
+          notes: JSON.stringify({
+            enabled: true,
+            from: '2026-11-01',
+            until: '2026-11-30',
+            dailySummary: true,
+            alerts: { urgentCalls: true, quoteReplies: true, pickupsWaiting: false }
+          })
+        }
+      ]
+    ]);
+    expect(
+      await checkOutbound(ctx, { contactId, channel: 'sms', module: 'crm' }, now, {
+        tx,
+        outboundEnabled: true
+      })
+    ).toEqual({ allowed: false, reason: 'shop_away' });
+    expect(select).toHaveBeenCalledTimes(2);
     expect(canContact).not.toHaveBeenCalled();
   });
 
   it('does not turn off module protection when the tenant kill switch is clear', async () => {
     const { tx } = transaction([
+      [{ timezone: 'UTC' }],
+      [],
       [{ outboundPaused: false }],
       [{ status: 'active', monthlySpendCapCents: null }],
       [{ config: { outbound_kill_switch: false } }],
