@@ -124,8 +124,8 @@ export async function getCustomers(
 }
 
 /**
- * The "Bring back old customers" email, as plain text. A preview only: nothing in the portal sends
- * it. Every past customer gets the same wording, with their own name and car.
+ * The "Bring back old customers" email, as plain text. Sending it goes through the outbound gate.
+ * Every past customer gets the same wording, with their own name and car.
  */
 export function bringBackEmail(input: {
   firstName: string;

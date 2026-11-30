@@ -87,13 +87,12 @@ export function AwayForm({ saved }: { saved: AwaySettings }) {
           {pending ? 'Saving…' : 'Save away mode'}
         </Button>
         <p className='text-muted-foreground text-xs'>
-          Saved as a setting only. Nothing is sent and the phones do not change.
+          Saving stores the dates. While they cover today, the portal holds calls and messages.
         </p>
       </div>
       {state.saved ? (
         <p role='status' className='text-sm' data-testid='away-saved'>
-          Saved. Away mode is {on.enabled ? 'on' : 'off'} on this page; nothing outside the portal
-          changed.
+          Saved. Away mode is {on.enabled ? 'on' : 'off'}.
         </p>
       ) : null}
     </form>
