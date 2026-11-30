@@ -1,4 +1,3 @@
-import { DisabledAction } from '@/components/shop/disabled-action';
 import { ShopEmpty } from '@/components/shop/shop-empty';
 import { ShopPage } from '@/components/shop/shop-page';
 import { Badge } from '@/components/ui/badge';
@@ -7,6 +6,8 @@ import { getReviews } from '@/server/shop';
 import { day } from '../_lib/format';
 import { shopContext } from '../_lib/context';
 import { approveReplyAction } from './actions';
+import { askForReviewsAction } from '../send-actions';
+import { SendNotice } from '../send-notice';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,8 +18,13 @@ const STATUS: Record<string, string> = {
   cancelled: 'Cancelled'
 };
 
-export default async function ReviewsPage() {
+export default async function ReviewsPage({
+  searchParams
+}: {
+  searchParams: Promise<{ notice?: string }>;
+}) {
   const ctx = await shopContext();
+  const { notice } = await searchParams;
   const view = await getReviews(ctx);
   return (
     <ShopPage
@@ -114,10 +120,13 @@ export default async function ReviewsPage() {
           <h2 id='requests' className='text-base font-medium'>
             Review requests
           </h2>
-          <DisabledAction id='ask-reviews' note='Turns on when this is connected'>
-            Ask customers for a review
-          </DisabledAction>
+          <form action={askForReviewsAction}>
+            <Button type='submit' variant='outline'>
+              Ask customers for a review
+            </Button>
+          </form>
         </div>
+        <SendNotice notice={notice} />
         <p className='text-muted-foreground text-sm' data-testid='review-wording'>
           Every customer gets the Google link. Nobody is skipped, and requests are never filtered by
           how happy someone seems or by star rating.

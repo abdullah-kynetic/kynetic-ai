@@ -2,6 +2,12 @@
 
 > **Canonical plan (2026-11-08, precedence restated 2026-11-08 PST; portal line 2026-11-09 PST):** the business roadmap, progress baseline and scorecard live in Twenty: roadmap note `7bfdcb7e`, baseline v1 note `603fe300`, scorecard note `5c44b12e`. GitHub owns technical tracking only (code, PRs, CI, deploy evidence: `docs/audit/2026-11-08-code-evidence.md`). The operating summary, offer, pricing precedence, and the docs-reconciliation journal are in `docs/STATUS.md`. `docs/codex/COMPLETION-PLAN.md` is historical evidence, not a competing roadmap. Do not keep a second editable acceptance list in this repo.
 
+## Shop follow-up cadence and gated sends (2026-11-30)
+
+Approved deploys of `5149df9` (view-as) and then `59192c74` (migrations 1098 and 1099) were not run. This environment has no SSH key, no `PORTAL_DEPLOY_HOST` / `PORTAL_DEPLOY_USER` / `PORTAL_DEPLOY_SSH_KEY`, and the host name `kynetic-vps` does not resolve. Nothing was deployed and no database dump was taken. Live `/api/health` at the start of the session was still `02a14ceae228d25b273ae40e83769799d074038b`.
+
+Branch `cursor/shop-followup-sends-ab50` (not merged): shop quote follow-up is 1 hour, then day 1, 3, 7 and 14, counted from enrollment. Shop status texts, bring-back email, review asks and the away summary go through `sendSms` / `sendEmailToContact` / `checkOutbound`. Away mode is an extra deny on that gate. `PROVIDER_MODE`, `OUTBOUND_ENABLED` and `REVIEW_REQUESTS_ENABLED` were not changed. Audatex intake PR #277 stays unmerged.
+
 ## MCP web transport (2026-11-24)
 
 On `claude/mcp-http-transport`. `mcp/http.ts` and `mcp/http-handler.ts` serve the MCP tools over HTTP (JSON responses, bearer access token separate from the admin key, optional path token, body limit, `/health`). Deploy files and runbook: `mcp/deploy/`, `docs/runbooks/mcp-hosting.md`. 7 unit tests. Not deployed, nothing on the server changed. Claude on the web needs the path-token flag or OAuth (not built). Live check 2026-11-24: portal still on 356487bc, migration 1096 and `SERVICE_API_OWNER_EMAIL` pending.

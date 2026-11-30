@@ -4,6 +4,13 @@ export { getQuotes, getFollowUps, CLOSE_RATE_WINDOW_DAYS } from './quotes';
 export { getMoney, weekStart, monthStart, type MoneySummary } from './money';
 export { getCustomers, bringBackEmail } from './customers';
 export * from './away';
+export {
+  askShopReviews,
+  sendAwaySummaryNow,
+  sendBringBack,
+  sendShopStatusText,
+  type ShopSendResult
+} from './outbound';
 export * from './walk-in';
 export { hasShopDemoData, SHOP_DEMO_TAG } from './demo';
 export { AUTO_BODY_FIELDS, ensureAutoBodyFields } from './custom-fields';

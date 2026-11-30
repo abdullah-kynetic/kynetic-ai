@@ -21,7 +21,9 @@ export type DenyReason =
   | 'tenant_kill'
   | 'spend_cap'
   | 'sms_not_approved'
-  | 'rate_cap';
+  | 'rate_cap'
+  // Shop away mode: the dates saved on the shop cover today, so nothing goes out.
+  | 'shop_away';
 
 export type ContactDecision =
   | { allowed: true }

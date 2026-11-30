@@ -1,5 +1,4 @@
 import { headers } from 'next/headers';
-import { DisabledAction } from '@/components/shop/disabled-action';
 import { ShopEmpty } from '@/components/shop/shop-empty';
 import { ShopPage } from '@/components/shop/shop-page';
 import { Badge } from '@/components/ui/badge';
@@ -73,11 +72,6 @@ export default async function JobsPage() {
       ctx={ctx}
       title='Jobs board'
       description='Every car in the shop, from new lead to picked up. Drag a car, or use its menu, to move it.'
-      actions={
-        <DisabledAction id='status-text' note='Turns on when this is connected'>
-          Text customer on every move
-        </DisabledAction>
-      }
     >
       {jobs.length === 0 ? (
         <ShopEmpty
@@ -87,8 +81,8 @@ export default async function JobsPage() {
       ) : (
         <>
           <p className='text-muted-foreground text-sm' data-testid='status-text-preview'>
-            Status text sent (demo): when this is connected, the customer would get a short text
-            each time their car moves. Today a move only updates the board.
+            Moving a car texts the customer that it changed stage. While sending is switched off,
+            the attempt is recorded and nothing leaves the portal.
           </p>
           <KanbanBoardView
             canWrite={writeCtx !== null}

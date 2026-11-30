@@ -8,6 +8,7 @@ import { emitEvent } from '../events';
 import type { Tx } from '../db/client';
 import type { TenantContextInput } from '../tenancy';
 import { parseInput, uuidSchema } from '../validation';
+import { sendShopStatusText } from '../shop/outbound';
 import { positionBetween } from './position';
 import { loadPipeline, notFound, run, type DealOpts, type Stage } from './pipelines';
 import {
@@ -309,7 +310,7 @@ export async function moveDeal(
   opts: DealOpts = {}
 ): Promise<Deal> {
   const v = parseInput(moveDealSchema, input);
-  return run(ctx, opts, async (tx) => {
+  const moved = await run(ctx, opts, async (tx) => {
     const before = await loadLive(tx, id);
     const to = await loadStage(tx, v.stageId);
     if (to.pipelineId !== before.pipelineId) {
@@ -323,7 +324,7 @@ export async function moveDeal(
     };
     if (stageChanged) Object.assign(set, { stageId: to.id }, outcomeFor(to, v.lostReason));
     const [after] = await tx.update(deals).set(set).where(eq(deals.id, id)).returning();
-    if (!stageChanged) return after;
+    if (!stageChanged) return { after, contactId: null, stageName: null as string | null };
 
     const from = await loadStage(tx, before.stageId);
     const contactId = await primaryContactId(tx, id);
@@ -356,8 +357,16 @@ export async function moveDeal(
       }
     });
     await emitOutcome(tx, ctx, after, to, opts.origin);
-    return after;
+    return { after, contactId, stageName: to.name };
   });
+  if (moved.stageName && opts.origin !== 'service-api') {
+    await sendShopStatusText(
+      ctx,
+      { contactId: moved.contactId, dealId: moved.after.id, stageName: moved.stageName },
+      { db: opts.db }
+    );
+  }
+  return moved.after;
 }
 
 /** Soft delete: the row stays for history and reports but leaves the board and every list. */
