@@ -43,6 +43,9 @@ export const envSchema = z.object({
   CAL_EVENT_TYPE_ID: z.coerce.number().int().positive().optional(),
   // Phase 3. Review requests a client queued are sent only when this is on (and OUTBOUND_ENABLED).
   REVIEW_REQUESTS_ENABLED: booleanString.default(false),
+  // Audatex estimate intake for the shop module. Off: the webhook and the Add estimate screen answer
+  // as if they do not exist. Turning it on is a live change that needs Abdullah's yes.
+  ESTIMATE_INTAKE_ENABLED: booleanString.default(false),
   // Phase 3. Emails a client when Kynetic replies to a support request. Also needs the person's own
   // email setting for that notice, which is off by default.
   SUPPORT_ALERT_EMAIL_ENABLED: booleanString.default(false),

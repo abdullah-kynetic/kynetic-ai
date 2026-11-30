@@ -38,3 +38,4 @@ export {
 export * from './report';
 export * from './weekly-email';
 export * from './reputation';
+export * from './estimates';
