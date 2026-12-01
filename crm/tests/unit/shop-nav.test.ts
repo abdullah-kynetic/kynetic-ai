@@ -86,6 +86,15 @@ describe('A-5 shop sidebar', () => {
     expect(clientSettingsArea(true).tabs.at(-1)?.href).toBe('/dashboard/settings/connections');
   });
 
+  it('does not put Away mode or Connections in the sidebar', () => {
+    const items = shopNavGroups.flatMap((g) => g.items);
+    expect(items.map((i) => i.title)).not.toContain('Away mode');
+    expect(items.map((i) => i.title)).not.toContain('Connections');
+    expect(items.map((i) => i.title)).not.toContain('Control');
+    expect(items.map((i) => i.url)).not.toContain('/dashboard/shop/away');
+    expect(items.map((i) => i.url)).not.toContain('/dashboard/shop/connections');
+  });
+
   it('no two shop entries share a destination', () => {
     const urls = shopNavGroups.flatMap((g) => g.items.map((i) => i.url));
     expect(new Set(urls).size).toBe(urls.length);
