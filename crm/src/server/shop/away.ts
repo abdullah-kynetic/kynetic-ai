@@ -1,8 +1,10 @@
 import { and, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { audit } from '../audit';
-import { presenceItems } from '../db/schema';
+import type { Tx } from '../db/client';
+import { presenceItems, tenants } from '../db/schema';
 import { AppError } from '../errors';
+import { calendarDateInTimeZone } from '../metrics/range';
 import type { TenantContextInput } from '../tenancy';
 import { shopRun, type ShopOpts } from './guard';
 import type { AwaySettings } from './types';
@@ -56,6 +58,29 @@ export function readAway(notes: string | null | undefined): AwaySettings {
 }
 
 const itemWhere = and(eq(presenceItems.kind, 'profile'), eq(presenceItems.title, AWAY_ITEM_TITLE));
+
+/** True when away mode is saved on and the shop's local date is inside the saved range. */
+export function shopAwayCovers(settings: AwaySettings, now: Date, timeZone: string): boolean {
+  if (!settings.enabled || !settings.from || !settings.until) return false;
+  const today = calendarDateInTimeZone(now, timeZone);
+  return today >= settings.from && today <= settings.until;
+}
+
+/** The outbound gate calls this. No away row means the shop is not away. */
+export async function shopAwayBlocks(tx: Tx, now: Date): Promise<boolean> {
+  const [tenant] = await tx
+    .select({ timezone: tenants.timezone })
+    .from(tenants)
+    .where(eq(tenants.id, sql`app_tenant_id()`))
+    .limit(1);
+  const [row] = await tx
+    .select({ notes: presenceItems.notes })
+    .from(presenceItems)
+    .where(itemWhere)
+    .limit(1);
+  if (!row) return false;
+  return shopAwayCovers(readAway(row.notes), now, tenant?.timezone ?? 'UTC');
+}
 
 /** Reads away mode. A client that never saved it reads as off. */
 export async function getAwaySettings(

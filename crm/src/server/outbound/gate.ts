@@ -15,6 +15,7 @@ import {
 import { getEnv } from '../env';
 import { zonedMonthStart } from '../schedules/calendar';
 import { withTenant, type TenantContextInput } from '../tenancy';
+import { shopAwayBlocks } from '../shop/away';
 import {
   CONTACT_CALL_CAPS,
   type GateDecision,
@@ -72,6 +73,8 @@ async function configDecision(
   opts: OutboundGateOpts
 ): Promise<GateDecision | null> {
   if (!outboundEnabled) return deny('outbound_disabled');
+  // Extra deny. The kill switch above still wins, so a stub or outbound-off portal never gets here.
+  if (await shopAwayBlocks(tx, now)) return deny('shop_away');
 
   const [settings] = await tx
     .select({ outboundPaused: platformSettings.outboundPaused })

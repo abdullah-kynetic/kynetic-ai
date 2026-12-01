@@ -23,7 +23,7 @@ test.describe('customers and reputation', () => {
     await expect(shopPage.getByText('No customers match that search')).toBeVisible();
   });
 
-  test('Bring back previews the email and Send stays disabled (E-1)', async ({ shopPage }) => {
+  test('Bring back previews the email and Send is available (E-1)', async ({ shopPage }) => {
     await shopPage.goto('/dashboard/shop/customers');
     const select = shopPage.getByLabel('Past customer');
     await select.selectOption({ index: 1 });
@@ -31,8 +31,7 @@ test.describe('customers and reputation', () => {
     const preview = shopPage.getByTestId('bring-back-preview');
     await expect(preview).toContainText('Subject:');
     await expect(preview).toContainText('free estimate');
-    await expect(preview.getByRole('button', { name: 'Send' })).toBeDisabled();
-    await expect(preview.getByText('Turns on when this is connected')).toBeVisible();
+    await expect(preview.getByRole('button', { name: 'Send' })).toBeEnabled();
   });
 
   test('Reviews show the rating, drafted replies and the request list (E-2)', async ({
@@ -87,7 +86,7 @@ test.describe('customers and reputation', () => {
     await expect(shopPage.getByRole('radio')).toHaveCount(0);
     await expect(
       shopPage.getByRole('button', { name: 'Ask customers for a review' })
-    ).toBeDisabled();
+    ).toBeEnabled();
   });
 
   test('Get found lists the checklist and post drafts (E-4)', async ({ shopPage }) => {

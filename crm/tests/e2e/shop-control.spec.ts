@@ -28,7 +28,7 @@ test.describe('control', () => {
     await shopPage.waitForLoadState('networkidle');
     await expect(shopPage.getByTestId('away-status')).toContainText('Away mode is off');
     await expect(shopPage.getByTestId('summary-preview')).toContainText('in the shop');
-    await expect(shopPage.getByRole('button', { name: 'Send me this summary now' })).toBeDisabled();
+    await expect(shopPage.getByRole('button', { name: 'Send me this summary now' })).toBeEnabled();
     await shopPage.getByRole('checkbox', { name: 'Away mode is on' }).check();
     // Turning it on without dates is refused.
     await shopPage.getByRole('button', { name: 'Save away mode' }).click();
@@ -40,7 +40,7 @@ test.describe('control', () => {
     await expect(shopPage.getByTestId('away-saved')).toBeVisible();
     await shopPage.reload();
     await expect(shopPage.getByTestId('away-status')).toContainText('2026-12-24 to 2026-12-26');
-    await expect(shopPage.getByTestId('away-status')).toContainText('setting only');
+    await expect(shopPage.getByTestId('away-status')).toContainText('Calls and messages are held');
     await expect(
       shopPage.getByRole('checkbox', { name: 'A finished car nobody has picked up' })
     ).toBeChecked();

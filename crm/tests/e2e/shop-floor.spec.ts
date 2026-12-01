@@ -30,16 +30,13 @@ test.describe('jobs board', () => {
     await expect(card.getByTestId('car-details')).toContainText(/Insurance|Out-of-pocket/);
   });
 
-  test('the move menu works by keyboard and persists, and shows only a disabled status text (C-1, C-2)', async ({
+  test('the move menu works by keyboard and persists, and a move texts through the gate (C-1, C-2)', async ({
     shopPage
   }) => {
     await shopPage.goto('/dashboard/shop/jobs');
     await expect(shopPage.getByTestId('status-text-preview')).toContainText(
-      'Status text sent (demo)'
+      'nothing leaves the portal'
     );
-    await expect(
-      shopPage.getByRole('button', { name: 'Text customer on every move' })
-    ).toBeDisabled();
     const card = stage(shopPage, 'New lead').getByRole('article').first();
     const label = (await card.getAttribute('aria-label'))!;
     const trigger = card.getByRole('button', { name: `Move ${label} to stage` });

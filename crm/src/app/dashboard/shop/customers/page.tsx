@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { DisabledAction } from '@/components/shop/disabled-action';
 import { ShopEmpty } from '@/components/shop/shop-empty';
 import { ShopPage } from '@/components/shop/shop-page';
 import { Badge } from '@/components/ui/badge';
@@ -7,6 +6,8 @@ import { Button } from '@/components/ui/button';
 import { bringBackEmail, getCustomers } from '@/server/shop';
 import { day, money, plural } from '../_lib/format';
 import { shopContext } from '../_lib/context';
+import { sendBringBackAction } from '../send-actions';
+import { SendNotice } from '../send-notice';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,10 +20,10 @@ const REVIEW: Record<string, string> = {
 export default async function CustomersPage({
   searchParams
 }: {
-  searchParams: Promise<{ q?: string; bring?: string }>;
+  searchParams: Promise<{ q?: string; bring?: string; notice?: string }>;
 }) {
   const ctx = await shopContext();
-  const { q, bring } = await searchParams;
+  const { q, bring, notice } = await searchParams;
   const { customers, businessName } = await getCustomers(ctx);
   const term = (q ?? '').trim().toLowerCase();
   const shown = term
@@ -109,7 +110,8 @@ export default async function CustomersPage({
           Bring back old customers
         </h2>
         <p className='text-muted-foreground mt-1 text-sm'>
-          Pick a past customer to see the email they would get. This is a preview. Nothing is sent.
+          Pick a past customer to see the email. Send goes through the same check as every other
+          message. While sending is switched off, the attempt is recorded and nothing leaves.
         </p>
         <form method='get' className='mt-3 flex flex-wrap items-end gap-3'>
           <div className='grid min-w-0 gap-1.5'>
@@ -134,15 +136,19 @@ export default async function CustomersPage({
             Show email
           </Button>
         </form>
-        {email ? (
+        {chosen && email ? (
           <div className='mt-3 grid gap-3' data-testid='bring-back-preview'>
             <div className='bg-muted rounded-lg border p-3'>
               <p className='text-sm font-medium'>Subject: {email.subject}</p>
               <pre className='mt-2 font-sans text-sm whitespace-pre-wrap'>{email.body}</pre>
             </div>
-            <DisabledAction id='bring-back-send' note='Turns on when this is connected'>
-              Send
-            </DisabledAction>
+            <form action={sendBringBackAction}>
+              <input type='hidden' name='contactId' value={chosen.id} />
+              <Button type='submit' variant='outline' data-testid='bring-back-send'>
+                Send
+              </Button>
+            </form>
+            <SendNotice notice={notice} />
           </div>
         ) : pickable.length === 0 ? (
           <p className='text-muted-foreground mt-3 text-sm'>

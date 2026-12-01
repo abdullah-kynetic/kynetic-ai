@@ -1,14 +1,21 @@
-import { DisabledAction } from '@/components/shop/disabled-action';
 import { ShopPage } from '@/components/shop/shop-page';
+import { Button } from '@/components/ui/button';
 import { getAwaySettings, getToday } from '@/server/shop';
 import { money, plural } from '../_lib/format';
 import { shopContext } from '../_lib/context';
+import { sendSummaryAction } from '../send-actions';
+import { SendNotice } from '../send-notice';
 import { AwayForm } from './away-form';
 
 export const dynamic = 'force-dynamic';
 
-export default async function AwayPage() {
+export default async function AwayPage({
+  searchParams
+}: {
+  searchParams: Promise<{ notice?: string }>;
+}) {
   const ctx = await shopContext();
+  const { notice } = await searchParams;
   const [settings, today] = await Promise.all([getAwaySettings(ctx), getToday(ctx)]);
   const t = today.tiles;
   const lines = [
@@ -25,7 +32,7 @@ export default async function AwayPage() {
         data-testid='away-status'
       >
         {settings.enabled
-          ? `Away mode is saved as on${settings.from && settings.until ? ` from ${settings.from} to ${settings.until}` : ''}. It is a setting only for now: the receptionist and texts behave as usual.`
+          ? `Away mode is on${settings.from && settings.until ? ` from ${settings.from} to ${settings.until}` : ''}. Calls and messages are held while these dates cover today.`
           : 'Away mode is off.'}
       </p>
       <AwayForm saved={settings} />
@@ -44,11 +51,12 @@ export default async function AwayPage() {
             <li key={l}>{l}</li>
           ))}
         </ul>
-        <div className='mt-3'>
-          <DisabledAction id='send-summary' note='Turns on when this is connected'>
+        <form action={sendSummaryAction} className='mt-3 grid gap-2'>
+          <Button type='submit' variant='outline'>
             Send me this summary now
-          </DisabledAction>
-        </div>
+          </Button>
+          <SendNotice notice={notice} />
+        </form>
       </section>
     </ShopPage>
   );
