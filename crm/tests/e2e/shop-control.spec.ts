@@ -1,7 +1,7 @@
 import { expect, test } from './fixtures';
 import { checkShopPage } from './shop-helpers';
 
-// F-1 to F-4: Away mode, Connections, Settings and Help, and the whole-product pass.
+// Connections under Settings, Help, and the whole-product pass.
 const ALL = [
   'today',
   'leads',
@@ -16,46 +16,13 @@ const ALL = [
   'customers',
   'reviews',
   'found',
-  'away',
   'connections'
 ];
 
 test.describe('control', () => {
-  test('Away mode saves a date range and alert rules as a setting only (F-1)', async ({
-    shopPage
-  }) => {
-    await shopPage.goto('/dashboard/shop/away');
-    await shopPage.waitForLoadState('networkidle');
-    await expect(shopPage.getByTestId('away-status')).toContainText('Away mode is off');
-    await expect(shopPage.getByTestId('summary-preview')).toContainText('in the shop');
-    await expect(shopPage.getByRole('button', { name: 'Send me this summary now' })).toBeEnabled();
-    await shopPage.getByRole('checkbox', { name: 'Away mode is on' }).check();
-    // Turning it on without dates is refused.
-    await shopPage.getByRole('button', { name: 'Save away mode' }).click();
-    await expect(shopPage.getByText('Pick the first and last day away.')).toBeVisible();
-    await shopPage.getByLabel('First day away').fill('2026-12-24');
-    await shopPage.getByLabel('Last day away').fill('2026-12-26');
-    await shopPage.getByRole('checkbox', { name: 'A finished car nobody has picked up' }).check();
-    await shopPage.getByRole('button', { name: 'Save away mode' }).click();
-    await expect(shopPage.getByTestId('away-saved')).toBeVisible();
-    await shopPage.reload();
-    await expect(shopPage.getByTestId('away-status')).toContainText('2026-12-24 to 2026-12-26');
-    await expect(shopPage.getByTestId('away-status')).toContainText('Calls and messages are held');
-    await expect(
-      shopPage.getByRole('checkbox', { name: 'A finished car nobody has picked up' })
-    ).toBeChecked();
-    // Put it back so other specs see the original state.
-    await shopPage.getByRole('checkbox', { name: 'Away mode is on' }).uncheck();
-    await shopPage.getByRole('button', { name: 'Save away mode' }).click();
-    await expect(shopPage.getByTestId('away-saved')).toBeVisible();
-    await shopPage.reload();
-    await expect(shopPage.getByTestId('away-status')).toContainText('Away mode is off');
-  });
-
-  test('Connections lists six items with honest status and no controls (F-2)', async ({
-    shopPage
-  }) => {
+  test('Connections lists six items with honest status and no controls', async ({ shopPage }) => {
     await shopPage.goto('/dashboard/shop/connections');
+    await expect(shopPage).toHaveURL(/\/dashboard\/settings\/connections$/);
     const items = shopPage.getByTestId('connection');
     await expect(items).toHaveCount(6);
     for (const name of [
@@ -77,11 +44,18 @@ test.describe('control', () => {
   test('Settings and Help are sidebar areas and every old URL still works (F-3)', async ({
     shopPage
   }) => {
-    await shopPage.goto('/dashboard/shop/away');
+    await shopPage.goto('/dashboard/shop/today');
     const sidebar = shopPage.locator('[data-slot="sidebar"]').first();
+    await expect(sidebar.getByRole('link', { name: 'Away mode' })).toHaveCount(0);
+    await expect(sidebar.getByRole('link', { name: 'Connections' })).toHaveCount(0);
     await sidebar.getByRole('link', { name: 'Settings' }).click();
-    await expect(shopPage).toHaveURL(/\/dashboard\/settings/);
-    await shopPage.goto('/dashboard/shop/away');
+    await expect(shopPage).toHaveURL(/\/dashboard\/settings$/);
+    await expect(
+      shopPage.getByRole('navigation', { name: 'Settings pages' }).getByRole('link', {
+        name: 'Connections'
+      })
+    ).toBeVisible();
+    await shopPage.goto('/dashboard/shop/today');
     await sidebar.getByRole('link', { name: 'Help' }).click();
     await expect(shopPage).toHaveURL(/\/dashboard\/help/);
     for (const url of [

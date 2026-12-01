@@ -2,16 +2,7 @@ import { expect, test } from './fixtures';
 import { checkShopPage } from './shop-helpers';
 
 // A-1, A-5, A-8: the shop sidebar, the module gate on routes, and the Demo data banner.
-const AREAS = [
-  'Today',
-  'Front desk',
-  'Shop floor',
-  'Money',
-  'Customers',
-  'Control',
-  'Settings',
-  'Help'
-];
+const AREAS = ['Today', 'Front desk', 'Shop floor', 'Money', 'Customers', 'Settings', 'Help'];
 const SHOP_ROUTES = [
   'today',
   'leads',
@@ -26,13 +17,12 @@ const SHOP_ROUTES = [
   'customers',
   'reviews',
   'found',
-  'away',
   'connections',
   'referrals'
 ].map((k) => `/dashboard/shop/${k}`);
 
 test.describe('shop client', () => {
-  test('sees the eight sidebar areas, with their pages as tabs', async ({ shopPage }) => {
+  test('sees the shop sidebar areas, with their pages as tabs', async ({ shopPage }) => {
     await shopPage.goto('/dashboard/shop/today');
     const sidebar = shopPage.locator('[data-slot="sidebar"]').first();
     for (const label of AREAS)
@@ -80,7 +70,7 @@ test.describe('client without the module', () => {
     await authenticatedPage.goto('/dashboard');
     const sidebar = authenticatedPage.locator('[data-slot="sidebar"]').first();
     await expect(sidebar.getByRole('link', { name: 'Calls & Bookings' })).toBeVisible();
-    for (const label of ['Front desk', 'Shop floor', 'Control'])
+    for (const label of ['Front desk', 'Shop floor', 'Today'])
       await expect(sidebar.getByRole('link', { name: label, exact: true })).toHaveCount(0);
     // Module-off pages show the 403 screen and none of the shop page. (The HTTP status stays 200
     // because the dashboard's loading boundary has already started streaming; the reads behind the

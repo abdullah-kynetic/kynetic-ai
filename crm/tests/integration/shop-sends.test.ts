@@ -1,12 +1,10 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { FakeSmsProvider } from '@/server/adapters/sms/fake';
 import { SHOP_QUOTE_FOLLOWUP_STEPS } from '@/server/automations/quote-followup-steps';
 import { createDb } from '@/server/db/client';
 import { moveDeal } from '@/server/deals';
 import { stopJobs } from '@/server/jobs';
-import { sendSms } from '@/server/messaging';
 import { enrollInSequence } from '@/server/outbound';
-import { askShopReviews, saveAwaySettings, sendAwaySummaryNow, sendBringBack } from '@/server/shop';
+import { askShopReviews, sendBringBack } from '@/server/shop';
 import { ctx, IDS, seedTwoTenants } from '../helpers/fixtures';
 import { seedShopPipeline } from '../helpers/shop';
 import { createTestDatabase, type TestDatabase } from '../helpers/db';
@@ -104,44 +102,6 @@ describe('shop sends stay inside the outbound gate', () => {
     expect(result.blocked).toBeGreaterThan(0);
     expect(await messages()).toBe(before);
     expect(await blocks('review_request')).toBeGreaterThan(0);
-  });
-
-  it('send summary now records a block for the owner contact and writes no message', async () => {
-    const before = await messages();
-    const result = await sendAwaySummaryNow(ctx.ownerA(), opts);
-    expect(result).toMatchObject({ status: 'blocked', reason: 'outbound_disabled' });
-    expect(await messages()).toBe(before);
-    expect(await blocks('shop_away_summary')).toBe(1);
-  });
-
-  it('away mode is an extra deny when outbound is on, and the provider is not called', async () => {
-    await saveAwaySettings(
-      ctx.ownerA(),
-      {
-        enabled: true,
-        from: '2026-12-01',
-        until: '2026-12-05',
-        dailySummary: true,
-        alerts: { urgentCalls: true, quoteReplies: true, pickupsWaiting: false }
-      },
-      opts
-    );
-    const provider = new FakeSmsProvider();
-    const [who] =
-      await tdb.admin`select contact_id from deal_contacts where deal_id = ${pickedUpDeal}`;
-    const result = await sendSms(
-      ctx.ownerA(),
-      {
-        contactId: who!.contact_id,
-        module: 'crm',
-        body: 'Checking in. Reply STOP to opt out.',
-        idempotencyKey: 'away-deny',
-        purpose: 'shop_job_status'
-      },
-      { provider, gate: { outboundEnabled: true }, now: new Date('2026-12-03T18:00:00Z') }
-    );
-    expect(result).toMatchObject({ status: 'blocked', reason: 'shop_away' });
-    expect(provider.sent).toHaveLength(0);
   });
 });
 

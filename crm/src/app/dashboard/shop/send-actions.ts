@@ -6,7 +6,7 @@ import { audit } from '@/server/audit';
 import { AppError } from '@/server/errors';
 import { VIEW_AS_COOKIE } from '@/server/impersonation';
 import { loadShellContext } from '@/server/shell';
-import { askShopReviews, sendAwaySummaryNow, sendBringBack } from '@/server/shop';
+import { askShopReviews, sendBringBack } from '@/server/shop';
 import { withTenant } from '@/server/tenancy';
 
 async function shopWriter() {
@@ -30,7 +30,6 @@ async function shopWriter() {
 
 function noticeOf(result: { status: string; reason?: string }): string {
   if (result.status === 'sent') return 'sent';
-  if (result.reason === 'shop_away') return 'away';
   if (result.reason === 'no_address') return 'no_address';
   return 'blocked';
 }
@@ -48,9 +47,4 @@ export async function askForReviewsAction() {
   const result = await askShopReviews(await shopWriter());
   const notice = result.blocked > 0 || result.queued === 0 ? 'blocked' : 'queued';
   redirect(`/dashboard/shop/reviews?notice=${notice}`);
-}
-
-export async function sendSummaryAction() {
-  const result = await sendAwaySummaryNow(await shopWriter());
-  redirect(`/dashboard/shop/away?notice=${noticeOf(result)}`);
 }

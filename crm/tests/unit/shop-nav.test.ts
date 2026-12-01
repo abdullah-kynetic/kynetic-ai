@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { navGroups } from '@/config/nav-config';
-import { shopAreas } from '@/config/area-nav';
+import { clientSettingsArea, shopAreas } from '@/config/area-nav';
 import { clientNavFor, shopNavGroups } from '@/config/shop-nav';
 import { visibleNavGroups } from '@/config/nav-registry';
 import type { EnabledModules, ModuleKey } from '@/server/modules/keys';
@@ -60,7 +60,6 @@ describe('A-5 shop sidebar', () => {
       'Shop floor',
       'Money',
       'Customers',
-      'Control',
       'Settings',
       'Help'
     ]);
@@ -69,12 +68,22 @@ describe('A-5 shop sidebar', () => {
     expect(tabs('Front desk')).toEqual(['Leads', 'Calls and texts', 'Calendar']);
     expect(tabs('Shop floor')).toEqual(['Jobs board', 'Quotes', 'Insurance', 'Team']);
     expect(tabs('Customers')).toEqual(['Customers', 'Reviews', 'Get found', 'Referrals']);
+    const settings = groups.flatMap((g) => g.items).find((i) => i.title === 'Settings');
+    expect(settings?.url).toBe('/dashboard/settings');
   });
 
   it('every shop entry needs shop_ops, so the registry hides all of them without it', () => {
     for (const group of shopNavGroups)
       for (const item of group.items) expect(item.module).toBe('shop_ops');
     expect(visibleNavGroups(shopNavGroups, enabled('crm'), 'owner')).toEqual([]);
+  });
+
+  it('adds Connections as a Settings tab for a shop, and only for a shop', () => {
+    const standard = clientSettingsArea(false).tabs.map((t) => t.label);
+    const shop = clientSettingsArea(true).tabs.map((t) => t.label);
+    expect(standard).not.toContain('Connections');
+    expect(shop).toEqual([...standard, 'Connections']);
+    expect(clientSettingsArea(true).tabs.at(-1)?.href).toBe('/dashboard/settings/connections');
   });
 
   it('no two shop entries share a destination', () => {

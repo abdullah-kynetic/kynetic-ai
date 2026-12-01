@@ -1,7 +1,9 @@
 import Link from 'next/link';
-import { clientAreas } from '@/config/area-nav';
+import { clientSettingsArea } from '@/config/area-nav';
+import { shopOpsEnabled } from '../shop/_lib/context';
 
-export default function SettingsIndexPage() {
+export default async function SettingsIndexPage() {
+  const tabs = clientSettingsArea(await shopOpsEnabled()).tabs;
   return (
     <div className='grid gap-4 sm:grid-cols-2'>
       <Link
@@ -13,7 +15,7 @@ export default function SettingsIndexPage() {
           Hours, service area and transfer number.
         </p>
       </Link>
-      {clientAreas[4]!.tabs.slice(1).map((tab) => (
+      {tabs.slice(1).map((tab) => (
         <Link
           key={tab.href}
           href={tab.href}

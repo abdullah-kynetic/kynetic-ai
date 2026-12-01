@@ -5,9 +5,9 @@ import { stopJobs } from '@/server/jobs';
 import {
   approveReviewReply,
   createWalkIn,
-  getAwaySettings,
   getCustomers,
   getFollowUps,
+  getGetFound,
   getInsurance,
   getJobsBoard,
   getMoney,
@@ -15,8 +15,7 @@ import {
   getReviews,
   getTeam,
   getToday,
-  getWeeklyReport,
-  saveAwaySettings
+  getWeeklyReport
 } from '@/server/shop';
 import { ctx, IDS, seedTwoTenants } from '../helpers/fixtures';
 import { seedShopPipeline } from '../helpers/shop';
@@ -88,8 +87,7 @@ async function everyShopAction(suffix: string) {
     getMoney(c, opts),
     getWeeklyReport(c, opts),
     getCustomers(c, opts),
-    getReviews(c, opts),
-    getAwaySettings(c, opts)
+    getReviews(c, opts)
   ]);
   // Every write a shop page can make.
   await createWalkIn(c, {
@@ -98,17 +96,6 @@ async function everyShopAction(suffix: string) {
     phone: suffix === 'a' ? '+12145550191' : '+12145550192',
     title: `Walk-in: ${suffix}`
   });
-  await saveAwaySettings(
-    c,
-    {
-      enabled: true,
-      from: '2026-12-01',
-      until: '2026-12-05',
-      dailySummary: true,
-      alerts: { urgentCalls: true, quoteReplies: true, pickupsWaiting: true }
-    },
-    opts
-  );
   await approveReviewReply(c, replyId, opts);
   await moveDeal(
     c,
@@ -134,51 +121,10 @@ describe('F-5 shop actions never send', () => {
   });
 });
 
-describe('F-1 away mode is a setting only', () => {
-  it('defaults to off, saves, and reads back', async () => {
-    const before = await getAwaySettings(ctx.ownerA(), opts);
-    expect(before.from).toBe('2026-12-01'); // saved by the earlier test
-    await saveAwaySettings(
-      ctx.ownerA(),
-      { ...before, enabled: false, from: null, until: null },
-      opts
-    );
-    expect((await getAwaySettings(ctx.ownerA(), opts)).enabled).toBe(false);
-  });
-
-  it('refuses a missing range when turned on and a range that ends before it starts', async () => {
-    const base = {
-      dailySummary: true,
-      alerts: { urgentCalls: true, quoteReplies: true, pickupsWaiting: false }
-    };
-    await expect(
-      saveAwaySettings(ctx.ownerA(), { ...base, enabled: true, from: null, until: null }, opts)
-    ).rejects.toMatchObject({ fieldErrors: { from: 'Pick the first and last day away.' } });
-    await expect(
-      saveAwaySettings(
-        ctx.ownerA(),
-        { ...base, enabled: false, from: '2026-12-05', until: '2026-12-01' },
-        opts
-      )
-    ).rejects.toMatchObject({ fieldErrors: { until: expect.any(String) } });
-  });
-
-  it('is stored as one row and hidden from the Get found checklist', async () => {
-    await saveAwaySettings(
-      ctx.ownerA(),
-      {
-        enabled: true,
-        from: '2026-12-01',
-        until: '2026-12-02',
-        dailySummary: true,
-        alerts: { urgentCalls: true, quoteReplies: true, pickupsWaiting: false }
-      },
-      opts
-    );
-    const rows =
-      await tdb.admin`select id from presence_items where tenant_id = ${IDS.tenantA} and title = 'Away mode (shop setting)'`;
-    expect(rows).toHaveLength(1);
-    const { getGetFound } = await import('@/server/shop');
+describe('a leftover away-mode row stays hidden', () => {
+  it('is not listed under Get found', async () => {
+    await tdb.admin`insert into presence_items (tenant_id, kind, title, status, notes) values
+      (${IDS.tenantA}, 'profile', 'Away mode (shop setting)', 'planned', '{}')`;
     const found = await getGetFound(ctx.ownerA(), opts);
     expect(found.listings.map((l) => l.title)).not.toContain('Away mode (shop setting)');
   });
