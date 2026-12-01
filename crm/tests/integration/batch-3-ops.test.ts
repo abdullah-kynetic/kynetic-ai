@@ -177,8 +177,10 @@ describe('usage, alerts, and emails that stay off', () => {
   it('rolls usage up for one tenant and hides the other tenant from that read', async () => {
     await tdb.admin`
       insert into calls (tenant_id, contact_id, provider, provider_call_id, direction, started_at, duration_s, cost_cents)
-      values (${IDS.tenantB}, (select id from contacts where tenant_id = ${IDS.tenantB} limit 1),
-        'fake', 'usage-b', 'outbound', '2026-11-10T12:00:00Z', 30, 99)`;
+      values
+        (${IDS.tenantA}, ${contactA}, 'fake', 'usage-a', 'outbound', '2026-11-10T12:00:00Z', 30, 50),
+        (${IDS.tenantB}, (select id from contacts where tenant_id = ${IDS.tenantB} limit 1),
+          'fake', 'usage-b', 'outbound', '2026-11-10T12:00:00Z', 30, 99)`;
     await rollupUsageDaily({ tenantId: IDS.tenantA, day: '2026-11-10' }, { db: workerDb });
     const own = await tdb.app.begin(async (tx) => {
       await tx`select set_config('app.tenant_id', ${IDS.tenantA}, true), set_config('app.role', 'owner', true)`;
