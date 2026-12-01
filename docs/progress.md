@@ -2,6 +2,10 @@
 
 > **Canonical plan (2026-11-08, precedence restated 2026-11-08 PST; portal line 2026-11-09 PST):** the business roadmap, progress baseline and scorecard live in Twenty: roadmap note `7bfdcb7e`, baseline v1 note `603fe300`, scorecard note `5c44b12e`. GitHub owns technical tracking only (code, PRs, CI, deploy evidence: `docs/audit/2026-11-08-code-evidence.md`). The operating summary, offer, pricing precedence, and the docs-reconciliation journal are in `docs/STATUS.md`. `docs/codex/COMPLETION-PLAN.md` is historical evidence, not a competing roadmap. Do not keep a second editable acceptance list in this repo.
 
+## Shop: Away mode removed, Connections under Settings (2026-11-30)
+
+On `release/aa-sidebar-pricing-followups` (PR #280, not merged, not deployed). Away mode is gone from the shop sidebar, `/dashboard/shop/away`, the send-summary action, and the `shop_away` deny in `checkOutbound`. No migration. An existing `presence_items` row titled `Away mode (shop setting)` is left in place and still hidden from Get found. Connections is no longer its own sidebar item. It is a tab on the shop Settings area (`/dashboard/settings/connections`). `/dashboard/shop/connections` redirects there. Flags were not changed. Nothing was deployed.
+
 ## Shop follow-up cadence and gated sends (2026-11-30)
 
 Approved deploys of `5149df9` (view-as) and then `59192c74` (migrations 1098 and 1099) were not run. This environment has no SSH key, no `PORTAL_DEPLOY_HOST` / `PORTAL_DEPLOY_USER` / `PORTAL_DEPLOY_SSH_KEY`, and the host name `kynetic-vps` does not resolve. Nothing was deployed and no database dump was taken. Live `/api/health` at the start of the session was still `02a14ceae228d25b273ae40e83769799d074038b`.
