@@ -82,13 +82,19 @@ def apify_run(actor, payload, max_usd):
     raise RuntimeError("apify failed after retries")
 
 
-def stage_maps(niche, city, per_search, max_usd):
-    terms = [niche, "kitchen remodeling", "bathroom remodeling", "home renovation contractor"]
-    items = apify_run("compass~crawler-google-places", {
-        "searchStringsArray": terms, "locationQuery": city, "maxCrawledPlacesPerSearch": per_search,
-        "language": "en", "maxReviews": 0, "scrapeContacts": False, "skipClosedPlaces": True,
-        "scrapePlaceDetailPage": False}, max_usd)
-    return items
+DEFAULT_TERMS = ["remodeling contractor", "kitchen remodeling", "bathroom remodeling", "home renovation contractor",
+                 "general contractor remodel", "home addition contractor", "basement finishing",
+                 "design build remodeling", "whole house remodel", "handyman remodeling"]
+
+
+def stage_maps(niche, city, per_search, max_usd, terms=None):
+    """per_search 0 = no per-search limit (the Apify run still stops at max_usd)."""
+    payload = {"searchStringsArray": terms or DEFAULT_TERMS, "locationQuery": city,
+               "language": "en", "maxReviews": 0, "scrapeContacts": False, "skipClosedPlaces": True,
+               "scrapePlaceDetailPage": False}
+    if per_search:
+        payload["maxCrawledPlacesPerSearch"] = per_search
+    return apify_run("compass~crawler-google-places", payload, max_usd)
 
 
 def keep_place(p, max_reviews):
@@ -416,6 +422,8 @@ def main():
     ap.add_argument("--apify-usd", type=float, default=1.0)
     ap.add_argument("--fire-credits", type=int, default=300)
     ap.add_argument("--no-reviews", action="store_true")
+    ap.add_argument("--terms", default="", help="comma-separated Maps search phrases (default: 10 remodeling phrases)")
+    ap.add_argument("--maps-only", action="store_true", help="stop after saving the Maps results")
     ap.add_argument("--reprocess", action="store_true", help="re-run category filter and review-name inference on saved leads json")
     a = ap.parse_args()
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
@@ -425,8 +433,11 @@ def main():
     if mp.exists():
         places = json.loads(mp.read_text())
     else:
-        places = stage_maps(a.niche, a.city, a.per_search, a.apify_usd)
+        places = stage_maps(a.niche, a.city, a.per_search, a.apify_usd, [t.strip() for t in a.terms.split(",")] if a.terms else None)
         mp.write_text(json.dumps(places))
+    if a.maps_only:
+        print("%s: saved %d places to %s" % (a.city, len(places), mp))
+        return
     seen, kept, dropped = set(), [], collections.Counter()
     for p in places:
         pid = p.get("placeId") or p.get("url")
