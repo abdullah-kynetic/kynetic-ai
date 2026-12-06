@@ -6,7 +6,10 @@ Every attempt is written into ONE master CSV (the same file is rewritten after e
 status columns, so a business that missed is never searched again by the same scraper.
 Statuses: hit | empty (no rows, free) | no-owner (rows came back but none had an owner-type title) | error:...
 Budget uses the real charge from Treg's x-treg-cost-micro header. Stops at --target owners or --budget USD.
-Usage: python tools/treg_owner_cascade.py MASTER.csv [--budget 1.00] [--target 50] [--rows 3] [--dry]
+Usage: python tools/treg_owner_cascade.py MASTER.csv [--budget 1.00] [--target 50] [--rows 3]
+       [--only crawl4ai] [--include-owned]   (--only runs a single scraper; --include-owned also runs rows that
+       already have an owner from another source and records whether Treg agrees; rejected Treg rows are
+       cleared into treg_prev and re-run)
 Needs TREG_API_KEY_BLITZ in the environment.
 """
 import csv, json, os, re, shutil, sys, time, urllib.error, urllib.parse, urllib.request
@@ -144,22 +147,31 @@ def main():
     path = sys.argv[1]
     arg = lambda k, d: type(d)(sys.argv[sys.argv.index(k) + 1]) if k in sys.argv else d
     budget, target, nrows = arg("--budget", 1.0), arg("--target", 50), arg("--rows", 3)
+    only = arg("--only", "")
+    scrapers = [only] if only else SCRAPERS
     rows = list(csv.DictReader(open(path)))
     cols = list(rows[0].keys())
-    for c in NEW_COLS:
+    for c in NEW_COLS + ["treg_prev", "treg_review"]:
         if c not in cols: cols.append(c)
     for r in rows:
-        for c in NEW_COLS: r.setdefault(c, "")
-    todo = [r for r in rows if r.get("website") and not r["owners_name"].strip() and not r["treg_owner_name"]
-            and domain(r["website"])]
-    todo.sort(key=lambda r: -int(float(r.get("reviews") or 0)))
+        for c in NEW_COLS + ["treg_prev", "treg_review"]: r.setdefault(c, "")
+        if r["treg_status"] == "rejected":   # keep the old answer in treg_prev, free the row for a re-run
+            r["treg_prev"] = "%s | %s | via %s | %s" % (r["treg_owner_name"], r["treg_owner_title"], r["treg_source"], r["treg_review"])
+            for c in ("treg_owner_name", "treg_owner_title", "treg_owner_linkedin", "treg_owner_email", "treg_source", "treg_review"):
+                r[c] = ""
+            r["treg_status"] = ""
+    inc = "--include-owned" in sys.argv
+    todo = [r for r in rows if r.get("website") and (inc or not r["owners_name"].strip()) and not r["treg_owner_name"]
+            and domain(r["website"]) and not all(r["s_" + x] for x in scrapers)]
+    # no-owner rows first, then by review count
+    todo.sort(key=lambda r: (bool(r["owners_name"].strip()), -int(float(r.get("reviews") or 0))))
     found = sum(1 for r in rows if r["treg_owner_name"])
     print("candidates %d, already found by Treg %d, budget $%.2f, target %d" % (len(todo), found, budget, target), flush=True)
     for r in todo:
         if found >= target: break
         dom = domain(r["website"])
         hit = None
-        for s in SCRAPERS:
+        for s in scrapers:
             if r["s_" + s]:           # already tried this scraper for this business: never repeat
                 continue
             if spent + WORST[s] > budget:
@@ -171,8 +183,11 @@ def main():
             if h:
                 r["treg_owner_name"], r["treg_owner_title"], r["treg_owner_linkedin"], r["treg_owner_email"] = h["name"], h["title"], h["linkedin"], h["email"]
                 r["treg_source"], r["treg_status"] = s, "found"
+                if r["owners_name"].strip():
+                    a, b = r["owners_name"].lower().split(), h["name"].lower().split()
+                    r["treg_review"] = "agrees with existing owner" if (a and b and a[-1] == b[-1]) else "differs from existing owner: " + r["owners_name"]
                 found += 1; hit = h; break
-        if not hit:
+        if not hit and all(r["s_" + x] for x in scrapers):
             r["treg_status"] = "none found"
         save(rows, cols, path)
         print("%d/%d %s %s -> %s | $%.4f" % (found, target, r["business_name"][:30], dom,
@@ -185,6 +200,7 @@ def report(rows, sp):
     print("\nSPENT $%.4f" % sp)
     for s in SCRAPERS:
         vals = [r["s_" + s] for r in rows if r["s_" + s]]
+        if not vals: continue
         print("%-10s tried %3d  hit %3d  empty %3d  no-owner %3d  error %2d" % (
             s, len(vals), vals.count("hit"), vals.count("empty"), vals.count("no-owner"),
             sum(1 for v in vals if v.startswith("error"))))
