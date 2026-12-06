@@ -155,12 +155,20 @@ def bbb_lookup(fire, name, city, state):
     """One Firecrawl search (profile markdown included). Returns owner, role and extra phones."""
     if fire.used >= fire.cap:
         raise RuntimeError("firecrawl credit cap")
-    try:
-        d = http_json(FIRE + "/search", {"query": "%s %s %s BBB" % (name, city, state), "limit": 1,
-                      "includeDomains": ["bbb.org"], "scrapeOptions": {"formats": ["markdown"]}},
-                      {"Authorization": "Bearer " + fire.key}, 120)
-    except Exception:
-        fire.used += 2
+    d = None
+    for wait in (0, 8, 20, 45):  # Firecrawl returns 429 when called too fast; wait and retry
+        time.sleep(wait)
+        try:
+            d = http_json(FIRE + "/search", {"query": "%s %s %s BBB" % (name, city, state), "limit": 1,
+                          "includeDomains": ["bbb.org"], "scrapeOptions": {"formats": ["markdown"]}},
+                          {"Authorization": "Bearer " + fire.key}, 120)
+            break
+        except urllib.error.HTTPError as e:
+            if e.code != 429:
+                break
+        except Exception:
+            break
+    if d is None:
         return {}
     fire.used += d.get("creditsUsed", 3)
     data = d.get("data", {})
