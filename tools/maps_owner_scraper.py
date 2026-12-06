@@ -206,48 +206,111 @@ def strip_html(h):
     return re.sub(r"\s+", " ", t)
 
 
-def website_lookup(site, listed_digits):
+BAD_TOKENS = STOP | {"Founder", "Co", "Id", "Dear", "Opt", "Associations", "Inc", "Llc", "Ceo"}
+ABOUT_PATHS = ["/about", "/about-us", "/about-us/", "/our-story", "/team", "/our-team", "/meet-the-team", "/meet-our-team",
+               "/contact", "/contact-us", "/meet-the-owner", "/leadership", "/company", "/who-we-are"]
+ROLE_TITLES = r"(?:[Oo]wner|[Ff]ounder|[Cc]o-?[Ff]ounder|[Pp]resident|[Pp]roprietor|CEO|[Pp]rincipal|[Cc]o-?[Oo]wner|[Oo]wner/[Oo]perator|[Ff]ounder\s*(?:&|and)\s*CEO)"
+BAD_NAME_WORDS = BAD_TOKENS | {"Licensed", "Insured", "Years", "Experience", "Meet", "Our", "About", "Contact", "Phone", "Call",
+                               "Mail", "Email", "Address", "Quote", "Free", "Visionary", "Lead", "Chief", "Senior", "Junior",
+                               "Architectural", "Designer", "Project", "Sales", "Marketing", "Estimator", "Superintendent", "Vice", "Coordinator", "Controller", "Client", "Business", "Management", "Pet", "Holidays", "Transparency", "Same", "Infrastructure", "Manager", "Director", "Assistant"}
+
+
+def good_name(n, biz_words=()):
+    toks = n.replace(".", " ").split()
+    if len(toks) < 2 or len(toks) > 4:
+        return False
+    if any(t in BAD_NAME_WORDS or len(t) < 2 for t in toks) or any(t.lower() in biz_words for t in toks):
+        return False
+    return all(re.fullmatch(r"[A-Z][a-zA-Z'\-]+|[A-Z]", t) for t in toks) and len(toks[0]) >= 3 and len(toks[-1]) >= 3
+
+
+def jsonld_people(html):
+    out = []
+    for blk in re.findall(r'(?is)<script[^>]+application/ld\+json[^>]*>(.*?)</script>', html):
+        try:
+            data = json.loads(blk.strip())
+        except Exception:
+            continue
+        stack = [data]
+        while stack:
+            x = stack.pop()
+            if isinstance(x, list):
+                stack.extend(x)
+            elif isinstance(x, dict):
+                for k in ("founder", "founders", "owner", "employee", "member"):
+                    v = x.get(k)
+                    for it in (v if isinstance(v, list) else [v] if v else []):
+                        nm = it.get("name") if isinstance(it, dict) else (it if isinstance(it, str) else "")
+                        if nm and k in ("founder", "founders", "owner"):
+                            out.append((nm.strip(), "schema.org " + k))
+                tel = x.get("telephone")
+                stack.extend(v for v in x.values() if isinstance(v, (dict, list)))
+    return out
+
+
+def website_lookup(site, listed_digits, biz_name=""):
     out = {"owner": "", "owner_quote": "", "phones": [], "pages": []}
     if not site:
         return out
     base = site if site.startswith("http") else "http://" + site
+    biz_words = set(norm_words(biz_name))
+    host = urllib.parse.urlparse(base).netloc
     urls = [base]
     home = fetch(base)
-    for m in re.finditer(r'href="([^"#]+)"', home):
-        h = m.group(1)
-        if re.search(r"about|team|our-story|meet|owner|contact", h, re.I) and not h.startswith(("mailto:", "tel:")):
+    if not home and host.startswith("www."):
+        home = fetch(base.replace("//www.", "//", 1))
+    for mm in re.finditer(r'href="([^"#]+)"', home):
+        h = mm.group(1)
+        if re.search(r"about|team|our-story|meet|owner|contact|leadership|who-we", h, re.I) and not h.startswith(("mailto:", "tel:")):
             full = urllib.parse.urljoin(base, h)
-            if urllib.parse.urlparse(full).netloc == urllib.parse.urlparse(base).netloc and full not in urls:
+            if urllib.parse.urlparse(full).netloc == host and full not in urls:
                 urls.append(full)
-        if len(urls) >= 4:
-            break
-    for i, u in enumerate(urls):
-        h = home if i == 0 else fetch(u)
+    for pth in ABOUT_PATHS:  # common pages even when not linked
+        full = urllib.parse.urljoin(base, pth)
+        if full not in urls and len(urls) < 9:
+            urls.append(full)
+    cands = collections.Counter()
+    quotes = {}
+    for i, u in enumerate(urls[:9]):
+        h = home if i == 0 else fetch(u, 10)
         if not h:
             continue
         out["pages"].append(u)
+        for nm, why in jsonld_people(h):
+            if good_name(nm, biz_words):
+                cands[nm] += 4
+                quotes.setdefault(nm, why)
         t = strip_html(h)
-        if not out["owner"]:
-            pats = [r"%s\s*[,\-–|:]\s*(?:the\s)?(?:co-)?%s" % (NAME, OWNER_ROLE),
-                    r"(?:[Oo]wner|[Ff]ounder|[Pp]resident|[Pp]roprietor)\s*[,\-–|:]?\s*%s" % NAME,
-                    r"(?:[Oo]wned|[Ff]ounded|[Rr]un|[Oo]perated)\s+by\s+%s" % NAME,
-                    r"(?:I'm|I am|my name is|Hi,? I'm)\s+%s" % NAME]
-            for pat in pats:
-                m = re.search(pat, t)
-                if m and len(m.group(1).split()) >= 2 and not any(w in STOP for w in m.group(1).split()):
-                    out["owner"] = m.group(1).strip()
-                    s = max(0, m.start() - 40)
-                    out["owner_quote"] = t[s:m.end() + 40].strip()
-                    break
+        t = re.sub(r"&#8221;|&#8220;|&quot;|&#8217;|&rsquo;|&rdquo;|&ldquo;", " ", t)
+        pats = [r"%s\s*[,\-\u2013\u2014|:/]\s*(?:the\s)?(?:[A-Za-z&]+\s){0,2}?%s" % (NAME, ROLE_TITLES),
+                r"%s\s*[,\-\u2013\u2014|:]?\s*%s\b" % (NAME, ROLE_TITLES),
+                r"%s\s*[,\-\u2013\u2014|:]?\s*(?:the\s)?" % ROLE_TITLES + NAME,
+                r"(?:[Oo]wned|[Ff]ounded|[Rr]un|[Oo]perated|[Ll]ed)\s+by\s+%s" % NAME,
+                r"(?:I'm|I am|my name is|My name is|Hi,? I'm|Hello,? I'm)\s+%s" % NAME,
+                r"%s\s+(?:founded|started|owns|opened)\s" % NAME,
+                r"(?:[Mm]eet|[Hh]ello from)\s+%s" % NAME]
+        for pi, pat in enumerate(pats):
+            for mm in re.finditer(pat, t):
+                nm = mm.group(1).strip()
+                if good_name(nm, biz_words):
+                    w = 3 if pi < 4 else 2
+                    cands[nm] += w + (1 if i > 0 else 0)
+                    if nm not in quotes:
+                        st = max(0, mm.start() - 40)
+                        quotes[nm] = t[st:mm.end() + 40].strip()
         for tm in re.finditer(r'href="tel:([^"]+)"', h):
             d = re.sub(r"\D", "", tm.group(1))[-10:]
             if len(d) == 10:
-                p = "(%s) %s-%s" % (d[:3], d[3:6], d[6:])
-                if p not in out["phones"]:
-                    out["phones"].append(p)
-        for p in phones_in(t):
-            if p not in out["phones"]:
-                out["phones"].append(p)
+                ph = "(%s) %s-%s" % (d[:3], d[3:6], d[6:])
+                if ph not in out["phones"]:
+                    out["phones"].append(ph)
+        for ph in phones_in(t):
+            if ph not in out["phones"]:
+                out["phones"].append(ph)
+    if cands:
+        nm, sc = cands.most_common(1)[0]
+        out["owner"], out["owner_quote"] = nm, quotes.get(nm, "")
+    out["phones"] = [x for x in out["phones"] if x[1:4] not in ("012", "000", "555") and x[6:9] != "555"]
     return out
 
 
@@ -395,8 +458,18 @@ def main():
         finish(rows, out, slug, a)
         return
 
+    prev = []
+    lj = out / ("leads_%s.json" % slug)
+    if lj.exists():  # resume: keep earlier rows, only enrich places not done yet
+        prev = json.loads(lj.read_text())
+        done = {r["place_id"] for r in prev}
+        kept = [p for p in kept if p.get("placeId") not in done]
+        print("resuming: %d already done, %d left" % (len(prev), len(kept)), flush=True)
+    if not a.reprocess and prev:
+        for r in prev:
+            r.setdefault("category", "")
     fire = Fire(a.fire_credits)
-    rows, found = [], 0
+    rows, found = list(prev), sum(1 for r in prev if r["owners_number"])
     for i, p in enumerate(kept):
         if found >= a.target:
             break
@@ -418,7 +491,7 @@ def main():
             bp = [x for x in b["phones"] + [m for m in b.get("main_phones", [])] if digits(x) != digits(listed)]
             if bp:
                 row["owners_number"], row["owner_number_source"] = bp[0], "BBB profile (not the Maps listing; may be owner/other line)"
-        w = website_lookup(row["website"], digits(listed))
+        w = website_lookup(row["website"], digits(listed), name)
         if w["owner"] and not row["owners_name"]:
             row["owners_name"], row["owner_name_source"], row["owner_name_status"] = w["owner"], "website", "verified"
             row["owner_evidence"] = w["owner_quote"][:160]
@@ -429,6 +502,8 @@ def main():
             row["owners_number"], row["owner_number_source"] = extra[0], "website (not the Maps number; not confirmed as owner direct)"
         rows.append(row)
         found = sum(1 for r in rows if r["owners_number"])
+        if found >= a.target:
+            break
         print("[%d/%d] %-38s owner=%-20s num=%s (fc=%d)" % (i + 1, len(kept), name[:38], row["owners_name"] or "-", row["owners_number"] or "-", fire.used), flush=True)
 
     finish(rows, out, slug, a, fire.used)
