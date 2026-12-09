@@ -30,7 +30,7 @@ wait_apt() { while fuser /var/lib/dpkg/lock-frontend /var/lib/apt/lists/lock /va
 echo "== 2/6 Installing Docker and Postgres 16 client tools"
 export DEBIAN_FRONTEND=noninteractive
 wait_apt; apt-get update -y
-wait_apt; apt-get install -y --no-install-recommends docker.io curl ca-certificates jq tar lsb-release
+wait_apt; apt-get install -y --no-install-recommends docker.io docker-buildx docker-compose-v2 curl ca-certificates jq tar lsb-release
 systemctl enable --now docker
 install -d /usr/share/postgresql-common/pgdg
 curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
