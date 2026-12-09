@@ -16,7 +16,7 @@ Entry: Phase 2 exit; DN-02, DN-03. Stripe facts are [K] until checked against cu
 | Spec id | Module | Summary |
 |---|---|---|
 | SPEC-3-01 | Stripe webhook ingest | Signature verification, `webhook_events` dedupe by event id, out-of-order handling, replay tool (MCP `replay_webhook` exists [code]) |
-| SPEC-3-02 | Kynetic billing | Customer per client, subscription (monthly), one-time setup invoice, 50% deposit milestone per the Terms pricing note ($2k to $10k setup, 50% deposit, $500 to $3k per month, 3-month minimum [memory]); dunning; pause on non-payment with a grace rule |
+| SPEC-3-02 | Kynetic billing | Customer per client, subscription (monthly), one-time setup invoice, deposit and milestone schedule configurable per client (pricing is not set yet; no amounts are assumed in this spec); dunning; pause on non-payment with a grace rule |
 | SPEC-3-03 | Connected accounts | Onboarding of a client's Stripe account (option A in DN-02), status, payout state, disconnect |
 | SPEC-3-04 | Quotes and estimates | Line items, tax, expiry, public view and accept page, signed acceptance record, becomes an invoice or deposit request |
 | SPEC-3-05 | Invoices and payment links | Draft, send, view, pay, partial, refund, void; reminders through the gate |
