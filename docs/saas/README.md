@@ -15,6 +15,7 @@ Goal: turn the Kynetic portal (`crm/`) into a multi-tenant agency backend where 
 | 1 | [SAAS-ROADMAP.md](SAAS-ROADMAP.md) | The phases, their order, why that order, entry and exit gates |
 | 2 | [DECISIONS-NEEDED.md](DECISIONS-NEEDED.md) | Choices only Abdullah can make, with my recommendation and what each one blocks |
 | 3 | [INFORMATION-FLOW-MAP.md](INFORMATION-FLOW-MAP.md) | Every step a piece of information takes, who writes it, which table, which provider, which flag, and where it breaks today |
+| 3b | [PROTOCOL.md](PROTOCOL.md) | The build loop, stop rules, deploy hand-off |
 | 4 | [SPEC-TEMPLATE.md](SPEC-TEMPLATE.md) | The fixed shape of every module spec, and the definition of done |
 | 5 | [TEST-STRATEGY.md](TEST-STRATEGY.md) | How a spec line becomes a test, the flow conformance suite, the CI gate |
 | 6 | [PHASE-0-PLAN.md](PHASE-0-PLAN.md) | Safety and truth work before any new feature, in full detail |
@@ -40,3 +41,7 @@ Evidence behind these: `/mnt/project-files/saas/ghl-vs-portal-audit-2026-12-09.m
 ## Repo rules that apply to all of this
 
 From `CLAUDE.md`: commits authored `abdullah-kynetic <abdullah@kyneticai.com>`, no AI trailer, no force-push, merge commits only; no live-system change without a named yes; never deploy without a yes; `bun run verify` in `crm/` before any merge.
+
+## Retired documents (2026-12-09)
+
+On Abdullah's instruction the Nov 2026 planning docs were removed: `docs/phases/`, `docs/plans/`, `docs/audit/`, `docs/coordinator/`, `docs/icm/`, `docs/map/`, `docs/BUILD_PLAN.md`, `docs/audit-M12-M20.md`, and the unused map-check tool. They remain in git history. The AA shop build record moved to `docs/aa-shop/`. Still in place as reference for what the code does, until each is rewritten into this set: `docs/PRD.md`, `ARCHITECTURE.md`, `DATABASE.md`, `SECURITY.md`, `TESTING.md`, `DESIGN_SYSTEM.md`, `CODE_STYLE.md`, `runbooks/`, `STATUS.md`, `progress.md`, `decisions.md`, `known-issues.md`.

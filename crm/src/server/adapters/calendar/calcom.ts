@@ -3,7 +3,7 @@ import type { CalendarBooking, CalendarBookingInput, CalendarProvider } from './
 
 // Cal.com API v2. NOT verified against the live API: no Cal.com key has been used from this code, and
 // every request shape below is from the public docs. The first live use needs Abdullah's yes and a
-// check against a test event type (docs/phases/phase-6.md, P6-S5).
+// check against a test event type (docs/saas/PROVIDER-SPECS.md, Calendar).
 
 const BASE_URL = 'https://api.cal.com';
 const API_VERSION = '2024-08-13';

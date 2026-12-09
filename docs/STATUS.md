@@ -67,7 +67,7 @@ Snapshot of the 2026-11-08 scorecard, steps 1-3 readiness: 23% verified complete
 
 ## Release risks (not re-tested here)
 
-These stay as recorded in `docs/audit/2026-11-08-code-evidence.md`. This pass ran no production probe, deploy, or workflow check.
+These stay as recorded in git history (the 2026-11-08 code evidence file was removed 2026-12-09). This pass ran no production probe, deploy, or workflow check.
 
 - Portal access protection is not production-verified. The ledger's HTTP 200 on `/admin` is labeled inference and does not prove an exposed admin page. Main has merged sign-in work that CI recorded as tested. Whether that revision is what the live portal runs was not established here.
 - There is no current attributable proof of an active Alex lead-to-booking path.
@@ -78,7 +78,7 @@ These stay as recorded in `docs/audit/2026-11-08-code-evidence.md`. This pass ra
 
 ## What this repo is for
 
-Technical evidence: `docs/audit/2026-11-08-code-evidence.md`. Dated log: `docs/progress.md`. Business history plus the 2026-11-08 PST precedence note: `docs/decisions.md`. Gotchas: `docs/known-issues.md`. Rules and ids: `KYNETIC_CONTEXT.md`. `docs/BUILD_PLAN.md` is the portal technical task list. Its Status column is a claim, not acceptance, and not the business scorecard.
+Technical evidence: git history (the 2026-11-08 code evidence file was removed 2026-12-09). Dated log: `docs/progress.md`. Business history plus the 2026-11-08 PST precedence note: `docs/decisions.md`. Gotchas: `docs/known-issues.md`. Rules and ids: `KYNETIC_CONTEXT.md`. `docs/BUILD_PLAN.md` is the portal technical task list. Its Status column is a claim, not acceptance, and not the business scorecard.
 
 ## Twenty cleanup (parent-reported, 2026-11-08 PST)
 
@@ -106,8 +106,8 @@ Phase 7 and its admin-cleanup follow-up are complete on `phase-7-followup`: the 
 |---|---|---|
 | Entry instructions (`CLAUDE.md`, `AGENTS.md`, `KYNETIC_CONTEXT.md`, `docs/CONTEXT.md`, `archive/dev-retired/docs-codex/PROMPT.md`, folder `CONTEXT.md` files on the Alex path) | Point here. Retell-as-current, the five-client gate, build-everything-first, the AI commit trailer, the dead `TWENTY_API_KEY` name, and the "lowest unchecked Codex step" default are marked historical. | Check 3.4 uses `TWENTY_BASE_URL` and `TWENTY_SELFHOST_API_KEY` (brought in with main, PR #141). |
 | `docs/decisions.md`, `docs/progress.md` | Old gates marked superseded. Headings below the historical marker are history. | Twenty wording for direction, provider, one CRM, and the guarantee was reconciled in the parent-verified cleanup above. This GitHub pass did not read Twenty. Still untouched there: stale due dates, schema, customer records, live systems, and Claude-only files outside that readback. |
-| Portal technical docs (`docs/PRD.md`, `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`, `docs/BUILD_PLAN.md`, `docs/REVIEW-SUMMARY.md`, plus `docs/TESTING.md`, `docs/DATABASE.md`, `docs/DESIGN_SYSTEM.md`) | Banner: technical scope. Lite/Full and the Oct 25 prices are historical commercial terms. Internal `lite`/`full` flags stay documented because the code still has them. | No code or schema change. Module levels still exist in the app. |
-| `docs/plans/ALEX-ELEVENLABS-N8N-SPEC.md`, `docs/lead-engine-handoff.md`, `docs/plan1-walkthrough.md` | Classified historical. Existing superseded banners on other plan files were left in place. | The bodies still contain old prices and old steps under the banner. |
+| Portal technical docs (`docs/PRD.md`, `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`, `docs/REVIEW-SUMMARY.md`, plus `docs/TESTING.md`, `docs/DATABASE.md`, `docs/DESIGN_SYSTEM.md`) | Banner: technical scope. Lite/Full and the Oct 25 prices are historical commercial terms. Internal `lite`/`full` flags stay documented because the code still has them. | No code or schema change. Module levels still exist in the app. |
+| `docs/lead-engine-handoff.md`, `docs/plan1-walkthrough.md` | Classified historical. Existing superseded banners on other plan files were left in place. | The bodies still contain old prices and old steps under the banner. |
 | Scorecard | Weights and 23/53/24 left as recorded. | Not a rescore. Step 1's narrow 100 is not extended to this cleanup. |
 | `archive/dev-retired/docs-codex/COMPLETION-PLAN.md` | Marked historical. The 2026-11-09 decision keeps it as evidence and puts the portal code on `main`. | The old checklist body is still in the file under that banner. |
 
