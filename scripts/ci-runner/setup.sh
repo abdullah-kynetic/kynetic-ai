@@ -20,21 +20,23 @@ case "$(uname -m)" in
 esac
 
 echo "== 1/6 Checking port 5432 (CI starts its own Postgres there)"
-if ss -ltn | grep -q ':5432 '; then
+if ss -ltn | grep -q ':5432 ' && ! docker ps >/dev/null 2>&1; then
   echo "Port 5432 is already in use on this machine. CI would clash. Stop here and tell Claude."
   exit 1
 fi
 
+# Ubuntu's background updater may hold the apt lock right after an install; wait for it.
+wait_apt() { while fuser /var/lib/dpkg/lock-frontend /var/lib/apt/lists/lock /var/lib/dpkg/lock >/dev/null 2>&1; do echo "Waiting for another apt process to finish..."; sleep 5; done; }
 echo "== 2/6 Installing Docker and Postgres 16 client tools"
 export DEBIAN_FRONTEND=noninteractive
-apt-get update -y
-apt-get install -y --no-install-recommends docker.io curl ca-certificates jq tar lsb-release
+wait_apt; apt-get update -y
+wait_apt; apt-get install -y --no-install-recommends docker.io curl ca-certificates jq tar lsb-release
 systemctl enable --now docker
 install -d /usr/share/postgresql-common/pgdg
 curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
 echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" > /etc/apt/sources.list.d/pgdg.list
-apt-get update -y
-apt-get install -y --no-install-recommends postgresql-client-16
+wait_apt; apt-get update -y
+wait_apt; apt-get install -y --no-install-recommends postgresql-client-16
 
 echo "== 3/6 Creating the ${RUNNER_USER} user (no sudo rights, no access to /home/ubuntu)"
 id "$RUNNER_USER" >/dev/null 2>&1 || useradd -m -s /bin/bash "$RUNNER_USER"
