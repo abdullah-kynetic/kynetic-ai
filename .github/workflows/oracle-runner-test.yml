@@ -1,0 +1,56 @@
+name: oracle-runner-test
+
+# Trial of crm-ci's check job on the self-hosted Oracle runner (docs/saas/runbooks/ci-runner.md).
+# Runs only when this file changes on the dev branch. Not part of the normal checks.
+on:
+  push:
+    branches: [claude/project-thread-szs4cv]
+    paths: ['.github/workflows/oracle-runner-test.yml']
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: crm
+
+jobs:
+  check:
+    runs-on: [self-hosted, oracle]
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: crm/.nvmrc
+      - uses: oven-sh/setup-bun@v2
+      - name: Postgres 16 client tools (preinstalled on the runner by scripts/ci-runner/setup.sh)
+        run: echo /usr/lib/postgresql/16/bin >> "$GITHUB_PATH" && /usr/lib/postgresql/16/bin/pg_dump --version
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun run lint
+      - run: bun run format:check
+      - run: bun run test
+      - run: bun run test:integration
+        env:
+          TEST_DATABASE_ADMIN_URL: postgres://postgres:postgres@localhost:5432/postgres
+          # Shared runners are slower than the local baseline; the decided 500 ms target (DC-033) is unchanged.
+          LOAD_P95_MS: '5000'
+      - run: bun run build
+      # The production deploy archives only crm/. Tests may import repository-level files
+      # (such as mcp/tools.ts), so verify the Docker context as well as the full checkout.
+      - name: Production app image (crm-only context)
+        run: docker build --progress=plain --target app --build-arg BUILD_COMMIT_SHA=${{ github.sha }} -f deploy/Dockerfile .
+      - name: Production deploy scripts (rehearsal with stubs, syntax, compose config)
+        run: |
+          for f in deploy/prod/*.sh deploy/prod/host/*.sh deploy/prod/monitor/*.sh deploy/prod/tests/*.sh; do bash -n "$f"; done
+          bash deploy/prod/tests/rehearse.sh
+          POSTGRES_USER=a POSTGRES_PASSWORD=b POSTGRES_DB=c PGDATA_HOST_PATH=/tmp/pg APP_BASE_URL=https://x DATABASE_URL=x DATABASE_URL_AUTH=x DATABASE_URL_WORKER=x BETTER_AUTH_SECRET=x APP_ENCRYPTION_KEY=x DATABASE_URL_MIGRATE=x DATABASE_URL_BACKUP=x BACKUP_ENCRYPTION_KEY=x SITE_ADDRESS=portal.example.test IMAGE_REPO=ghcr.io/o/r IMAGE_TAG=abc docker compose -f deploy/prod/compose.yml --profile tools config -q
