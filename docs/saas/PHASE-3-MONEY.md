@@ -1,0 +1,54 @@
+# Phase 3: Money
+
+Goal: two money flows, kept apart. (1) Kynetic bills its clients (setup fee, monthly fee, usage). (2) Each client sends quotes and invoices and takes deposits and payments from their own customers. Estimate 4 to 6 weeks [proposal]. Today there is no Stripe SDK, webhook, or checkout in the code [audit], so this is built from zero, with webhook ingest proven first.
+
+Entry: Phase 2 exit; DN-02, DN-03. Stripe facts are [K] until checked against current Stripe documentation as the first task.
+
+## Hard rules
+
+- Card data never touches our servers or logs: hosted checkout and payment links only, so we stay out of card-data scope [K].
+- Money state changes only from verified Stripe webhooks, never from a redirect page.
+- Every money-moving action by an agent or automation requires a human checkpoint (project guardrail: no autonomous high-risk financial action).
+- All amounts are integer minor units plus ISO currency; no floats anywhere.
+
+## Specs
+
+| Spec id | Module | Summary |
+|---|---|---|
+| SPEC-3-01 | Stripe webhook ingest | Signature verification, `webhook_events` dedupe by event id, out-of-order handling, replay tool (MCP `replay_webhook` exists [code]) |
+| SPEC-3-02 | Kynetic billing | Customer per client, subscription (monthly), one-time setup invoice, 50% deposit milestone per the Terms pricing note ($2k to $10k setup, 50% deposit, $500 to $3k per month, 3-month minimum [memory]); dunning; pause on non-payment with a grace rule |
+| SPEC-3-03 | Connected accounts | Onboarding of a client's Stripe account (option A in DN-02), status, payout state, disconnect |
+| SPEC-3-04 | Quotes and estimates | Line items, tax, expiry, public view and accept page, signed acceptance record, becomes an invoice or deposit request |
+| SPEC-3-05 | Invoices and payment links | Draft, send, view, pay, partial, refund, void; reminders through the gate |
+| SPEC-3-06 | Deposits and milestone payments | Schedule tied to job stages (S8, S18) |
+| SPEC-3-07 | Ledger | Append-only `ledger_entries` per tenant; every Stripe event maps to entries; reconciliation report that must equal Stripe's balance transactions |
+| SPEC-3-08 | Usage rebilling | Meter SMS segments, voice minutes, LLM tokens from `client-usage/` into billable line items with a visible markup rule; depends on DN-11 |
+| SPEC-3-09 | Collections | Overdue reminders (S17) with human approval for anything past the first reminder; quiet hours and consent apply |
+| SPEC-3-10 | Tax and compliance notes | Sales tax handling is the client's responsibility unless we adopt Stripe Tax; documented limitation, counsel or accountant question |
+
+## Data model sketch
+
+New: `stripe_customers`, `stripe_connected_accounts`, `quotes`, `quote_lines`, `invoices`, `invoice_lines`, `payments`, `refunds`, `ledger_entries` (append-only, enforced by revoking UPDATE and DELETE from app roles), `billing_plans`. RLS on all; webhook handler runs as the worker role.
+
+## Acceptance (examples)
+
+| Id | Acceptance | Level |
+|---|---|---|
+| SPEC-3-01-A1 | A forged signature is rejected with 400 and stores nothing | integration |
+| SPEC-3-01-A2 | Duplicate and out-of-order events leave the ledger identical | flow |
+| SPEC-3-07-A1 | The ledger total for a test period equals the sum of Stripe test balance transactions | integration with fixtures, smoke with real test mode |
+| SPEC-3-07-A2 | App role cannot UPDATE or DELETE a ledger row | integration |
+| SPEC-3-05-A1 | A refund creates an offsetting entry, not an edit | integration |
+| SPEC-3-09-A1 | A second overdue reminder is held for approval | flow |
+
+## Failure modes to specify
+
+Payment succeeds but the webhook is delayed; webhook arrives for an unknown tenant; a client disconnects their Stripe account with open invoices; dispute and chargeback; currency mismatch; partial refunds; failed subscription renewal and the grace period before suspending the tenant's modules.
+
+## Smoke
+
+Stripe test mode only until Abdullah approves live: create a customer, subscription, invoice, pay it with a test card, refund it, confirm ledger. A real live-mode charge needs its own named yes.
+
+## Exit gate
+
+Reconciliation matches in test mode across a scripted month; failure-mode drills pass.
