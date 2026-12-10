@@ -22,6 +22,7 @@ Entry: this doc set approved. Exit: gate list at the bottom.
 | P0-12 | Gate coverage matrix | For every reason the gate can refuse, a test that proves the refusal and its reason code; checks the order in `outbound/gate.ts` | Test per gate branch | no |
 | P0-13 | Observability baseline | Confirm `monitor.check` rules fire (dead worker, backup age, disk, queue depth) by induced failure on staging; uptime check from the second server | Alert fired in a drill | yes for any external monitor |
 | P0-14 | Deploy main | Apply migrations 1098 and 1099 and the PRs merged since the live revision, via the documented deploy (`git archive <sha>:crm | ssh kynetic-vps "sudo /usr/local/sbin/portal-new-deploy deploy <sha>"` [memory]); pre-deploy dump; health 200 | Live sha updated in memory and `docs/STATUS.md` | yes, explicit (DN-12) |
+| P0-16 | Agency flow proof | Flow tests for L1 to L14; click-through of every agency screen; data checks for a Today view and prospect-to-client funnel metrics; agency alert rules (dead worker, failed backup, failed webhook, aging contracts and invoices) | Agency rows PROVEN or BROKEN; gap list for Today and funnel | no |
 | P0-15 | Document drift | Reconcile `docs/known-issues.md` (duplicate KI-013 and KI-037 headings, stale statuses), `docs/STATUS.md` | Clean issue list | no |
 
 ## Migrations in Phase 0

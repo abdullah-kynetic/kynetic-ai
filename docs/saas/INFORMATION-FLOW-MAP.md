@@ -123,6 +123,10 @@ Spec: Phase 3.
 | J4 | Rate-limit counter cleanup | `security.rate_limit_purge` | WIRED |
 | J5 | Service API and MCP (178 tools; 40 scopes; admin keys) | `service-api/`, `service-auth/scopes.ts`, `/opt/mcp-server` | WORKING per memory; MCP cannot toggle modules, apply templates, create custom fields (gap) |
 
+## Flow L: Agency operating loop (Kynetic as tenant zero)
+
+Steps L1 to L14 (source, qualify, dial, audit call, report and proposal, close call, contract, payment, build and go-live, client success, recurring billing, finance, referral and case study, weekly review) are in `AGENCY-SIDE-SPEC.md` section 3, with module, screen and state per step. Phase 0 proves each the same way as the client flows.
+
 ## Flow K: Not built yet (placeholders for later phases)
 
 Forms and surveys, funnels and sites, email broadcasts and sequences, social planner, PWA, custom domains, the commercial core (assets, agreements, visits, deficiencies, compliance submissions). Each gets its own flow table in its phase spec before code.

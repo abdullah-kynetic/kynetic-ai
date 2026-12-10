@@ -22,6 +22,7 @@ Goal: turn the Kynetic portal (`crm/`) into a multi-tenant agency backend where 
 | 7 | [PHASE-1-MESSAGING.md](PHASE-1-MESSAGING.md) to [PHASE-7-PRODUCTIZE.md](PHASE-7-PRODUCTIZE.md) | One plan per phase |
 | 8 | [COMMERCIAL-CORE-ENGINE.md](COMMERCIAL-CORE-ENGINE.md) | Assets, service agreements, visits, deficiencies, compliance submissions (needed by the four commercial niches) |
 | 9 | [NICHE-SYSTEMS-SPEC.md](NICHE-SYSTEMS-SPEC.md) | Which sellable system (S1 to S22) needs which modules, per niche |
+| 9b | [AGENCY-SIDE-SPEC.md](AGENCY-SIDE-SPEC.md) | How Kynetic runs on its own portal (tenant zero): what exists, the agency loop, dogfood matrix, what helps scale, agency front end |
 | 10 | [PROVIDER-SPECS.md](PROVIDER-SPECS.md) | Twilio, Stripe, Cal.com or own scheduler, Resend, Google Business Profile: what we call, what can fail |
 
 Evidence behind these: `/mnt/project-files/saas/ghl-vs-portal-audit-2026-12-09.md`, `niche-ai-systems-research-2026-12-09.md`, `niche-pain-points-pass2-2026-12-09.md`.

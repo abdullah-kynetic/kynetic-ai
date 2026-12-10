@@ -20,6 +20,11 @@ Already decided, not re-asked: stay on the VPS with its own Postgres 16 (2026-12
 | DN-12 | Production deploy of main | Hold until design is done (your 11-26 note), or deploy functionality now | Deploy the back-end fixes now behind unchanged UI; main has PRs #268 to #273 not live (migrations 1098, 1099). Needs your explicit yes per deploy | Phase 0 exit |
 | DN-13 | Reactivation and AI voice outreach scope | Which calls the system may place by itself | Keep outbound off until DN-09 is answered and you give the rules (your 11-20 position) | Phase 1, Phase 4 |
 | DN-14 | Real client data timing | When real client data is first allowed on the portal | After Phase 0 exit gate: restore drill repeated, isolation A/B manual test run (KI-006), terms live | Phase 0 exit |
+| DN-15 | Is the existing internal agency workspace the permanent home for Kynetic as tenant zero? | Yes | Agency track |
+| DN-16 | Who besides Abdullah uses the agency side, and with what access (sales lead, COO, VAs, builders)? | List roles first | Team and access spec |
+| DN-17 | Which five KPIs matter most for the agency? | Signed per week, calls to audit booked, audit to proposal, proposal to signed, MRR | Today and funnel dashboards |
+| DN-18 | Book audit calls on a Kynetic-hosted page instead of the Cal.com link? | Yes, once Phase 2 exists | Phase 2 |
+| DN-19 | Pricing source of truth for proposals and invoices | Pricing is not set; nothing assumed | Phase 3 |
 
 ## Not decisions, but things I need
 

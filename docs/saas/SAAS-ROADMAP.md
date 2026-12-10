@@ -26,6 +26,8 @@ Baseline (audit 2026-12-09): about 45% of the GHL feature set by count and effor
 | 6 | Email marketing, social, PWA | Broadcasts, sequences, social planner (if kept), installable mobile app | 4 to 6 | Phase 5 exit; DN-05 | A broadcast with unsubscribe and bounce handling to a test list |
 | 7 | Productize | Snapshots with content, white-label domains, self-serve sign up, plans, rebilling, help center | 5 to 7 | Phase 6 exit; DN-10, DN-11 | A new client account created from a snapshot with its own domain and no staff steps |
 
+Track A, agency dogfood (`AGENCY-SIDE-SPEC.md`), also runs alongside every phase: each phase spec states how Kynetic itself will use the feature, and a feature with no agency use is flagged. Agency "Live" means Abdullah or the team used it for real work for two weeks.
+
 Track D, design (premium feel), runs alongside every phase and is not a separate phase: each spec's UI section uses `docs/DESIGN_SYSTEM.md` and the Frappe CRM influence recorded 2026-11-26. A design pass on a screen happens only after its back end is verified.
 
 ## What each phase must write before code
