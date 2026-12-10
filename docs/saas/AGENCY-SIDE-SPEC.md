@@ -125,15 +125,15 @@ Design follows `docs/DESIGN_SYSTEM.md` and the Frappe CRM direction recorded 202
 3. **Order of first agency wins:** Today and funnel metrics (Phase 0), dialer throughput (Phase 0 to 1), booking page for audit calls (Phase 2, so his own calls are booked there), Stripe invoices (Phase 3), proposal drafting (Phase 4), snapshots and build factory (Phase 7, with niche recipes sooner).
 4. **Constraint carried everywhere:** human phone outreach only until the first three clients are signed; texting and email only to opted-in contacts; DNC, stored consent and quiet hours required; no Florida or Oklahoma owners; never touch AA Auto Body records outside its own work; no invented results.
 
-## 8. Decisions needed (added to `DECISIONS-NEEDED.md`)
+## 8. Decisions (answered 2026-12-10, recorded in `DECISIONS-NEEDED.md`)
 
-| Id | Question | Rec |
-|---|---|---|
-| DN-15 | Is the existing internal agency workspace the permanent home for Kynetic as tenant zero? | Yes |
-| DN-16 | Who will use the agency side besides Abdullah, and with what access? (sales lead, COO, VAs, builders) | List the roles before Team and access specs |
-| DN-17 | Agency KPIs: which five numbers matter most? | Proposal: signed per week, calls to audit booked, audit to proposal, proposal to signed, MRR; confirm or replace |
-| DN-18 | Is the audit call booked on a Kynetic-hosted page (Phase 2) instead of the existing Cal.com link? | Yes, once Phase 2 exists |
-| DN-19 | Pricing source of truth for proposals and invoices | Pricing is not set; nothing is assumed until you set it |
+| Id | Decision |
+|---|---|
+| DN-15 | The existing internal agency workspace is Kynetic's permanent home (tenant zero). |
+| DN-16 | Users in the next 3 months: Abdullah plus partners (sales lead, COO). No VA tooling yet; limited-access VA roles stay a later item. Roles and permissions still to be listed. |
+| DN-17 | Today screen leads with: signed per week, calls to audit booked, audit to proposal, proposal to signed, MRR, cash collected this month, clients at risk. |
+| DN-18 | Audit and close calls move to a Kynetic-hosted booking page once Phase 2 builds it. Cal.com stays until then. |
+| DN-19 | Open. Pricing needs a deeper conversation. Nothing is assumed anywhere. |
 
 ## 9. Unknowns I could not settle from code
 
