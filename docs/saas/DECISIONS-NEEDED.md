@@ -30,3 +30,8 @@ Already decided, not re-asked: stay on the VPS with its own Postgres 16 (2026-12
 
 - DB size per client (read-only query, offered 2026-12-08, not run). Needs your yes to run on the VPS.
 - Access, when you say so, to a Stripe test-mode key and a Twilio test subaccount for the smoke tests. Never pasted in chat; a script run from your terminal.
+
+| DN-20 | Clients see a Runs page for their own automations (client-safe kinds only)? | Recommended yes, from Phase 4. See OBSERVABILITY-AND-DATA-VIEWER-SPEC.md | Open |
+| DN-21 | Owner-only read-only SQL box in the data viewer? | Recommended no for now | Open |
+| DN-22 | Run retention defaults: payloads 30 days, headers 13 months | Recommended accept; measure size in Phase 0 | Open |
+| DN-23 | Partners see unmasked contact data or masked by default? | Recommended masked by default | Open |
