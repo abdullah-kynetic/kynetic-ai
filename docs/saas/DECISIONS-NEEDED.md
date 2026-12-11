@@ -35,3 +35,5 @@ Already decided, not re-asked: stay on the VPS with its own Postgres 16 (2026-12
 | DN-21 | Owner-only read-only SQL box in the data viewer? | Recommended no for now | Open |
 | DN-22 | Run retention defaults: payloads 30 days, headers 13 months | Recommended accept; measure size in Phase 0 | Open |
 | DN-23 | Partners see unmasked contact data or masked by default? | Recommended masked by default | Open |
+
+**DN-12 correction (2026-12-11, read from the live health endpoint):** production is not `main`. The live commit is `9574f06a` on `release/aa-sidebar-pricing-followups` (2026-12-01), which already includes migrations 1098 and 1099, is 12 commits ahead of `main`, and `main` is 21 commits ahead of it. Answered earlier: deploy `main` only after the Phase 0 checks, on a named yes. New question: which line is production, and how are the two merged back into one? Recommended: merge the release branch into `main` with a merge commit, resolve the 21-commit gap, then treat `main` as the only line again.
