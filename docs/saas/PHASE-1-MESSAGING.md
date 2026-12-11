@@ -58,3 +58,27 @@ All specs built with tests; a smoke round trip done; campaign registration submi
 ## Rollback
 
 Flags: `OUTBOUND_ENABLED` stays false until exit. Per-tenant module off. Schema additions are additive; rollback statements go in each spec.
+
+## Autonomy settings (decided 2026-12-11, DN-13)
+Decision: the AI may call and text a client's leads on its own, inside limits that client configures. Nothing is hard-coded as "never"; everything is a setting with a safe default, enforced by the outbound gate (`checkOutbound`) so it cannot be bypassed.
+
+Per-client settings (each becomes a spec line, a default and a test):
+| Setting | Default | Notes |
+|---|---|---|
+| AI may text leads on its own | off until the client turns it on and go-live is approved | first-response and missed-call texts are the first use |
+| AI may call leads on its own | off until turned on and approved | speed-to-lead call within a minute (S1) |
+| Who counts as a lead the AI may contact | inbound inquiries and contacts with stored consent | never purchased or scraped lists for AI contact |
+| Calling and texting hours | client's local time, stricter of 8am to 9pm and state rules | quiet hours enforced by the gate, not by the AI |
+| Maximum attempts per lead per day and per week | low (to be set in spec) | stops loops |
+| Maximum contacts per day per client and spend cap | conservative | ties to the existing spend cap |
+| Opt-out handling | instant: STOP and any clear refusal ends all AI contact on that channel and writes DNC | applies to calls too (say-so on the call) |
+| Consent required | stored consent record per channel before any AI text or call | consent never carries over on a contact merge |
+| Recording and AI disclosure | disclosure script on by default; recording consent rule per state | counsel to confirm wording (DN-09) |
+| Emergency or sensitive topics | AI hands off to the owner or a human line | script owned by the client |
+| Human takeover | one tap in the portal pauses AI for a contact or for all | kill switch exists globally and per tenant |
+| What the AI may say | approved scripts and facts only; no prices, promises or guarantees unless the client entered them | no invented offers |
+
+Guardrails that stay (from the docs and standing rules): DNC scrub, stored consent, quiet hours, kill switch, pause, rate caps, spend caps. Money and legal wording keep a human checkpoint. Twilio A2P registration is not permission for cold SMS.
+
+Boundaries to confirm with Abdullah (flagged, not assumed): this covers a client's own leads and consenting contacts, not cold outreach; Kynetic's own prospecting remains phone only by a human until three clients are signed (D-007); live sending stays off until counsel answers (DN-09, after the Phase 1 design) and he gives a named go-live yes for each client.
+Acceptance additions: SPEC-1-AUTO-A1 an AI text to a contact without stored consent is refused by the gate and the run shows the rule; A2 an opt-out reply stops AI calls and texts within one minute and survives a contact merge; A3 outside the configured hours nothing is sent and the item is held; A4 pause stops queued AI actions; A5 attempts beyond the cap are refused.
