@@ -2,7 +2,7 @@
 
 Goal: a new client account can be created from a snapshot, with its own branded domain, plan and billing, with no staff steps beyond approval. Estimate 5 to 7 weeks [proposal].
 
-Entry: Phase 6 exit; DN-10 (custom domains), DN-11 (plans and pricing).
+Entry: Phase 6 exit; DN-10 answered (custom domains via Caddy on-demand TLS, see below), DN-11 (plans and pricing, open).
 
 ## Specs
 
@@ -36,3 +36,10 @@ TLS issuance fails; DNS misconfigured; a customer moves domains; plan limit reac
 ## Exit gate
 
 End-to-end: create a client from a niche snapshot on a custom domain, take a test payment, send a real test text, and offboard with export, with no manual database edits.
+
+## Custom domains (decided 2026-12-11, DN-10)
+- Client-facing pages (booking pages, forms, sites, review pages) are served on the client's own domain, not only on a Kynetic address.
+- **Mechanism:** Caddy on-demand TLS. The client points their domain (or a subdomain such as `book.theirshop.com`) at our server with a DNS record. Caddy asks the portal "is this hostname allowed?" before it requests a certificate, then issues and renews certificates automatically.
+- **Safeguards (each becomes a spec line and a test):** the permission check endpoint returns yes only for hostnames a tenant has added and verified (a DNS check proves control); rate limits so strangers cannot trigger certificate issuance (Let's Encrypt limits apply [K]); a hostname maps to exactly one tenant; removal of a domain stops serving it; wildcard and apex handling decided in the spec; redirect rules from old addresses; clear failure states in the UI (DNS not pointing yet, certificate pending, certificate failed, domain in use by another tenant).
+- **Where it is needed first:** the own booking page for Kynetic's audit and close calls (Phase 2) and client booking and review pages. Until SPEC-7-05 is built, pages run on a Kynetic address and the plan must not promise custom domains. Because Phases 2 and 5 publish pages, the hostname-to-tenant mapping table and the permission endpoint should be designed in Phase 2 so Phase 7 only adds the DNS verification UI and polish.
+- **Checks before the spec:** Caddy's current on-demand TLS behavior and the `ask` endpoint, Let's Encrypt rate limits, DNS provider guidance for clients, and email domain verification stays separate (DN-05, Resend).

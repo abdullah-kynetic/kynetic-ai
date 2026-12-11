@@ -48,3 +48,6 @@ A real booking from a phone to a test tenant, a real reminder text and email, on
 ## Exit gate
 
 A stranger can book on a public page and the portal, the confirmation and the calendar agree; no double booking under a concurrency test.
+
+## Note from DN-10 (2026-12-11)
+Booking pages must work on a client's own domain. Design in this phase the hostname-to-tenant mapping and the Caddy permission-check endpoint (see `PHASE-7-PRODUCTIZE.md`, "Custom domains"); the DNS verification screen and polish come in Phase 7. Until then booking pages run on a Kynetic address.
