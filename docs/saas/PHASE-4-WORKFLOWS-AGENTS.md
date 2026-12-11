@@ -49,3 +49,24 @@ Model returns malformed output; model unavailable; runaway loop (step limit); co
 ## Exit gate
 
 A client-built automation runs end to end with every action gated and a visible run log; all niche recipes imported and dry-run clean.
+
+## Stage 1: n8n runs, portal gates (added 2026-12-11, from DN-06)
+Decision: for the first clients, n8n runs the automations and the portal decides whether anything may go out. The portal engine (SPEC-4-01 to 4-06) is built later and the recipes move into it. SPEC-4-07 to 4-10 (agents, human checkpoints, evaluation, parity) still apply to whichever engine runs them.
+
+**Four rules (do not break):**
+1. n8n holds no provider keys (no Twilio, Resend, Stripe or processor keys). Every send, call, charge and booking goes through a portal endpoint that applies `checkOutbound` (kill switch, pauses, caps, consent, DNC, quiet hours).
+2. The SOP is written first (the ICM stage folder for that niche system), then the workflow is built from it. No workflow without a written SOP and test cases.
+3. Shared parameterized workflows, not one hand-built workflow per client. A recipe takes the client's settings as inputs; the settings and the run logs live in the portal, not in n8n.
+4. n8n never writes client data directly to the database. It reads and writes through the service API with a per-client token and scopes.
+
+**Portal work this needs (each becomes a spec before any build):**
+- A send endpoint with a new `messages:send` scope that wraps the gate, with idempotency keys and a returned decision (allowed or denied, rule code, rule version).
+- A signed outbound event hook so n8n starts from portal events instead of polling.
+- A recipe-settings read endpoint per client.
+- A run log-back endpoint so each n8n execution appears in the Runs viewer (`OBSERVABILITY-AND-DATA-VIEWER-SPEC.md`, O-6), carrying the `run_id` and correlation id.
+- Tests: n8n cannot send around the gate (a flow test with no keys in n8n); a denied send leaves a visible reason; a duplicate trigger runs once.
+Estimate from the Dec 10 code read: about one to two weeks of portal work. Not committed until the spec is approved.
+
+**License check before the third client.** n8n's Sustainable Use License allows internal business use and consulting, but hosting several clients' workflows on one n8n instance as a service probably needs a commercial license. Ask n8n (license@n8n.io) in writing, with the exact setup, before the third client goes on it. Until the answer arrives, keep each client's recipes within what we operate for them under our own account and do not give clients n8n logins. Facts are [K] until the reply is in hand.
+
+**Move trigger (when to move recipes into the portal engine).** Move when any one of these is true: (a) the n8n license answer requires a paid plan that costs more than building the engine, (b) three or more clients run the same recipe and the parameterization is stable, (c) n8n execution failures or restarts cause a missed send twice in one month, or (d) clients need to edit their own automations in the portal. Until then, do not build the portal engine. The first recipes to move are the ones with the most volume.
