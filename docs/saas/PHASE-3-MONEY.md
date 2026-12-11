@@ -67,3 +67,9 @@ Rule: money state changes only from a verified webhook or a verified status read
 
 Build order: Manual first (needed by everyone), then the processor the first two remodeler clients actually use (ask during their audit call), then Stripe if neither uses it. Do not build an adapter before a signed client needs it. Each adapter gets its own spec from `SPEC-TEMPLATE.md`, a sandbox or test-mode check, and a ledger test (SPEC-3-07) showing the portal total equals the processor's own report. Where a processor has no usable API or webhook, the client falls back to Manual and the screen says "not verified automatically".
 Open question for each adapter: which of the client's customers' card data (if any) ever touches us. Target is none; the processor hosts the payment page.
+
+## Kynetic billing its clients (added 2026-12-11, from DN-03)
+- **Now:** Kynetic bills its clients through Stripe (Kynetic's own Stripe account). Setup fee and monthly fee are created and collected in Stripe. The portal records what Stripe reports through verified webhooks (SPEC-3-01) and shows each client's billing state; it does not issue Kynetic's invoices itself yet. Amounts are typed per deal because pricing is not set (DN-19); no default price list exists in the docs or the code.
+- **Later, follow-on (not in the current build):** Abdullah builds Kynetic's own invoice automation in the portal: invoice creation from a signed deal, scheduled monthly invoices, reminders and dunning, and reconciliation, using the same ledger (SPEC-3-07) and the same payment adapters as client payments. It gets its own spec when he starts it. Until then nothing in Phases 0 to 2 depends on it.
+- **Already in the portal and untouched:** agency invoice and dunning drafts (`agency_invoice_drafts`, `agency_dunning_drafts`, `agency_billing_events`) stay as drafts only; nothing sends or charges from them.
+- Stripe live mode stays off until Abdullah approves live use. Test mode only until then.
