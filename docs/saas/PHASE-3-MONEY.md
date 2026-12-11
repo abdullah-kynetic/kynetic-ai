@@ -2,7 +2,7 @@
 
 Goal: two money flows, kept apart. (1) Kynetic bills its clients (setup fee, monthly fee, usage). (2) Each client sends quotes and invoices and takes deposits and payments from their own customers. Estimate 4 to 6 weeks [proposal]. Today there is no Stripe SDK, webhook, or checkout in the code [audit], so this is built from zero, with webhook ingest proven first.
 
-Entry: Phase 2 exit; DN-02, DN-03. Stripe facts are [K] until checked against current Stripe documentation as the first task.
+Entry: Phase 2 exit; DN-03 (DN-02 answered: processor-agnostic, see SPEC-3-03). Stripe facts are [K] until checked against current Stripe documentation as the first task.
 
 ## Hard rules
 
@@ -17,7 +17,7 @@ Entry: Phase 2 exit; DN-02, DN-03. Stripe facts are [K] until checked against cu
 |---|---|---|
 | SPEC-3-01 | Stripe webhook ingest | Signature verification, `webhook_events` dedupe by event id, out-of-order handling, replay tool (MCP `replay_webhook` exists [code]) |
 | SPEC-3-02 | Kynetic billing | Customer per client, subscription (monthly), one-time setup invoice, deposit and milestone schedule configurable per client (pricing is not set yet; no amounts are assumed in this spec); dunning; pause on non-payment with a grace rule |
-| SPEC-3-03 | Connected accounts | Onboarding of a client's Stripe account (option A in DN-02), status, payout state, disconnect |
+| SPEC-3-03 | Payment adapters | DN-02 answer (2026-12-11): the client keeps whatever processor they already use. One `PaymentProvider` interface (create payment link or invoice, read payment status, receive verified webhook, refund, disconnect, health). Stripe Connect is the first adapter; others follow by client demand. Connection state per client per processor |
 | SPEC-3-04 | Quotes and estimates | Line items, tax, expiry, public view and accept page, signed acceptance record, becomes an invoice or deposit request |
 | SPEC-3-05 | Invoices and payment links | Draft, send, view, pay, partial, refund, void; reminders through the gate |
 | SPEC-3-06 | Deposits and milestone payments | Schedule tied to job stages (S8, S18) |
@@ -52,3 +52,18 @@ Stripe test mode only until Abdullah approves live: create a customer, subscript
 ## Exit gate
 
 Reconciliation matches in test mode across a scripted month; failure-mode drills pass.
+
+## Payment adapters (added 2026-12-11, from DN-02)
+Rule: money state changes only from a verified webhook or a verified status read from the client's own processor, never from a redirect page. The portal never holds client funds.
+
+| Adapter | Likely client type | Method | Status |
+|---|---|---|---|
+| Stripe (Connect, OAuth link to the client's account) | most online-first shops | payment links, invoices, webhooks | first adapter, facts [K] until checked against current docs |
+| Square | shops, contractors using Square POS | Square Invoices and Payment Links API, OAuth, webhooks | to verify |
+| QuickBooks Payments | clients already on QuickBooks | QuickBooks Online API invoices and payments, OAuth | to verify; ties to the QuickBooks phase-2 idea for AA Auto Body |
+| PayPal / Venmo business | small trades | PayPal invoicing API, OAuth, webhooks | to verify |
+| Clover, Authorize.net, others | by request | per processor | only when a signed client needs it |
+| Manual (record only) | clients paid by check, cash, Zelle, bank transfer | owner marks paid, attaches proof; no webhook | always available, labeled unverified |
+
+Build order: Manual first (needed by everyone), then the processor the first two remodeler clients actually use (ask during their audit call), then Stripe if neither uses it. Do not build an adapter before a signed client needs it. Each adapter gets its own spec from `SPEC-TEMPLATE.md`, a sandbox or test-mode check, and a ledger test (SPEC-3-07) showing the portal total equals the processor's own report. Where a processor has no usable API or webhook, the client falls back to Manual and the screen says "not verified automatically".
+Open question for each adapter: which of the client's customers' card data (if any) ever touches us. Target is none; the processor hosts the payment page.
