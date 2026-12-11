@@ -2,7 +2,7 @@
 
 Goal: broadcasts and sequences by email with legal unsubscribe handling, a mobile experience that installs on a phone, and (only if kept) a social planner. Estimate 4 to 6 weeks [proposal].
 
-Entry: Phase 5 exit; DN-05 (email platform). Today email is transactional only (Resend, one-off) and there are no broadcasts [audit].
+Entry: Phase 5 exit; DN-05 answered (Resend, see below). Today email is transactional only (Resend, one-off) and there are no broadcasts [audit].
 
 ## Specs
 
@@ -34,3 +34,10 @@ Domain verification stuck; provider rate limit; segment changes between schedule
 ## Exit gate
 
 A broadcast with unsubscribe and bounce handling on a test list, and the app installed on a real phone.
+
+## Email platform (decided 2026-12-11, DN-05)
+- **Provider:** Resend for all portal email. No second provider. No sending through a client's Gmail or Outlook account.
+- **Domains:** each client verifies their own sending domain (SPF, DKIM, DMARC records) before any email goes from them. Until verified, the client sends nothing from their own domain and the portal shows "domain not verified".
+- **Two streams, separate addresses or subdomains per client:** system email (sign-in links, confirmations, reminders, receipts, alerts) and marketing email (lead follow-ups, review requests, campaigns, broadcasts). Separation keeps spam complaints on marketing from hurting system delivery. Kynetic's own sending follows the same split.
+- **Rules that follow (each becomes a spec line):** every marketing email carries a working unsubscribe and honors it before the next send; consent and suppression are checked by the outbound gate like any other channel; bounce and complaint webhooks from Resend update suppression and show on the contact; warm-up limits per new domain; per-client daily caps; all of it visible in the Runs viewer.
+- **Resend facts to check against current docs before the spec:** per-domain limits, sending-domain count per plan, webhook events, and cost at our volume [K].
