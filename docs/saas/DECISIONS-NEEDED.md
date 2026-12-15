@@ -68,3 +68,15 @@ Already decided, not re-asked: stay on the VPS with its own Postgres 16 (2026-12
 | New DN-24 | **Client tool connections:** one Composio sub-account per client, called by the AI over MCP. Only the tools each client uses are enabled. Anything that sends (SMS, email, calls) goes through the portal's gate and `OUTBOUND_ENABLED`, never directly through Composio. |
 | New DN-25 | **Positioning:** the portal is features of Kynetic's growth consulting service, not a standalone SaaS. Clients never log into n8n or build their own workflows. Phase 7 (self-serve sign up, resale plans) is therefore parked unless he reverses this. |
 | Housekeeping | Restore `docs/map` and `docs/icm` (rebuilt fresh), open a PR for this branch and merge on green CI (docs only, no deploy). Fix the 2 date-dependent tests by freezing the clock (no skipping, no loosening). Write a read-only triage proposal for the 248 unmerged branches (delete nothing). Abdullah makes the repo private and locks the MCP admin key to the VPS IP himself. After the repo is private, move `crm-ci` to the Oracle runner. Counsel email after the Phase 1 design. n8n license email only if 3 or more clients end up on n8n. |
+
+## Blockers for starting Phase 0 (only Abdullah can decide), 2026-12-15
+1. **Production line (DN-12):** is the live release branch the line to keep, and may I merge it into `main` with a merge commit (P0-17)? Recommended: yes.
+2. **Staging on the Oracle box (DN-07):** yes to add a second Postgres and an app container there (P0-09). Recommended: yes.
+3. **Manual A/B isolation run on production (P0-05):** yes to a read-only run with two test clients on the live portal. Recommended: yes, after staging proves it.
+4. **KI-033:** keep email-code sign-in for owner and partners, or restore the authenticator step. Recommended: restore TOTP for owner and partners.
+5. **Repo private and MCP admin key lock:** you said you are doing both. Tell me when done so I can start P0-18.
+6. **External uptime monitor (P0-13):** yes to one free external check from the Oracle box. Recommended: yes.
+7. **Secrets history scan (P0-21):** yes or no. Recommended: yes, read-only, before the repo goes private.
+8. **Deploy (P0-14):** a separate named yes at the time, not now.
+9. **Branch cleanup (P0-20):** yes or no to deleting merged branches after archive tags. Not blocking Phase 0.
+10. **Written yes to start Phase 0** (nothing starts without it).
