@@ -51,3 +51,20 @@ Already decided, not re-asked: stay on the VPS with its own Postgres 16 (2026-12
 **DN-10 answered (Abdullah, 2026-12-11):** custom domains. Client-facing pages (booking pages and similar) work on each client's own web address. Security certificates are issued automatically when the client points their domain at our server, using **Caddy on-demand TLS**. Recorded in `PHASE-7-PRODUCTIZE.md` (SPEC-7-05) and flagged for Phases 2 and 5, which publish client-facing pages first.
 
 **DN-13 answered (Abdullah, 2026-12-11):** "Calls and texts, within each client's settings." The AI may place calls and send texts to a client's leads by itself, inside limits each client configures. The existing guardrails stay as part of those settings. Recorded in `PHASE-1-MESSAGING.md` ("Autonomy settings") and `COMMERCIAL-CORE-ENGINE.md` notes. Two boundaries kept on purpose, flagged for Abdullah to confirm because they come from his standing rules: (1) this covers a client's own leads (people who contacted the business or consented), not cold outreach; Kynetic's own prospecting stays phone only, by a human (D-007), until three clients are signed; (2) real sends stay off (`OUTBOUND_ENABLED=false`, `PROVIDER_MODE=stub`) until counsel has answered (DN-09, after the Phase 1 design) and he gives a named go-live yes per client.
+
+## Decision batch from Abdullah, 2026-12-15 (all recorded as decided unless marked)
+| Id | Decision |
+|---|---|
+| DN-13 | Confirmed both boundaries: the AI contacts only a client's own consenting leads, never cold outreach; Kynetic's own prospecting stays human-dialed. No real sends until counsel answers and he gives a go-live yes per client. |
+| DN-20 | Yes: clients see their own runs only (client-safe kinds). |
+| DN-21 | No SQL box in the data viewer. |
+| DN-22 | Accepted: 30 days full detail, 13 months summaries. Added: separate shorter retention and delete-on-request for message bodies and recordings. |
+| DN-23 | Partners see masked contact data; full data is owner-only; every CSV export is audited. |
+| DN-05 | Native broadcasts on Resend, with unsubscribe and suppression lists from v1 (extends the 12-11 answer). |
+| DN-08 | **Changed from "both at once" to residential remodelers first** (12-15). Commercial follows after the residential flow works. `REMODELERS-NICHE-SPEC.md` is re-ordered accordingly. |
+| DN-10 | Per-client custom domains with automatic certificates, built in Phase 7 (design of the host mapping stays in Phase 2). |
+| DN-11 | Stays parked (plans and pricing). DN-19 stays open (pricing). |
+| DN-06 | n8n (self-hosted) only for the first few clients, then replaced by our own code. Business logic stays in the portal; n8n workflows only orchestrate and call the portal and Composio, so leaving n8n is cheap. Clients never log into n8n or build their own workflows. Replaces the "Stage 1" move triggers in `PHASE-4-WORKFLOWS-AGENTS.md` with: replace n8n after the first few clients. |
+| New DN-24 | **Client tool connections:** one Composio sub-account per client, called by the AI over MCP. Only the tools each client uses are enabled. Anything that sends (SMS, email, calls) goes through the portal's gate and `OUTBOUND_ENABLED`, never directly through Composio. |
+| New DN-25 | **Positioning:** the portal is features of Kynetic's growth consulting service, not a standalone SaaS. Clients never log into n8n or build their own workflows. Phase 7 (self-serve sign up, resale plans) is therefore parked unless he reverses this. |
+| Housekeeping | Restore `docs/map` and `docs/icm` (rebuilt fresh), open a PR for this branch and merge on green CI (docs only, no deploy). Fix the 2 date-dependent tests by freezing the clock (no skipping, no loosening). Write a read-only triage proposal for the 248 unmerged branches (delete nothing). Abdullah makes the repo private and locks the MCP admin key to the VPS IP himself. After the repo is private, move `crm-ci` to the Oracle runner. Counsel email after the Phase 1 design. n8n license email only if 3 or more clients end up on n8n. |
