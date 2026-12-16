@@ -176,6 +176,7 @@ export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
   }),
   automations: allow('Automations', {
     clientSafe: true,
+    hide: ['config_hash'],
     defaultSort: 'created_at',
     sortable: ['created_at', 'updated_at', 'name'],
     search: ['name']
@@ -361,6 +362,9 @@ export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
   module_prices: hidden(GLOBAL),
   automation_templates: hidden(GLOBAL),
   backup_runs: hidden(GLOBAL),
+  event_hook_deliveries: hidden(
+    'Delivery log of event pushes to n8n; read on the run screens, not as a table.'
+  ),
   staff_notifications: hidden('Staff inbox; has its own screen.'),
   notifications: hidden('Per-user inbox; has its own screen.'),
   notification_preferences: hidden('Per-user setting; has its own screen.'),

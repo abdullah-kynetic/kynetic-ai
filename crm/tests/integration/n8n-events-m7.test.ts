@@ -2,7 +2,11 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createDb, type Db } from '@/server/db/client';
 import { clearSubscribers, deliver, type EventEnvelope } from '@/server/events';
 import { N8N_PUSH_SECRET } from '@/server/admin/lead-webhooks';
-import { registerN8nEventSubscribers, verifyN8nEvent } from '@/server/integrations/n8n';
+import {
+  registerN8nEventSubscribers,
+  verifyN8nEvent,
+  verifyN8nEventV2
+} from '@/server/integrations/n8n';
 import { buildKeyring } from '@/server/secrets/crypto';
 import { writeTenantSecret } from '@/server/secrets';
 import { createTestDatabase, type TestDatabase } from '../helpers/db';
@@ -59,14 +63,23 @@ describe('F-89 n8n event delivery', () => {
     const headers = new Headers(init?.headers);
     expect(headers.get('x-kynetic-event-name')).toBe('lead.created');
     expect(headers.get('x-kynetic-event-id')).toBe(event.id);
+    // The old body-only signature stays on `x-kynetic-signature-v1` for one release (SPEC-4-S1-02).
     expect(
-      verifyN8nEvent(String(init?.body), headers.get('x-kynetic-signature') ?? '', secret)
+      verifyN8nEvent(String(init?.body), headers.get('x-kynetic-signature-v1') ?? '', secret)
+    ).toBe(true);
+    expect(
+      verifyN8nEventV2(
+        String(init?.body),
+        headers.get('x-kynetic-timestamp') ?? '',
+        headers.get('x-kynetic-signature') ?? '',
+        secret
+      )
     ).toBe(true);
     expect(String(init?.body)).not.toContain('plaintext-must-not-be-used');
     expect(
       verifyN8nEvent(
         String(init?.body),
-        headers.get('x-kynetic-signature') ?? '',
+        headers.get('x-kynetic-signature-v1') ?? '',
         'plaintext-must-not-be-used'
       )
     ).toBe(false);
@@ -128,10 +141,22 @@ describe('F-89 n8n event delivery', () => {
     const secondHeaders = new Headers(fetcher.mock.calls[1]![1]?.headers);
     expect(firstHeaders.get('x-kynetic-event-id')).toBe(event.id);
     expect(secondHeaders.get('x-kynetic-event-id')).toBe(event.id);
-    expect(firstHeaders.get('x-kynetic-signature')).toBe(secondHeaders.get('x-kynetic-signature'));
+    // The v1 signature is body-only, so it is stable across retries. The v2 signature carries a fresh
+    // timestamp on each attempt and verifies on its own.
+    expect(firstHeaders.get('x-kynetic-signature-v1')).toBe(
+      secondHeaders.get('x-kynetic-signature-v1')
+    );
     expect(
       verifyN8nEvent(
         String(fetcher.mock.calls[1]![1]?.body),
+        secondHeaders.get('x-kynetic-signature-v1')!,
+        secret
+      )
+    ).toBe(true);
+    expect(
+      verifyN8nEventV2(
+        String(fetcher.mock.calls[1]![1]?.body),
+        secondHeaders.get('x-kynetic-timestamp')!,
         secondHeaders.get('x-kynetic-signature')!,
         secret
       )

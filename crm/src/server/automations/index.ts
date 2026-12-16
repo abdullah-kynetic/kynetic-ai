@@ -24,7 +24,13 @@ export {
   reactivationAudienceSchema,
   type ReactivationResult
 } from './reactivation';
-export { registerN8nEventSubscribers, signN8nEvent, verifyN8nEvent } from '../integrations/n8n';
+export {
+  registerN8nEventSubscribers,
+  signN8nEvent,
+  signN8nEventV2,
+  verifyN8nEvent,
+  verifyN8nEventV2
+} from '../integrations/n8n';
 export {
   approveAutomationEdit,
   checkSequence,
