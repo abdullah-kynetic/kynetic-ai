@@ -350,7 +350,7 @@ BRANCH: claude/t2-b
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: not started
+Status: in progress (2026-12-16). Staff calendar agenda view, completed and no-show actions and conflict banner built (PR from claude/t2-b-booking-ui). Public booking page and 2-11 agency page wait for T2-A to merge: they need its services, resources and slot functions plus public definer functions in migrations 1145 to 1149.
 
 ### T2-C: Reviews: requests to every customer, Google Business Profile link, booking analytics, external calendar sync
 
