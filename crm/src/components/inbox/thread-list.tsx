@@ -60,6 +60,7 @@ export function ThreadList({
               <span className='text-muted-foreground flex gap-3 text-xs'>
                 {t.unreadCount > 0 && <span>{t.unreadCount} unread</span>}
                 {t.status === 'closed' && <span>Closed</span>}
+                {t.status === 'snoozed' && t.snoozedUntil && <span>Snoozed</span>}
                 {t.contactId === null && <span>Not linked to a contact</span>}
               </span>
             </Link>

@@ -111,3 +111,26 @@ export async function linkThreadAction(e164: string, contactId: string): Promise
     return fail(e);
   }
 }
+
+export async function snoozeThreadAction(rawKey: ThreadKey, hours: number): Promise<Plain> {
+  const ctx = await contactsScope(await headers(), 'tenant_data.write');
+  if (!ctx) return DENIED;
+  try {
+    const h = z
+      .number()
+      .int()
+      .min(1)
+      .max(24 * 30)
+      .parse(hours);
+    await setThreadStatus(
+      ctx,
+      rawKey,
+      'snoozed',
+      new Date(Date.now() + h * 3_600_000).toISOString()
+    );
+    revalidatePath('/dashboard/messages');
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
