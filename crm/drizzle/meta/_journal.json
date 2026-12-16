@@ -540,6 +540,27 @@
       "when": 1796042400000,
       "tag": "1112_correlation_and_retention",
       "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "7",
+      "when": 1796128800000,
+      "tag": "1135_history_indexes_audit_fn",
+      "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1796215200000,
+      "tag": "1136_data_viewer_views",
+      "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "7",
+      "when": 1796301600000,
+      "tag": "1137_data_viewer_sort_indexes",
+      "breakpoints": true
     }
   ]
 }

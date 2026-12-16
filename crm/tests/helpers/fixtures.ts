@@ -90,6 +90,9 @@ async function seedTenant(
   await admin`insert into run_links (run_id, tenant_id, entity_type, entity_id, relation)
     values (${fixtureRun!.id}, ${t}, 'tenant', ${t}, 'caused')`;
 
+  await admin`insert into data_viewer_views (tenant_id, user_id, table_name, name, config)
+    values (${t}, ${owner}, 'contacts', 'Fixture view', '{}'::jsonb)`;
+
   const [company] =
     await admin`insert into companies (tenant_id, name) values (${t}, ${`Company ${key}`}) returning id`;
   await admin`insert into custom_field_defs (tenant_id, entity, key, label, type) values (${t}, 'contact', 'roof_age', 'Roof age', 'number')`;

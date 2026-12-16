@@ -7,6 +7,13 @@ import { currentTime } from '@/components/timeline/format';
 import { Timeline } from '@/components/timeline/timeline';
 import { parseTimelineParams } from '@/components/timeline/params';
 import { listActivities, type TimelinePage } from '@/server/activity';
+import { HistoryList } from '@/components/history/history-list';
+import {
+  getHistory,
+  HISTORY_FILTERS,
+  type HistoryFilter,
+  type HistoryPage
+} from '@/server/history';
 import {
   contactsScope,
   getContactDetail,
@@ -83,6 +90,8 @@ export default async function ContactPage({
   searchParams: Promise<{
     type?: string | string[];
     cursor?: string | string[];
+    history?: string | string[];
+    hcursor?: string | string[];
   }>;
 }) {
   const [{ id }, sp, cookieStore, requestHeaders] = await Promise.all([
@@ -124,6 +133,27 @@ export default async function ContactPage({
     if (err instanceof ValidationError) return listActivities(ctx, { contactId: id, types });
     throw err;
   });
+  // History tab (SPEC-O2): a read-only "why" feed. A failure here never blocks the contact page.
+  const historyFilter: HistoryFilter = (HISTORY_FILTERS as readonly string[]).includes(
+    String(sp.history)
+  )
+    ? (sp.history as HistoryFilter)
+    : 'all';
+  let history: HistoryPage | null = null;
+  let historyError = false;
+  if (process.env.HISTORY_TAB_ENABLED !== 'false') {
+    try {
+      history = await getHistory(ctx, {
+        entityType: 'contact',
+        entityId: id,
+        filter: historyFilter,
+        cursor: typeof sp.hcursor === 'string' && sp.hcursor ? sp.hcursor : undefined
+      });
+    } catch {
+      historyError = true;
+    }
+  }
+  const historyZone = await getTenantTimezone(ctx);
   const enabledModules = await loadEnabledModules(ctx);
   // Notes are a CRM Lite surface: a base-portal tenant sees no Notes card (F-85).
   const showNotes = moduleSatisfied(enabledModules, { module: 'crm' });
@@ -301,6 +331,26 @@ export default async function ContactPage({
               />
             </CardContent>
           </Card>
+
+          {process.env.HISTORY_TAB_ENABLED !== 'false' && (
+            <Card id='history' aria-labelledby='section-History'>
+              <CardHeader>
+                <CardTitle id='section-History'>History</CardTitle>
+                <CardDescription>
+                  Why things happened: sends, blocks, changes and runs.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <HistoryList
+                  page={history}
+                  error={historyError}
+                  basePath={`/dashboard/contacts/${id}`}
+                  filter={historyFilter}
+                  timeZone={historyZone}
+                />
+              </CardContent>
+            </Card>
+          )}
 
           {showNotes && (
             <NotesSection

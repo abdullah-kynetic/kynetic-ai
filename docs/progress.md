@@ -504,3 +504,6 @@ Repo only, on `chore/ponytail-cleanup`. Built a Graphify code graph (13,091 node
 - Remodeler path gap list: `docs/saas/REMODELER-PATH-GAPS.md`.
 ## 2026-12-16: T1-C run recorder foundation
 Migrations 1110 to 1112, `crm/src/server/runs/` (withRun, redact, kind registry), job and webhook instrumentation, correlation id on enqueue and webhook_events. Tests SPEC-O1-A1, A2, A4, A5, A6, A7, A8, A9, A10, A11, A12. Gate instrumentation and screens are later threads.
+
+## 2026-12-16: T1-E history tab and safe data viewer
+Migrations 1135 to 1137 (indexes, `audit_entity_history`, `data_viewer_views`). `crm/src/server/history/` merges activities, audit (staff only), contact decisions, message errors and runs; History card on the contact page. `crm/src/server/data-viewer/` registry with a build-failing guard for undecided tables, keyset paging, row drawer, saved views, audited capped CSV; screens `/admin/data` and `/dashboard/data`. Specs: `specs/phase-1/O-3-data-viewer.md`, notes in `BUILD-NOTES-T1-E.md`.

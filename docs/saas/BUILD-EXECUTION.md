@@ -278,7 +278,7 @@ BRANCH: claude/t1-e
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: not started
+Status: done 2026-12-16 (PR pending merge on green CI) on claude/t1-e-history-viewer: O-2 History card on the contact page (composer, migrations 1135 to 1137), O-3 data viewer at /admin/data and /dashboard/data (registry guard, drawer, saved views, audited CSV). Open items in specs/phase-1/BUILD-NOTES-T1-E.md.
 
 ### T1-F: Agency Today screen KPIs and agency flow fixes
 

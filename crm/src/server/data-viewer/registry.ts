@@ -1,0 +1,328 @@
+// SPEC-O3 data viewer registry. Code, reviewed. A table is invisible unless it is listed here as
+// `allow` or `redact`. `tests/guards/data-viewer-registry.test.ts` fails the build when a table in
+// the schema has no entry (A-6), so every new table forces a decision: allow, redact or hidden.
+
+export type ViewerTable = {
+  decision: 'allow' | 'redact';
+  label: string;
+  /** Visible to a client owner for their own tenant. Otherwise Kynetic staff only. */
+  clientSafe: boolean;
+  /** Not-null, indexed column the list sorts by first (keyset paging uses it with `id`). */
+  defaultSort: string;
+  /** Not-null columns a user may sort by. */
+  sortable: string[];
+  /** Text columns the search box matches (ilike). */
+  search?: string[];
+  /** Never selected, never shown, never exported. */
+  hide?: string[];
+  /** Selected as a placeholder; the value never leaves the database. */
+  redact?: string[];
+  /** Phone or email values: masked for partners unless the owner unmasks (DN-23). */
+  pii?: string[];
+  /** Free text that may hold a phone or email: patterns are masked for partners. */
+  piiText?: string[];
+};
+export type ViewerHidden = { decision: 'hidden'; reason: string };
+export type ViewerEntry = ViewerTable | ViewerHidden;
+
+const allow = (label: string, o: Omit<ViewerTable, 'decision' | 'label'>): ViewerTable => ({
+  decision: 'allow',
+  label,
+  ...o
+});
+const redact = (label: string, o: Omit<ViewerTable, 'decision' | 'label'>): ViewerTable => ({
+  decision: 'redact',
+  label,
+  ...o
+});
+const hidden = (reason: string): ViewerHidden => ({ decision: 'hidden', reason });
+
+const AUTH = 'Sign-in and session data; never shown.';
+const SECRET = 'Holds credentials or keys; never shown.';
+const AGENCY = "Kynetic's own agency records have their own screens.";
+const NO_KEY = 'No single `id` key, so keyset paging is not possible. Add a decision when needed.';
+const GLOBAL = 'Not tenant data; platform settings and catalog tables have their own screens.';
+
+export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
+  // ---- CRM records a client can see about their own business ----
+  contacts: allow('Contacts', {
+    clientSafe: true,
+    defaultSort: 'created_at',
+    sortable: ['created_at', 'updated_at', 'first_name', 'status'],
+    search: ['first_name', 'last_name', 'primary_email', 'primary_phone_e164'],
+    pii: ['primary_phone_e164', 'primary_email', 'phones', 'emails', 'address']
+  }),
+  companies: allow('Companies', {
+    clientSafe: true,
+    defaultSort: 'created_at',
+    sortable: ['created_at', 'updated_at', 'name'],
+    search: ['name', 'website'],
+    pii: ['phone_e164', 'address']
+  }),
+  deals: allow('Deals', {
+    clientSafe: true,
+    defaultSort: 'created_at',
+    sortable: ['created_at', 'updated_at', 'value_cents', 'title'],
+    search: ['title', 'service_type']
+  }),
+  pipelines: allow('Pipelines', {
+    clientSafe: true,
+    defaultSort: 'created_at',
+    sortable: ['created_at', 'name', 'position']
+  }),
+  pipeline_stages: allow('Pipeline stages', {
+    clientSafe: true,
+    defaultSort: 'position',
+    sortable: ['position', 'name']
+  }),
+  activities: allow('Activities', {
+    clientSafe: true,
+    defaultSort: 'occurred_at',
+    sortable: ['occurred_at', 'created_at', 'type'],
+    search: ['summary'],
+    piiText: ['summary']
+  }),
+  appointments: allow('Appointments', {
+    clientSafe: true,
+    defaultSort: 'starts_at',
+    sortable: ['starts_at', 'created_at', 'status'],
+    search: ['address'],
+    pii: ['address'],
+    piiText: ['notes']
+  }),
+  calls: allow('Calls', {
+    clientSafe: true,
+    defaultSort: 'started_at',
+    sortable: ['started_at', 'created_at'],
+    search: ['summary'],
+    hide: ['recording_key', 'recording_provider_url', 'transcript_segments'],
+    piiText: ['transcript', 'summary', 'flag_note']
+  }),
+  messages: allow('Messages', {
+    clientSafe: true,
+    defaultSort: 'created_at',
+    sortable: ['created_at', 'status', 'channel'],
+    search: ['subject', 'body'],
+    pii: ['from_address', 'to_address'],
+    piiText: ['body', 'subject']
+  }),
+  notes: allow('Notes', {
+    clientSafe: true,
+    defaultSort: 'created_at',
+    sortable: ['created_at', 'updated_at'],
+    search: ['body_text'],
+    hide: ['body_json'],
+    piiText: ['body_text']
+  }),
+  tasks: allow('Tasks', {
+    clientSafe: true,
+    defaultSort: 'created_at',
+    sortable: ['created_at', 'updated_at', 'priority'],
+    search: ['title']
+  }),
+  tags: allow('Tags', {
+    clientSafe: true,
+    defaultSort: 'created_at',
+    sortable: ['created_at', 'name'],
+    search: ['name']
+  }),
+  custom_field_defs: allow('Custom field definitions', {
+    clientSafe: true,
+    defaultSort: 'position',
+    sortable: ['position', 'key', 'label']
+  }),
+  consents: allow('Consents', {
+    clientSafe: true,
+    defaultSort: 'captured_at',
+    sortable: ['captured_at', 'created_at', 'channel'],
+    hide: ['ip'],
+    piiText: ['captured_text']
+  }),
+  dnc_entries: allow('Do-not-contact list', {
+    clientSafe: true,
+    defaultSort: 'added_at',
+    sortable: ['added_at', 'source'],
+    pii: ['e164']
+  }),
+  email_suppressions: allow('Email suppressions', {
+    clientSafe: true,
+    defaultSort: 'created_at',
+    sortable: ['created_at', 'updated_at', 'reason'],
+    pii: ['address']
+  }),
+  contact_decisions: allow('Contact decisions', {
+    clientSafe: true,
+    defaultSort: 'created_at',
+    sortable: ['created_at'],
+    hide: ['payload_hash']
+  }),
+  review_requests: allow('Review requests', {
+    clientSafe: true,
+    defaultSort: 'requested_at',
+    sortable: ['requested_at', 'status']
+  }),
+  review_snapshots: allow('Review snapshots', {
+    clientSafe: true,
+    defaultSort: 'captured_on',
+    sortable: ['captured_on', 'created_at']
+  }),
+  automations: allow('Automations', {
+    clientSafe: true,
+    defaultSort: 'created_at',
+    sortable: ['created_at', 'updated_at', 'name'],
+    search: ['name']
+  }),
+  automation_runs: allow('Automation runs', {
+    clientSafe: true,
+    defaultSort: 'created_at',
+    sortable: ['created_at', 'updated_at', 'status']
+  }),
+  client_referrals: allow('Referrals', {
+    clientSafe: true,
+    defaultSort: 'created_at',
+    sortable: ['created_at', 'updated_at', 'status'],
+    pii: ['referee_phone'],
+    piiText: ['notes']
+  }),
+  reports: allow('Reports', {
+    clientSafe: true,
+    defaultSort: 'created_at',
+    sortable: ['created_at', 'period_start', 'status'],
+    hide: ['storage_key']
+  }),
+  import_batches: allow('Imports', {
+    clientSafe: true,
+    defaultSort: 'created_at',
+    sortable: ['created_at', 'status'],
+    hide: ['file_key', 'file_sha256']
+  }),
+  runs: allow('Runs', {
+    clientSafe: true, // RLS narrows a client to client-safe kinds
+    defaultSort: 'started_at',
+    sortable: ['started_at', 'status', 'kind'],
+    search: ['kind']
+  }),
+  // ---- Platform detail: staff only ----
+  run_steps: redact('Run steps', {
+    clientSafe: false,
+    defaultSort: 'started_at',
+    sortable: ['started_at', 'status'],
+    redact: ['input', 'output'] // already redacted at write time; the viewer shows shape only
+  }),
+  webhook_events: redact('Webhook events', {
+    clientSafe: false,
+    defaultSort: 'received_at',
+    sortable: ['received_at', 'source'],
+    redact: ['payload']
+  }),
+  llm_usage: allow('LLM usage', {
+    clientSafe: false,
+    defaultSort: 'created_at',
+    sortable: ['created_at', 'model']
+  }),
+  llm_audit: redact('LLM audit', {
+    clientSafe: false,
+    defaultSort: 'created_at',
+    sortable: ['created_at', 'task'],
+    redact: ['prompt', 'output']
+  }),
+  integrations: allow('Integrations', {
+    clientSafe: false,
+    defaultSort: 'id',
+    sortable: ['id', 'kind', 'status']
+  }),
+
+  // ---- Hidden ----
+  audit_log: hidden('Append-only; read only through audit_search and the History tab.'),
+  accounts: hidden(AUTH),
+  sessions: hidden(AUTH),
+  verifications: hidden(AUTH),
+  two_factors: hidden(SECRET),
+  users: hidden('People records have their own screens; contains sign-in fields.'),
+  terms_acceptances: hidden(AUTH),
+  tenant_secrets: hidden(SECRET),
+  admin_api_keys: hidden(SECRET),
+  service_tokens: hidden(SECRET),
+  service_idempotency: hidden('Stored API responses; may hold anything.'),
+  invitations: hidden(SECRET),
+  rate_limits: hidden(GLOBAL),
+  worker_heartbeats: hidden(GLOBAL),
+  platform_settings: hidden(GLOBAL),
+  service_api_control: hidden(GLOBAL),
+  module_catalog: hidden(GLOBAL),
+  module_prices: hidden(GLOBAL),
+  automation_templates: hidden(GLOBAL),
+  backup_runs: hidden(GLOBAL),
+  staff_notifications: hidden('Staff inbox; has its own screen.'),
+  notifications: hidden('Per-user inbox; has its own screen.'),
+  notification_preferences: hidden('Per-user setting; has its own screen.'),
+  data_viewer_views: hidden('Viewer preferences; not business data.'),
+  memberships: hidden('Access control; has its own screens.'),
+  impersonation_sessions: hidden('Security record; shown through the audit log.'),
+  tenants: hidden('Tenant settings have their own screens.'),
+  tenant_modules: hidden(NO_KEY),
+  tenant_billing: hidden(NO_KEY),
+  tenant_billing_modules: hidden('Billing has its own screens.'),
+  tenant_documents: hidden('Files are shown through the files viewer (O-5).'),
+  tenant_exports: hidden('Export files are shown through the files viewer (O-5).'),
+  onboarding_steps: hidden('Has its own screen.'),
+  metrics_daily: hidden(NO_KEY),
+  usage_daily: hidden(NO_KEY),
+  deal_contacts: hidden(NO_KEY),
+  note_mentions: hidden(NO_KEY),
+  client_lifecycle: hidden(NO_KEY),
+  run_links: hidden(NO_KEY),
+  alex_configs: hidden(NO_KEY),
+  alex_prompts: hidden('Prompt text is edited on its own screen.'),
+  account_templates: hidden('Platform templates; own screen.'),
+  automation_steps: hidden('Part of the automation editor.'),
+  automation_versions: hidden('Part of the automation editor.'),
+  call_ai_summaries: hidden('Shown with the call.'),
+  call_result_receipts: hidden('Idempotency ledger; not for viewing.'),
+  ai_message_drafts: hidden('Drafts have their own screen.'),
+  lead_briefs: hidden('Shown with the contact.'),
+  lead_brief_facts: hidden('Shown with the contact.'),
+  reactivation_batches: hidden('Has its own screen.'),
+  import_batch_records: hidden('Undo bookkeeping for imports.'),
+  presence_items: hidden('Has its own screen.'),
+  phone_numbers: hidden('Has its own screen; provider ids.'),
+  support_requests: hidden('Support has its own screens.'),
+  support_request_messages: hidden('Support has its own screens.'),
+  system_requests: hidden('Has its own screen.'),
+  client_build_systems: hidden('Has its own screen.'),
+  demo_seed_records: hidden('Seed ledger.'),
+  archive_attachments: hidden('Read-only archive; has its own screens.'),
+  archive_notes: hidden('Read-only archive; has its own screens.'),
+  archive_records: hidden('Read-only archive; has its own screens.'),
+  archive_tasks: hidden('Read-only archive; has its own screens.'),
+  agency_alerts: hidden(AGENCY),
+  agency_billing_events: hidden(AGENCY),
+  agency_call_attempts: hidden(AGENCY),
+  agency_campaign_history: hidden(AGENCY),
+  agency_campaign_leads: hidden(AGENCY),
+  agency_campaign_progress: hidden(AGENCY),
+  agency_campaigns: hidden(AGENCY),
+  agency_case_studies: hidden(AGENCY),
+  agency_contracts: hidden(AGENCY),
+  agency_deal_terms: hidden(AGENCY),
+  agency_dm_logs: hidden(AGENCY),
+  agency_dunning_drafts: hidden(AGENCY),
+  agency_expenses: hidden(AGENCY),
+  agency_invoice_drafts: hidden(AGENCY),
+  agency_message_drafts: hidden(AGENCY),
+  agency_ops_settings: hidden(AGENCY),
+  agency_proposals: hidden(AGENCY),
+  agency_prospects: hidden(AGENCY),
+  agency_referrals: hidden(AGENCY),
+  agency_revenue_entries: hidden(AGENCY),
+  agency_workspaces: hidden(AGENCY)
+};
+
+/** Names a column must never reach a viewer under. Allowed tables must hide or redact each match. */
+export const SENSITIVE_COLUMN =
+  /(password|secret|(^|_)token($|_)|key_hash|ciphertext|nonce|backup_codes|_hash$|^ip$|ip_address|user_agent|(storage|file|offsite|recording|api|signing|private)_key)/;
+
+/** Table names that have no registry decision. The guard test fails the build when this is not empty. */
+export function undecidedTables(tableNames: string[]): string[] {
+  return tableNames.filter((t) => !(t in VIEWER_REGISTRY));
+}
