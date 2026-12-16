@@ -5,6 +5,8 @@ import { listSupportQueue, type SupportQueueRow } from '../support';
 import { listAgencyAlerts } from '../agency';
 import { agencyDigest } from '../agency/ops';
 import { getAgencyDialer } from '../agency/dialer';
+import { loadAgencyKpis } from '../agency/today-kpis-load';
+import type { AgencyKpis } from '../agency/today-kpis';
 import { AppError } from '../errors';
 import type { Db } from '../db/client';
 
@@ -26,6 +28,8 @@ export type TodayData = {
     leads: { name: string; count: number }[];
     flaggedCalls: { name: string; count: number }[];
   } | null;
+  /** The seven agency numbers (DN-17). Null for non-admins and when the agency workspace is missing. */
+  agencyKpis: AgencyKpis | null;
   clientsNeedingAttention: AdminTenantOverview[];
   totalClients: number;
   support: { open: number; oldest: SupportQueueRow | null };
@@ -54,13 +58,14 @@ export async function getTodayData(
     return {
       needsYouNow: null,
       salesToday: null,
+      agencyKpis: null,
       clientsNeedingAttention: visibleTenants,
       totalClients: tenants.length,
       support: { open: openSupport.length, oldest: openSupport[0] ?? null },
       dailySummary: null
     };
   }
-  const [digest, notices, agencyAlerts, dialer, agencySummary] = await Promise.all([
+  const [digest, notices, agencyAlerts, dialer, agencySummary, agencyKpis] = await Promise.all([
     buildAdminDigest(opts.now ?? new Date(), opts),
     listStaffNotifications(caller, opts),
     listAgencyAlerts({ id: caller.userId, kyneticRole: caller.role }, opts).catch(() => []),
@@ -74,6 +79,10 @@ export async function getTodayData(
     agencyDigest({ id: caller.userId, kyneticRole: caller.role }, opts).catch((error) => {
       if (error instanceof AppError && error.code === 'NOT_FOUND') return null;
       throw error;
+    }),
+    loadAgencyKpis({ id: caller.userId, kyneticRole: caller.role }, opts).catch((error) => {
+      if (error instanceof AppError && error.code === 'NOT_FOUND') return null;
+      throw error;
     })
   ]);
   return {
@@ -83,6 +92,7 @@ export async function getTodayData(
       leads: digest.leads,
       flaggedCalls: digest.flaggedCalls
     },
+    agencyKpis,
     clientsNeedingAttention: visibleTenants,
     totalClients: tenants.length,
     support: { open: openSupport.length, oldest: openSupport[0] ?? null },

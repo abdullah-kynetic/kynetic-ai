@@ -1,5 +1,3 @@
-import { eq } from 'drizzle-orm';
-import { contacts, users } from '../db/schema';
 import { getEnv } from '../env';
 import { AppError } from '../errors';
 import { sendEmailToContact, sendSms } from '../messaging';
@@ -9,14 +7,11 @@ import { requestReview, reviewMessage } from '../reviews';
 import type { TenantContextInput } from '../tenancy';
 import { bringBackEmail, getCustomers } from './customers';
 import { shopRun, type ShopOpts } from './guard';
-import { getToday } from './today';
 
 export type ShopSendResult =
   | { status: 'sent' }
   | { status: 'blocked'; reason: string }
   | { status: 'skipped'; reason: string };
-
-const one = (n: number, word: string) => `${n} ${n === 1 ? word : `${word}s`}`;
 
 function fromSend(result: { status: string; reason?: string; errorCode?: string }): ShopSendResult {
   if (result.status === 'sent') return { status: 'sent' };
@@ -142,46 +137,4 @@ export async function askShopReviews(
     if (result.status === 'blocked') blocked += 1;
   }
   return { queued, blocked };
-}
-
-/** Emails today's shop numbers to the contact that uses the signed-in person's email. */
-export async function sendAwaySummaryNow(
-  ctx: TenantContextInput,
-  opts: ShopOpts = {}
-): Promise<ShopSendResult> {
-  if (ctx.readOnly || !ctx.userId) throw new AppError('FORBIDDEN');
-  const today = await getToday(ctx, opts);
-  const t = today.tiles;
-  const body = [
-    `${one(t.carsInShop, 'car')} in the shop.`,
-    `${one(t.newLeads, 'new lead')} waiting for a quote.`,
-    `${one(t.quotesWaiting, 'quote')} out with customers.`,
-    `${one(t.callsAnsweredWeek, 'call')} answered this week.`,
-    `$${Math.round(t.moneyInWeekCents / 100).toLocaleString('en-US')} in this week.`
-  ].join('\n');
-  const contactId = await shopRun(ctx, opts, async (tx) => {
-    const [me] = await tx
-      .select({ email: users.email })
-      .from(users)
-      .where(eq(users.id, ctx.userId!))
-      .limit(1);
-    if (!me?.email) return null;
-    const [row] = await tx
-      .select({ id: contacts.id })
-      .from(contacts)
-      .where(eq(contacts.primaryEmail, me.email))
-      .limit(1);
-    return row?.id ?? null;
-  });
-  if (!contactId) return { status: 'blocked', reason: 'no_address' };
-  const result = await sendEmailToContact(ctx, {
-    contactId,
-    module: 'crm',
-    subject: 'Shop summary',
-    body,
-    idempotencyKey: `shop-summary:${ctx.tenantId}:${contactId}`,
-    purpose: 'shop_away_summary',
-    actor: { type: 'user', id: ctx.userId }
-  });
-  return fromSend(result);
 }

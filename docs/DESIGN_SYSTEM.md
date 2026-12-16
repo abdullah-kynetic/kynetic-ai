@@ -1,6 +1,8 @@
 # Design System
 
 > **Technical UI rules (scope banner, 2026-11-08 PST).** Not the business roadmap. A Lite/Full module list in this file is the historical 2026-10-25 capability split. Current precedence: `docs/STATUS.md`.
+>
+> **Reconciled 2026-12-16 (Phase 0 task P0-15).** The app is `crm/` (Next.js 16.4, React 19, TypeScript 7, Bun, Drizzle, Better Auth, pg-boss 12, Zod 4, Postgres 16); the old `portal/` is deleted. `main` is the single production line (PR #283 merged the release line). The live portal runs with `PROVIDER_MODE=stub` and `OUTBOUND_ENABLED=false`. Current plan: `docs/saas/README.md` and `docs/saas/PHASE-0-PLAN.md`; decisions awaiting an answer: `docs/saas/DECISIONS-NEEDED.md`. `bun run verify` in `crm/` is the check command.
 
 Kynetic Client CRM & Portal. Written 2026-10-25. Feature IDs match the PRD.
 
@@ -10,7 +12,7 @@ Kynetic Client CRM & Portal. Written 2026-10-25. Feature IDs match the PRD.
 - Anything not in the spec, the decisions or the rebrand files is marked `Decided 2026-10-25 (recommended option approved: ...)`. A recommended option is a suggestion to approve, not a decision.
 - Contrast ratios were computed for this document from the token hex values (WCAG 2.x relative luminance). They are stated as measured; CI re-verifies them (see Accessibility).
 - Feature IDs `F-xx` are taken from the PRD at `/mnt/project-files/kynetic-crm-docs/docs/PRD.md` (F-01 to F-106). F-01 to F-69 match the spec's feature order; F-70 to F-89 are PRD additions (module toggles, auth, isolation, lead intake, upsell modules, tier, secrets, legacy users, n8n). If the PRD changes, the PRD wins. The map is in Appendix A.
-- Commands: none in this file. Any command not yet verified is "Not configured".
+- Commands: none in this file; see `docs/TESTING.md` (all verified).
 
 ---
 
@@ -462,7 +464,7 @@ Abdullah approved these explicitly or told us to take the recommended option.
 11. **Admin modules panel (F-70).** The base portal is always present; Lite and Full surfaces follow PRD decision 1. The OPM UI is a status and task list plus the monthly report section (M11).
 12. **In-portal add-on teaser.** None in v1; gated UI is hidden when off (PRD F-70).
 13. **Email sender name.** Business name in v1; custom sender domain is Later (F-40).
-14. **Accessibility.** WCAG 2.2 AA is the bar (PRD decision 13). Verification tooling: `Not configured` until M0 sets up CI.
+14. **Accessibility.** WCAG 2.2 AA is the bar (PRD decision 13). Verification tooling: `@axe-core/playwright` runs inside the Playwright specs (for example `tests/e2e/agency-roadmap.spec.ts`); oxlint is the linter, not ESLint. Known gap: KI-035 (hover contrast). Frappe CRM is the design reference for the portal restyle (Abdullah, 2026-11-26); 44px control height is task FE-0 in `docs/saas/BUILD-EXECUTION.md`.
 15. **Undo window.** 10 s toast; retention follows PRD decision 9.
 16. **Messages log (F-30)** is owned by `alex_core`; Lost deals use the neutral tone.
 17. Client-editable Alex settings: pause and call hours only (F-42). Per-call cost is hidden (Later). Health score weights and guarantee target: PRD decision 10.

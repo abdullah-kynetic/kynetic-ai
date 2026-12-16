@@ -16,8 +16,10 @@ describe('Drizzle schema matches the migrated database', () => {
     const tables = (Object.values(schema) as unknown[]).filter(
       (v): v is PgTable => v instanceof PgTable
     );
-    const rows = await db.admin`select table_name, column_name from information_schema.columns
-      where table_schema = 'public' order by table_name, ordinal_position`;
+    // Base tables only: views (message_threads_view, migration 1125) are SQL, not Drizzle tables.
+    const rows = await db.admin`select c.table_name, c.column_name from information_schema.columns c
+      join information_schema.tables t on t.table_schema = c.table_schema and t.table_name = c.table_name
+      where c.table_schema = 'public' and t.table_type = 'BASE TABLE' order by c.table_name, c.ordinal_position`;
     const actual = new Map<string, string[]>();
     for (const r of rows)
       actual.set(r.table_name, [...(actual.get(r.table_name) ?? []), r.column_name]);

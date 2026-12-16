@@ -1,7 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createDb } from '@/server/db/client';
 import {
-  getAwaySettings,
   getCustomers,
   getFollowUps,
   getInsurance,
@@ -101,8 +100,7 @@ describe('A-6 shop data layer', () => {
       () => getInsurance(c, opts),
       () => getTeam(c, opts),
       () => getMoney(c, opts),
-      () => getCustomers(c, opts),
-      () => getAwaySettings(c, opts)
+      () => getCustomers(c, opts)
     ])
       await expect(read()).rejects.toBeInstanceOf(ModuleDisabledError);
   });
@@ -128,7 +126,6 @@ describe('A-6 shop data layer', () => {
     const money = await getMoney(c, opts);
     expect(money.moneyIn).toEqual([]);
     expect(money.totals).toEqual({ weekInCents: 0, monthInCents: 0, allInCents: 0, outCents: 0 });
-    expect((await getAwaySettings(c, opts)).enabled).toBe(false);
   });
 
   it('jobs board: eight stages as columns with car cards and days in shop', async () => {

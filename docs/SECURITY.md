@@ -1,8 +1,10 @@
 # Security
 
 > **Technical security rules for the portal codebase (scope banner, 2026-11-08 PST).** Not the business roadmap. Current direction: `docs/STATUS.md`. DNC scrub, stored consent, and quiet hours are required operating controls. Twilio A2P approval is not permission for cold SMS. Counsel items in this file stay open. This banner does not change the controls.
+>
+> **Reconciled 2026-12-16 (Phase 0 task P0-15).** The app is `crm/` (Next.js 16.4, React 19, TypeScript 7, Bun, Drizzle, Better Auth, pg-boss 12, Zod 4, Postgres 16); the old `portal/` is deleted. `main` is the single production line (PR #283 merged the release line). The live portal runs with `PROVIDER_MODE=stub` and `OUTBOUND_ENABLED=false`. Current plan: `docs/saas/README.md` and `docs/saas/PHASE-0-PLAN.md`; decisions awaiting an answer: `docs/saas/DECISIONS-NEEDED.md`. `bun run verify` in `crm/` is the check command.
 
-Kynetic Client CRM & Portal. Owner: Abdullah. Status: draft for review, Oct 25, 2026.
+Kynetic Client CRM & Portal. Owner: Abdullah. Status: Oct 25, 2026 design, reconciled 2026-12-16. Controls that are built are enforced in code and tested (RLS, the outbound gate, rate limits per KI-014, consent guards, staff sign-in); open security items are tracked in `docs/known-issues.md` (KI-002, KI-005, KI-006, KI-033) and Phase 0 tasks P0-03, P0-05, P0-07, P0-21. `Not configured` below means not verified at the 2026-10 draft and is not a claim that it is missing today.
 
 **Sources.** `SPEC_client_crm_portal.md`, `DECISIONS_locked.md` (these win over the spec), `docs/PRD.md` (authoritative for feature IDs F-01 to F-106, module keys and the module catalog, and for open decision numbers "OD-n"), `docs/CODE_STYLE.md` (error codes, logging), and the Kynetic hard rules.
 

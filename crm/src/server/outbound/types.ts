@@ -12,11 +12,15 @@ export type OutboundModule =
   | 'crm'
   | 'followup_bundle';
 
+/** Who started the send. Existing callers are 'user' by default; the AI's own sends say 'ai' (SPEC-1-AUTO). */
+export type OutboundInitiator = 'user' | 'ai' | 'system';
+
 export type OutboundRequest = {
   contactId: string;
   channel: ConsentChannel;
   module: OutboundModule;
   purpose?: string;
+  initiator?: OutboundInitiator;
 };
 
 export type OutboundGateOpts = Pick<CanContactOpts, 'tx' | 'db' | 'stateWindows'> & {
@@ -36,6 +40,8 @@ export type OutboundGateOpts = Pick<CanContactOpts, 'tx' | 'db' | 'stateWindows'
    * which a STOP has just made unsatisfiable. Never set for a send the business starts.
    */
   replyToInbound?: boolean;
+  /** Same as `OutboundRequest.initiator`, for callers (like `sendSms`) that pass gate opts but not request fields. */
+  initiator?: OutboundInitiator;
   /**
    * False for a read-only preview (the compose box asking "could I send?"). Skips the blocked
    * activity rows. Defaults to true, so every real send is still logged.
