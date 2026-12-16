@@ -558,28 +558,70 @@
     {
       "idx": 79,
       "version": "7",
-      "when": 1796303600000,
-      "tag": "1130_autonomy_settings",
+      "when": 1796301600000,
+      "tag": "1115_tenant_sms_accounts",
       "breakpoints": true
     },
     {
       "idx": 80,
       "version": "7",
-      "when": 1796307200000,
-      "tag": "1131_quiet_hours_held_sends",
+      "when": 1796388000000,
+      "tag": "1116_phone_numbers_provisioning",
       "breakpoints": true
     },
     {
       "idx": 81,
       "version": "7",
-      "when": 1796310800000,
-      "tag": "1132_missed_call_textback",
+      "when": 1796474400000,
+      "tag": "1117_a2p_registrations",
       "breakpoints": true
     },
     {
       "idx": 82,
       "version": "7",
-      "when": 1796314400000,
+      "when": 1796560800000,
+      "tag": "1118_messages_inbound_receipt_fields",
+      "breakpoints": true
+    },
+    {
+      "idx": 83,
+      "version": "7",
+      "when": 1796647200000,
+      "tag": "1119_tenant_messaging_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 84,
+      "version": "7",
+      "when": 1796733600000,
+      "tag": "1120_messaging_rates",
+      "breakpoints": true
+    },
+    {
+      "idx": 85,
+      "version": "7",
+      "when": 1796737200000,
+      "tag": "1130_autonomy_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 86,
+      "version": "7",
+      "when": 1796740800000,
+      "tag": "1131_quiet_hours_held_sends",
+      "breakpoints": true
+    },
+    {
+      "idx": 87,
+      "version": "7",
+      "when": 1796744400000,
+      "tag": "1132_missed_call_textback",
+      "breakpoints": true
+    },
+    {
+      "idx": 88,
+      "version": "7",
+      "when": 1796748000000,
       "tag": "1133_recording_policy",
       "breakpoints": true
     }

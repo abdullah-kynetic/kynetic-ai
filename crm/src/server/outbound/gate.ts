@@ -14,6 +14,7 @@ import {
 } from '../db/schema';
 import { getEnv } from '../env';
 import { autonomyDecision, loadTenantWindow } from './autonomy';
+import { smsCapDecision } from '../messaging/cost';
 import { withRun } from '../runs';
 import { zonedMonthStart } from '../schedules/calendar';
 import { withTenant, type TenantContextInput } from '../tenancy';
@@ -120,6 +121,15 @@ async function configDecision(
   ) {
     await rememberSpendCap(tx, ctx.tenantId, now);
     return deny('spend_cap');
+  }
+
+  // SPEC-1-11-A1: texts count toward the shared monthly cap (and the optional SMS cap). The STOP or
+  // HELP reply is exempt inside smsCapDecision, so a person can always opt out at the cap.
+  if (req.channel === 'sms') {
+    const cap = await smsCapDecision(tx, ctx.tenantId, now, {
+      replyToInbound: opts.replyToInbound
+    });
+    if (!cap.allowed) return deny('spend_cap');
   }
 
   const [mod] = await tx

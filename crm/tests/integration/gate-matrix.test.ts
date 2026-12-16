@@ -132,12 +132,17 @@ describe('P0-12 gate coverage matrix: one test per refusal reason', () => {
     const c = await contact();
     expect(await only('suspended', () => gate(c.id))).toEqual(deny('tenant_suspended'));
   });
-  it('spend_cap: calls only', async () => {
+  it('spend_cap: calls', async () => {
     const c = await contact();
     expect(await only('spendCap', () => gate(c.id))).toEqual(deny('spend_cap'));
+  });
+  it('SPEC-1-11-A1 spend_cap: texts count toward the cap, but a STOP or HELP reply is exempt', async () => {
     const t = await contact('sms');
-    const text = await only('spendCap', () => gate(t.id, { channel: 'sms' }));
-    expect(text).not.toEqual(deny('spend_cap'));
+    expect(await only('spendCap', () => gate(t.id, { channel: 'sms' }))).toEqual(deny('spend_cap'));
+    const reply = await only('spendCap', () =>
+      gate(t.id, { channel: 'sms' }, { replyToInbound: true })
+    );
+    expect(reply).not.toEqual(deny('spend_cap'));
   });
   it('module_off', async () => {
     const c = await contact();

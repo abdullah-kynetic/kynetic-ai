@@ -94,7 +94,12 @@ const EXTRA_TABLES = [
   'archive_notes',
   'archive_tasks',
   'archive_attachments',
-  'archive_records'
+  'archive_records',
+  // Phase 1 messaging core. messaging_rates is global (no tenant_id).
+  'tenant_sms_accounts',
+  'a2p_registrations',
+  'tenant_messaging_settings',
+  'messaging_rates'
 ];
 
 function entitiesFromDoc(): string[] {
