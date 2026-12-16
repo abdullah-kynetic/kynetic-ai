@@ -402,7 +402,7 @@ BRANCH: claude/t3-a
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: not started
+Status: in review 2026-12-16 (branch claude/t3-a-ledger). Done: SPEC-3-01 ingest, SPEC-3-07 ledger and reconciliation, SPEC-3-02 tables and rules. Open items: docs/saas/specs/phase-3/BUILD-NOTES.md.
 
 ### T3-B: Payment adapters: Manual first, then the processor of the first two remodeler clients
 
