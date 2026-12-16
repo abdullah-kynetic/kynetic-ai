@@ -16,7 +16,11 @@ export async function GET(request: Request) {
     const host = t ? undefined : (request.headers.get('host') ?? undefined);
     const page = await loadPublicPage({ slug: t, host });
     if (!page) throw new AppError('NOT_FOUND');
-    const hit = await consumeRateLimit(getDb(), SLOTS_IP_RULE, `${page.tenantId}:${clientIp(request)}`);
+    const hit = await consumeRateLimit(
+      getDb(),
+      SLOTS_IP_RULE,
+      `${page.tenantId}:${clientIp(request)}`
+    );
     if (!hit.allowed) throw new RateLimitedError(hit.retryAfterSeconds);
     const from = new Date(url.searchParams.get('from') ?? '');
     const to = new Date(url.searchParams.get('to') ?? '');
@@ -28,7 +32,10 @@ export async function GET(request: Request) {
       to.getTime() - from.getTime() > MAX_DAYS * 86_400_000
     )
       throw new AppError('VALIDATION_FAILED', { fieldErrors: { range: ['invalid'] } });
-    return Response.json({ slots: await publicSlots(page, service, from, to) }, { headers: { 'Cache-Control': 'no-store' } });
+    return Response.json(
+      { slots: await publicSlots(page, service, from, to) },
+      { headers: { 'Cache-Control': 'no-store' } }
+    );
   } catch (e) {
     return errorResponse(e);
   }

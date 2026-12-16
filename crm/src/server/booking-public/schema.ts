@@ -54,7 +54,8 @@ export function validateBooking(
   if (input.email && !email) errors.email = 'Enter a valid email address.';
   if (!phone && !email && !errors.phone && !errors.email)
     errors.phone = 'Enter a phone number or an email address.';
-  if (settings.requirePhone && !phone && !errors.phone) errors.phone = 'A phone number is required.';
+  if (settings.requirePhone && !phone && !errors.phone)
+    errors.phone = 'A phone number is required.';
   if (input.smsConsent && !phone && !errors.phone)
     errors.phone = 'Enter a phone number to get text messages.';
   for (const q of questions) {

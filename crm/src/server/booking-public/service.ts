@@ -134,7 +134,9 @@ export async function publicSlots(
 }
 
 const hash = (value: string) =>
-  createHmac('sha256', getEnv().BETTER_AUTH_SECRET ?? 'booking-dev').update(value).digest('hex');
+  createHmac('sha256', getEnv().BETTER_AUTH_SECRET ?? 'booking-dev')
+    .update(value)
+    .digest('hex');
 
 export type BookResult =
   | { ok: true; status: 'booked'; startsAt: string; serviceName: string }
@@ -174,7 +176,8 @@ export async function submitBooking(
   const db = opts.db ?? getDb();
   const now = opts.now ?? new Date();
   const parsed = bookInputSchema.safeParse(raw);
-  if (!parsed.success) return { ok: false, status: 'invalid', errors: { form: 'Check the form and try again.' } };
+  if (!parsed.success)
+    return { ok: false, status: 'invalid', errors: { form: 'Check the form and try again.' } };
   const input: BookInput = parsed.data;
   const page = await loadPublicPage({ slug: input.tenantSlug }, { db });
   if (!page) throw new AppError('NOT_FOUND');
@@ -184,14 +187,27 @@ export async function submitBooking(
 
   const ipHit = await consumeRateLimit(db, BOOKING_IP_RULE, `${tenantId}:${meta.ip}`, now);
   if (!ipHit.allowed) {
-    await record(tenantId, { key: input.idempotencyKey, ip: meta.ip, ua: meta.userAgent, outcome: 'rate_limited' }, db);
+    await record(
+      tenantId,
+      { key: input.idempotencyKey, ip: meta.ip, ua: meta.userAgent, outcome: 'rate_limited' },
+      db
+    );
     throw new RateLimitedError(ipHit.retryAfterSeconds);
   }
 
   if (input.website) {
     // Honeypot: look like a success, create nothing.
-    await record(tenantId, { key: input.idempotencyKey, ip: meta.ip, ua: meta.userAgent, outcome: 'rejected_spam' }, db);
-    return { ok: true, status: 'booked', startsAt: input.startsAt.toISOString(), serviceName: svc.name };
+    await record(
+      tenantId,
+      { key: input.idempotencyKey, ip: meta.ip, ua: meta.userAgent, outcome: 'rejected_spam' },
+      db
+    );
+    return {
+      ok: true,
+      status: 'booked',
+      startsAt: input.startsAt.toISOString(),
+      serviceName: svc.name
+    };
   }
 
   // Same key twice returns the first result without booking again.
@@ -206,11 +222,25 @@ export async function submitBooking(
     { db }
   );
   if (first[0]?.outcome === 'booked')
-    return { ok: true, status: 'booked', startsAt: input.startsAt.toISOString(), serviceName: svc.name };
+    return {
+      ok: true,
+      status: 'booked',
+      startsAt: input.startsAt.toISOString(),
+      serviceName: svc.name
+    };
 
   const { errors, phone, email } = validateBooking(input, svc.intakeQuestions, page);
   if (Object.keys(errors).length) {
-    await record(tenantId, { key: `${input.idempotencyKey}:i`.slice(0, 64), ip: meta.ip, ua: meta.userAgent, outcome: 'invalid' }, db);
+    await record(
+      tenantId,
+      {
+        key: `${input.idempotencyKey}:i`.slice(0, 64),
+        ip: meta.ip,
+        ua: meta.userAgent,
+        outcome: 'invalid'
+      },
+      db
+    );
     return { ok: false, status: 'invalid', errors };
   }
   for (const who of [phone, email?.toLowerCase()].filter(Boolean) as string[]) {
@@ -227,8 +257,15 @@ export async function submitBooking(
   );
   const slot = offered.find((s) => s.startsAt.getTime() === input.startsAt.getTime());
   const taken = async (): Promise<BookResult> => {
-    await record(tenantId, { key: input.idempotencyKey, ip: meta.ip, ua: meta.userAgent, outcome: 'conflict' }, db);
-    const next = await publicSlots(page, svc.id, now, new Date(now.getTime() + 14 * 86_400_000), { db, now });
+    await record(
+      tenantId,
+      { key: input.idempotencyKey, ip: meta.ip, ua: meta.userAgent, outcome: 'conflict' },
+      db
+    );
+    const next = await publicSlots(page, svc.id, now, new Date(now.getTime() + 14 * 86_400_000), {
+      db,
+      now
+    });
     return { ok: false, status: 'slot_taken', nextSlots: next.slice(0, 6) };
   };
   if (!slot) return taken();
@@ -244,7 +281,13 @@ export async function submitBooking(
         const [existing] = await tx
           .select({ id: contacts.id })
           .from(contacts)
-          .where(and(isNull(contacts.deletedAt), isNull(contacts.mergedIntoId), sql`(${sql.join(match, sql` or `)})`))
+          .where(
+            and(
+              isNull(contacts.deletedAt),
+              isNull(contacts.mergedIntoId),
+              sql`(${sql.join(match, sql` or `)})`
+            )
+          )
           .limit(1);
         let contactId = existing?.id;
         if (!contactId) {
@@ -283,7 +326,12 @@ export async function submitBooking(
             serviceId: svc.id,
             resourceId: slot.resourceId,
             source: 'public_page',
-            notes: answered.length ? answered.map(([q, a]) => `${q}: ${a}`).join('\n').slice(0, 2000) : null
+            notes: answered.length
+              ? answered
+                  .map(([q, a]) => `${q}: ${a}`)
+                  .join('\n')
+                  .slice(0, 2000)
+              : null
           },
           { tx, bookedBy: 'automation', now }
         );
@@ -327,5 +375,10 @@ export async function submitBooking(
     if (e instanceof AppError && e.code === 'CONFLICT') return taken();
     throw e;
   }
-  return { ok: true, status: 'booked', startsAt: input.startsAt.toISOString(), serviceName: svc.name };
+  return {
+    ok: true,
+    status: 'booked',
+    startsAt: input.startsAt.toISOString(),
+    serviceName: svc.name
+  };
 }

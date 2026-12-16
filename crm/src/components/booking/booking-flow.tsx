@@ -41,7 +41,9 @@ const HORIZON_DAYS = 14;
 const inputClass = 'min-h-11 w-full rounded border border-input bg-background px-3 text-base';
 
 export function BookingFlow(p: FlowProps) {
-  const [service, setService] = useState<FlowService | null>(p.services.length === 1 ? p.services[0]! : null);
+  const [service, setService] = useState<FlowService | null>(
+    p.services.length === 1 ? p.services[0]! : null
+  );
   const [slots, setSlots] = useState<string[] | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [dayIndex, setDayIndex] = useState(0);
@@ -76,7 +78,10 @@ export function BookingFlow(p: FlowProps) {
     void load();
   }, [load]);
 
-  const days = useMemo(() => (slots ? groupSlotsByDay(slots, p.timezone) : []), [slots, p.timezone]);
+  const days = useMemo(
+    () => (slots ? groupSlotsByDay(slots, p.timezone) : []),
+    [slots, p.timezone]
+  );
   const day = days[dayIndex];
   const callUs = p.businessPhone ? `Call ${p.businessPhone}.` : 'Please check back soon.';
 
@@ -159,7 +164,11 @@ export function BookingFlow(p: FlowProps) {
           <ul className='mt-3 grid gap-3'>
             {p.services.map((s) => (
               <li key={s.id}>
-                <button type='button' onClick={() => setService(s)} className='min-h-11 w-full rounded border p-3 text-left'>
+                <button
+                  type='button'
+                  onClick={() => setService(s)}
+                  className='min-h-11 w-full rounded border p-3 text-left'
+                >
                   <span className='font-medium'>{s.name}</span> · {s.durationMinutes} min
                   {s.description ? <span className='block text-sm'>{s.description}</span> : null}
                 </button>
@@ -173,7 +182,14 @@ export function BookingFlow(p: FlowProps) {
             Pick a time for {service.name}
           </h2>
           {p.services.length > 1 ? (
-            <button type='button' className='mt-1 min-h-11 underline' onClick={() => { setService(null); setPicked(null); }}>
+            <button
+              type='button'
+              className='mt-1 min-h-11 underline'
+              onClick={() => {
+                setService(null);
+                setPicked(null);
+              }}
+            >
               Change service
             </button>
           ) : null}
@@ -208,7 +224,11 @@ export function BookingFlow(p: FlowProps) {
                   </button>
                 ))}
               </div>
-              <div role='group' aria-label={`Times on ${day?.label ?? ''}`} className='mt-3 flex flex-wrap gap-2'>
+              <div
+                role='group'
+                aria-label={`Times on ${day?.label ?? ''}`}
+                className='mt-3 flex flex-wrap gap-2'
+              >
                 {day?.slots.map((s) => (
                   <button
                     key={s.iso}
@@ -227,7 +247,12 @@ export function BookingFlow(p: FlowProps) {
                   {zoneDiffers(picked, p.timezone, browserZone) ? (
                     <p className='text-sm'>Your time: {describeSlot(picked, browserZone)}</p>
                   ) : null}
-                  <button type='button' className={`${btn} mt-3`} style={button} onClick={() => setPhase('details')}>
+                  <button
+                    type='button'
+                    className={`${btn} mt-3`}
+                    style={button}
+                    onClick={() => setPhase('details')}
+                  >
                     Continue
                   </button>
                 </div>
@@ -254,20 +279,58 @@ export function BookingFlow(p: FlowProps) {
             </button>
           </p>
           <Field id='name' label='Name' error={errors.name} required>
-            <input id='name' name='name' autoComplete='name' required className={inputClass} aria-describedby={errors.name ? 'name-err' : undefined} />
+            <input
+              id='name'
+              name='name'
+              autoComplete='name'
+              required
+              className={inputClass}
+              aria-describedby={errors.name ? 'name-err' : undefined}
+            />
           </Field>
           {p.showPhone || p.requirePhone ? (
-            <Field id='phone' label={p.requirePhone ? 'Phone' : 'Phone (optional if you give an email)'} error={errors.phone} required={p.requirePhone}>
-              <input id='phone' name='phone' type='tel' autoComplete='tel' className={inputClass} aria-describedby={errors.phone ? 'phone-err' : undefined} />
+            <Field
+              id='phone'
+              label={p.requirePhone ? 'Phone' : 'Phone (optional if you give an email)'}
+              error={errors.phone}
+              required={p.requirePhone}
+            >
+              <input
+                id='phone'
+                name='phone'
+                type='tel'
+                autoComplete='tel'
+                className={inputClass}
+                aria-describedby={errors.phone ? 'phone-err' : undefined}
+              />
             </Field>
           ) : null}
           <Field id='email' label='Email' error={errors.email}>
-            <input id='email' name='email' type='email' autoComplete='email' className={inputClass} aria-describedby={errors.email ? 'email-err' : undefined} />
+            <input
+              id='email'
+              name='email'
+              type='email'
+              autoComplete='email'
+              className={inputClass}
+              aria-describedby={errors.email ? 'email-err' : undefined}
+            />
           </Field>
           {service.intakeQuestions.map((q) => (
-            <Field key={q.id} id={`a_${q.id}`} label={q.label} error={errors[`answers.${q.id}`]} required={q.required}>
+            <Field
+              key={q.id}
+              id={`a_${q.id}`}
+              label={q.label}
+              error={errors[`answers.${q.id}`]}
+              required={q.required}
+            >
               {q.type === 'long_text' ? (
-                <textarea id={`a_${q.id}`} name={`a_${q.id}`} rows={3} maxLength={2000} className={`${inputClass} py-2`} />
+                <textarea
+                  id={`a_${q.id}`}
+                  name={`a_${q.id}`}
+                  rows={3}
+                  maxLength={2000}
+                  className={`${inputClass} py-2`}
+                />
               ) : q.type === 'choice' || q.type === 'yes_no' ? (
                 <select id={`a_${q.id}`} name={`a_${q.id}`} className={inputClass} defaultValue=''>
                   <option value=''>Choose</option>
@@ -278,7 +341,12 @@ export function BookingFlow(p: FlowProps) {
                   ))}
                 </select>
               ) : (
-                <input id={`a_${q.id}`} name={`a_${q.id}`} maxLength={2000} className={inputClass} />
+                <input
+                  id={`a_${q.id}`}
+                  name={`a_${q.id}`}
+                  maxLength={2000}
+                  className={inputClass}
+                />
               )}
             </Field>
           ))}
@@ -300,7 +368,13 @@ export function BookingFlow(p: FlowProps) {
   );
 }
 
-function Field(props: { id: string; label: string; error?: string; required?: boolean; children: React.ReactNode }) {
+function Field(props: {
+  id: string;
+  label: string;
+  error?: string;
+  required?: boolean;
+  children: React.ReactNode;
+}) {
   return (
     <div className='grid gap-1'>
       <label htmlFor={props.id}>

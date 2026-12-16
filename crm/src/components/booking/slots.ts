@@ -51,6 +51,8 @@ export function describeSlot(iso: string, timeZone: string): string {
 export function zoneDiffers(iso: string, businessZone: string, browserZone: string): boolean {
   if (businessZone === browserZone) return false;
   const f = (z: string) =>
-    new Intl.DateTimeFormat('en-US', { timeZone: z, hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
+    new Intl.DateTimeFormat('en-US', { timeZone: z, hour: 'numeric', minute: '2-digit' }).format(
+      new Date(iso)
+    );
   return f(businessZone) !== f(browserZone);
 }

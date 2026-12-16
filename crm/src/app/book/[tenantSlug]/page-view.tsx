@@ -5,11 +5,19 @@ import { KYNETIC_ORANGE, deriveBranding, normalizeHex } from '@/lib/branding/col
 import { loadPublicPage } from '@/server/booking-public';
 
 /** Shared by /book/[slug] and /book/[slug]/[service]. Unknown, off, suspended and empty pages are all a 404. */
-export async function BookingPageView({ slug, serviceSlug }: { slug: string; serviceSlug?: string }) {
+export async function BookingPageView({
+  slug,
+  serviceSlug
+}: {
+  slug: string;
+  serviceSlug?: string;
+}) {
   await headers();
   const page = await loadPublicPage({ slug });
   if (!page) notFound();
-  const services = serviceSlug ? page.services.filter((s) => s.slug === serviceSlug) : page.services;
+  const services = serviceSlug
+    ? page.services.filter((s) => s.slug === serviceSlug)
+    : page.services;
   if (services.length === 0) notFound();
   const primary = normalizeHex(page.primaryColor ?? '') ?? KYNETIC_ORANGE;
   const theme = deriveBranding(primary).light;
