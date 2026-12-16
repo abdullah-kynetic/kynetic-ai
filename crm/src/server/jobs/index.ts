@@ -2,6 +2,7 @@ import { sql, type SQL } from 'drizzle-orm';
 import { PgBoss, type Db as IDatabase, type SendOptions } from 'pg-boss';
 import type { Tx } from '../db/client';
 import { getEnv } from '../env';
+import { currentRun, isCorrelationId, withRun } from '../runs';
 import { JOBS_SCHEMA, QUEUES, type QueueName } from './queues';
 
 export { QUEUES, type QueueName };
@@ -95,7 +96,12 @@ export async function enqueue<T extends object>(
 ): Promise<string | null> {
   const { tx, ...rest } = opts;
   const b = await getBoss('app');
-  return b.send(queue, payload, tx ? { ...rest, db: txAdapter(tx) } : rest);
+  // SPEC-O1: ids only. Stripped again by registerWorker before the handler sees the payload.
+  const ctx = currentRun();
+  const tagged = ctx
+    ? { ...payload, _corr: ctx.correlationId, ...(ctx.runId ? { _run: ctx.runId } : {}) }
+    : payload;
+  return b.send(queue, tagged, tx ? { ...rest, db: txAdapter(tx) } : rest);
 }
 
 /**
@@ -115,12 +121,32 @@ export async function registerWorker<T extends object>(
       if (!job) return;
       const configured = queue in QUEUES ? QUEUES[queue as QueueName].retryLimit : undefined;
       const limit = typeof configured === 'number' ? configured : 6;
+      const { _corr, _run, ...clean } = job.data as Record<string, unknown>;
+      const data = clean as T;
+      const tenant = (clean as { tenantId?: unknown }).tenantId;
       try {
-        await handler(job.data, {
-          jobId: job.id,
-          retryCount: job.retryCount,
-          retryLimit: limit
-        });
+        await withRun(
+          {
+            kind: `job.${queue}`,
+            source: 'job',
+            externalRef: job.id,
+            triggerRef: queue,
+            attempt: job.retryCount + 1,
+            willRetry: job.retryCount + 1 < limit,
+            correlationId: isCorrelationId(_corr) ? _corr : undefined,
+            tenantId: isCorrelationId(tenant) ? tenant : null
+          },
+          async (run) => {
+            void _run;
+            await run.step('handler', () =>
+              handler(data, {
+                jobId: job.id,
+                retryCount: job.retryCount,
+                retryLimit: limit
+              })
+            );
+          }
+        );
       } catch (error) {
         if (job.retryCount + 1 >= limit) {
           try {
