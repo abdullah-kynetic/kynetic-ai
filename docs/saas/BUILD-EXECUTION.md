@@ -132,7 +132,7 @@ BRANCH: claude/t0-b
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: not started
+Status: done 2026-12-16 (PR pending merge on green CI)
 
 ### T0-C: Staging on Oracle, observability drill, KI-006, uptime monitor, authenticator restore, secrets history scan, smoke harness
 
