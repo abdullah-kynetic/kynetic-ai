@@ -540,6 +540,20 @@
       "when": 1796042400000,
       "tag": "1112_correlation_and_retention",
       "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "7",
+      "when": 1796128800000,
+      "tag": "1150_review_requests_auto",
+      "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1796215200000,
+      "tag": "1151_review_profiles",
+      "breakpoints": true
     }
   ]
 }
