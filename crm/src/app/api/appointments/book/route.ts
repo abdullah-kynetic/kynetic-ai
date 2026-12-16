@@ -11,7 +11,9 @@ const bodySchema = z
     contactId: z.uuid().nullish(),
     dealId: z.uuid().nullish(),
     startsAt: z.coerce.date(),
-    endsAt: z.coerce.date(),
+    endsAt: z.coerce.date().optional(),
+    serviceId: z.uuid().nullish(),
+    resourceId: z.uuid().nullish(),
     address: z.record(z.string(), z.unknown()).default({}),
     notes: z.string().trim().max(20000).nullish(),
     externalEventId: z.string().trim().min(1).max(200).nullish()

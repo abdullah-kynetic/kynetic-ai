@@ -82,7 +82,12 @@ export async function resourcesForService(tx: Tx, serviceId: string, only?: stri
   const rows = await base.where(
     and(
       eq(resources.active, true),
-      linked.length ? inArray(resources.id, linked.map((l) => l.id)) : undefined,
+      linked.length
+        ? inArray(
+            resources.id,
+            linked.map((l) => l.id)
+          )
+        : undefined,
       only ? eq(resources.id, only) : undefined
     )
   );
@@ -172,8 +177,10 @@ export async function assertServiceSlot(
     if (own)
       input.existing = input.existing.filter(
         (e) =>
-          !(e.blocksFrom.getTime() === new Date(own.f).getTime() &&
-            e.blocksUntil.getTime() === new Date(own.u).getTime())
+          !(
+            e.blocksFrom.getTime() === new Date(own.f).getTime() &&
+            e.blocksUntil.getTime() === new Date(own.u).getTime()
+          )
       );
   }
   if (!slotFits({ ...input, existing: [] }, startsAt))

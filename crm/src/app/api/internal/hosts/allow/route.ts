@@ -6,7 +6,8 @@ export const dynamic = 'force-dynamic';
 
 // SPEC-2-10. Caddy on-demand TLS "ask": 200 with an empty body means a certificate may be requested for
 // ?domain=, 404 means no. The shared secret is compared in constant time. Nothing from the request is echoed.
-const empty = (status: number) => new Response(null, { status, headers: { 'Cache-Control': 'no-store' } });
+const empty = (status: number) =>
+  new Response(null, { status, headers: { 'Cache-Control': 'no-store' } });
 
 function secretOk(given: string | null, expected: string | undefined): boolean {
   if (!given || !expected) return false;

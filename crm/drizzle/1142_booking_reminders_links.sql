@@ -84,17 +84,17 @@ GRANT SELECT ON booking_links TO kynetic_rollup;
 --> statement-breakpoint
 GRANT CREATE ON SCHEMA public TO kynetic_rollup;
 --> statement-breakpoint
-CREATE OR REPLACE FUNCTION public_resolve_booking_link(p_token_hash text)
+CREATE OR REPLACE FUNCTION public_resolve_booking_link(p_token_hash text, p_now timestamptz DEFAULT now())
 RETURNS TABLE (tenant_id uuid, appointment_id uuid, link_id uuid, purpose text)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
   SELECT l.tenant_id, l.appointment_id, l.id, l.purpose FROM booking_links l
-   WHERE l.token_hash = p_token_hash AND l.revoked_at IS NULL AND l.expires_at > now()
+   WHERE l.token_hash = p_token_hash AND l.revoked_at IS NULL AND l.expires_at > p_now
      AND app_role() IN ('system', 'public_booking') $$;
 --> statement-breakpoint
-ALTER FUNCTION public_resolve_booking_link(text) OWNER TO kynetic_rollup;
+ALTER FUNCTION public_resolve_booking_link(text, timestamptz) OWNER TO kynetic_rollup;
 --> statement-breakpoint
-REVOKE EXECUTE ON FUNCTION public_resolve_booking_link(text) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public_resolve_booking_link(text, timestamptz) FROM PUBLIC;
 --> statement-breakpoint
-GRANT EXECUTE ON FUNCTION public_resolve_booking_link(text) TO kynetic_app, kynetic_worker;
+GRANT EXECUTE ON FUNCTION public_resolve_booking_link(text, timestamptz) TO kynetic_app, kynetic_worker;
 --> statement-breakpoint
 REVOKE CREATE ON SCHEMA public FROM kynetic_rollup;

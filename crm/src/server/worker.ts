@@ -13,8 +13,11 @@ import { registerWebhookWorker } from './webhooks';
 import { registerTaskDueWorker } from './tasks';
 import {
   registerAppointmentSubscriber,
+  registerBookingReminderSubscribers,
+  registerBookingReminderWorker,
   registerCalendarReconcileWorker,
   registerCalendarSyncSubscribers,
+  scheduleBookingReminders,
   scheduleCalendarReconcile
 } from './appointments';
 import { registerMetricsWorker } from './metrics';
@@ -59,6 +62,8 @@ await registerOutboundCallWorker();
 await registerNotificationEmailWorker();
 await registerTaskDueWorker();
 registerAppointmentSubscriber();
+registerBookingReminderSubscribers();
+await registerBookingReminderWorker();
 registerCalendarSyncSubscribers();
 await registerCalendarReconcileWorker();
 await registerMetricsWorker();
@@ -85,6 +90,7 @@ await scheduleRecurring(
   'encrypted-backup-monthly-restore'
 );
 if (getEnv().CALCOM_SYNC_ENABLED) await scheduleCalendarReconcile();
+if (getEnv().BOOKING_REMINDERS_ENABLED) await scheduleBookingReminders();
 await registerAutomationWorker();
 await registerReportWorker();
 await registerScheduleWorkers();

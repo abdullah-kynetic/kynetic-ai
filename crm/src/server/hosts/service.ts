@@ -94,18 +94,37 @@ export async function markDnsVerified(
   return withTenant(
     ctx,
     async (tx) => {
-      const [host] = await tx.select().from(tenantHosts).where(eq(tenantHosts.id, hostId)).for('update').limit(1);
+      const [host] = await tx
+        .select()
+        .from(tenantHosts)
+        .where(eq(tenantHosts.id, hostId))
+        .for('update')
+        .limit(1);
       if (!host || host.status === 'removed') throw new AppError('NOT_FOUND');
       if (!observedTxt.some((v) => v.trim() === host.verifyToken))
         throw new ValidationError({ txt: ['token_not_found'] });
-      if (host.status !== 'pending_dns' && host.status !== 'cert_failed' && host.status !== 'dns_lost')
+      if (
+        host.status !== 'pending_dns' &&
+        host.status !== 'cert_failed' &&
+        host.status !== 'dns_lost'
+      )
         return host;
       const [row] = await tx
         .update(tenantHosts)
-        .set({ status: 'dns_verified', verifiedAt: sql`now()`, lastErrorCode: null, updatedAt: sql`now()` })
+        .set({
+          status: 'dns_verified',
+          verifiedAt: sql`now()`,
+          lastErrorCode: null,
+          updatedAt: sql`now()`
+        })
         .where(eq(tenantHosts.id, hostId))
         .returning();
-      await audit(tx, { action: 'host.verify', entity: 'tenant_host', entityId: hostId, after: { status: row.status } });
+      await audit(tx, {
+        action: 'host.verify',
+        entity: 'tenant_host',
+        entityId: hostId,
+        after: { status: row.status }
+      });
       await emitEvent(tx, {
         name: 'host.dns_verified',
         tenantId: ctx.tenantId,
@@ -127,11 +146,21 @@ export async function removeHost(ctx: TenantContextInput, hostId: string, opts: 
     async (tx) => {
       const [row] = await tx
         .update(tenantHosts)
-        .set({ status: 'removed', removedAt: sql`now()`, isCanonical: false, updatedAt: sql`now()` })
+        .set({
+          status: 'removed',
+          removedAt: sql`now()`,
+          isCanonical: false,
+          updatedAt: sql`now()`
+        })
         .where(and(eq(tenantHosts.id, hostId), ne(tenantHosts.status, 'removed')))
         .returning();
       if (!row) throw new AppError('NOT_FOUND');
-      await audit(tx, { action: 'host.remove', entity: 'tenant_host', entityId: hostId, before: { hostname: row.hostname } });
+      await audit(tx, {
+        action: 'host.remove',
+        entity: 'tenant_host',
+        entityId: hostId,
+        before: { hostname: row.hostname }
+      });
       await emitEvent(tx, {
         name: 'host.removed',
         tenantId: ctx.tenantId,
@@ -146,9 +175,13 @@ export async function removeHost(ctx: TenantContextInput, hostId: string, opts: 
 }
 
 export async function listHosts(ctx: TenantContextInput, opts: { db?: Db } = {}) {
-  return withTenant(ctx, (tx) => tx.select().from(tenantHosts).where(ne(tenantHosts.status, 'removed')), {
-    db: opts.db
-  });
+  return withTenant(
+    ctx,
+    (tx) => tx.select().from(tenantHosts).where(ne(tenantHosts.status, 'removed')),
+    {
+      db: opts.db
+    }
+  );
 }
 
 /** Request hostname to tenant, for public routes. Only an exact `active` host of a live tenant resolves. */
@@ -168,9 +201,19 @@ export async function resolveHost(
       ),
     { db: opts.db }
   );
-  const r = (rows as unknown as { tenant_id: string; is_canonical: boolean; canonical_hostname: string | null }[])[0];
+  const r = (
+    rows as unknown as {
+      tenant_id: string;
+      is_canonical: boolean;
+      canonical_hostname: string | null;
+    }[]
+  )[0];
   const value = r
-    ? { tenantId: r.tenant_id, isCanonical: r.is_canonical, canonicalHostname: r.canonical_hostname }
+    ? {
+        tenantId: r.tenant_id,
+        isCanonical: r.is_canonical,
+        canonicalHostname: r.canonical_hostname
+      }
     : null;
   cache.set(h.hostname, { at: now, value });
   return value;

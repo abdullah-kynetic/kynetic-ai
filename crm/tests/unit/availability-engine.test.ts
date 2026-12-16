@@ -98,11 +98,19 @@ describe('availability engine (SPEC-2-01)', () => {
 
   it('SPEC-2-01-A6 buffers block neighbours but a booking may end where another block begins', () => {
     const existing = [
-      { blocksFrom: new Date('2027-03-01T10:00:00Z'), blocksUntil: new Date('2027-03-01T11:00:00Z') }
+      {
+        blocksFrom: new Date('2027-03-01T10:00:00Z'),
+        blocksUntil: new Date('2027-03-01T11:00:00Z')
+      }
     ];
     const input = base({
       existing,
-      service: { ...base().service, bufferBeforeMinutes: 15, bufferAfterMinutes: 15, slotStepMinutes: 15 }
+      service: {
+        ...base().service,
+        bufferBeforeMinutes: 15,
+        bufferAfterMinutes: 15,
+        slotStepMinutes: 15
+      }
     });
     // A 60 min visit with 15 min buffers needs [start-15, start+75). 11:15 start -> block from 11:00: ok.
     expect(slotFits(input, new Date('2027-03-01T11:15:00Z'))).toBe(true);
@@ -115,7 +123,9 @@ describe('availability engine (SPEC-2-01)', () => {
   it('SPEC-2-01-A8 exceptions and resource rules change the slot list', () => {
     const day = (i: EngineInput) => labels(computeSlots(i), 'UTC').map((x) => x.slice(11));
     expect(day(base())).toHaveLength(8);
-    expect(day(base({ exceptions: [{ resourceId: null, onDate: '2027-03-01', kind: 'closed' }] }))).toEqual([]);
+    expect(
+      day(base({ exceptions: [{ resourceId: null, onDate: '2027-03-01', kind: 'closed' }] }))
+    ).toEqual([]);
     expect(
       day(base({ exceptions: [{ resourceId: 'r1', onDate: '2027-03-01', kind: 'closed' }] }))
     ).toEqual([]);
@@ -123,7 +133,13 @@ describe('availability engine (SPEC-2-01)', () => {
       day(
         base({
           exceptions: [
-            { resourceId: 'r1', onDate: '2027-03-01', kind: 'custom', startTime: '10:00', endTime: '12:00' }
+            {
+              resourceId: 'r1',
+              onDate: '2027-03-01',
+              kind: 'custom',
+              startTime: '10:00',
+              endTime: '12:00'
+            }
           ]
         })
       )
@@ -134,7 +150,9 @@ describe('availability engine (SPEC-2-01)', () => {
       '14:00'
     ]);
     // a rule can never widen tenant hours
-    expect(day(base({ rules: [{ weekday: 1, startTime: '06:00', endTime: '20:00' }] }))).toHaveLength(8);
+    expect(
+      day(base({ rules: [{ weekday: 1, startTime: '06:00', endTime: '20:00' }] }))
+    ).toHaveLength(8);
     // other resource's exception is ignored
     expect(
       day(base({ exceptions: [{ resourceId: 'r2', onDate: '2027-03-01', kind: 'closed' }] }))

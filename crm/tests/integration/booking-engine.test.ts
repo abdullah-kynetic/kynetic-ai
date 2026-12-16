@@ -57,8 +57,11 @@ describe('booking engine (SPEC-2-01)', () => {
     expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
     const rejected = results.filter((r) => r.status === 'rejected') as PromiseRejectedResult[];
     expect(rejected).toHaveLength(19);
-    expect(rejected.every((r) => r.reason.code === 'CONFLICT' && r.reason.message === 'slot_taken')).toBe(true);
-    const [{ n }] = await tdb.admin`select count(*)::int n from appointments where tenant_id = ${IDS.tenantA} and status <> 'cancelled'`;
+    expect(
+      rejected.every((r) => r.reason.code === 'CONFLICT' && r.reason.message === 'slot_taken')
+    ).toBe(true);
+    const [{ n }] =
+      await tdb.admin`select count(*)::int n from appointments where tenant_id = ${IDS.tenantA} and status <> 'cancelled'`;
     expect(n).toBe(1);
     await tdb.admin`delete from appointments`;
   });
@@ -80,7 +83,11 @@ describe('booking engine (SPEC-2-01)', () => {
 
   it('SPEC-2-01-A6 slot list honours the booked block and its buffer', async () => {
     await tdb.admin`update services set buffer_after_minutes = 30, duration_minutes = 60 where id = ${svcA}`;
-    await bookAppointment(ctx.ownerA(), { startsAt: at('10:00'), serviceId: svcA }, { db, now: NOW });
+    await bookAppointment(
+      ctx.ownerA(),
+      { startsAt: at('10:00'), serviceId: svcA },
+      { db, now: NOW }
+    );
     const slots = await listServiceSlots(
       ctx.ownerA(),
       { serviceId: svcA, from: at('09:00'), to: at('14:00') },
@@ -98,12 +105,21 @@ describe('booking engine (SPEC-2-01)', () => {
 
   it('SPEC-2-01-A11 callers without serviceId or resourceId keep working', async () => {
     await tdb.admin`delete from appointments`;
-    const a = await bookAppointment(ctx.ownerA(), { startsAt: at('13:00'), endsAt: at('14:00') }, { db });
+    const a = await bookAppointment(
+      ctx.ownerA(),
+      { startsAt: at('13:00'), endsAt: at('14:00') },
+      { db }
+    );
     expect(a.resourceId).toBeTruthy();
     await expect(
       bookAppointment(ctx.ownerA(), { startsAt: at('13:30'), endsAt: at('14:30') }, { db })
     ).rejects.toMatchObject({ code: 'CONFLICT' });
-    const moved = await updateAppointment(ctx.ownerA(), a.id, { startsAt: at('15:00'), endsAt: at('16:00') }, { db });
+    const moved = await updateAppointment(
+      ctx.ownerA(),
+      a.id,
+      { startsAt: at('15:00'), endsAt: at('16:00') },
+      { db }
+    );
     expect(new Date(moved.blocksFrom).toISOString()).toBe(at('15:00').toISOString());
     await cancelAppointment(ctx.ownerA(), a.id, { db });
   });
@@ -130,22 +146,39 @@ describe('booking engine (SPEC-2-01)', () => {
 });
 
 describe('booking tables isolation (SPEC-2-01-I1..I7)', () => {
-  const tables = ['resources', 'services', 'service_resources', 'availability_rules', 'availability_exceptions'];
-  it.each(tables.map((t, i) => [`SPEC-2-01-I${i + 1}`, t]))('%s tenant B cannot read or write %s of tenant A', async (_id, t) => {
-    const seen = await withTenant(ctx.ownerB(), (tx) => tx.execute(`select 1 from ${t} where tenant_id = '${IDS.tenantA}'` as never), { db });
-    expect((seen as unknown as unknown[]).length).toBe(0);
-    await expect(
-      withTenant(
+  const tables = [
+    'resources',
+    'services',
+    'service_resources',
+    'availability_rules',
+    'availability_exceptions'
+  ];
+  it.each(tables.map((t, i) => [`SPEC-2-01-I${i + 1}`, t]))(
+    '%s tenant B cannot read or write %s of tenant A',
+    async (_id, t) => {
+      const seen = await withTenant(
         ctx.ownerB(),
-        (tx) => tx.execute(`delete from ${t} where tenant_id = '${IDS.tenantA}'` as never).then((r) => (r as unknown as { count: number }).count),
+        (tx) => tx.execute(`select 1 from ${t} where tenant_id = '${IDS.tenantA}'` as never),
         { db }
-      )
-    ).resolves.toBe(0);
-  });
+      );
+      expect((seen as unknown as unknown[]).length).toBe(0);
+      await expect(
+        withTenant(
+          ctx.ownerB(),
+          (tx) =>
+            tx
+              .execute(`delete from ${t} where tenant_id = '${IDS.tenantA}'` as never)
+              .then((r) => (r as unknown as { count: number }).count),
+          { db }
+        )
+      ).resolves.toBe(0);
+    }
+  );
 
   it('SPEC-2-01-I6 a service_resources link across tenants is refused by the composite foreign key', async () => {
     const [svc] = await tdb.admin`select id from services where tenant_id = ${IDS.tenantA}`;
-    const [res] = await tdb.admin`select id from resources where tenant_id = ${IDS.tenantB} limit 1`;
+    const [res] =
+      await tdb.admin`select id from resources where tenant_id = ${IDS.tenantB} limit 1`;
     await expect(
       tdb.admin`insert into service_resources (tenant_id, service_id, resource_id) values (${IDS.tenantA}, ${svc.id}, ${res.id})`
     ).rejects.toMatchObject({ code: '23503' });

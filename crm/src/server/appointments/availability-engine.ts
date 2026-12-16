@@ -85,7 +85,9 @@ function tenantWindows(input: EngineInput, l: Local): Win[] {
 
 /** null means the resource adds no restriction (it has no rules and no exceptions of its own). */
 function resourceWindows(input: EngineInput, l: Local): Win[] | null {
-  const ex = input.exceptions.filter((e) => e.resourceId === input.resourceId && e.onDate === l.date);
+  const ex = input.exceptions.filter(
+    (e) => e.resourceId === input.resourceId && e.onDate === l.date
+  );
   if (ex.some((e) => e.kind === 'closed')) return [];
   const custom = ex.filter((e) => e.kind === 'custom' && e.startTime && e.endTime);
   if (custom.length) return custom.map((e) => [toMin(e.startTime!), toMin(e.endTime!)] as Win);

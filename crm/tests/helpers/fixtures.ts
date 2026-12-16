@@ -127,7 +127,8 @@ async function seedTenant(
   await admin`insert into appointments (tenant_id, contact_id, deal_id, starts_at, ends_at, booked_by)
     values (${t}, ${contact.id}, ${deal.id}, now() + interval '1 day', now() + interval '1 day 1 hour', 'alex')`;
   // Booking tables (SPEC-2-01, 2-03, 2-06, 2-10). The appointment trigger created the default resource.
-  const [fxAppt] = await admin`select id, resource_id from appointments where tenant_id = ${t} limit 1`;
+  const [fxAppt] =
+    await admin`select id, resource_id from appointments where tenant_id = ${t} limit 1`;
   const [fxSvc] =
     await admin`insert into services (tenant_id, slug, name, duration_minutes) values (${t}, 'estimate', 'Estimate visit', 60) returning id`;
   await admin`insert into service_resources (tenant_id, service_id, resource_id) values (${t}, ${fxSvc.id}, ${fxAppt.resource_id})`;

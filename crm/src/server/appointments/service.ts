@@ -22,7 +22,9 @@ export const appointmentInput = z
     endsAt: isoDate.optional(),
     serviceId: uuidSchema.nullish(),
     resourceId: uuidSchema.nullish(),
-    source: z.enum(['staff', 'alex', 'api', 'public_page', 'calendar_sync', 'agency_page']).optional(),
+    source: z
+      .enum(['staff', 'alex', 'api', 'public_page', 'calendar_sync', 'agency_page'])
+      .optional(),
     address: z.record(z.string(), z.unknown()).default({}),
     notes: z.string().trim().max(20000).nullish(),
     externalEventId: z.string().trim().min(1).max(200).nullish()
@@ -131,7 +133,12 @@ export async function listAvailableSlots(
   });
 }
 
-const SOURCE_BY_BOOKER = { alex: 'alex', user: 'staff', automation: 'api', client_portal: 'staff' } as const;
+const SOURCE_BY_BOOKER = {
+  alex: 'alex',
+  user: 'staff',
+  automation: 'api',
+  client_portal: 'staff'
+} as const;
 
 /** Postgres exclusion violation: another booking holds this resource at that time. */
 const isOverlap = (e: unknown) => {
@@ -149,7 +156,8 @@ export async function bookAppointment(
 ): Promise<Appointment> {
   const v = parseInput(appointmentInput, input);
   if (!v.serviceId && !v.endsAt) throw new ValidationError({ endsAt: ['required'] });
-  if (v.endsAt && v.endsAt <= v.startsAt) throw new ValidationError({ endsAt: ['after_starts_at'] });
+  if (v.endsAt && v.endsAt <= v.startsAt)
+    throw new ValidationError({ endsAt: ['after_starts_at'] });
   try {
     return await run(ctx, opts, async (tx) => {
       await lockCalendar(tx);
@@ -168,7 +176,11 @@ export async function bookAppointment(
       if (v.serviceId) {
         const svc = await loadService(tx, v.serviceId);
         resourceId = v.resourceId ?? (await ensureDefaultResource(tx));
-        const [resource] = await tx.select().from(resources).where(eq(resources.id, resourceId)).limit(1);
+        const [resource] = await tx
+          .select()
+          .from(resources)
+          .where(eq(resources.id, resourceId))
+          .limit(1);
         if (!resource || !resource.active) throw new ValidationError({ resourceId: ['not_found'] });
         ({ endsAt } = await assertServiceSlot(tx, svc, resource, v.startsAt, opts.now));
         if (v.endsAt && v.endsAt.getTime() !== endsAt.getTime())
@@ -273,7 +285,7 @@ export async function updateAppointment(
     status?: z.input<typeof appointmentStatusSchema>;
     notes?: string | null;
   },
-  opts: AppointmentOpts = {}
+  opts: AppointmentOpts & { now?: Date } = {}
 ): Promise<Appointment> {
   parseInput(uuidSchema, id);
   const v = parseInput(
@@ -299,11 +311,20 @@ export async function updateAppointment(
     const startsAt = v.startsAt ?? new Date(before.startsAt);
     const endsAt = v.endsAt ?? new Date(before.endsAt);
     if (endsAt <= startsAt) throw new ValidationError({ endsAt: ['after_starts_at'] });
+    // SPEC-2-06: a future visit cannot be a no-show.
+    if (
+      v.status === 'no_show' &&
+      before.status !== 'no_show' &&
+      startsAt > (opts.now ?? new Date())
+    )
+      throw new ValidationError({ status: ['future_appointment'] });
     const blocksFrom = new Date(
-      startsAt.getTime() - (new Date(before.startsAt).getTime() - new Date(before.blocksFrom).getTime())
+      startsAt.getTime() -
+        (new Date(before.startsAt).getTime() - new Date(before.blocksFrom).getTime())
     );
     const blocksUntil = new Date(
-      endsAt.getTime() + (new Date(before.blocksUntil).getTime() - new Date(before.endsAt).getTime())
+      endsAt.getTime() +
+        (new Date(before.blocksUntil).getTime() - new Date(before.endsAt).getTime())
     );
     if (v.startsAt || v.endsAt) {
       const collision = await tx
@@ -350,6 +371,10 @@ export async function updateAppointment(
         resourceId: after.resourceId,
         serviceId: after.serviceId,
         source: after.source,
+        status: after.status,
+        rescheduled:
+          new Date(before.startsAt).getTime() !== new Date(after.startsAt).getTime() ||
+          new Date(before.endsAt).getTime() !== new Date(after.endsAt).getTime(),
         ...originTag(opts)
       }
     });

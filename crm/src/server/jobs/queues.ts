@@ -57,6 +57,8 @@ export const QUEUES = {
   'monitor.check': { ...retrying, policy: 'short' },
   /** Deletes expired rate-limit counters. */
   'security.rate_limit_purge': { ...retrying, policy: 'short' },
+  /** SPEC-2-03. Sends due appointment confirmations and reminders; the handler no-ops unless BOOKING_REMINDERS_ENABLED. */
+  'booking.reminders': { ...retrying, policy: 'short' },
   /** One zip export for an offboarded client. */
   'tenant.export': { ...retrying, policy: 'short' }
 } as const satisfies Record<string, QueueDef>;

@@ -3,7 +3,14 @@ import { createDb, type Db } from '@/server/db/client';
 import { resetEnvCacheForTests } from '@/server/env';
 import { stopJobs } from '@/server/jobs';
 import { GET as ask } from '@/app/api/internal/hosts/allow/route';
-import { addHost, clearHostCache, hostAllowed, markDnsVerified, removeHost, resolveHost } from '@/server/hosts';
+import {
+  addHost,
+  clearHostCache,
+  hostAllowed,
+  markDnsVerified,
+  removeHost,
+  resolveHost
+} from '@/server/hosts';
 import { withTenant } from '@/server/tenancy';
 import { ctx, IDS, seedTwoTenants } from '../helpers/fixtures';
 import { createTestDatabase, type TestDatabase } from '../helpers/db';
@@ -56,15 +63,27 @@ describe('tenant hosts (SPEC-2-10)', () => {
   it('SPEC-2-10-A2 a hostname maps to one tenant; case, dot and punycode variants collapse', async () => {
     const h = await addHost(staffA(), 'Book.Shop-A.com.', { db });
     expect(h.hostname).toBe('book.shop-a.com');
-    await expect(addHost(staffB(), 'BOOK.shop-a.com', { db })).rejects.toMatchObject({ code: 'CONFLICT', message: 'in_use' });
-    await expect(addHost(staffA(), 'portal.kyneticai.com', { db })).rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
-    await expect(addHost(ctx.ownerA(), 'x.example.org', { db })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await expect(addHost(staffB(), 'BOOK.shop-a.com', { db })).rejects.toMatchObject({
+      code: 'CONFLICT',
+      message: 'in_use'
+    });
+    await expect(addHost(staffA(), 'portal.kyneticai.com', { db })).rejects.toMatchObject({
+      code: 'VALIDATION_FAILED'
+    });
+    await expect(addHost(ctx.ownerA(), 'x.example.org', { db })).rejects.toMatchObject({
+      code: 'FORBIDDEN'
+    });
   });
 
   it('SPEC-2-10-A6 TXT proof is required to mark DNS verified', async () => {
-    const [h] = await tdb.admin`select id, verify_token from tenant_hosts where hostname = 'book.shop-a.com'`;
-    await expect(markDnsVerified(staffA(), h.id, ['not-the-token'], { db })).rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
-    expect((await tdb.admin`select status from tenant_hosts where id = ${h.id}`)[0].status).toBe('pending_dns');
+    const [h] =
+      await tdb.admin`select id, verify_token from tenant_hosts where hostname = 'book.shop-a.com'`;
+    await expect(markDnsVerified(staffA(), h.id, ['not-the-token'], { db })).rejects.toMatchObject({
+      code: 'VALIDATION_FAILED'
+    });
+    expect((await tdb.admin`select status from tenant_hosts where id = ${h.id}`)[0].status).toBe(
+      'pending_dns'
+    );
     const row = await markDnsVerified(staffA(), h.id, [h.verify_token], { db });
     expect(row.status).toBe('dns_verified');
   });
@@ -72,8 +91,12 @@ describe('tenant hosts (SPEC-2-10)', () => {
   it('SPEC-2-10-A3 ask says yes only for dns_verified, cert_pending, active', async () => {
     const host = 'book.shop-a.com';
     for (const [status, code] of [
-      ['pending_dns', 404], ['dns_verified', 200], ['cert_pending', 200], ['active', 200],
-      ['cert_failed', 404], ['dns_lost', 404]
+      ['pending_dns', 404],
+      ['dns_verified', 200],
+      ['cert_pending', 200],
+      ['active', 200],
+      ['cert_failed', 404],
+      ['dns_lost', 404]
     ] as const) {
       await setStatus(host, status);
       expect((await call(host)).status, status).toBe(code);
@@ -129,7 +152,11 @@ describe('tenant hosts (SPEC-2-10)', () => {
   });
 
   it('SPEC-2-10-I1 tenant A cannot read tenant B hosts', async () => {
-    const rows = await withTenant(ctx.ownerA(), (tx) => tx.execute(`select tenant_id from tenant_hosts` as never), { db });
+    const rows = await withTenant(
+      ctx.ownerA(),
+      (tx) => tx.execute(`select tenant_id from tenant_hosts` as never),
+      { db }
+    );
     const owners = (rows as unknown as { tenant_id: string }[]).map((r) => r.tenant_id);
     expect(owners.length).toBeGreaterThan(0);
     expect(owners.every((t) => t === IDS.tenantA)).toBe(true);
@@ -137,9 +164,17 @@ describe('tenant hosts (SPEC-2-10)', () => {
 
   it('SPEC-2-10-I3 resolve_host and host_allowed refuse a tenant-role caller', async () => {
     await setStatus('book.shop-a.com', 'active');
-    const rows = await withTenant(ctx.ownerB(), (tx) => tx.execute(`select * from resolve_host('book.shop-a.com')` as never), { db });
+    const rows = await withTenant(
+      ctx.ownerB(),
+      (tx) => tx.execute(`select * from resolve_host('book.shop-a.com')` as never),
+      { db }
+    );
     expect((rows as unknown as unknown[]).length).toBe(0);
-    const ok = await withTenant(ctx.ownerB(), (tx) => tx.execute(`select host_allowed('book.shop-a.com') as ok` as never), { db });
+    const ok = await withTenant(
+      ctx.ownerB(),
+      (tx) => tx.execute(`select host_allowed('book.shop-a.com') as ok` as never),
+      { db }
+    );
     expect((ok as unknown as { ok: boolean }[])[0].ok).toBe(false);
   });
 });
