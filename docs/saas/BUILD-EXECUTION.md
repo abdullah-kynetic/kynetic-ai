@@ -530,7 +530,7 @@ BRANCH: claude/t4-b
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: not started
+Status: PR open 2026-12-16, tests green locally (migration 1205, stub provider only; callback route, nav link and run-recorder wiring noted in specs/phase-4/BUILD-NOTES-T4-B.md)
 
 ### T4-C: Agent runtime, human checkpoints, evaluation, MCP and API parity
 

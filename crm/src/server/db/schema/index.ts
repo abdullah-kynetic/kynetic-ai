@@ -33,3 +33,4 @@ export * from './messaging-core';
 export * from './runs';
 export * from './inbox';
 export * from './data-viewer';
+export * from './tool-connections';

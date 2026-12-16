@@ -198,6 +198,9 @@ async function seedTenant(
   await admin`insert into support_request_messages (tenant_id, request_id, author_user_id, author_side, body) values (${t}, ${request.id}, ${owner}, 'client', 'Synthetic support message.')`;
   await admin`insert into system_requests (tenant_id, module_key, requested_by) values (${t}, 'quote_followup', ${owner})`;
   await admin`insert into client_build_systems (tenant_id, system_key, name, stage) values (${t}, 'fixture_system', 'Fixture system', 'building')`;
+  await admin`insert into client_tool_connections (tenant_id, composio_user_id, toolkit) values (${t}, ${'kyn_' + t}, 'fixture_toolkit')`;
+  await admin`insert into client_allowed_tools (tenant_id, toolkit, tool_slug, access) values (${t}, 'fixture_toolkit', 'FIXTURE_READ', 'read')`;
+  await admin`insert into tool_call_usage (tenant_id, day, calls) values (${t}, current_date, 1)`;
   await admin`insert into usage_daily (tenant_id, day, call_count, call_seconds, call_cost_cents, sms_count, email_count, cost_unknown)
     values (${t}, current_date, 1, 60, 10, 1, 0, true)`;
   await admin`insert into tenant_exports (tenant_id, storage_key, status)
