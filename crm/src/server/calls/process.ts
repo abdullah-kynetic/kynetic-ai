@@ -8,7 +8,7 @@ import { cleanDisclosure, disclosureHeard, disclosureVersion } from '../complian
 import { addDncEntry } from '../consent';
 import { createContact } from '../contacts/service';
 import { getWorkerDb, type Db, type Tx } from '../db/client';
-import { activities, calls, contacts, tenants } from '../db/schema';
+import { activities, calls, contacts, tenantRecordingPolicy, tenants } from '../db/schema';
 import { getEnv } from '../env';
 import { emitEvent } from '../events';
 import { ModuleDisabledError, requireModule } from '../modules';
@@ -16,6 +16,7 @@ import { isModuleEnabled } from '../modules';
 import { businessHoursSchema, isWithinBusinessHours } from '../settings/hours';
 import { withTenant, type TenantContextInput } from '../tenancy';
 import { registerWebhookProcessor, type WebhookProcessor } from '../webhooks';
+import { getRecordingPolicy, recordingAllowed } from './recording-policy';
 import { normalizeOutcome, normalizeSentiment, outcomeLabel } from './outcomes';
 
 // F-26, F-27, F-77, ARCHITECTURE section 3 "Inbound webhook". The route verified the signature and
@@ -102,10 +103,17 @@ export function createVoiceProcessor(deps: VoiceProcessorDeps): WebhookProcessor
       throw e;
     }
     const stored = await writeCall(ctx, ev, deps.provider.id, db());
-    if (stored.needsRecording && ev.recordingUrl) {
+    // SPEC-1-10-A1: a tenant with a recording policy that is off (or a platform flag that is off) stores no recording.
+    if (stored.needsRecording && ev.recordingUrl && (await recordingStorageAllowed(ctx, db()))) {
       await copyRecording(ctx, ev, stored.callId, deps, db());
     }
   };
+}
+
+/** No policy row keeps today's behaviour; a policy row means its switch and the platform flag decide. */
+async function recordingStorageAllowed(ctx: TenantContextInput, db: Db): Promise<boolean> {
+  const policy = await getRecordingPolicy(ctx, db);
+  return policy ? recordingAllowed(policy) : true;
 }
 
 export function registerVoiceProcessor(deps: VoiceProcessorDeps): void {
@@ -122,8 +130,13 @@ async function checkDisclosure(
 ): Promise<Partial<typeof calls.$inferInsert>> {
   const spoke = ev.durationS > 0 && !['no_answer', 'voicemail'].includes(outcome);
   if (!spoke || !ev.transcript?.trim()) return {};
+  // The client's recording policy text (SPEC-1-10) wins over the older tenant column.
+  const [policy] = await tx
+    .select({ text: tenantRecordingPolicy.disclosureText })
+    .from(tenantRecordingPolicy)
+    .limit(1);
   const [tenant] = await tx.select({ text: tenants.recordingDisclosure }).from(tenants).limit(1);
-  const text = cleanDisclosure(tenant?.text);
+  const text = cleanDisclosure(policy?.text ?? tenant?.text);
   if (!text) return {};
 
   const current = disclosureVersion(text);
@@ -192,7 +205,10 @@ export async function writeCallInTransaction(
     existing?.contactId ?? resolvedContactId ?? (await contactForNumber(tx, ev.counterpartE164));
   if (!contactId && ev.direction === 'inbound' && ev.counterpartE164) {
     const [tenant] = await tx
-      .select({ timezone: tenants.timezone, businessHours: tenants.businessHours })
+      .select({
+        timezone: tenants.timezone,
+        businessHours: tenants.businessHours
+      })
       .from(tenants)
       .limit(1);
     const hours = businessHoursSchema.safeParse(tenant?.businessHours);

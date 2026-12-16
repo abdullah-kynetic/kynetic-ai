@@ -13,6 +13,7 @@ import {
   tenants
 } from '../db/schema';
 import { getEnv } from '../env';
+import { autonomyDecision, loadTenantWindow } from './autonomy';
 import { zonedMonthStart } from '../schedules/calendar';
 import { withTenant, type TenantContextInput } from '../tenancy';
 import {
@@ -52,7 +53,9 @@ export async function checkOutbound(
       tx,
       purpose: req.purpose,
       audit: opts.audit,
-      stateWindows: opts.stateWindows ?? STATE_RULES.quietWindows
+      stateWindows: opts.stateWindows ?? STATE_RULES.quietWindows,
+      tenantWindow: await loadTenantWindow(tx, ctx.tenantId),
+      ruleVersion: STATE_RULES.version
     });
   };
   return opts.tx ? body(opts.tx) : withTenant(ctx, body, { db: opts.db });
@@ -149,6 +152,10 @@ async function configDecision(
 
   if (req.channel === 'phone_call' && (await overCallCap(tx, ctx.tenantId, req, now, opts))) {
     return deny('rate_cap');
+  }
+  // SPEC-1-AUTO: limits for the AI's own sends. Skipped for the one STOP or HELP reply (replyToInbound).
+  if (!opts.replyToInbound) {
+    return autonomyDecision(tx, ctx.tenantId, req, req.initiator ?? opts.initiator ?? 'user', now);
   }
   return null;
 }

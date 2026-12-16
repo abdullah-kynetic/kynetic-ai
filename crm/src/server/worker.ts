@@ -41,6 +41,9 @@ import { registerN8nEventSubscribers } from './integrations/n8n';
 import { registerWorker, scheduleRecurring } from './jobs';
 import { handleBackupJob, type BackupJob } from './admin/backups';
 import { startWorkerHeartbeat } from './worker-heartbeat';
+import { processMissedCall } from './missed-call/service';
+import { releaseHeldSend } from './held-sends/service';
+import { getSmsProvider } from './messaging/provider';
 import { registerProviderProcessors } from './worker-boot';
 
 // Worker entry (kynetic_worker). Feature milestones register their subscribers and webhook
@@ -121,6 +124,19 @@ await scheduleRecurring(
   {},
   'rate-limit-purge-hourly'
 );
+// SPEC-1-08 and SPEC-1-09 (T1-D): delayed missed-call texts and held texts. Both re-run the gate when they fire.
+await registerWorker<{ tenantId: string; rowId: string }>('messaging.missed_call', async (d) => {
+  await processMissedCall({ tenantId: d.tenantId, role: 'system' }, d.rowId, {
+    db: getWorkerDb(),
+    provider: getSmsProvider()
+  });
+});
+await registerWorker<{ tenantId: string; heldId: string }>('messaging.held_send', async (d) => {
+  await releaseHeldSend({ tenantId: d.tenantId, role: 'system' }, d.heldId, {
+    db: getWorkerDb(),
+    provider: getSmsProvider()
+  });
+});
 // /api/health reads this beat; it goes 503 if the worker stops beating (P0-3).
 const stopHeartbeat = startWorkerHeartbeat(getWorkerDb());
 console.log(JSON.stringify({ level: 'info', msg: 'worker started' }));

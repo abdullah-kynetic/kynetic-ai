@@ -58,7 +58,11 @@ export const QUEUES = {
   /** Deletes expired rate-limit counters. */
   'security.rate_limit_purge': { ...retrying, policy: 'short' },
   /** One zip export for an offboarded client. */
-  'tenant.export': { ...retrying, policy: 'short' }
+  'tenant.export': { ...retrying, policy: 'short' },
+  /** SPEC-1-08. One delayed job per missed-call text-back row; the handler re-checks the gate. */
+  'messaging.missed_call': { ...retrying, policy: 'short' },
+  /** SPEC-1-09. One delayed job per held text; the handler re-runs the gate and sends once. */
+  'messaging.held_send': { ...retrying, policy: 'short' }
 } as const satisfies Record<string, QueueDef>;
 
 export type QueueName = keyof typeof QUEUES;
