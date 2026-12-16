@@ -52,13 +52,20 @@ describe('A-1 shop_ops is a module key', () => {
 
 describe('A-2 the migration is idempotent', () => {
   it('running 1097 again changes nothing and adds no second row', async () => {
-    const sqlText = readFileSync('drizzle/1097_shop_ops_module.sql', 'utf8');
+    // 1097 narrows the module_key check to its own list, so a later module (1220 added `forms`) must be
+    // out of the way while it re-runs and is put back by the later migration, as on a fresh database.
     const before = await db.admin`select count(*)::int as n from module_catalog`;
-    // Later migrations (1175 adds quotes and invoices) widen the key check, so re-running 1097's own
-    // check swap would narrow it below rows that now exist. Everything else in 1097 is re-run.
-    for (const statement of sqlText.split('--> statement-breakpoint')) {
-      if (/module_catalog_module_key_check/.test(statement)) continue;
-      await db.admin.unsafe(statement);
+    const one = readFileSync('drizzle/1097_shop_ops_module.sql', 'utf8').split(
+      '--> statement-breakpoint'
+    );
+    await db.admin.unsafe(one[0]!);
+    await db.admin`delete from module_catalog where module_key in ('forms', 'quotes', 'invoices')`;
+    for (const statement of one.slice(1)) await db.admin.unsafe(statement);
+    // The later migrations that widen the key check put it back, in order, as on a fresh database.
+    for (const file of ['1220_forms_core', '1175_quotes']) {
+      const later = readFileSync(`drizzle/${file}.sql`, 'utf8').split('--> statement-breakpoint');
+      for (const statement of later.filter((st) => st.includes('module_catalog')))
+        await db.admin.unsafe(statement);
     }
     const after = await db.admin`select count(*)::int as n from module_catalog`;
     expect(after[0]!.n).toBe(before[0]!.n);

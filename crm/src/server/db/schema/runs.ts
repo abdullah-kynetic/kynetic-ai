@@ -36,7 +36,10 @@ export const runs = pgTable(
     attempt: integer().notNull().default(1),
     error: text(),
     replayable: boolean().notNull().default(false),
-    clientSafe: boolean('client_safe').notNull().default(false)
+    clientSafe: boolean('client_safe').notNull().default(false),
+    // SPEC-4-S1-04 (migration 1193)
+    recipeKey: text('recipe_key'),
+    settingsVersion: integer('settings_version')
   },
   (t) => [
     index('runs_correlation_idx').on(t.correlationId),
@@ -80,4 +83,30 @@ export const runLinks = pgTable(
     relation: text().notNull()
   },
   (t) => [primaryKey({ columns: [t.runId, t.entityType, t.entityId, t.relation] })]
+);
+
+/** SPEC-4-S1-02: one row per push of an event to a client's n8n. No payload is stored. */
+export const eventHookDeliveries = pgTable(
+  'event_hook_deliveries',
+  {
+    id: uuid().defaultRandom().primaryKey(),
+    tenantId: uuid('tenant_id')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'restrict' }),
+    eventId: uuid('event_id').notNull(),
+    eventName: text('event_name').notNull(),
+    subscriber: text().notNull(),
+    attempt: integer().notNull().default(1),
+    status: text().notNull(),
+    httpStatus: integer('http_status'),
+    skipReason: text('skip_reason'),
+    runId: uuid('run_id'),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
+      .notNull()
+      .defaultNow()
+  },
+  (t) => [
+    index('event_hook_deliveries_tenant_idx').on(t.tenantId, sql`${t.createdAt} desc`),
+    index('event_hook_deliveries_event_idx').on(t.tenantId, t.eventId)
+  ]
 );

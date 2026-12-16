@@ -76,6 +76,11 @@ export const FLAG_META: Record<string, { owner: string; turnsOn: string }> = {
     turnsOn:
       'Set true after the Caddy on-demand TLS block and HOST_ASK_SECRET are in place (SPEC-2-10). Live change: needs a named yes.'
   },
+  FORMS_PUBLIC_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn:
+      'Set true to serve hosted lead forms and the public submit API (SPEC-5-01). Each business also needs the forms module and a published form.'
+  },
   BOOKING_PUBLIC_ENABLED: {
     owner: 'Abdullah',
     turnsOn:

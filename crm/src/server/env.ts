@@ -32,6 +32,8 @@ export const envSchema = z.object({
   RETELL_API_KEY: z.string().min(1).optional(),
   RETELL_FROM_NUMBER: z.string().min(1).optional(),
   OUTBOUND_ENABLED: booleanString.default(false),
+  // SPEC-6-04. Signs unsubscribe links. Unset: marketing email refuses to send; the links still need it to verify.
+  EMAIL_UNSUB_SECRET: z.string().min(32).optional(),
   // SPEC-1-09. A text blocked only by quiet hours is held and sent at the next open time. Off = blocked and dropped.
   HELD_SENDS_ENABLED: booleanString.default(false),
   // SPEC-1-10. Call recording needs counsel sign-off (KI-002) before any production value of true.
@@ -71,6 +73,8 @@ export const envSchema = z.object({
   BOOKING_REMINDERS_ENABLED: booleanString.default(false),
   // SPEC-2-02. Public booking pages and their API. Off answers 404 on every public booking route.
   BOOKING_PUBLIC_ENABLED: booleanString.default(false),
+  // SPEC-5-01. Public hosted forms and their submit API. Off answers 503 with a static message.
+  FORMS_PUBLIC_ENABLED: booleanString.default(false),
   // AU-28. Off until counsel approves the Terms and Privacy wording.
   TERMS_GATE_ENABLED: booleanString.default(false),
   // `stub` is an explicit deployment/test setting; default live mode keeps production fail-closed.

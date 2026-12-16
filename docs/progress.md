@@ -1,6 +1,14 @@
 # Progress
 
+## T5-A forms backend, consent capture, submissions (2026-12-16)
+
+Hosted lead forms now store one consent record per ticked wording: exact wording text from the pinned version, server time, IP, page URL and form version. Migrations 1220 to 1223, `crm/src/server/forms/`, `POST /api/public/forms/:formId/submit` (off behind `FORMS_PUBLIC_ENABLED`), and `ingestLead` shared with the signed webhook. Uploads, evidence export and screens are next. Details and deviations: `docs/saas/specs/phase-5/BUILD-NOTES.md`.
+
 > **Canonical plan (2026-11-08, precedence restated 2026-11-08 PST; portal line 2026-11-09 PST):** the business roadmap, progress baseline and scorecard live in Twenty: roadmap note `7bfdcb7e`, baseline v1 note `603fe300`, scorecard note `5c44b12e`. GitHub owns technical tracking only (code, PRs, CI, deploy evidence: `docs/audit/2026-11-08-code-evidence.md`). The operating summary, offer, pricing precedence, and the docs-reconciliation journal are in `docs/STATUS.md`. `docs/codex/COMPLETION-PLAN.md` is historical evidence, not a competing roadmap. Do not keep a second editable acceptance list in this repo.
+
+## T4-A: gated send, hook v2, recipe settings, run log-back (2026-12-16)
+
+Branch `claude/t4-a`, migrations 1190 to 1193, nothing deployed, `PROVIDER_MODE` and `OUTBOUND_ENABLED` untouched. `POST /api/service/messages/send` (scope `messages:send`, client tokens only, idempotent, `dryRun`, returns allow or deny with the gate reason and `GATE_RULES_VERSION`) goes through `sendSms` and `sendEmailToContact`, so the gate decides; texts are sent with initiator `ai`, so a tenant's AI-text settings apply. The `n8n` push now signs `timestamp.body` (`x-kynetic-signature: sha256=...`), keeps the old body-only signature in `x-kynetic-signature-v1` for one release, adds run and correlation headers, writes `event_hook_deliveries` rows (ids only; payloads with phone, email, body or name are skipped) and skips suspended tenants. `GET` and `PUT /api/service/recipes/{key}/settings` read and write versioned settings from `automations.config`; recipes start off, bad stored config turns the recipe off, and `reactivation` stays off until counsel clears it (`COUNSEL_CLEARED`). `POST /api/service/runs` and `/runs/{runId}/report` (scope `runs:write`) record n8n executions as redacted, append-only run steps; the reaper marks a silent n8n run `failed: no_report`. Tests: `service-send`, `recipe-settings`, `run-log-back`, `n8n-hook`, `n8n-cannot-bypass-gate`, plus unit tests. Open: `N8N_HOOK_ENABLED` (Q6) not added, so a tenant with a webhook URL and secret keeps receiving events as before.
 
 ## T0-C cloud part: smoke harness, KI-006 status, staging runbook (2026-12-16)
 

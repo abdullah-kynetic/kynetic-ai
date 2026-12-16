@@ -23,6 +23,8 @@ Built 2026-12-16 on branch `claude/t3-c`. Specs: SPEC-3-04, SPEC-3-05, SPEC-3-06
 10. MCP tools and service-token scopes (`quotes:read` and similar) are not built here; the MCP server lives in a separate package.
 11. The customer pages (`/q/[token]`, `/i/[token]`) are UI and belong to T3-D. The links the senders write already point at those paths.
 
+12. Journal order: forms (1220) merged first and also rewrites the module key check, so 1175-1177 are listed after 1193 in the migration journal and their check lists every key including `forms`. Any later module migration must list all keys too.
+
 ## Questions for Abdullah
 
 - Q1: Should a quote accepted by the customer convert to a draft invoice automatically? Built as opt-in per tenant (`quotes.auto_convert`, default off). On-accept deposit milestones always draft, never issue.

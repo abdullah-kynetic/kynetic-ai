@@ -741,20 +741,76 @@
       "idx": 102,
       "version": "7",
       "when": 1797792000000,
-      "tag": "1175_quotes",
+      "tag": "1220_forms_core",
       "breakpoints": true
     },
     {
       "idx": 103,
       "version": "7",
       "when": 1797878400000,
-      "tag": "1176_invoices",
+      "tag": "1221_consent_wordings",
       "breakpoints": true
     },
     {
       "idx": 104,
       "version": "7",
       "when": 1797964800000,
+      "tag": "1222_form_submissions",
+      "breakpoints": true
+    },
+    {
+      "idx": 105,
+      "version": "7",
+      "when": 1798051200000,
+      "tag": "1223_public_form_functions",
+      "breakpoints": true
+    },
+    {
+      "idx": 109,
+      "version": "7",
+      "when": 1798054800000,
+      "tag": "1190_recipe_config_version",
+      "breakpoints": true
+    },
+    {
+      "idx": 110,
+      "version": "7",
+      "when": 1798058400000,
+      "tag": "1191_messages_source_run",
+      "breakpoints": true
+    },
+    {
+      "idx": 111,
+      "version": "7",
+      "when": 1798062000000,
+      "tag": "1192_event_hook_deliveries",
+      "breakpoints": true
+    },
+    {
+      "idx": 112,
+      "version": "7",
+      "when": 1798065600000,
+      "tag": "1193_runs_recipe",
+      "breakpoints": true
+    },
+    {
+      "idx": 113,
+      "version": "7",
+      "when": 1798069200000,
+      "tag": "1175_quotes",
+      "breakpoints": true
+    },
+    {
+      "idx": 114,
+      "version": "7",
+      "when": 1798072800000,
+      "tag": "1176_invoices",
+      "breakpoints": true
+    },
+    {
+      "idx": 115,
+      "version": "7",
+      "when": 1798076400000,
       "tag": "1177_payment_schedules",
       "breakpoints": true
     }

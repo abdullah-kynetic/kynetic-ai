@@ -10,6 +10,7 @@ export const MODULE_KEYS = [
   'followup_bundle',
   'crm',
   'shop_ops',
+  'forms',
   'quotes',
   'invoices'
 ] as const;

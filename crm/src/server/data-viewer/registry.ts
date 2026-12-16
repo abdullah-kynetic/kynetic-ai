@@ -136,7 +136,7 @@ export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
     clientSafe: true,
     defaultSort: 'captured_at',
     sortable: ['captured_at', 'created_at', 'channel'],
-    hide: ['ip'],
+    hide: ['ip', 'user_agent'],
     piiText: ['captured_text']
   }),
   dnc_entries: allow('Do-not-contact list', {
@@ -176,6 +176,7 @@ export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
   }),
   automations: allow('Automations', {
     clientSafe: true,
+    hide: ['config_hash'],
     defaultSort: 'created_at',
     sortable: ['created_at', 'updated_at', 'name'],
     search: ['name']
@@ -238,6 +239,21 @@ export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
   booking_page_settings: hidden(NO_KEY),
   booking_submissions: hidden(
     'Holds hashed visitor network and browser identifiers; staff see the booking itself.'
+  ),
+  // ---- T5-A: forms and consent capture ----
+  forms: allow('Forms', {
+    clientSafe: true,
+    defaultSort: 'created_at',
+    sortable: ['created_at', 'name', 'status']
+  }),
+  form_versions: hidden('Immutable form definitions; shown on the form screen.'),
+  consent_wordings: allow('Consent wordings', {
+    clientSafe: true,
+    defaultSort: 'created_at',
+    sortable: ['created_at', 'key', 'version']
+  }),
+  form_submissions: hidden(
+    'Holds visitor-typed values and network identifiers; shown on the submissions screen.'
   ),
   // ---- T3-A: money (ledger, billing, webhook replays). Money has its own screens; none is browsable here ----
   ledger_transactions: hidden(
@@ -361,6 +377,9 @@ export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
   module_prices: hidden(GLOBAL),
   automation_templates: hidden(GLOBAL),
   backup_runs: hidden(GLOBAL),
+  event_hook_deliveries: hidden(
+    'Delivery log of event pushes to n8n; read on the run screens, not as a table.'
+  ),
   staff_notifications: hidden('Staff inbox; has its own screen.'),
   notifications: hidden('Per-user inbox; has its own screen.'),
   notification_preferences: hidden('Per-user setting; has its own screen.'),

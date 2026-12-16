@@ -469,7 +469,7 @@ export const moduleCatalog = pgTable(
   (table) => [
     check(
       'module_catalog_module_key_check',
-      sql`module_key = ANY (ARRAY['platform'::text, 'alex_core'::text, 'quote_followup'::text, 'after_hours'::text, 'missed_call_textback'::text, 'reactivation'::text, 'opm'::text, 'followup_bundle'::text, 'crm'::text, 'shop_ops'::text, 'quotes'::text, 'invoices'::text])`
+      sql`module_key = ANY (ARRAY['platform'::text, 'alex_core'::text, 'quote_followup'::text, 'after_hours'::text, 'missed_call_textback'::text, 'reactivation'::text, 'opm'::text, 'followup_bundle'::text, 'crm'::text, 'shop_ops'::text, 'forms'::text, 'quotes'::text, 'invoices'::text])`
     )
   ]
 );
@@ -1222,7 +1222,10 @@ export const messages = pgTable(
     errorClass: text('error_class'),
     estCostMicros: bigint('est_cost_micros', { mode: 'number' }),
     priceEstimated: boolean('price_estimated').default(false).notNull(),
-    clientKey: text('client_key')
+    clientKey: text('client_key'),
+    // SPEC-4-S1-01 (migration 1191)
+    sourceRunId: uuid('source_run_id'),
+    sourceRecipe: text('source_recipe')
   },
   (table) => [
     index('messages_contact_idx').using(
@@ -1563,6 +1566,9 @@ export const automations = pgTable(
     name: text().notNull(),
     enabled: boolean().default(false).notNull(),
     config: jsonb().default({}).notNull(),
+    // SPEC-4-S1-03 (migration 1190)
+    configVersion: integer('config_version').default(1).notNull(),
+    configHash: text('config_hash'),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
       .defaultNow()
       .notNull(),
@@ -1903,7 +1909,12 @@ export const consents = pgTable(
     revokedAt: timestamp('revoked_at', { withTimezone: true, mode: 'string' }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
       .defaultNow()
-      .notNull()
+      .notNull(),
+    // Migration 1221 (SPEC-5-02): evidence for form-captured consent.
+    pageUrl: text('page_url'),
+    formVersionId: uuid('form_version_id'),
+    wordingId: uuid('wording_id'),
+    userAgent: text('user_agent')
   },
   (table) => [
     index('consents_current_idx').using(

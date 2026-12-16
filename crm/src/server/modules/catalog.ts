@@ -50,6 +50,11 @@ export const SYSTEM_CATALOG: Record<ModuleKey, { label: string; outcome: string 
     outcome:
       'Front desk, jobs board, quotes, insurance, money, and reviews are laid out the way a repair shop runs.'
   },
+  forms: {
+    label: 'Forms and consent capture',
+    outcome:
+      'Public lead forms that store who agreed to be contacted, and exactly what they agreed to.'
+  },
   quotes: {
     label: 'Quotes',
     outcome: 'Build a quote, send a link, and get a recorded acceptance from the customer.'
