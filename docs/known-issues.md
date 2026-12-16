@@ -444,3 +444,9 @@ A key starting cal_live_f64 was committed Aug 23, carried in from the Inflate AI
 ### KI-018: Excel import is still refused (medium)
 Found 2026-11-10. PRD decision 17 and F-90 call for `.csv` and `.xlsx`. No safe spreadsheet parser was a dependency, so the import screen refused `.xlsx`.
 Resolved 2026-11-10 in PR #150: `.xlsx` is accepted with `read-excel-file` 9.3.14, which returns stored cell values and does not calculate formulas. A formula with no cached value fails that row in the dry run. Zip entry count and uncompressed size are capped before inflate. `.xlsm` and `.xls` stay refused, including a macro file renamed to `.xlsx`. `bun audit` reported no vulnerabilities for the dependency set.
+
+### KI-048: Flow rows for features that are not built yet (medium)
+Found 2026-12-16 by P0-01. Flow map rows C5, C6, D4, D5, E4, F4, G2, G3, L8 describe features with no code (number purchase and registration, missed-call text-back, public booking page, reminders, review feed, non-SMS automation actions, client payments, tenant quotes and invoices, setup payment). Planned in Phases 1 to 4; each row flips when its phase spec ships with a test. Do not fix ahead of the spec.
+
+### KI-049: Flow rows built but without a conformance test (medium)
+Found 2026-12-16 by P0-01. Flow map rows D2, D6, G1, G4, H2, H4, I3, I6, J3, J4, L1, L4, L6, L10 have code but no test that walks the row. Each needs a test in `crm/tests/flow/` or the owning integration file; the registry in `crm/tests/flow/flow-registry.ts` lists them and must shrink as tests are added. J3 also overlaps KI-043 (retention test fails).
