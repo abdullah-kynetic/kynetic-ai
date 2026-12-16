@@ -803,21 +803,28 @@
     {
       "idx": 114,
       "version": "7",
-      "when": 1798072800000,
-      "tag": "1175_quotes",
+      "when": 1798155600000,
+      "tag": "1240_email_sending_domains",
       "breakpoints": true
     },
     {
       "idx": 115,
       "version": "7",
-      "when": 1798076400000,
-      "tag": "1176_invoices",
+      "when": 1798159200000,
+      "tag": "1175_quotes",
       "breakpoints": true
     },
     {
       "idx": 116,
       "version": "7",
-      "when": 1798080000000,
+      "when": 1798162800000,
+      "tag": "1176_invoices",
+      "breakpoints": true
+    },
+    {
+      "idx": 117,
+      "version": "7",
+      "when": 1798166400000,
       "tag": "1177_payment_schedules",
       "breakpoints": true
     }
