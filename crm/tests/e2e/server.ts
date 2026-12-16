@@ -190,7 +190,7 @@ async function main(): Promise<void> {
     ])
   );
   await db.admin`insert into tenants (id, slug, name, plan, status, timezone, business_hours, transfer_number_e164)
-    values (${BOOK_TENANT}, 'book-demo', 'Book Demo Remodeling', 'founding', 'active', 'America/Chicago',
+    values (${BOOK_TENANT}, 'book-demo', 'E2E Book Demo', 'founding', 'onboarding', 'America/Chicago',
       ${db.admin.json(bookHours)}, '+15555550143')`;
   const [bookRes] = await db.admin`insert into resources (tenant_id, kind, name)
     values (${BOOK_TENANT}, 'calendar', 'Main calendar') returning id`;

@@ -8,7 +8,7 @@ const PAGE = '/book/book-demo';
 // Tests run in parallel against one calendar, so each takes its own time on the second open day.
 async function pickTime(page: Page, index: number) {
   await page.goto(PAGE);
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Book Demo Remodeling');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('E2E Book Demo');
   // one service is chosen for the visitor, so the time step shows first
   await expect(page.getByRole('heading', { name: /Pick a time for Free estimate/ })).toBeVisible();
   await page.getByRole('group', { name: 'Day' }).getByRole('button').nth(1).click();
