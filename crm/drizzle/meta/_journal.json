@@ -512,6 +512,48 @@
       "when": 1795696800000,
       "tag": "1099_client_proposal_stage",
       "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1795783200777,
+      "tag": "1115_tenant_sms_accounts",
+      "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "7",
+      "when": 1795869600777,
+      "tag": "1116_phone_numbers_provisioning",
+      "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "7",
+      "when": 1795956000777,
+      "tag": "1117_a2p_registrations",
+      "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1796042400777,
+      "tag": "1118_messages_inbound_receipt_fields",
+      "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "7",
+      "when": 1796128800777,
+      "tag": "1119_tenant_messaging_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1796215200777,
+      "tag": "1120_messaging_rates",
+      "breakpoints": true
     }
   ]
 }

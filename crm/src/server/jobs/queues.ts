@@ -16,6 +16,10 @@ const retrying: QueueDef = {
 };
 
 export const QUEUES = {
+  /** SPEC-1-01: create, suspend or close a tenant's texting account. One job per tenant and action. */
+  'messaging.provision': { ...retrying, policy: 'short' },
+  /** SPEC-1-05: fetch final price and segments for one message after a delay. */
+  'messaging.price_fetch': { ...retrying, policy: 'short' },
   /** One job per emitted event; the dispatcher fans it out to subscribers. */
   'event.dispatch': retrying,
   /** One job per (event, subscriber), so a failing subscriber retries alone. */

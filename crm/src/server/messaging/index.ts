@@ -28,3 +28,22 @@ export {
   type ThreadMessage
 } from './contact-message';
 export { sendEmailToContact, resolveEmailProvider, type SendEmailResult } from './email';
+export {
+  provisionTenantSms,
+  suspendTenantSms,
+  closeTenantSms,
+  getSmsAccount,
+  readSmsCredentials,
+  SubaccountsDisabledError
+} from './accounts';
+export { buyTenantNumber, releaseTenantNumber, NumberUnavailableError } from './numbers';
+export { submitA2pRegistration, applyA2pStatus, rejectionReason, clientFacingA2pText } from './a2p';
+export { countSegments } from './segments';
+export {
+  smsCapDecision,
+  maybeWarnCap80,
+  applyPrice,
+  estimateCostMicros,
+  currentRate
+} from './cost';
+export { saveReplyTemplate, validateReplyTemplate, defaultReply } from './templates';
