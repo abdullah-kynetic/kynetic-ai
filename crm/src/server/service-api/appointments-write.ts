@@ -9,6 +9,7 @@ import {
   listAvailableSlots,
   updateAppointment
 } from '../appointments/service';
+import { listServiceSlots } from '../appointments/scheduling';
 import type { Tx } from '../db/client';
 import { appointments } from '../db/schema';
 import { AppError, ValidationError } from '../errors';
@@ -22,13 +23,22 @@ import { parseInput, uuidSchema } from '../validation';
 const sysCtx = (svc: ServiceContext) => ({ tenantId: svc.tenantId, role: 'system' as const });
 const origin = { origin: 'service-api' as const };
 
-export const serviceAvailabilityQuerySchema = z.strictObject({
-  from: isoDate,
-  to: isoDate,
-  durationMinutes: z.coerce.number().int().min(1).max(1440),
-  bufferMinutes: z.coerce.number().int().min(0).max(240).default(0),
-  slotMinutes: z.coerce.number().int().min(1).max(1440).optional()
-});
+// With serviceId the SPEC-2-01 engine answers (service length, buffers, notice, resources) and
+// durationMinutes is not needed. Without it, the original business-hours query needs durationMinutes.
+export const serviceAvailabilityQuerySchema = z
+  .strictObject({
+    from: isoDate,
+    to: isoDate,
+    durationMinutes: z.coerce.number().int().min(1).max(1440).optional(),
+    bufferMinutes: z.coerce.number().int().min(0).max(240).default(0),
+    slotMinutes: z.coerce.number().int().min(1).max(1440).optional(),
+    serviceId: uuidSchema.optional(),
+    resourceId: uuidSchema.optional()
+  })
+  .refine((q) => q.serviceId || q.durationMinutes, {
+    message: 'duration_or_service',
+    path: ['durationMinutes']
+  });
 export type ServiceAvailabilityQuery = z.output<typeof serviceAvailabilityQuerySchema>;
 
 // Reschedule accepts times and notes only. Status changes go through cancel.
@@ -73,7 +83,26 @@ export async function getServiceAvailability(
   svc: ServiceContext,
   q: ServiceAvailabilityQuery
 ) {
-  const slots = await listAvailableSlots(sysCtx(svc), q, { tx });
+  if (q.serviceId) {
+    const found = await listServiceSlots(
+      sysCtx(svc),
+      { serviceId: q.serviceId, resourceId: q.resourceId, from: q.from, to: q.to },
+      { tx }
+    );
+    return {
+      slots: found.map((s) => s.startsAt.toISOString()),
+      details: found.map((s) => ({
+        startsAt: s.startsAt.toISOString(),
+        endsAt: s.endsAt.toISOString(),
+        resourceId: s.resourceId
+      }))
+    };
+  }
+  const slots = await listAvailableSlots(
+    sysCtx(svc),
+    { ...q, durationMinutes: q.durationMinutes! },
+    { tx }
+  );
   return { slots: slots.map((at) => at.toISOString()) };
 }
 
@@ -84,7 +113,11 @@ export async function bookServiceAppointment(
   body: Record<string, unknown>
 ) {
   const input = parseInput(appointmentInput, body);
-  const row = await bookAppointment(sysCtx(svc), input, { tx, bookedBy: 'user', ...origin });
+  const row = await bookAppointment(
+    sysCtx(svc),
+    { ...input, source: input.source ?? 'api' },
+    { tx, bookedBy: 'user', ...origin }
+  );
   return appointmentDto(tx, row.id);
 }
 

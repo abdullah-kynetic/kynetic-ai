@@ -1375,11 +1375,12 @@ export const TOOLS: ToolDefinition[] = [
   read({
     name: 'get_appointment_availability',
     title: 'Get appointment availability',
-    summary: 'Lists open slots in a date range for a given appointment length, with optional buffer and slot size.',
+    summary:
+      'Lists open slots in a date range. Give serviceId (and optionally resourceId) to use the service length, buffers, notice and resources; otherwise give durationMinutes for a plain business-hours query.',
     scope: 'appointments:read',
     route: { method: 'GET', path: '/api/service/appointments/availability' },
     pathParams: [],
-    queryParams: ['from', 'to', 'durationMinutes', 'bufferMinutes', 'slotMinutes'],
+    queryParams: ['from', 'to', 'durationMinutes', 'bufferMinutes', 'slotMinutes', 'serviceId', 'resourceId'],
     bodyParams: [],
     freeText: [],
     inputs: {
@@ -1387,30 +1388,35 @@ export const TOOLS: ToolDefinition[] = [
       to: instant('End of the range, ISO date-time.'),
       durationMinutes: { type: 'integer', minimum: 1, maximum: 1440, description: 'Appointment length in minutes.' },
       bufferMinutes: { type: 'integer', minimum: 0, maximum: 240, default: 0 },
-      slotMinutes: { type: 'integer', minimum: 1, maximum: 1440 }
+      slotMinutes: { type: 'integer', minimum: 1, maximum: 1440 },
+      serviceId: uuid('Service id from list_services. Replaces durationMinutes.'),
+      resourceId: uuid('Only slots of this resource (from list_resources).')
     },
-    required: ['from', 'to', 'durationMinutes']
+    required: ['from', 'to']
   }),
   write({
     name: 'book_appointment',
     title: 'Book an appointment',
-    summary: 'Books an appointment. Checked against business hours and calendar clashes; a clash is refused.',
+    summary:
+      'Books an appointment. Checked against business hours and calendar clashes; a clash is refused. Give serviceId (and optionally resourceId) to book by service: endsAt is then worked out from the service length and the slot rules apply.',
     scope: 'appointments:write',
     route: { method: 'POST', path: '/api/service/appointments' },
     pathParams: [],
     queryParams: [],
-    bodyParams: ['contactId', 'dealId', 'startsAt', 'endsAt', 'address', 'notes', 'externalEventId'],
+    bodyParams: ['contactId', 'dealId', 'startsAt', 'endsAt', 'serviceId', 'resourceId', 'address', 'notes', 'externalEventId'],
     freeText: ['notes'],
     inputs: {
       contactId: { type: ['string', 'null'], format: 'uuid' },
       dealId: { type: ['string', 'null'], format: 'uuid' },
       startsAt: instant('Start time, ISO date-time.'),
-      endsAt: instant('End time, ISO date-time.'),
+      endsAt: instant('End time, ISO date-time. Not needed with serviceId.'),
+      serviceId: { type: ['string', 'null'], format: 'uuid', description: 'Service from list_services.' },
+      resourceId: { type: ['string', 'null'], format: 'uuid', description: 'Resource from list_resources.' },
       address: { type: 'object' },
       notes: { type: ['string', 'null'], maxLength: 20000 },
       externalEventId: { type: ['string', 'null'], minLength: 1, maxLength: 200 }
     },
-    required: ['startsAt', 'endsAt'],
+    required: ['startsAt'],
     repeat: 'A repeat with the same key books no second appointment.'
   }),
   write({
@@ -3347,6 +3353,242 @@ export const TOOLS: ToolDefinition[] = [
     freeText: [],
     inputs: {},
     required: []
+  }),
+  read({
+    name: 'list_services',
+    title: 'List bookable services',
+    summary: 'Lists the services customers can book (length, buffers, notice, horizon) and the resources that offer each.',
+    scope: 'appointments:read',
+    route: { method: 'GET', path: '/api/service/booking/services' },
+    ...none,
+    freeText: [],
+    inputs: {},
+    required: []
+  }),
+  write({
+    name: 'create_service',
+    title: 'Create a bookable service',
+    summary: 'Creates a service such as an estimate visit. resourceIds limits which resources offer it; leave it out for all active resources.',
+    scope: 'appointments:write',
+    route: { method: 'POST', path: '/api/service/booking/services' },
+    pathParams: [],
+    queryParams: [],
+    bodyParams: ['slug', 'name', 'description', 'durationMinutes', 'bufferBeforeMinutes', 'bufferAfterMinutes', 'slotStepMinutes', 'minNoticeMinutes', 'maxHorizonDays', 'public', 'active', 'resourceIds'],
+    freeText: ['name', 'description'],
+    inputs: {
+      slug: { type: 'string', pattern: '^[a-z0-9-]{2,40}$' },
+      name: { type: 'string', minLength: 1, maxLength: 120 },
+      description: { type: ['string', 'null'], maxLength: 2000 },
+      durationMinutes: { type: 'integer', minimum: 5, maximum: 1440 },
+      bufferBeforeMinutes: { type: 'integer', minimum: 0, maximum: 240, default: 0 },
+      bufferAfterMinutes: { type: 'integer', minimum: 0, maximum: 240, default: 0 },
+      slotStepMinutes: { type: 'integer', minimum: 5, maximum: 240, default: 15 },
+      minNoticeMinutes: { type: 'integer', minimum: 0, default: 120 },
+      maxHorizonDays: { type: 'integer', minimum: 1, maximum: 365, default: 60 },
+      public: { type: 'boolean', default: false },
+      active: { type: 'boolean', default: true },
+      resourceIds: { type: 'array', items: { type: 'string', format: 'uuid' }, maxItems: 50 }
+    },
+    required: ['slug', 'name', 'durationMinutes'],
+    repeat: 'A repeat with the same key creates no second service.'
+  }),
+  write({
+    name: 'update_service',
+    title: 'Update a bookable service',
+    summary: 'Changes fields of one service. Existing bookings are not moved.',
+    scope: 'appointments:write',
+    route: { method: 'PATCH', path: '/api/service/booking/services/{id}' },
+    pathParams: ['id'],
+    queryParams: [],
+    bodyParams: ['slug', 'name', 'description', 'durationMinutes', 'bufferBeforeMinutes', 'bufferAfterMinutes', 'slotStepMinutes', 'minNoticeMinutes', 'maxHorizonDays', 'public', 'active', 'resourceIds'],
+    freeText: ['name', 'description'],
+    inputs: {
+      id: uuid('Service id.'),
+      slug: { type: 'string', pattern: '^[a-z0-9-]{2,40}$' },
+      name: { type: 'string', minLength: 1, maxLength: 120 },
+      description: { type: ['string', 'null'], maxLength: 2000 },
+      durationMinutes: { type: 'integer', minimum: 5, maximum: 1440 },
+      bufferBeforeMinutes: { type: 'integer', minimum: 0, maximum: 240 },
+      bufferAfterMinutes: { type: 'integer', minimum: 0, maximum: 240 },
+      slotStepMinutes: { type: 'integer', minimum: 5, maximum: 240 },
+      minNoticeMinutes: { type: 'integer', minimum: 0 },
+      maxHorizonDays: { type: 'integer', minimum: 1, maximum: 365 },
+      public: { type: 'boolean' },
+      active: { type: 'boolean' },
+      resourceIds: { type: 'array', items: { type: 'string', format: 'uuid' }, maxItems: 50 }
+    },
+    required: ['id'],
+    repeat: 'A repeat sets the same values again.'
+  }),
+  read({
+    name: 'list_resources',
+    title: 'List booking resources',
+    summary: 'Lists calendars, staff, rooms or crews that can be booked, with their weekly hours.',
+    scope: 'appointments:read',
+    route: { method: 'GET', path: '/api/service/booking/resources' },
+    ...none,
+    freeText: [],
+    inputs: {},
+    required: []
+  }),
+  write({
+    name: 'create_resource',
+    title: 'Create a booking resource',
+    summary: 'Creates a bookable calendar, person, room or crew. Two bookings can never overlap on one resource.',
+    scope: 'appointments:write',
+    route: { method: 'POST', path: '/api/service/booking/resources' },
+    pathParams: [],
+    queryParams: [],
+    bodyParams: ['kind', 'name', 'userId', 'timezone', 'active'],
+    freeText: ['name'],
+    inputs: {
+      kind: { type: 'string', enum: ['staff', 'room', 'crew', 'calendar'], default: 'calendar' },
+      name: { type: 'string', minLength: 1, maxLength: 120 },
+      userId: { type: ['string', 'null'], format: 'uuid' },
+      timezone: { type: ['string', 'null'], description: 'IANA zone. Empty means the business time zone.' },
+      active: { type: 'boolean', default: true }
+    },
+    required: ['name'],
+    repeat: 'A repeat with the same key creates no second resource.'
+  }),
+  write({
+    name: 'update_resource',
+    title: 'Update a booking resource',
+    summary: 'Renames or switches off one resource. Switching off is refused while it has future bookings.',
+    scope: 'appointments:write',
+    route: { method: 'PATCH', path: '/api/service/booking/resources/{id}' },
+    pathParams: ['id'],
+    queryParams: [],
+    bodyParams: ['kind', 'name', 'userId', 'timezone', 'active'],
+    freeText: ['name'],
+    inputs: {
+      id: uuid('Resource id.'),
+      kind: { type: 'string', enum: ['staff', 'room', 'crew', 'calendar'] },
+      name: { type: 'string', minLength: 1, maxLength: 120 },
+      userId: { type: ['string', 'null'], format: 'uuid' },
+      timezone: { type: ['string', 'null'] },
+      active: { type: 'boolean' }
+    },
+    required: ['id'],
+    repeat: 'A repeat sets the same values again.'
+  }),
+  write({
+    name: 'set_resource_hours',
+    title: 'Set the weekly hours of a resource',
+    summary: 'Replaces all weekly windows of one resource. A resource with no windows follows the business hours; windows never widen business hours. Weekday 1 is Monday.',
+    scope: 'appointments:write',
+    route: { method: 'PUT', path: '/api/service/booking/resources/{id}/hours' },
+    pathParams: ['id'],
+    queryParams: [],
+    bodyParams: ['rules'],
+    freeText: [],
+    inputs: {
+      id: uuid('Resource id.'),
+      rules: {
+        type: 'array',
+        maxItems: 100,
+        items: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['weekday', 'startTime', 'endTime'],
+          properties: {
+            weekday: { type: 'integer', minimum: 1, maximum: 7 },
+            startTime: { type: 'string', pattern: '^([01]\\d|2[0-3]):[0-5]\\d$' },
+            endTime: { type: 'string', pattern: '^([01]\\d|2[0-3]):[0-5]\\d$' },
+            effectiveFrom: { type: ['string', 'null'], description: 'YYYY-MM-DD' },
+            effectiveTo: { type: ['string', 'null'], description: 'YYYY-MM-DD' }
+          }
+        }
+      }
+    },
+    required: ['id', 'rules'],
+    repeat: 'A repeat replaces the windows with the same list.'
+  }),
+  read({
+    name: 'list_availability_exceptions',
+    title: 'List days off and special hours',
+    summary: 'Lists closed days and custom-hours days, for the whole business or one resource.',
+    scope: 'appointments:read',
+    route: { method: 'GET', path: '/api/service/booking/exceptions' },
+    pathParams: [],
+    queryParams: ['from', 'to'],
+    bodyParams: [],
+    freeText: [],
+    inputs: {
+      from: { type: 'string', description: 'First day, YYYY-MM-DD.' },
+      to: { type: 'string', description: 'Last day, YYYY-MM-DD.' }
+    },
+    required: []
+  }),
+  write({
+    name: 'add_availability_exception',
+    title: 'Add a day off or special hours',
+    summary: 'Closes a day (kind closed) or replaces its hours (kind custom with startTime and endTime). Leave resourceId out for the whole business.',
+    scope: 'appointments:write',
+    route: { method: 'POST', path: '/api/service/booking/exceptions' },
+    pathParams: [],
+    queryParams: [],
+    bodyParams: ['resourceId', 'onDate', 'kind', 'startTime', 'endTime', 'reason'],
+    freeText: ['reason'],
+    inputs: {
+      resourceId: { type: ['string', 'null'], format: 'uuid' },
+      onDate: { type: 'string', description: 'Local day, YYYY-MM-DD.' },
+      kind: { type: 'string', enum: ['closed', 'custom'] },
+      startTime: { type: ['string', 'null'], description: 'HH:MM, custom only.' },
+      endTime: { type: ['string', 'null'], description: 'HH:MM, custom only.' },
+      reason: { type: ['string', 'null'], maxLength: 200 }
+    },
+    required: ['onDate', 'kind'],
+    repeat: 'A repeat with the same key adds no second exception.'
+  }),
+  write({
+    name: 'remove_availability_exception',
+    title: 'Remove a day off or special hours',
+    summary: 'Removes one exception so the normal hours apply again.',
+    scope: 'appointments:write',
+    route: { method: 'DELETE', path: '/api/service/booking/exceptions/{id}' },
+    pathParams: ['id'],
+    queryParams: [],
+    bodyParams: [],
+    freeText: [],
+    inputs: { id: uuid('Exception id.') },
+    required: ['id'],
+    repeat: 'A repeat after it is gone returns not found.'
+  }),
+  read({
+    name: 'get_booking_settings',
+    title: 'Get booking message settings',
+    summary: 'Returns confirmation and reminder settings and the no-show follow-up settings. Nothing is sent unless the reminders flag and the outbound switch are on.',
+    scope: 'appointments:read',
+    route: { method: 'GET', path: '/api/service/booking/settings' },
+    ...none,
+    freeText: [],
+    inputs: {},
+    required: []
+  }),
+  write({
+    name: 'update_booking_settings',
+    title: 'Update booking message settings',
+    summary: 'Changes confirmation, reminder and no-show follow-up settings. Sending still passes the consent, quiet-hours and kill-switch gate.',
+    scope: 'appointments:write',
+    route: { method: 'PATCH', path: '/api/service/booking/settings' },
+    pathParams: [],
+    queryParams: [],
+    bodyParams: ['confirmationEnabled', 'offsetsMinutes', 'channelPreference', 'templates', 'rebookEnabled', 'rebookDelayMinutes', 'rebookTemplate', 'autoCloseEnabled', 'autoCloseGraceMinutes'],
+    freeText: ['templates', 'rebookTemplate'],
+    inputs: {
+      confirmationEnabled: { type: 'boolean' },
+      offsetsMinutes: { type: 'array', maxItems: 4, items: { type: 'integer', minimum: 15, maximum: 20160 } },
+      channelPreference: { type: 'string', enum: ['sms_then_email', 'email_only', 'sms_only'] },
+      templates: { type: 'object', description: 'Keys confirmation, reminder, cancelled, rescheduled. Variables: {first_name} {business} {service} {when} {link}.' },
+      rebookEnabled: { type: 'boolean' },
+      rebookDelayMinutes: { type: 'integer', minimum: 15, maximum: 4320 },
+      rebookTemplate: { type: ['string', 'null'], maxLength: 600 },
+      autoCloseEnabled: { type: 'boolean' },
+      autoCloseGraceMinutes: { type: 'integer', minimum: 30, maximum: 1440 }
+    },
+    required: [],
+    repeat: 'A repeat sets the same values again.'
   })
 ];
 

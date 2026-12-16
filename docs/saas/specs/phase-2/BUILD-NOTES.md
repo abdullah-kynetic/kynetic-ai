@@ -27,3 +27,9 @@ Written 2026-12-16 by the T2-A build thread. Branch `claude/t2-a-booking-backend
 ## Open questions
 - OQ-1/OQ-2 go-live checks (btree_gist privilege, legacy overlaps) are still read-only checks on staging.
 - Should `notify` get a dedicated type for failed booking messages? Used `action_needed`.
+
+## T2-A follow-up: settings and MCP tools (branch claude/t2-a2-booking-settings, no new migration)
+- `crm/src/server/appointments/booking-settings.ts`: tenant-transaction functions for services, resources, weekly hours, days off, reminder and follow-up settings. The booking settings screens (T2-B) should call these functions; they audit and emit `service.updated` / `availability.updated`.
+- Service API under `/api/service/booking/*` (scopes `appointments:read` and `appointments:write`, writes need an Idempotency-Key). `GET /api/service/appointments/availability` and `POST /api/service/appointments` also take `serviceId` and `resourceId`.
+- MCP tools: `list_services`, `create_service`, `update_service`, `list_resources`, `create_resource`, `update_resource`, `set_resource_hours`, `list_availability_exceptions`, `add_availability_exception`, `remove_availability_exception`, `get_booking_settings`, `update_booking_settings`; `get_appointment_availability` and `book_appointment` gained the optional service inputs.
+- Role rule (owner or admin for staff screens) is the screen layer's job; the service API relies on the token scopes.
