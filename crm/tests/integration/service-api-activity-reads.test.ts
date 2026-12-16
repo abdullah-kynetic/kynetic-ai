@@ -32,7 +32,7 @@ beforeAll(async () => {
     [IDS.tenantB, b.contactId]
   ] as const) {
     await tdb.admin`insert into appointments (tenant_id, contact_id, starts_at, ends_at, booked_by, notes, address, external_event_id)
-      values (${tenant}, ${c}, now() + interval '1 day', now() + interval '1 day 1 hour', 'alex', 'gate code 4417', ${tdb.admin.json({ street: '12 Secret Lane' })}, ${`ext-${tenant}`})`;
+      values (${tenant}, ${c}, now() + interval '3 day', now() + interval '3 day 1 hour', 'alex', 'gate code 4417', ${tdb.admin.json({ street: '12 Secret Lane' })}, ${`ext-${tenant}`})`;
   }
   for (let i = 1; i <= 3; i++) {
     await tdb.admin`insert into tasks (tenant_id, title, contact_id, updated_at, completed_at)

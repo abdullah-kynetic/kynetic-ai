@@ -13,9 +13,11 @@ import {
   tenants
 } from '../db/schema';
 import { getEnv } from '../env';
+import { autonomyDecision, loadTenantWindow } from './autonomy';
+import { smsCapDecision } from '../messaging/cost';
+import { withRun } from '../runs';
 import { zonedMonthStart } from '../schedules/calendar';
 import { withTenant, type TenantContextInput } from '../tenancy';
-import { shopAwayBlocks } from '../shop/away';
 import {
   CONTACT_CALL_CAPS,
   type GateDecision,
@@ -53,10 +55,14 @@ export async function checkOutbound(
       tx,
       purpose: req.purpose,
       audit: opts.audit,
-      stateWindows: opts.stateWindows ?? STATE_RULES.quietWindows
+      stateWindows: opts.stateWindows ?? STATE_RULES.quietWindows,
+      tenantWindow: await loadTenantWindow(tx, ctx.tenantId),
+      ruleVersion: STATE_RULES.version
     });
   };
-  return opts.tx ? body(opts.tx) : withTenant(ctx, body, { db: opts.db });
+  const decision = await (opts.tx ? body(opts.tx) : withTenant(ctx, body, { db: opts.db }));
+  if (opts.audit !== false) await recordGateRun(ctx, req, opts, decision);
+  return decision;
 }
 
 const deny = (reason: Extract<GateDecision, { allowed: false }>['reason']): GateDecision => ({
@@ -73,8 +79,6 @@ async function configDecision(
   opts: OutboundGateOpts
 ): Promise<GateDecision | null> {
   if (!outboundEnabled) return deny('outbound_disabled');
-  // Extra deny. The kill switch above still wins, so a stub or outbound-off portal never gets here.
-  if (await shopAwayBlocks(tx, now)) return deny('shop_away');
 
   const [settings] = await tx
     .select({ outboundPaused: platformSettings.outboundPaused })
@@ -115,8 +119,17 @@ async function configDecision(
     (await monthCallCostCents(tx, ctx.tenantId, now, tenant.timezone ?? 'UTC')) >=
       tenant.monthlySpendCapCents
   ) {
-    await rememberSpendCap(tx, ctx.tenantId);
+    await rememberSpendCap(tx, ctx.tenantId, now);
     return deny('spend_cap');
+  }
+
+  // SPEC-1-11-A1: texts count toward the shared monthly cap (and the optional SMS cap). The STOP or
+  // HELP reply is exempt inside smsCapDecision, so a person can always opt out at the cap.
+  if (req.channel === 'sms') {
+    const cap = await smsCapDecision(tx, ctx.tenantId, now, {
+      replyToInbound: opts.replyToInbound
+    });
+    if (!cap.allowed) return deny('spend_cap');
   }
 
   const [mod] = await tx
@@ -153,6 +166,10 @@ async function configDecision(
   if (req.channel === 'phone_call' && (await overCallCap(tx, ctx.tenantId, req, now, opts))) {
     return deny('rate_cap');
   }
+  // SPEC-1-AUTO: limits for the AI's own sends. Skipped for the one STOP or HELP reply (replyToInbound).
+  if (!opts.replyToInbound) {
+    return autonomyDecision(tx, ctx.tenantId, req, req.initiator ?? opts.initiator ?? 'user', now);
+  }
   return null;
 }
 
@@ -172,10 +189,12 @@ async function monthCallCostCents(
 }
 
 /** One in-app notice and one audit row per tenant per month. A failure still blocks the call. */
-async function rememberSpendCap(tx: Tx, tenantId: string): Promise<void> {
+async function rememberSpendCap(tx: Tx, tenantId: string, now: Date): Promise<void> {
   if (typeof tx.execute !== 'function') return;
   try {
-    await tx.execute(sql`select note_spend_cap_reached(${tenantId}::uuid)`);
+    await tx.execute(
+      sql`select note_spend_cap_reached(${tenantId}::uuid, ${now.toISOString()}::timestamptz)`
+    );
   } catch (error) {
     console.error(
       JSON.stringify({
@@ -244,7 +263,49 @@ async function logBlocked(
       module: req.module,
       purpose: req.purpose ?? null,
       allowed: false,
-      reason: decision.reason
+      reason: decision.reason,
+      ruleVersion: STATE_RULES.version
     }
   });
+}
+
+/**
+ * O-1: every allow or deny is a retained step with the rule code and rule version. This runs after
+ * the decision is made and never changes it; a recorder failure is swallowed (the activities row and
+ * the `contact_decisions` ledger remain the durable record). Read-only previews (`audit: false`)
+ * are not recorded.
+ */
+async function recordGateRun(
+  ctx: TenantContextInput,
+  req: OutboundRequest,
+  opts: OutboundGateOpts,
+  decision: GateDecision
+): Promise<void> {
+  try {
+    await withRun(
+      {
+        kind: 'outbound.gate',
+        source: 'job',
+        tenantId: ctx.tenantId,
+        entity: { type: 'contact', id: req.contactId }
+      },
+      async (run) => {
+        await run.step(
+          'gate.decide',
+          async () => ({
+            allowed: decision.allowed,
+            reason: decision.allowed ? null : decision.reason,
+            ruleVersion: STATE_RULES.version,
+            channel: req.channel,
+            module: req.module,
+            initiator: req.initiator ?? opts.initiator ?? 'user'
+          }),
+          { channel: req.channel, module: req.module, purpose: req.purpose ?? null }
+        );
+        run.link('contact', req.contactId, decision.allowed ? 'caused' : 'blocked');
+      }
+    );
+  } catch {
+    // Recording is best effort.
+  }
 }

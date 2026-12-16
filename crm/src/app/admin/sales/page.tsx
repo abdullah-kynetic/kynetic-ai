@@ -8,6 +8,8 @@ import { loadClientRows } from '../clients/rows';
 import { StartViewAsForm } from '../view-as/start-form';
 import { AGENCY_SYNTHETIC_SLUG } from '@/server/agency/constants';
 import { PipelineCard, PipelineColumn, PipelineDnd } from './pipeline-dnd';
+import { CloseLinkButton } from './close-link-button';
+import { listUpcomingAuditCalls } from '@/server/agency/close-call';
 import { sendInviteAction, setDealColumnAction, startBuildingAction } from './actions';
 
 export const dynamic = 'force-dynamic';
@@ -40,6 +42,7 @@ export default async function PipelinePage({
     workspace ? loadSalesSide(caller) : Promise.resolve({ deals: [], leadRows: [] })
   ]);
   const canMove = user.kyneticRole === 'admin';
+  const auditCalls = workspace ? await listUpcomingAuditCalls(caller).catch(() => []) : [];
   const clients = rows.filter(
     (r) => r.slug !== AGENCY_SYNTHETIC_SLUG && !r.isDemo && r.stage in CLIENT_COLUMN
   );
@@ -56,6 +59,37 @@ export default async function PipelinePage({
         <p role='status' className='bg-secondary rounded-lg p-3 text-sm'>
           {INVITE_NOTE[invite]}
         </p>
+      )}
+      {auditCalls.length > 0 && (
+        <section aria-label='Audit calls coming up' className='bg-card rounded-lg border p-4'>
+          <h3 className='text-base font-medium'>Audit calls coming up</h3>
+          <ul className='mt-2 divide-y'>
+            {auditCalls.map((call) => (
+              <li
+                key={call.appointmentId}
+                className='flex flex-wrap items-center justify-between gap-3 py-2'
+              >
+                <span className='min-w-0 text-sm'>
+                  {call.name}
+                  <span className='text-muted-foreground'>
+                    {' '}
+                    ·{' '}
+                    {new Intl.DateTimeFormat('en-US', {
+                      timeZone: 'America/Los_Angeles',
+                      weekday: 'short',
+                      month: 'short',
+                      day: 'numeric',
+                      hour: 'numeric',
+                      minute: '2-digit'
+                    }).format(new Date(call.startsAt))}{' '}
+                    Pacific
+                  </span>
+                </span>
+                {canMove && <CloseLinkButton appointmentId={call.appointmentId} />}
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
       <PipelineDnd canMove={canMove}>
         <div className='-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 xl:grid-cols-5'>

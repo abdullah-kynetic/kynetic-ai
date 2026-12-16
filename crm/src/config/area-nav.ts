@@ -184,8 +184,8 @@ export const clientAreas: readonly Area[] = [
 ];
 
 /**
- * Shop module (shop_ops) areas. Settings and Help are the standard client areas, so the shop
- * sidebar is these areas plus those two. Hrefs are the first tab of each area.
+ * Shop module (shop_ops) areas. Help, and Settings with its account tabs, stay the standard client
+ * areas. A shop adds Connections as one more Settings tab. Hrefs are the first tab of each area.
  */
 export const SHOP_BASE = '/dashboard/shop';
 
@@ -241,15 +241,18 @@ export const shopAreas: readonly Area[] = [
       { label: 'Get found', href: `${SHOP_BASE}/found` },
       { label: 'Referrals', href: `${SHOP_BASE}/referrals` }
     ]
-  },
-  {
-    title: 'Control',
-    href: `${SHOP_BASE}/away`,
-    icon: 'calendar',
-    description: 'Away mode and connections',
-    tabs: [
-      { label: 'Away mode', href: `${SHOP_BASE}/away` },
-      { label: 'Connections', href: `${SHOP_BASE}/connections` }
-    ]
   }
 ];
+
+/** Where the shop Connections list lives, as a tab of Settings. */
+export const SHOP_CONNECTIONS_HREF = '/dashboard/settings/connections';
+
+/** Settings for a client. A shop sees the same tabs plus Connections. */
+export function clientSettingsArea(shopOps: boolean): Area {
+  const base = clientAreas.find((a) => a.title === 'Settings')!;
+  if (!shopOps) return base;
+  return {
+    ...base,
+    tabs: [...base.tabs, { label: 'Connections', href: SHOP_CONNECTIONS_HREF }]
+  };
+}

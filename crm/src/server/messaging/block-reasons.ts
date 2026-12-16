@@ -54,11 +54,22 @@ export function describeBlock(
       return 'Your account is paused, so messages cannot be sent.';
     case 'alex_paused':
       return 'Messaging is paused on your account.';
-    case 'shop_away':
-      return 'The shop is away on these dates, so calls and messages wait until away mode is over.';
     case 'spend_cap':
     case 'rate_cap':
       return 'A sending limit was reached. Try again later.';
+    case 'ai_text_off':
+    case 'ai_call_off':
+      return 'Automatic AI contact is switched off for your account.';
+    case 'lead_not_eligible':
+      return 'The AI only contacts people who asked to hear from you, so this one is for a person to handle.';
+    case 'ai_paused':
+    case 'ai_contact_stopped':
+      return 'The AI is paused for this person. Only your team contacts them now.';
+    case 'ai_attempt_cap':
+    case 'ai_daily_cap':
+      return 'The AI has reached your limit for contacting this person or for today. Try again later.';
+    case 'ai_handoff_required':
+      return 'This needs a person from your team, so the AI will not send it.';
     case 'no_address':
       return channel === 'sms'
         ? 'This contact has no phone number on file.'

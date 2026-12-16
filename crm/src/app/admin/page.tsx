@@ -3,6 +3,8 @@ import { forbidden } from 'next/navigation';
 import { decideAdminAccess, getTodayData } from '@/server/admin';
 import { TodayBlock, NothingNeedsYou, TodayLink, StatusPill } from './today-block';
 import { TodayKpis, type Kpi } from './today-kpis';
+import { StatTiles } from '@/components/layout/stat-tiles';
+import { agencyKpiTiles } from '@/server/agency/today-kpis';
 import { AreaLayout } from '@/components/layout/area-layout';
 import { adminAreas } from '@/config/area-nav';
 
@@ -77,6 +79,17 @@ export default async function AdminHomePage() {
             Across clients and operations, as of now.
           </p>
         </header>
+        {data.agencyKpis && (
+          <StatTiles
+            label='Agency scoreboard'
+            tiles={agencyKpiTiles(data.agencyKpis).map((tile, index) => ({
+              label: tile.label,
+              value: tile.value,
+              key: index === 0,
+              note: tile.note
+            }))}
+          />
+        )}
         <TodayKpis items={kpis} />
         <div className='grid grid-cols-1 gap-4 lg:grid-cols-2 [&>section]:min-w-0'>
           {data.needsYouNow && (

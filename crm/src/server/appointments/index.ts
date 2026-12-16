@@ -24,3 +24,54 @@ export {
   registerCalendarSyncSubscribers,
   scheduleCalendarReconcile
 } from './calendar-sync';
+export {
+  computeSlots,
+  slotFits,
+  type EngineInput,
+  type EngineRule,
+  type EngineException
+} from './availability-engine';
+export {
+  ensureDefaultResource,
+  listServiceSlots,
+  slotQuerySchema,
+  type ServiceSlot
+} from './scheduling';
+export {
+  applyLinkAction,
+  createBookingLink,
+  getLinkView,
+  revokeBookingLinks,
+  type LinkView
+} from './booking-links';
+export {
+  autoCloseAppointments,
+  planForEvent,
+  planReminderTimes,
+  processDueReminders,
+  registerBookingReminderSubscribers,
+  registerBookingReminderWorker,
+  renderTemplate,
+  scheduleBookingReminders
+} from './reminders';
+export {
+  bookingSettingsSchema,
+  createException,
+  createResource,
+  createService,
+  deleteException,
+  exceptionSchema,
+  getBookingSettings,
+  listExceptions,
+  listResources,
+  listServices,
+  resourceCreateSchema,
+  resourceUpdateSchema,
+  rulesSchema,
+  serviceCreateSchema,
+  serviceUpdateSchema,
+  setResourceRules,
+  updateBookingSettings,
+  updateResource,
+  updateService
+} from './booking-settings';

@@ -86,6 +86,8 @@ Metrics: time to first reply, unread older than 1 hour per tenant. The Health bo
 - SPEC-1-07-A6 The inbox works at desktop and 390 px and passes the accessibility scan.
 - SPEC-1-07-A7 A thread cannot be assigned to someone outside the tenant.
 - SPEC-1-07-A8 A thread from an unknown number needs a contact link before reply.
+- SPEC-1-07-A9 A snoozed thread leaves the open filter until its snooze ends.
+- SPEC-1-07-A10 The 31st reply by one user in a minute is refused and sends nothing.
 
 ## 17. Rollout and rollback
 Migration 1115 additive; ship behind module `messaging_core`; keep the old log tab. Rollback: hide the tab; drop view and tables; messages untouched.

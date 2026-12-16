@@ -3,6 +3,7 @@ import { createDb, type Db } from '@/server/db/client';
 import { registerAutomationSubscribers } from '@/server/automations/worker';
 import { registerAfterHoursSubscriber } from '@/server/automations/after-hours';
 import { registerMissedCallTextbackSubscriber } from '@/server/automations/missed-call-textback';
+import { processMissedCall } from '@/server/missed-call/service';
 import { registerStageRuleSubscribers } from '@/server/automations/rules';
 import { FakeSmsProvider } from '@/server/adapters/sms/fake';
 import { FakeEmailProvider } from '@/server/adapters/email/fake';
@@ -145,7 +146,10 @@ describe('M7 F-79/F-80/F-81 module acceptance', () => {
     await tdb.admin`insert into tenant_modules (tenant_id, module_key, enabled) values (${IDS.tenantA}, 'quote_followup', false)
       on conflict (tenant_id, module_key) do update set enabled = false`;
     registerAutomationSubscribers();
-    const env = event('deal.stage_changed', { toStageId: quoted!.id, contactId: a!.contactId });
+    const env = event('deal.stage_changed', {
+      toStageId: quoted!.id,
+      contactId: a!.contactId
+    });
     await expect(deliver(env, 'automation-quote-followup')).resolves.toBe('skipped');
     await tdb.admin`update tenant_modules set enabled = true where tenant_id = ${IDS.tenantA} and module_key = 'quote_followup'`;
     await expect(deliver(env, 'automation-quote-followup')).resolves.toBe('ran');
@@ -164,7 +168,10 @@ describe('M7 F-79/F-80/F-81 module acceptance', () => {
     ).resolves.toBe('ran');
     const [stopped] =
       await tdb.admin`select status, stop_reason from automation_runs where id = ${runs[0]!.id}`;
-    expect(stopped).toMatchObject({ status: 'stopped_reply', stop_reason: 'reply' });
+    expect(stopped).toMatchObject({
+      status: 'stopped_reply',
+      stop_reason: 'reply'
+    });
   });
 
   it('F-80: after-hours inbound completion notifies once and module-off delivery no-ops', async () => {
@@ -194,6 +201,9 @@ describe('M7 F-79/F-80/F-81 module acceptance', () => {
     await tdb.admin`update phone_numbers set a2p_status = 'approved' where tenant_id = ${IDS.tenantA}`;
     await tdb.admin`insert into tenant_modules (tenant_id, module_key, enabled) values (${IDS.tenantA}, 'missed_call_textback', true)
       on conflict (tenant_id, module_key) do update set enabled = true`;
+    // SPEC-1-08: the text is opt-in per client and goes out from the delayed job, not from the event.
+    await tdb.admin`insert into tenant_missed_call_settings (tenant_id, enabled, delay_seconds) values (${IDS.tenantA}, true, 0)
+      on conflict (tenant_id) do update set enabled = true, delay_seconds = 0`;
     const [consentedCall] =
       await tdb.admin`insert into calls (tenant_id, contact_id, provider, provider_call_id, direction, started_at, outcome)
       values (${IDS.tenantA}, ${a!.contactId}, 'fake', 'f81-consented', 'inbound', ${at.toISOString()}, 'no_answer') returning id`;
@@ -203,24 +213,44 @@ describe('M7 F-79/F-80/F-81 module acceptance', () => {
     const [blockedCall] =
       await tdb.admin`insert into calls (tenant_id, contact_id, provider, provider_call_id, direction, started_at, outcome)
       values (${IDS.tenantA}, ${noConsent!.id}, 'fake', 'f81-blocked', 'inbound', ${at.toISOString()}, 'no_answer') returning id`;
-    registerMissedCallTextbackSubscriber({ db: worker, provider, now: () => at });
+    const scheduled: string[] = [];
+    registerMissedCallTextbackSubscriber({
+      db: worker,
+      schedule: async (_tenantId, rowId) => {
+        scheduled.push(rowId);
+      }
+    });
+    const run = async (rowId: string) =>
+      processMissedCall({ tenantId: IDS.tenantA, role: 'system' }, rowId, {
+        db: worker,
+        provider,
+        now: at
+      });
     const consentedEvent = event('call.completed', {
       direction: 'inbound',
       outcome: 'no_answer',
       callId: consentedCall!.id
     });
-    await expect(deliver(consentedEvent, 'missed-call-textback')).resolves.toBe('ran');
+    await expect(deliver(consentedEvent, 'missed-call-textback-v2')).resolves.toBe('ran');
+    expect(scheduled).toHaveLength(1);
+    expect(provider.sent).toHaveLength(0);
+    await run(scheduled[0]!);
     expect(provider.sent).toHaveLength(1);
     const blockedEvent = event('call.completed', {
       direction: 'inbound',
       outcome: 'no_answer',
       callId: blockedCall!.id
     });
-    await expect(deliver(blockedEvent, 'missed-call-textback')).resolves.toBe('ran');
+    await expect(deliver(blockedEvent, 'missed-call-textback-v2')).resolves.toBe('ran');
+    expect(scheduled).toHaveLength(2);
+    await run(scheduled[1]!);
     expect(provider.sent).toHaveLength(1);
     const logged =
       await tdb.admin`select status from messages where tenant_id = ${IDS.tenantA} and contact_id = ${a!.contactId} and body like 'Sorry we missed your call%'`;
     expect(logged).toEqual([{ status: 'sent' }]);
+    const rows =
+      await tdb.admin`select status, skip_reason from missed_call_textbacks where call_id = ${blockedCall!.id}`;
+    expect(rows).toEqual([{ status: 'skipped', skip_reason: 'no_consent' }]);
   });
 
   it('F-33 M13-06: booking moves only its tenant deal to the default Estimate Booked stage; replay is a no-op', async () => {

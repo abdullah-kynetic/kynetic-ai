@@ -1,9 +1,11 @@
 # DATABASE: Kynetic Client CRM & Portal
 
 > **Technical schema document (scope banner, 2026-11-08 PST).** Not the business roadmap. `module_prices` figures and Lite/Full level notes below are the historical 2026-10-25 commercial menu plus the internal capability flag the schema still stores. Current precedence: `docs/STATUS.md`. Do not quote those amounts as the current price. This banner does not change the schema.
+>
+> **Reconciled 2026-12-16 (Phase 0 task P0-15).** The app is `crm/` (Next.js 16.4, React 19, TypeScript 7, Bun, Drizzle, Better Auth, pg-boss 12, Zod 4, Postgres 16); the old `portal/` is deleted. `main` is the single production line (PR #283 merged the release line). The live portal runs with `PROVIDER_MODE=stub` and `OUTBOUND_ENABLED=false`. Current plan: `docs/saas/README.md` and `docs/saas/PHASE-0-PLAN.md`; decisions awaiting an answer: `docs/saas/DECISIONS-NEEDED.md`. `bun run verify` in `crm/` is the check command.
 
-Status: Draft for review. Not approved.
-Sources, in order of precedence: `DECISIONS_locked.md` (Oct 25 2026, wins on conflict), `PRD.md` (feature IDs F-01 to F-106, module keys, open decisions), `SPEC_client_crm_portal.md` (data model, section 5), and the existing portal schema in `portal/drizzle/0000_init.sql` to `0002_recovery_codes.sql` (current VPS portal, read only).
+Status: describes the schema as built through migration `1099` (reconciled 2026-12-16). The tables live in `crm/src/server/db/schema/` (29 schema files, about 109 tables) and the SQL in `crm/drizzle/`; where this file and those differ, the code wins and this file gets corrected. Row-level security and the tenant-isolation coverage check are enforced by `crm/tests/guards/`. The original Oct 2026 design text below is kept for the reasoning; tables added after M10 (agency sales, client lifecycle and build stages, shop operations, presence, proposals, API keys, support messages, worker heartbeat, archive) are in the schema files, not all described below.
+Sources, in order of precedence: `DECISIONS_locked.md` (Oct 25 2026, wins on conflict), `PRD.md` (feature IDs F-01 to F-106, module keys, open decisions), `SPEC_client_crm_portal.md` (data model, section 5), and the old portal schema (`portal/drizzle/0000_init.sql` to `0002_recovery_codes.sql`; the `portal/` folder was deleted in M18-05 and is in git history).
 
 Conventions used here:
 - Primary keys are `uuid` with `gen_random_uuid()`. Timestamps are `timestamptz`.
@@ -1468,6 +1470,8 @@ No schema migration. Monthly JSON report artifacts add daily leads/booked, reach
 
 Migration `1020_client_growth_reviews_referrals.sql` adds two tenant-scoped tables with forced RLS and composite `(tenant_id, contact_id)` foreign keys.
 - `review_requests`: contact, channel (`sms`/`email`), status (`queued`/`sent`/`completed`/`cancelled`), requested and completed times, creator. `kynetic_app` and `kynetic_worker` have no UPDATE or DELETE. A request is only queued after `canContact` allows it; no adapter is called and nothing is sent while outbound messaging is off (P-A3).
+- `review_profiles`: one row per tenant, the validated Google review link (SPEC-2-08 Part A, migration 1151).
+- `review_settings`: one row per tenant (SPEC-2-07): auto-request on/off (default off), delay minutes, window days, channel preference, optional message template. `review_requests` also gains source, source_ref, send_after, sent_at, clicked_at, cancel_reason and a hashed link token (migration 1150). No rating or score column exists or may be added.
 - `client_referrals`: referrer contact, optional referee contact (`ON DELETE SET NULL (referee_contact_id)` so the tenant column stays set), referee name and phone, status (`new`/`contacted`/`booked`/`won`/`lost`), `reward_cents`, `reward_status` (`none`/`pending`/`paid`), notes. A new referee becomes a contact with `source = 'referral'`; an existing live contact with the same phone is reused. Only the tenant owner edits reward fields.
 - `/dashboard/usage` adds no table. It reads `usage_daily` for minutes, calls, texts and emails and returns only the spend cap status, never a dollar amount. Owner (and Kynetic admin viewing as the client) only.
 - Navigation: Reviews (module `opm`), Referrals (module `crm`, level `full`), Usage (owner only). `visibleNavGroups` now also hides entries by `access.role`; admins keep owner entries.

@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { getDb, getWorkerDb, type Db } from '../db/client';
 import { webhookEvents } from '../db/schema';
+import { currentCorrelationId, withRun } from '../runs';
 import { enqueue, registerWorker } from '../jobs';
 
 // ARCHITECTURE section 3 "Inbound webhook" (F-77). The route verifies the signature, then calls
@@ -50,6 +51,7 @@ export async function ingestWebhook(
         source: input.source,
         externalId: input.externalId,
         tenantId: input.tenantId ?? null,
+        correlationId: currentCorrelationId() ?? randomUUID(),
         payload: input.payload as never
       });
       await enqueue('webhook.process', { webhookEventId: id, source: input.source }, { tx });
@@ -96,13 +98,31 @@ export async function processWebhookEvent(
   const processor = processors.get(row.source);
   if (!processor) throw new Error(`No processor registered for webhook source ${row.source}`);
   try {
-    await processor({
-      id: row.id,
-      source: row.source,
-      externalId: row.externalId,
-      tenantId: row.tenantId,
-      payload: row.payload
-    });
+    await withRun(
+      {
+        kind: 'webhook.process',
+        source: 'webhook',
+        tenantId: row.tenantId,
+        externalRef: row.id,
+        triggerRef: `${row.source}:${row.externalId}`,
+        attempt: row.attempts + 1,
+        correlationId: row.correlationId ?? undefined,
+        db
+      },
+      (run) =>
+        run.step(
+          'process',
+          () =>
+            processor({
+              id: row.id,
+              source: row.source,
+              externalId: row.externalId,
+              tenantId: row.tenantId,
+              payload: row.payload
+            }),
+          row.payload
+        )
+    );
   } catch (e) {
     await db
       .update(webhookEvents)

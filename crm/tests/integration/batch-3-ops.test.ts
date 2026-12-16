@@ -94,8 +94,15 @@ describe('global pause, spend cap, and offboarding', () => {
       new Date('2026-11-10T18:00:00Z'),
       { db, outboundEnabled: true }
     );
-    expect(text.allowed).toBe(false);
-    if (!text.allowed) expect(text.reason).not.toBe('spend_cap');
+    // SPEC-1-11-A1: texts share the cap with calls; only a STOP or HELP reply is exempt.
+    expect(text).toEqual({ allowed: false, reason: 'spend_cap' });
+    const stopReply = await checkOutbound(
+      gateCtx,
+      { contactId: contactA, channel: 'sms', module: 'alex_core' },
+      new Date('2026-11-10T18:00:00Z'),
+      { db, outboundEnabled: true, replyToInbound: true }
+    );
+    if (!stopReply.allowed) expect(stopReply.reason).not.toBe('spend_cap');
     const again = await checkOutbound(
       gateCtx,
       { contactId: contactA, channel: 'phone_call', module: 'alex_core' },
@@ -103,13 +110,10 @@ describe('global pause, spend cap, and offboarding', () => {
       { db, outboundEnabled: true }
     );
     expect(again).toEqual({ allowed: false, reason: 'spend_cap' });
-    // note_spend_cap_reached() keys its dedupe on the database clock's month, and a test cannot
-    // freeze the database clock. Read that month from the same clock so the exact-once check stays strict.
-    const [{ month }] = await tdb.admin`
-      select to_char(now() at time zone coalesce((select timezone from tenants where id = ${IDS.tenantA}), 'UTC'), 'YYYY-MM') as month`;
+    // The gate passes its injected clock, so the month key is the frozen month exactly.
     const notes = await tdb.admin`
       select count(*)::int as n from staff_notifications
-      where dedupe_key = ${'spend-cap:' + IDS.tenantA + ':' + month}`;
+      where dedupe_key = ${'spend-cap:' + IDS.tenantA + ':2026-11'}`;
     expect(notes[0].n).toBe(1);
     await expect(setMonthlySpendCap(va, IDS.tenantA, 10, { db })).rejects.toBeInstanceOf(AppError);
     await setMonthlySpendCap(admin, IDS.tenantA, null, { db });

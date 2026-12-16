@@ -22,8 +22,15 @@ export type DenyReason =
   | 'spend_cap'
   | 'sms_not_approved'
   | 'rate_cap'
-  // Shop away mode: the dates saved on the shop cover today, so nothing goes out.
-  | 'shop_away';
+  // SPEC-1-AUTO (autonomy limits, decided in the gate for initiator 'ai'):
+  | 'ai_text_off'
+  | 'ai_call_off'
+  | 'lead_not_eligible'
+  | 'ai_paused'
+  | 'ai_contact_stopped'
+  | 'ai_attempt_cap'
+  | 'ai_daily_cap'
+  | 'ai_handoff_required';
 
 export type ContactDecision =
   | { allowed: true }

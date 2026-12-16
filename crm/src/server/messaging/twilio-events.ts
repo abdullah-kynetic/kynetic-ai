@@ -2,7 +2,8 @@ import { and, eq, or, sql } from 'drizzle-orm';
 import type { SmsProvider } from '../adapters/sms/types';
 import type { VerifiedInboundSms, VerifiedSmsStatus } from '../adapters/sms/types';
 import { recordActivity } from '../activity';
-import { addDncEntry, revokeConsent } from '../consent';
+import { addDncEntry, recordConsent, revokeConsent } from '../consent';
+import { classifyTwilioError } from '../adapters/sms/twilio-errors';
 import { getWorkerDb, type Db } from '../db/client';
 import { contacts, integrations, messages, tenants } from '../db/schema';
 import { emitEvent } from '../events';
@@ -11,6 +12,7 @@ import { notify } from '../notifications';
 import { registerWebhookProcessor, type WebhookProcessor } from '../webhooks';
 import { withTenant, type TenantContextInput } from '../tenancy';
 import { sendSms } from './sms';
+import { defaultReply, loadTemplates } from './templates';
 
 // F-74, F-30, SECURITY 3.3. The routes verify the signature and store the event; this processor
 // runs in the worker. The tenant comes from our own number mapping (SECURITY 3.6 item 6).
@@ -52,7 +54,7 @@ export function registerTwilioProcessor(deps: TwilioProcessorDeps): void {
   registerWebhookProcessor(TWILIO_SOURCE, createTwilioProcessor(deps));
 }
 
-async function applyStatus(ctx: TenantContextInput, ev: VerifiedSmsStatus, db: Db) {
+export async function applyStatus(ctx: TenantContextInput, ev: VerifiedSmsStatus, db: Db) {
   await withTenant(
     ctx,
     async (tx) => {
@@ -66,6 +68,7 @@ async function applyStatus(ctx: TenantContextInput, ev: VerifiedSmsStatus, db: D
       // A late "sent" must not undo "delivered", and a final state is not rewritten.
       if (msg.status === next || msg.status === 'delivered' || msg.status === 'failed') return;
       const now = new Date().toISOString();
+      const klass = next === 'failed' ? classifyTwilioError(ev.errorCode) : null;
       await tx
         .update(messages)
         .set({
@@ -76,6 +79,33 @@ async function applyStatus(ctx: TenantContextInput, ev: VerifiedSmsStatus, db: D
             : {})
         })
         .where(eq(messages.id, msg.id));
+      if (ev.segments) {
+        await tx.execute(sql`UPDATE messages SET segments = ${ev.segments} WHERE id = ${msg.id}`);
+      }
+      if (klass) {
+        await tx.execute(
+          sql`UPDATE messages SET error_class = ${klass.cls}, error_message = ${klass.reason} WHERE id = ${msg.id}`
+        );
+        // A carrier-level "recipient opted out" becomes our block too (SPEC-1-05 A4, SPEC-1-06 A6).
+        if (klass.cls === 'opted_out' && msg.contactId) {
+          await revokeConsent(
+            ctx,
+            {
+              contactId: msg.contactId,
+              channel: 'sms',
+              source: 'carrier_block',
+              capturedText: 'carrier 21610'
+            },
+            { tx }
+          );
+          await emitEvent(tx, {
+            name: 'consent.revoked',
+            tenantId: ctx.tenantId,
+            actor: { type: 'system' },
+            payload: { contactId: msg.contactId, channel: 'sms' }
+          });
+        }
+      }
       if (next === 'failed') {
         await tx
           .update(integrations)
@@ -127,7 +157,10 @@ async function applyInbound(
             )
           )
         );
-      const contactId = matches[0]?.id ?? null;
+      // Two contacts on one number: store as ambiguous and link to neither (SPEC-1-04).
+      const ambiguous = matches.length > 1;
+      const contactId = ambiguous ? null : (matches[0]?.id ?? null);
+      const matchState = ambiguous ? 'ambiguous' : contactId ? 'matched' : 'unknown_sender';
       const [stored] = await tx
         .insert(messages)
         .values({
@@ -146,6 +179,13 @@ async function applyInbound(
         })
         .onConflictDoNothing()
         .returning({ id: messages.id });
+      if (stored) {
+        await tx.execute(
+          sql`UPDATE messages SET match_state = ${matchState}, num_media = ${ev.numMedia ?? 0},
+                media = ${ev.mediaUrls?.length ? JSON.stringify(ev.mediaUrls.map((u) => ({ providerUrl: u }))) : null}::jsonb
+              WHERE id = ${stored.id}`
+        );
+      }
       // Already stored: a redelivered job must not revoke or reply twice.
       if (!stored) return null;
 
@@ -170,6 +210,17 @@ async function applyInbound(
         .where(eq(tenants.id, ctx.tenantId))
         .limit(1);
       const business = tenant?.name ?? 'us';
+      const templates = await loadTemplates(tx, ctx.tenantId);
+      // The reply goes to one contact; an ambiguous sender gets none.
+      const replyContact = ambiguous ? null : (matches[0]?.id ?? null);
+      // Loop control: the same reply to the same number within 60 seconds is not sent twice.
+      const recentReply = async (body: string) =>
+        (
+          await tx.execute(
+            sql`SELECT 1 FROM messages WHERE tenant_id = ${ctx.tenantId} AND direction = 'outbound'
+                AND to_address = ${ev.fromE164} AND body = ${body} AND created_at > now() - interval '60 seconds' LIMIT 1`
+          )
+        ).length > 0;
 
       if (ev.isStop) {
         // STOP revokes SMS only (SECURITY 3.3), in the transaction that stores the message.
@@ -195,20 +246,60 @@ async function applyInbound(
         if (!matches.length) {
           await addDncEntry(ctx, { e164: ev.fromE164, source: 'opt_out' }, { tx });
         }
-        return contactId
-          ? {
-              contactId,
-              body: `You are unsubscribed from ${business} texts. No more messages will be sent.`
-            }
+        const body = templates.stop ?? defaultReply('stop', business);
+        return replyContact && !(await recentReply(body))
+          ? { contactId: replyContact, body }
+          : null;
+      }
+      if (ev.isStart) {
+        // START lifts an opt-out only. Consent returns only if express consent existed before the
+        // opt-out; a person who never consented stays without consent (SPEC-1-06 A3).
+        for (const c of matches) {
+          const prior = await tx.execute<{
+            wording_version: string | null;
+            captured_text: string | null;
+          }>(
+            sql`SELECT wording_version, captured_text FROM consents
+                WHERE tenant_id = ${ctx.tenantId} AND contact_id = ${c.id} AND channel = 'sms'
+                  AND kind = 'express_written' ORDER BY captured_at DESC LIMIT 1`
+          );
+          const optedOut = await tx.execute(
+            sql`SELECT 1 FROM consents WHERE tenant_id = ${ctx.tenantId} AND contact_id = ${c.id}
+                AND channel = 'sms' AND kind = 'opt_out' LIMIT 1`
+          );
+          if (prior[0] && optedOut.length) {
+            await recordConsent(
+              ctx,
+              {
+                contactId: c.id,
+                channel: 'sms',
+                source: 'sms_keyword_start',
+                capturedText: prior[0].captured_text ?? 'Replied START',
+                wordingVersion: prior[0].wording_version ?? undefined
+              },
+              { tx }
+            );
+            await emitEvent(tx, {
+              name: 'consent.restored',
+              tenantId: ctx.tenantId,
+              actor: { type: 'system' },
+              payload: { contactId: c.id, channel: 'sms' }
+            });
+          }
+        }
+        await tx.execute(
+          sql`UPDATE dnc_entries SET removed_at = now()
+              WHERE tenant_id = ${ctx.tenantId} AND e164 = ${ev.fromE164} AND source = 'opt_out' AND removed_at IS NULL`
+        );
+        const body = templates.start ?? defaultReply('start', business);
+        return replyContact && !(await recentReply(body))
+          ? { contactId: replyContact, body }
           : null;
       }
       if (ev.isHelp) {
-        const contact = tenant?.phone ? ` Call ${tenant.phone}.` : '';
-        return contactId
-          ? {
-              contactId,
-              body: `${business}: for help, contact us directly.${contact} Reply stop to opt out.`
-            }
+        const body = templates.help ?? defaultReply('help', business, tenant?.phone);
+        return replyContact && !(await recentReply(body))
+          ? { contactId: replyContact, body }
           : null;
       }
       if (FREE_TEXT_OPT_OUT.test(ev.body)) {
@@ -239,7 +330,7 @@ async function applyInbound(
         module: 'alex_core',
         body: reply.body,
         idempotencyKey: `reply:${ev.providerId}`,
-        purpose: ev.isStop ? 'opt_out_confirmation' : 'help_reply',
+        purpose: ev.isStop ? 'opt_out_confirmation' : ev.isStart ? 'start_reply' : 'help_reply',
         actor: { type: 'system' },
         replyToInbound: true
       },

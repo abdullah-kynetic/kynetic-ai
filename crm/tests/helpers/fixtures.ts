@@ -80,9 +80,23 @@ async function seedTenant(
   await admin`insert into impersonation_sessions (tenant_id, impersonator_user_id, reason) values (${t}, ${IDS.admin}, 'fixture session')`;
   await admin`insert into tenant_billing (tenant_id) values (${t})`;
   await admin`insert into tenant_billing_modules (tenant_id, module_key, setup_cents, monthly_cents) values (${t}, 'alex_core', 650000, 150000)`;
+  await admin`insert into tenant_sms_accounts (tenant_id, friendly_name) values (${t}, ${'seed-' + t.slice(0, 8)})`;
+  await admin`insert into a2p_registrations (tenant_id, subaccount_id, status) select ${t}, id, 'rejected' from tenant_sms_accounts where tenant_id = ${t}`;
+  await admin`insert into tenant_messaging_settings (tenant_id) values (${t})`;
   await admin`insert into onboarding_steps (tenant_id, step_key, title) values (${t}, 'kickoff', 'Kickoff')`;
   await admin`insert into tenant_documents (tenant_id, kind, title, file_key) values (${t}, 'agreement', 'Agreement', ${`${t}/agreement.pdf`})`;
   await admin`insert into audit_log (tenant_id, action, entity) values (${t}, 'fixture.seed', 'tenant')`;
+  const [fixtureRun] =
+    await admin`insert into runs (tenant_id, kind, source, correlation_id, status)
+    values (${t}, 'runs.test', 'user', gen_random_uuid(), 'ok') returning id`;
+  await admin`insert into run_steps (run_id, tenant_id, seq, name, status) values (${fixtureRun!.id}, ${t}, 1, 'fixture', 'ok')`;
+  await admin`insert into run_links (run_id, tenant_id, entity_type, entity_id, relation)
+    values (${fixtureRun!.id}, ${t}, 'tenant', ${t}, 'caused')`;
+
+  await admin`insert into thread_assignments (tenant_id, counterpart_e164) values (${t}, '+15555550199')`;
+  await admin`insert into message_templates (tenant_id, name, body) values (${t}, 'Fixture template', 'Hello')`;
+  await admin`insert into data_viewer_views (tenant_id, user_id, table_name, name, config)
+    values (${t}, ${owner}, 'contacts', 'Fixture view', '{}'::jsonb)`;
 
   const [company] =
     await admin`insert into companies (tenant_id, name) values (${t}, ${`Company ${key}`}) returning id`;
@@ -126,11 +140,31 @@ async function seedTenant(
     values (${t}, ${svcToken.id}, ${`fixture-key-${key}`}, 'POST', '/api/service/fixture', ${'0'.repeat(64)}, 201, '{}')`;
   await admin`insert into appointments (tenant_id, contact_id, deal_id, starts_at, ends_at, booked_by)
     values (${t}, ${contact.id}, ${deal.id}, now() + interval '1 day', now() + interval '1 day 1 hour', 'alex')`;
+  // Booking tables (SPEC-2-01, 2-03, 2-06, 2-10). The appointment trigger created the default resource.
+  const [fxAppt] =
+    await admin`select id, resource_id from appointments where tenant_id = ${t} limit 1`;
+  const [fxSvc] =
+    await admin`insert into services (tenant_id, slug, name, duration_minutes) values (${t}, 'estimate', 'Estimate visit', 60) returning id`;
+  await admin`insert into service_resources (tenant_id, service_id, resource_id) values (${t}, ${fxSvc.id}, ${fxAppt.resource_id})`;
+  await admin`insert into availability_rules (tenant_id, resource_id, weekday, start_time, end_time)
+    values (${t}, ${fxAppt.resource_id}, 1, '09:00', '17:00')`;
+  await admin`insert into availability_exceptions (tenant_id, resource_id, on_date, kind) values (${t}, null, date '2030-12-25', 'closed')`;
+  await admin`insert into booking_reminder_settings (tenant_id) values (${t})`;
+  await admin`insert into appointment_reminders (tenant_id, appointment_id, kind, due_at)
+    values (${t}, ${fxAppt.id}, 'reminder', now() + interval '12 hours')`;
+  await admin`insert into booking_links (tenant_id, appointment_id, token_hash, expires_at)
+    values (${t}, ${fxAppt.id}, ${`hash-${key}`}, now() + interval '1 day')`;
+  await admin`insert into booking_followup_settings (tenant_id) values (${t})`;
+  await admin`insert into booking_page_settings (tenant_id) values (${t})`;
+  await admin`insert into booking_submissions (tenant_id, idempotency_key, outcome) values (${t}, ${`seed-key-${key}`}, 'booked')`;
+  await admin`insert into tenant_hosts (tenant_id, hostname) values (${t}, ${`book-${key.toLowerCase()}.example.com`})`;
   await admin`insert into metrics_daily (tenant_id, day) values (${t}, current_date)`;
   await admin`insert into reports (tenant_id, kind, period_start, status) values (${t}, 'monthly_roi', date '2026-09-01', 'ready')`;
   await admin`insert into reactivation_batches (tenant_id, audience_filter, status) values (${t}, '{}', 'completed')`;
   await admin`insert into presence_items (tenant_id, kind, title, status) values (${t}, 'profile', ${`Profile ${key}`}, 'planned')`;
   await admin`insert into review_requests (tenant_id, contact_id, channel) values (${t}, ${contact.id}, 'sms')`;
+  await admin`insert into review_settings (tenant_id) values (${t})`;
+  await admin`insert into review_profiles (tenant_id) values (${t})`;
   await admin`insert into client_referrals (tenant_id, referrer_contact_id, referee_name) values (${t}, ${contact.id}, 'Fixture referee')`;
   await admin`insert into review_snapshots (tenant_id, source, captured_on, review_count, average_rating) values (${t}, 'Google', date '2020-01-01', 1, 4.00)`;
   const [auto] =
@@ -171,6 +205,15 @@ async function seedTenant(
 
   await admin`insert into automation_versions (tenant_id, automation_id, version, steps, status, decided_at)
     values (${t}, ${auto.id}, 1, '[{"kind":"sms"}]'::jsonb, 'approved', now())`;
+
+  // T1-D (migrations 1130-1133): one row per new tenant table so the isolation tests cover them.
+  await admin`insert into tenant_autonomy_settings (tenant_id) values (${t})`;
+  await admin`insert into tenant_quiet_hours (tenant_id, quiet_start_minute, quiet_end_minute) values (${t}, 480, 1260)`;
+  await admin`insert into held_sends (tenant_id, contact_id, module, body, idempotency_key, release_at, expires_at)
+    values (${t}, ${contact.id}, 'missed_call_textback', 'Fixture held text', 'fixture-held', now() + interval '1 hour', now() + interval '1 day')`;
+  await admin`insert into tenant_missed_call_settings (tenant_id) values (${t})`;
+  await admin`insert into missed_call_textbacks (tenant_id, call_id, caller_e164, window_start, status, scheduled_for)
+    values (${t}, gen_random_uuid(), '+15555550100', now(), 'scheduled', now())`;
 
   return {
     tenantId: t,

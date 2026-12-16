@@ -81,6 +81,8 @@ Phase 0 now has **21 tasks**: P0-01 to P0-07 and P0-09 to P0-22 (P0-08, the coun
 | T7-B | 7 | backend+frontend | Platform admin and scale and cost review | SPEC-7-08, 7-10 | S7 | T7-A |
 
 Parked by DN-25 (the portal is features of the consulting service, not a standalone SaaS): SPEC-7-01 snapshots v2, 7-02 self-serve signup, 7-03 plans and entitlements, 7-04 white-label, 7-06 agency sub-account switching, 7-07 help and onboarding, 7-09 public API for clients. Commercial core (SPEC-C-01..12) waits for the commercial remodeler segment. Social planner (SPEC-6-09) is the cut line.
+Phase 0 tasks with no T0 thread: P0-15 (document drift) runs in its own docs thread on branch `claude/t0-p015-docs`. P0-20 (branch triage) status: done 2026-12-16 as a proposal only (`BRANCH-TRIAGE-PROPOSAL.md`); no branch is deleted without Abdullah's yes and an archive tag first.
+
 
 ## 5. Kickoff prompts (copy and paste one per thread)
 
@@ -114,7 +116,7 @@ BRANCH: claude/t0-a
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: not started
+Status: done 2026-12-16, PR pending merge. P0-03 (guards: gate bypass, unregistered queue, flag default, PII in payload, secret scan, missing RLS; isolation-coverage function with fixture, run against main by T0-B under P0-05), P0-04 (spec-trace plus TRACE-PENDING.txt), P0-11 (FLAG-REGISTRY.md generator and test), P0-12 (gate-matrix.test.ts, 16 reasons plus order). P0-A2 and P0-A4 have tests.
 
 ### T0-B: Flow map ground truth and flow conformance suite, isolation completeness, agency and remodeler path proof
 
@@ -132,7 +134,7 @@ BRANCH: claude/t0-b
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: not started
+Status: done 2026-12-16 (PR pending merge on green CI)
 
 ### T0-C: Staging on Oracle, observability drill, KI-006, uptime monitor, authenticator restore, secrets history scan, smoke harness
 
@@ -150,7 +152,7 @@ BRANCH: claude/t0-c
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: not started
+Status: cloud part done 2026-12-16 (P0-07 authenticator restored, P0-10 smoke harness, P0-06 KI-006 status, P0-09/P0-13 runbook written; P0-21 done in PR #285). Waiting on Abdullah's terminal: staging bring-up, drill, uptime check, MCP key lock, A/B isolation run.
 
 ### T0-D: Production line merge, spend-cap clock injection, 44px buttons, PR #275, CI move, deploy prep
 
@@ -204,7 +206,7 @@ BRANCH: claude/t1-a
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: not started
+Status: PR open 2026-12-16 (#311): SPEC-1-01 to 1-06 and 1-11 in stub mode; gaps in specs/phase-1/BUILD-NOTES.md. SPEC-1-09 deferred.
 
 ### T1-C: Run recorder foundation: runs, run_steps, run_links tables, withRun wrapper, redact(), correlation id at webhook and job entry
 
@@ -222,7 +224,7 @@ BRANCH: claude/t1-c
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: not started
+Status: PR open 2026-12-16 (branch claude/t1-c-run-recorder); see specs/phase-1/BUILD-NOTES-T1-C.md for deferred items
 
 ### T1-B: Two-way inbox UI and Runs list and detail screens
 
@@ -240,7 +242,7 @@ BRANCH: claude/t1-b
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: not started
+Status: PR open from claude/t1-b-inbox-runs-ui (2026-12-16). Inbox (SPEC-1-07, A1-A8) and staff Runs list and detail (O-1 screens) done against T1-C code; see specs/phase-1/BUILD-NOTES-T1-B.md. Waiting on T1-A merge for inbound media and receipt columns.
 
 ### T1-D: Missed-call text-back, call recording and disclosure, autonomy settings
 
@@ -258,7 +260,7 @@ BRANCH: claude/t1-d
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: not started
+Status: PR #315 open on claude/t1-d-missed-call (see specs/phase-1/BUILD-NOTES-T1-D.md); merges when CI is green. Held back: screens, SPEC-1-10 A6/A7, merge carry-over of the AI stop.
 
 ### T1-E: History tab on records and the safe data viewer (registry, row drawer, audited CSV)
 
@@ -276,7 +278,7 @@ BRANCH: claude/t1-e
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: not started
+Status: done 2026-12-16 (PR pending merge on green CI) on claude/t1-e-history-viewer: O-2 History card on the contact page (composer, migrations 1135 to 1137), O-3 data viewer at /admin/data and /dashboard/data (registry guard, drawer, saved views, audited CSV). Open items in specs/phase-1/BUILD-NOTES-T1-E.md.
 
 ### T1-F: Agency Today screen KPIs and agency flow fixes
 
@@ -294,7 +296,7 @@ BRANCH: claude/t1-f
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: not started
+Status: done 2026-12-16, PR open (agency Today scoreboard, L6 proven, notes in specs/phase-1/BUILD-NOTES-T1-F.md)
 
 ### S2: Phase 2 module specs
 
@@ -330,7 +332,7 @@ BRANCH: claude/t2-a
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: not started
+Status: code complete on branch claude/t2-a-booking-backend (2026-12-16), PR open; see docs/saas/specs/phase-2/BUILD-NOTES.md. Next unblocked: T2-B (public booking page, staff calendar UI) can use getLinkView, applyLinkAction, listServiceSlots, resolveHost.
 
 ### T2-B: Public booking page (also Kynetic's own audit-call page) and staff calendar UI
 
@@ -348,7 +350,7 @@ BRANCH: claude/t2-b
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: not started
+Status: done for the booking UI (2026-12-16). Merged: staff calendar agenda view and status actions (#309), public booking page and API with migration 1145 (#321), browser and accessibility tests plus the close-call link with migration 1146 (#325). Open for a thread that owns agency pipeline code: the SPEC-2-11 subscriber (prospect match, deal to Audit pending), DNC suppression, Today tile count, Google busy time, staff close-link button. Nothing is turned on; `BOOKING_PUBLIC_ENABLED` is off.
 
 ### T2-C: Reviews: requests to every customer, Google Business Profile link, booking analytics, external calendar sync
 

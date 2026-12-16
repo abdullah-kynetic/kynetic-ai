@@ -523,6 +523,10 @@ export async function mergeContacts(
         address: Object.keys(survivor.address as object).length ? survivor.address : loser.address,
         timezone: survivor.timezone ?? loser.timezone,
         doNotCallAt: earlierTimestamp(survivor.doNotCallAt, loser.doNotCallAt),
+        // SPEC-1-AUTO: a stop or pause on either contact holds for the survivor; origin stays the survivor's.
+        aiContactStoppedAt: earlierTimestamp(survivor.aiContactStoppedAt, loser.aiContactStoppedAt),
+        aiPausedAt: earlierTimestamp(survivor.aiPausedAt, loser.aiPausedAt),
+        leadOrigin: survivor.leadOrigin ?? loser.leadOrigin,
         source: survivor.source ?? loser.source,
         tags: mergedTags,
         ownerId: survivor.ownerId ?? loser.ownerId,

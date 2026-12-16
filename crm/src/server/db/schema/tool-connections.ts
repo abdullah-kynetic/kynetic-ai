@@ -13,7 +13,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import { tenants, users } from './baseline';
 
-/** One row per client and toolkit (migration 1190). Ids and status only; Composio holds the tokens. */
+/** One row per client and toolkit (migration 1205). Ids and status only; Composio holds the tokens. */
 export const clientToolConnections = pgTable(
   'client_tool_connections',
   {
