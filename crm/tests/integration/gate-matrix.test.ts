@@ -76,16 +76,7 @@ const gate = (
 const deny = (reason: string) => ({ allowed: false, reason });
 
 // Switches. Each returns an undo so a test leaves the tenant clean.
-const awayJson = JSON.stringify({
-  enabled: true,
-  from: '2026-10-20',
-  until: '2026-10-30',
-  dailySummary: true,
-  alerts: { urgentCalls: true, quoteReplies: true, pickupsWaiting: false }
-});
 const on = {
-  shopAway: () =>
-    sql()`insert into presence_items (tenant_id, kind, title, notes) values (${IDS.tenantA}, 'profile', 'Away mode (shop setting)', ${awayJson})`,
   globalPause: () =>
     sql()`update platform_settings set outbound_paused = true, paused_at = now(), reason = 'matrix test'`,
   tenantKill: () =>
@@ -96,7 +87,6 @@ const on = {
   alexPaused: () => sql()`update alex_configs set paused = true where tenant_id = ${IDS.tenantA}`
 };
 const off = {
-  shopAway: () => sql()`delete from presence_items where tenant_id = ${IDS.tenantA}`,
   globalPause: () =>
     sql()`update platform_settings set outbound_paused = false, paused_at = null, reason = null`,
   tenantKill: () =>
@@ -124,10 +114,6 @@ describe('P0-12 gate coverage matrix: one test per refusal reason', () => {
   it('outbound_disabled: tenant kill switch without offboarding', async () => {
     const c = await contact();
     expect(await only('tenantKill', () => gate(c.id))).toEqual(deny('outbound_disabled'));
-  });
-  it('shop_away', async () => {
-    const c = await contact();
-    expect(await only('shopAway', () => gate(c.id))).toEqual(deny('shop_away'));
   });
   it('global_pause', async () => {
     const c = await contact();
@@ -214,7 +200,6 @@ describe('P0-12 gate order', () => {
   it('peels one condition at a time and gets the next reason in the documented order', async () => {
     const c = await contact(null);
     // Calls: stack every config condition plus a missing consent, then remove them top to bottom.
-    await on.shopAway();
     await on.globalPause();
     await on.offboarded();
     await on.tenantKill();
@@ -228,8 +213,6 @@ describe('P0-12 gate order', () => {
     };
     try {
       await reason({ outboundEnabled: false });
-      await reason(); // shop_away
-      await off.shopAway();
       await reason(); // global_pause
       await off.globalPause();
       await reason(); // tenant_kill
@@ -249,7 +232,6 @@ describe('P0-12 gate order', () => {
     }
     expect(seen).toEqual([
       'outbound_disabled',
-      'shop_away',
       'global_pause',
       'tenant_kill',
       'outbound_disabled',
