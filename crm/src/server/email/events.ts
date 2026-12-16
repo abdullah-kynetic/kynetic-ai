@@ -1,6 +1,20 @@
-import { and, eq, isNull, ne, sql } from 'drizzle-orm';
+import { and, eq, gte, isNull, ne, sql } from 'drizzle-orm';
 import { getWorkerDb, type Db } from '../db/client';
-import { contacts, emailSuppressions, integrations, messages } from '../db/schema';
+import {
+  contacts,
+  emailSoftBounces,
+  emailSuppressions,
+  integrations,
+  messages
+} from '../db/schema';
+import {
+  blocksStream,
+  type EmailStream,
+  type SuppressionRow,
+  classifyBounce,
+  SOFT_BOUNCE_WINDOW_DAYS,
+  softBouncesPromote
+} from './suppression-rules';
 import { revokeConsent } from '../consent';
 import { emitEvent } from '../events';
 import { registerWebhookProcessor } from '../webhooks';
@@ -8,8 +22,14 @@ import { withTenant } from '../tenancy';
 import type { VerifiedEmailEvent } from '../adapters/email/types';
 
 export const RESEND_SOURCE = 'resend';
+// An event with no bounce type keeps the pre-6-04 behavior: suppress at once.
+const LEGACY_BOUNCE_TYPE = 'Permanent';
 
-const STATUS = { delivered: 'delivered', bounced: 'bounced', complained: 'complained' } as const;
+const STATUS = {
+  delivered: 'delivered',
+  bounced: 'bounced',
+  complained: 'complained'
+} as const;
 
 /**
  * Applies one verified Resend event (F-30, F-35): message status, address suppression, a complaint
@@ -49,20 +69,52 @@ export async function applyEmailEvent(
         )
         .returning({ id: messages.id });
 
-      if (evt.kind !== 'delivered') {
+      // SPEC-6-04: a hard bounce or complaint suppresses at once; a soft bounce only counts, and the
+      // third inside the window suppresses. Any bounce with no type is soft, but three of them still do.
+      let suppress =
+        evt.kind === 'complained' ||
+        (evt.kind === 'bounced' && classifyBounce(evt.bounceType ?? LEGACY_BOUNCE_TYPE) === 'hard');
+      if (evt.kind === 'bounced' && !suppress) {
+        await tx.insert(emailSoftBounces).values({
+          tenantId,
+          address: evt.address,
+          providerMessageId: evt.providerId,
+          code: evt.bounceType ?? null,
+          occurredAt: now
+        });
+        const since = new Date(
+          new Date(now).getTime() - SOFT_BOUNCE_WINDOW_DAYS * 86_400_000
+        ).toISOString();
+        const seen = await tx
+          .select({ at: emailSoftBounces.occurredAt })
+          .from(emailSoftBounces)
+          .where(
+            and(eq(emailSoftBounces.address, evt.address), gte(emailSoftBounces.occurredAt, since))
+          );
+        suppress = softBouncesPromote(
+          seen.map((r) => new Date(r.at)),
+          new Date(now)
+        );
+      }
+      if (suppress) {
         await tx
           .insert(emailSuppressions)
           .values({
             tenantId,
             address: evt.address,
             reason: evt.kind,
+            scope: 'all',
+            source: 'provider',
             providerMessageId: evt.providerId
           })
           .onConflictDoUpdate({
             target: [emailSuppressions.tenantId, emailSuppressions.address],
-            set: { reason: 'complained', updatedAt: now },
-            // only a complaint upgrades an existing row
-            setWhere: sql`excluded.reason = 'complained'`
+            // complained beats everything; any provider bounce lifts a marketing-only row to scope all
+            set: {
+              reason: sql`case when email_suppressions.reason = 'complained' or excluded.reason = 'complained' then 'complained' else email_suppressions.reason end`,
+              scope: 'all',
+              updatedAt: now
+            }
           });
       }
 
@@ -119,7 +171,11 @@ export async function applyEmailEvent(
           name: 'message.status_changed',
           tenantId,
           actor: { type: 'system' },
-          payload: { messageId: m.id, channel: 'email', status: STATUS[evt.kind] }
+          payload: {
+            messageId: m.id,
+            channel: 'email',
+            status: STATUS[evt.kind]
+          }
         });
       }
     },
@@ -128,17 +184,24 @@ export async function applyEmailEvent(
   return 'applied';
 }
 
-/** True when this tenant must not email the address (bounced or complained). */
+/**
+ * True when this tenant must not email the address on this stream (default `system`).
+ * A marketing-scope unsubscribe never blocks the system stream (SPEC-6-04-A5).
+ */
 export async function isEmailSuppressed(
   tenantId: string,
   address: string,
-  opts: { db?: Db } = {}
+  opts: { db?: Db; stream?: EmailStream } = {}
 ): Promise<boolean> {
+  const stream = opts.stream ?? 'system';
   return withTenant(
     { tenantId, role: 'system' },
     async (tx) => {
       const [row] = await tx
-        .select({ id: emailSuppressions.id })
+        .select({
+          scope: emailSuppressions.scope,
+          reason: emailSuppressions.reason
+        })
         .from(emailSuppressions)
         .where(
           and(
@@ -147,9 +210,9 @@ export async function isEmailSuppressed(
           )
         )
         .limit(1);
-      return !!row;
+      return blocksStream(row ? (row as SuppressionRow) : null, stream);
     },
-    opts
+    { db: opts.db }
   );
 }
 
