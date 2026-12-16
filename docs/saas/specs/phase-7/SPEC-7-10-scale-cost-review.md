@@ -49,7 +49,7 @@ One table for results so runs can be compared over time (his stated wish for a r
 
 No `tenant_id` column because the table holds platform data about runs and no client data. RLS: enabled, forced, no tenant policy, platform context only. [Protocol rule says every table has `tenant_id`; this exception is flagged in OQ-7-12.]
 
-Cost report: no new table in v1. A read-only view `platform_tenant_cost_month(p_month)` built as a `security definer` function in the style of `admin_usage_month` [code, migration `1018_admin_ops_safety.sql`] that joins usage rows, LLM spend rows and size snapshots. Migration: next free number after the last on main, file `NNNN_scale_cost.sql`. Backfill: none. Rollback: drop the table and function.
+Cost report: no new table in v1. A read-only view `platform_tenant_cost_month(p_month)` built as a `security definer` function in the style of `admin_usage_month` [code, migration `1018_admin_ops_safety.sql`] that joins usage rows, LLM spend rows and size snapshots. Migration `1273_scale_cost.sql` (Phase 7 range 1270 to 1289, `BUILD-EXECUTION.md` section 1b). Backfill: none. Rollback: drop the table and function.
 
 ## 4. Tenant isolation and RLS
 
