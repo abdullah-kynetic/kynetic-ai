@@ -9,7 +9,8 @@ export const MODULE_KEYS = [
   'opm',
   'followup_bundle',
   'crm',
-  'shop_ops'
+  'shop_ops',
+  'field_mode'
 ] as const;
 export type ModuleKey = (typeof MODULE_KEYS)[number];
 

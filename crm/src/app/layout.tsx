@@ -1,4 +1,6 @@
 import Providers from '@/components/layout/providers';
+import { PwaProvider } from '@/components/pwa/pwa-provider';
+import { getEnv } from '@/server/env';
 import { Toaster } from '@/components/ui/sonner';
 import { fontVariables } from '@/components/themes/font.config';
 import { THEME } from '@/components/themes/theme.config';
@@ -22,14 +24,26 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#faf8f5'
+  themeColor: '#faf8f5',
+  // SPEC-6-07: standalone mode draws under the notch and respects env(safe-area-inset-*).
+  viewportFit: 'cover'
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // Set by src/proxy.ts; the theme script needs it to run under the nonce-based CSP.
   const nonce = (await headers()).get('x-nonce') ?? undefined;
+  const pwa = getEnv().PWA_ENABLED;
   return (
     <html lang='en' suppressHydrationWarning data-theme={THEME} className={fontVariables}>
+      {pwa ? (
+        <>
+          <link rel='manifest' href='/manifest.webmanifest' />
+          <link rel='apple-touch-icon' href='/pwa/apple-touch-icon.png' />
+          <meta name='apple-mobile-web-app-capable' content='yes' />
+          <meta name='apple-mobile-web-app-title' content='Kynetic' />
+          <meta name='apple-mobile-web-app-status-bar-style' content='default' />
+        </>
+      ) : null}
       <body className='bg-background overflow-x-hidden overscroll-none font-sans antialiased'>
         <NextTopLoader color='var(--primary)' showSpinner={false} />
         <NuqsAdapter>
@@ -44,7 +58,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           >
             <Providers>
               <Toaster />
-              {children}
+              <PwaProvider enabled={pwa}>{children}</PwaProvider>
             </Providers>
           </ThemeProvider>
         </NuqsAdapter>

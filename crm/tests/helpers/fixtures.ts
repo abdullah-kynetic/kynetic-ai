@@ -215,6 +215,14 @@ async function seedTenant(
   await admin`insert into missed_call_textbacks (tenant_id, call_id, caller_e164, window_start, status, scheduled_for)
     values (${t}, gen_random_uuid(), '+15555550100', now(), 'scheduled', now())`;
 
+  // T6-C (migration 1260): one row per field table so the isolation tests cover them.
+  await admin`insert into field_notes (tenant_id, appointment_id, contact_id, author_user_id, kind, body, client_uuid)
+    values (${t}, ${fxAppt.id}, ${contact.id}, ${owner}, 'typed', 'Fixture field note', gen_random_uuid())`;
+  await admin`insert into field_photos (tenant_id, appointment_id, contact_id, author_user_id, storage_key, content_type, bytes, client_uuid)
+    values (${t}, ${fxAppt.id}, ${contact.id}, ${owner}, ${`${t}/field/${fxAppt.id}/fixture.jpg`}, 'image/jpeg', 100, gen_random_uuid())`;
+  await admin`insert into field_signoffs (tenant_id, appointment_id, contact_id, author_user_id, signer_name, statement_text, client_uuid)
+    values (${t}, ${fxAppt.id}, ${contact.id}, ${owner}, 'Fixture Signer', 'Fixture statement', gen_random_uuid())`;
+
   return {
     tenantId: t,
     contactId: contact.id,

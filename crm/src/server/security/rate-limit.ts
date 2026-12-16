@@ -22,6 +22,8 @@ export const RATE_LIMITS = {
   searchUser: { name: 'search_user', limit: 30, windowSeconds: 60 },
   serviceRead: { name: 'service_read', limit: 120, windowSeconds: 60 },
   serviceWrite: { name: 'service_write', limit: 60, windowSeconds: 60 },
+  // SPEC-6-08. Notes, photos, sign-offs and voice from the field screens, per signed-in user.
+  fieldWrite: { name: 'field_write', limit: 60, windowSeconds: 60 },
   impersonationStart: { name: 'impersonation_start', limit: 20, windowSeconds: 3600 }
 } as const satisfies Record<string, RateLimitRule>;
 

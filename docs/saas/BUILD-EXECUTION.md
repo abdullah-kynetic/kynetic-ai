@@ -692,7 +692,7 @@ BRANCH: claude/t6-c
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: not started
+Status: PR open on `claude/t6-c` 2026-12-16, tests green locally (migration 1260; flags `PWA_ENABLED`, `FIELD_MODE_ENABLED`, `FIELD_VOICE_ENABLED` all off; voice recording screen, real-device tests A9 and A11 and the transcription provider are not done, see specs/phase-6/BUILD-NOTES-T6-C.md)
 
 ### S7: Phase 7 specs (only the active ones)
 

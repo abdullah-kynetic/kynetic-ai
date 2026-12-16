@@ -49,6 +49,11 @@ export const SYSTEM_CATALOG: Record<ModuleKey, { label: string; outcome: string 
     label: 'Shop operations',
     outcome:
       'Front desk, jobs board, quotes, insurance, money, and reviews are laid out the way a repair shop runs.'
+  },
+  field_mode: {
+    label: 'Mobile field mode',
+    outcome:
+      'Technicians see their visits on a phone and add notes, photos, and a customer sign-off, even with a weak signal.'
   }
 };
 
