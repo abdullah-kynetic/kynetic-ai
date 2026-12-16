@@ -12,7 +12,7 @@ import {
 } from '../db/schema';
 import type { Db, Tx } from '../db/client';
 import { getEnv } from '../env';
-import { subscribe, type EventEnvelope } from '../events';
+import { emitEvent, subscribe, type EventEnvelope } from '../events';
 import { registerWorker, scheduleRecurring } from '../jobs';
 import { sendEmailToContact, resolveEmailProvider, getSmsProvider, sendSms } from '../messaging';
 import { notify } from '../notifications';
@@ -460,6 +460,14 @@ export async function autoCloseAppointments(tenantId: string, now = new Date(), 
           )
         )
         .returning({ id: appointments.id });
+      // Same event a staff status change emits, so review requests and reports see auto-closed visits too.
+      for (const r of rows)
+        await emitEvent(tx, {
+          name: 'appointment.updated',
+          tenantId,
+          actor: { type: 'system' },
+          payload: { appointmentId: r.id, status: 'completed', rescheduled: false }
+        });
       return rows.length;
     },
     { db }
