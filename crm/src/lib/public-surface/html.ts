@@ -48,7 +48,7 @@ export function baseCss(brand: Brand): string {
   return `
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-padding-bottom:96px}
-body{margin:0;background:${brand.bg};color:${brand.ink};font:1rem/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{overflow-wrap:anywhere;margin:0;background:${brand.bg};color:${brand.ink};font:1rem/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:40rem;margin:0 auto;padding:1.25rem 1rem 6rem}
 h1{font-size:1.75rem;line-height:1.2;margin:0 0 .5rem}
 h2{font-size:1.25rem;line-height:1.3;margin:1.75rem 0 .5rem}
@@ -68,8 +68,8 @@ fieldset{border:0;margin:1rem 0;padding:0}
 .err strong{display:block}
 .note{font-size:.9rem}
 .card{background:#fff;border:1px solid ${brand.ink};border-radius:8px;padding:1rem;margin:1rem 0}
-.bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:.5rem;padding:.75rem 1rem;background:${brand.bg};border-top:2px solid ${brand.ink}}
-.bar .btn{flex:1}
+.bar{position:fixed;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:.5rem;padding:.75rem 1rem;background:${brand.bg};border-top:2px solid ${brand.ink}}
+.bar .btn{flex:1 1 8rem;min-width:0}
 .hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
 img{max-width:100%;height:auto;display:block;border-radius:8px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
