@@ -8,6 +8,9 @@ const B = '22222222-2222-2222-2222-222222222222';
 
 // Tables created by the gap-check additions and seed reference tables; not rows of the Entities table.
 const EXTRA_TABLES = [
+  'runs',
+  'run_steps',
+  'run_links',
   'automation_templates',
   'terms_acceptances',
   'tenant_billing',
