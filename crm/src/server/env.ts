@@ -55,6 +55,12 @@ export const envSchema = z.object({
     .transform((v) => (v === '' ? undefined : v))
     .pipe(z.email().optional())
     .optional(),
+  // SPEC-2-10. Caddy asks the portal before requesting a certificate for a client's own domain. Off
+  // answers 404 for every name. The secret is set by Abdullah; unset means the ask endpoint refuses all.
+  CUSTOM_DOMAINS_ENABLED: booleanString.default(false),
+  HOST_ASK_SECRET: z.string().min(16).optional(),
+  // SPEC-2-03. Appointment confirmations and reminders. Off writes skipped rows and calls no provider.
+  BOOKING_REMINDERS_ENABLED: booleanString.default(false),
   // Lets Kynetic staff sign in with an emailed code, with no authenticator, for a 30 day session.
   // Off by default: staff then use Google plus an authenticator app and 7 day sessions.
   STAFF_EMAIL_LOGIN: booleanString.default(false),
