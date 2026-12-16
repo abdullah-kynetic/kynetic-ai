@@ -19,6 +19,14 @@ export {
 export { buildMarketingEnvelope } from './marketing-headers';
 export { recordUnsubscribe, unsubscribePageContext } from './unsubscribe';
 export {
+  checkSendingDomain,
+  createSendingDomain,
+  EmailDomainError,
+  refreshSendingDomain,
+  saveSender
+} from './domains';
+export { validateSender, validateSendingDomain } from './domain-validation';
+export {
   effectiveCap,
   FREE_TIER,
   marketingRemaining,

@@ -158,6 +158,17 @@ export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
     'One row per stream with no row id; shown on the email health screen.'
   ),
   email_platform_usage: hidden(GLOBAL),
+  email_sending_domains: allow('Email sending domains', {
+    clientSafe: true,
+    defaultSort: 'created_at',
+    sortable: ['created_at', 'status', 'domain'],
+    search: ['domain']
+  }),
+  email_senders: allow('Email senders', {
+    clientSafe: true,
+    defaultSort: 'from_name',
+    sortable: ['from_name']
+  }),
   email_soft_bounces: allow('Email soft bounces', {
     clientSafe: true,
     defaultSort: 'occurred_at',

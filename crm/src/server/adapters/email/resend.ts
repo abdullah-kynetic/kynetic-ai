@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { ProviderError } from '../errors';
 import type { WebhookHeaders } from '../voice/types';
-import type { EmailProvider, SendEmailInput, VerifiedEmailEvent } from './types';
+import type { EmailProvider, ProviderDomain, SendEmailInput, VerifiedEmailEvent } from './types';
 
 const API_URL = 'https://api.resend.com/emails';
 /** Svix-style timestamp window (SECURITY 3.6 item 2). */
@@ -64,6 +64,65 @@ export class ResendEmailProvider implements EmailProvider {
     const body = (await res.json().catch(() => null)) as { id?: string } | null;
     if (!body?.id) throw new ProviderError('transient', 'bad_response', 'Resend sent no id');
     return { providerId: body.id };
+  }
+
+  // SPEC-6-01. POST /domains is confirmed from Resend's docs; the verify, get and delete paths and the
+  // full status list were not confirmable on 2026-12-16 (OPEN-QUESTIONS Q-1), so those refuse loudly
+  // instead of guessing. Check them on the first smoke test, then replace these three.
+  async createDomain(name: string): Promise<ProviderDomain> {
+    let res: Response;
+    try {
+      res = await this.doFetch('https://api.resend.com/domains', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${this.opts.apiKey}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ name })
+      });
+    } catch {
+      throw new ProviderError('transient', 'network', 'Resend could not be reached');
+    }
+    if (!res.ok) {
+      const kind = res.status === 401 || res.status === 403 ? 'config' : undefined;
+      const transient = res.status === 429 || res.status >= 500;
+      throw new ProviderError(
+        kind ?? (transient ? 'transient' : 'permanent'),
+        res.status === 409 || res.status === 422 ? 'domain_rejected' : `http_${res.status}`,
+        `Resend answered ${res.status}`
+      );
+    }
+    const body = (await res.json().catch(() => null)) as {
+      id?: string;
+      status?: string;
+      records?: ProviderDomain['records'];
+    } | null;
+    if (!body?.id) throw new ProviderError('transient', 'bad_response', 'Resend sent no id');
+    return { id: body.id, status: 'pending', records: body.records ?? [] };
+  }
+
+  async getDomain(_id: string): Promise<ProviderDomain> {
+    throw new ProviderError(
+      'permanent',
+      'unconfirmed_endpoint',
+      'Domain lookup path not confirmed'
+    );
+  }
+
+  async verifyDomain(_id: string): Promise<ProviderDomain> {
+    throw new ProviderError(
+      'permanent',
+      'unconfirmed_endpoint',
+      'Domain verify path not confirmed'
+    );
+  }
+
+  async deleteDomain(_id: string): Promise<void> {
+    throw new ProviderError(
+      'permanent',
+      'unconfirmed_endpoint',
+      'Domain delete path not confirmed'
+    );
   }
 
   /** Verifies the Svix signature, then maps the event. Types we do not act on throw `ignored_event`. */

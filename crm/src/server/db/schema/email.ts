@@ -1,11 +1,13 @@
 import { sql } from 'drizzle-orm';
 import {
+  boolean,
   check,
   date,
   integer,
   primaryKey,
   foreignKey,
   index,
+  jsonb,
   pgTable,
   text,
   timestamp,
@@ -70,6 +72,66 @@ export const emailSoftBounces = pgTable(
     }).onDelete('restrict'),
     index('email_soft_bounces_lookup_idx').on(t.tenantId, t.address, t.occurredAt),
     check('email_soft_bounces_address_check', sql`address = lower(address)`)
+  ]
+);
+
+// SPEC-6-01 (migration 1240): a tenant's verified sending domain per stream, and its sender identities.
+export const emailSendingDomains = pgTable(
+  'email_sending_domains',
+  {
+    id: uuid().defaultRandom().primaryKey().notNull(),
+    tenantId: uuid('tenant_id').notNull(),
+    stream: text().notNull(),
+    domain: text().notNull(),
+    resendDomainId: text('resend_domain_id'),
+    status: text().default('pending').notNull(),
+    records: jsonb().default([]).notNull(),
+    dmarcPolicy: text('dmarc_policy'),
+    lastCheckedAt: timestamp('last_checked_at', { withTimezone: true, mode: 'string' }),
+    verifiedAt: timestamp('verified_at', { withTimezone: true, mode: 'string' }),
+    lastError: text('last_error'),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'string' })
+      .defaultNow()
+      .notNull()
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.tenantId],
+      foreignColumns: [tenants.id],
+      name: 'email_sending_domains_tenant_id_fkey'
+    }).onDelete('restrict'),
+    unique('email_sending_domains_domain_key').on(t.domain)
+  ]
+);
+
+export const emailSenders = pgTable(
+  'email_senders',
+  {
+    id: uuid().defaultRandom().primaryKey().notNull(),
+    tenantId: uuid('tenant_id').notNull(),
+    stream: text().notNull(),
+    domainId: uuid('domain_id').notNull(),
+    fromName: text('from_name').notNull(),
+    localPart: text('local_part').notNull(),
+    replyTo: text('reply_to'),
+    isDefault: boolean('is_default').default(true).notNull(),
+    businessAddress: text('business_address')
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.tenantId],
+      foreignColumns: [tenants.id],
+      name: 'email_senders_tenant_id_fkey'
+    }).onDelete('restrict'),
+    foreignKey({
+      columns: [t.domainId],
+      foreignColumns: [emailSendingDomains.id],
+      name: 'email_senders_domain_id_fkey'
+    }).onDelete('restrict'),
+    index('email_senders_tenant_idx').on(t.tenantId, t.stream)
   ]
 );
 

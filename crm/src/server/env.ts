@@ -53,6 +53,10 @@ export const envSchema = z.object({
   // SPEC-6-06. A safety switch, not a send flag, so it is 'on'/'off' and defaults on: a stream over the
   // bounce or complaint line is paused. 'off' warns only.
   EMAIL_DELIVERABILITY_AUTOPAUSE: z.enum(['on', 'off']).default('on'),
+  // SPEC-6-01. Sending-domain management. Off: createSendingDomain refuses and nothing calls Resend.
+  EMAIL_DOMAINS_ENABLED: booleanString.default(false),
+  // SPEC-6-01. Resend Free tier allows 3 domains across every tenant and stream.
+  EMAIL_PLATFORM_DOMAIN_LIMIT: z.coerce.number().int().positive().default(3),
   // Phase 6 (KI-027). Calendar sync with Cal.com. Off unless this is true and both Cal.com values are
   // set; nothing in the portal calls Cal.com otherwise. Turning it on is a live change.
   CALCOM_SYNC_ENABLED: booleanString.default(false),
