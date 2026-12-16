@@ -47,3 +47,4 @@ export {
   currentRate
 } from './cost';
 export { saveReplyTemplate, validateReplyTemplate, defaultReply } from './templates';
+export { reconcileStuckSent } from './reconcile';

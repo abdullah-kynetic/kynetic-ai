@@ -19,6 +19,8 @@ export const QUEUES = {
   /** SPEC-1-01: create, suspend or close a tenant's texting account. One job per tenant and action. */
   'messaging.provision': { ...retrying, policy: 'short' },
   /** SPEC-1-05: fetch final price and segments for one message after a delay. */
+  /** SPEC-1-05 A6: resolves messages stuck in `sent` by asking the provider. */
+  'messaging.reconcile': { ...retrying, policy: 'short' },
   'messaging.price_fetch': { ...retrying, policy: 'short' },
   /** One job per emitted event; the dispatcher fans it out to subscribers. */
   'event.dispatch': retrying,
