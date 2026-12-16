@@ -62,7 +62,11 @@ export async function convertQuoteTx(
 }
 
 /** The staff click "Create invoice". */
-export async function convertQuote(ctx: TenantContextInput, quoteId: string, deps: { db?: Db } = {}) {
+export async function convertQuote(
+  ctx: TenantContextInput,
+  quoteId: string,
+  deps: { db?: Db } = {}
+) {
   return withTenant(
     ctx,
     async (tx) => {
@@ -79,7 +83,11 @@ export async function convertQuote(ctx: TenantContextInput, quoteId: string, dep
 }
 
 async function totalOf(tx: Tx, quoteId: string) {
-  const [q] = await tx.select({ t: quotes.totalMinor }).from(quotes).where(eq(quotes.id, quoteId)).limit(1);
+  const [q] = await tx
+    .select({ t: quotes.totalMinor })
+    .from(quotes)
+    .where(eq(quotes.id, quoteId))
+    .limit(1);
   return q!.t;
 }
 

@@ -67,7 +67,11 @@ export type ScheduleInput = z.input<typeof scheduleInputSchema>;
 type MilestoneRow = typeof scheduleMilestones.$inferSelect;
 
 export async function loadSchedule(tx: Tx, id: string) {
-  const [schedule] = await tx.select().from(paymentSchedules).where(eq(paymentSchedules.id, id)).limit(1);
+  const [schedule] = await tx
+    .select()
+    .from(paymentSchedules)
+    .where(eq(paymentSchedules.id, id))
+    .limit(1);
   if (!schedule) throw new AppError('NOT_FOUND');
   const rows = await tx
     .select()
@@ -80,19 +84,32 @@ export async function loadSchedule(tx: Tx, id: string) {
     triggerStageMissing: m.triggerKind === 'on_stage' && !m.triggerStageId
   }));
   const sum = rows.filter((m) => m.status !== 'canceled').reduce((s, m) => s + m.amountMinor, 0);
-  return { schedule, milestones, milestonesTotalMinor: sum, sumMatches: sum === schedule.totalMinor };
+  return {
+    schedule,
+    milestones,
+    milestonesTotalMinor: sum,
+    sumMatches: sum === schedule.totalMinor
+  };
 }
 export type ScheduleDetail = Awaited<ReturnType<typeof loadSchedule>>;
 
 async function checkStages(tx: Tx, ids: (string | null | undefined)[]) {
   for (const id of ids) {
     if (!id) continue;
-    const [s] = await tx.select({ id: pipelineStages.id }).from(pipelineStages).where(eq(pipelineStages.id, id)).limit(1);
+    const [s] = await tx
+      .select({ id: pipelineStages.id })
+      .from(pipelineStages)
+      .where(eq(pipelineStages.id, id))
+      .limit(1);
     if (!s) throw new ValidationError({ triggerStageId: ['unknown_stage'] });
   }
 }
 
-export async function createSchedule(ctx: TenantContextInput, input: ScheduleInput, deps: Deps = {}) {
+export async function createSchedule(
+  ctx: TenantContextInput,
+  input: ScheduleInput,
+  deps: Deps = {}
+) {
   const body = scheduleInputSchema.parse(input);
   return withTenant(
     ctx,
@@ -113,7 +130,10 @@ export async function createSchedule(ctx: TenantContextInput, input: ScheduleInp
       if (amounts.reduce((a, b) => a + b, 0) !== total) {
         throw new ValidationError({ milestones: ['sum_mismatch'] });
       }
-      await checkStages(tx, body.milestones.map((m) => m.triggerStageId));
+      await checkStages(
+        tx,
+        body.milestones.map((m) => m.triggerStageId)
+      );
       const [row] = await tx
         .insert(paymentSchedules)
         .values({
@@ -152,7 +172,11 @@ export async function createSchedule(ctx: TenantContextInput, input: ScheduleInp
 
 function resolveAmounts(total: number, ms: z.output<typeof milestoneInput>[]): number[] {
   const percents = ms.filter((m) => m.percent !== undefined);
-  if (percents.length === ms.length) return splitByPercent(total, ms.map((m) => m.percent!));
+  if (percents.length === ms.length)
+    return splitByPercent(
+      total,
+      ms.map((m) => m.percent!)
+    );
   if (percents.length > 0) throw new ValidationError({ milestones: ['mix_of_percent_and_amount'] });
   return ms.map((m) => m.amountMinor!);
 }
@@ -174,7 +198,10 @@ export async function updateDraftSchedule(
         throw new AppError('CONFLICT', { message: 'Only a draft schedule can be replaced.' });
       }
       const amounts = resolveAmounts(cur.schedule.totalMinor, parsed);
-      await checkStages(tx, parsed.map((m) => m.triggerStageId));
+      await checkStages(
+        tx,
+        parsed.map((m) => m.triggerStageId)
+      );
       await tx.delete(scheduleMilestones).where(eq(scheduleMilestones.scheduleId, id));
       await tx.insert(scheduleMilestones).values(
         parsed.map((m, i) => ({
@@ -200,7 +227,12 @@ export async function updateMilestone(
   ctx: TenantContextInput,
   scheduleId: string,
   milestoneId: string,
-  patch: { label?: string; amountMinor?: number; dueOn?: string | null; triggerStageId?: string | null },
+  patch: {
+    label?: string;
+    amountMinor?: number;
+    dueOn?: string | null;
+    triggerStageId?: string | null;
+  },
   deps: Deps = {}
 ) {
   return withTenant(
@@ -220,7 +252,8 @@ export async function updateMilestone(
           label: patch.label ?? m.label,
           amountMinor: patch.amountMinor ?? m.amountMinor,
           dueOn: patch.dueOn === undefined ? m.dueOn : patch.dueOn,
-          triggerStageId: patch.triggerStageId === undefined ? m.triggerStageId : patch.triggerStageId
+          triggerStageId:
+            patch.triggerStageId === undefined ? m.triggerStageId : patch.triggerStageId
         })
         .where(eq(scheduleMilestones.id, milestoneId));
       const after = await loadSchedule(tx, scheduleId);
@@ -270,12 +303,18 @@ export async function activateSchedule(ctx: TenantContextInput, id: string, deps
         });
       }
       if (cur.schedule.quoteId) {
-        const [q] = await tx.select().from(quotes).where(eq(quotes.id, cur.schedule.quoteId)).limit(1);
+        const [q] = await tx
+          .select()
+          .from(quotes)
+          .where(eq(quotes.id, cur.schedule.quoteId))
+          .limit(1);
         if (q?.status !== 'accepted') {
           throw new AppError('CONFLICT', { message: 'The quote has not been accepted yet.' });
         }
         if (q.totalMinor !== cur.schedule.totalMinor) {
-          throw new AppError('CONFLICT', { message: 'The quote total changed. Create a new schedule.' });
+          throw new AppError('CONFLICT', {
+            message: 'The quote total changed. Create a new schedule.'
+          });
         }
       }
       await tx
@@ -307,9 +346,16 @@ export async function makeDueTx(tx: Tx, milestoneId: string): Promise<'made_due'
     .where(and(eq(scheduleMilestones.id, milestoneId), eq(scheduleMilestones.status, 'pending')))
     .returning();
   if (!m) return 'noop';
-  const [schedule] = await tx.select().from(paymentSchedules).where(eq(paymentSchedules.id, m.scheduleId)).limit(1);
+  const [schedule] = await tx
+    .select()
+    .from(paymentSchedules)
+    .where(eq(paymentSchedules.id, m.scheduleId))
+    .limit(1);
   if (!schedule || schedule.status !== 'active') {
-    await tx.update(scheduleMilestones).set({ status: 'pending', becameDueAt: null }).where(eq(scheduleMilestones.id, m.id));
+    await tx
+      .update(scheduleMilestones)
+      .set({ status: 'pending', becameDueAt: null })
+      .where(eq(scheduleMilestones.id, m.id));
     return 'noop';
   }
   const cfg = await moduleConfig(tx, 'invoices');
@@ -410,13 +456,19 @@ export async function cancelSchedule(ctx: TenantContextInput, id: string, deps: 
         .update(scheduleMilestones)
         .set({ status: 'canceled' })
         .where(
-          and(eq(scheduleMilestones.scheduleId, id), sql`${scheduleMilestones.status} in ('pending','due')`)
+          and(
+            eq(scheduleMilestones.scheduleId, id),
+            sql`${scheduleMilestones.status} in ('pending','due')`
+          )
         );
       await tx
         .update(paymentSchedules)
         .set({ status: 'canceled', updatedAt: sql`now()` })
         .where(eq(paymentSchedules.id, id));
-      const open = cur.milestones.filter((m) => m.status === 'invoiced' || m.status === 'due').map((m) => m.invoiceId).filter(Boolean) as string[];
+      const open = cur.milestones
+        .filter((m) => m.status === 'invoiced' || m.status === 'due')
+        .map((m) => m.invoiceId)
+        .filter(Boolean) as string[];
       await audit(tx, { action: 'schedule.cancel', entity: 'payment_schedule', entityId: id });
       await emitEvent(tx, {
         name: 'schedule.canceled',
@@ -431,7 +483,11 @@ export async function cancelSchedule(ctx: TenantContextInput, id: string, deps: 
 }
 
 /** Stage change on a deal: pending milestones triggered by that stage become due. Never throws on a flagged one. */
-export async function onDealStageChangedTx(tx: Tx, dealId: string, toStageId: string): Promise<number> {
+export async function onDealStageChangedTx(
+  tx: Tx,
+  dealId: string,
+  toStageId: string
+): Promise<number> {
   const rows = await tx
     .select({ id: scheduleMilestones.id })
     .from(scheduleMilestones)
@@ -473,7 +529,9 @@ export async function runDateTriggers(tenantId: string, deps: Deps = {}): Promis
   return withTenant(
     { tenantId, role: 'system' },
     async (tx) => {
-      const [t] = await tx.execute(sql`select timezone from tenants where id = app_tenant_id()`) as unknown as { timezone: string }[];
+      const [t] = (await tx.execute(
+        sql`select timezone from tenants where id = app_tenant_id()`
+      )) as unknown as { timezone: string }[];
       const today = dateInZone(now, t?.timezone ?? 'UTC');
       const rows = await tx
         .select({ id: scheduleMilestones.id })

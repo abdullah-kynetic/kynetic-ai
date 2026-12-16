@@ -36,7 +36,10 @@ describe('no code path from the schedule subscribers sends', () => {
     const dir = mkdtempSync(join(tmpdir(), 'no-auto-send-'));
     mkdirSync(dir, { recursive: true });
     const planted = join(dir, 'schedules.ts');
-    writeFileSync(planted, "import { sendInvoice } from './send';\nawait sendInvoice(ctx, id, { channel: 'sms' });\n");
+    writeFileSync(
+      planted,
+      "import { sendInvoice } from './send';\nawait sendInvoice(ctx, id, { channel: 'sms' });\n"
+    );
     expect(autoSendFindings(planted)).toHaveLength(2);
   });
 });

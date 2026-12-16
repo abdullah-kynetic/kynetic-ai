@@ -2,14 +2,7 @@ import { eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { audit } from '../audit';
 import type { Db, Tx } from '../db/client';
-import {
-  contacts,
-  quoteAcceptances,
-  quoteLines,
-  quotes,
-  quoteViews,
-  tenants
-} from '../db/schema';
+import { contacts, quoteAcceptances, quoteLines, quotes, quoteViews, tenants } from '../db/schema';
 import { AppError } from '../errors';
 import { emitEvent } from '../events';
 import { withSystem, withTenant } from '../tenancy';
@@ -35,12 +28,7 @@ export async function resolveQuoteToken(token: string, deps: Deps = {}) {
   return r ? { tenantId: r.tenant_id, quoteId: r.quote_id, linkId: r.link_id } : null;
 }
 
-export type PublicQuoteState =
-  | 'open'
-  | 'accepted'
-  | 'declined'
-  | 'expired'
-  | 'void';
+export type PublicQuoteState = 'open' | 'accepted' | 'declined' | 'expired' | 'void';
 
 export type PublicQuote = {
   state: PublicQuoteState;
@@ -49,7 +37,13 @@ export type PublicQuote = {
   title: string;
   customerFirstName: string | null;
   currency: 'USD';
-  lines: { description: string; quantity: number; unitPriceMinor: number; lineTotalMinor: number; optional: boolean }[];
+  lines: {
+    description: string;
+    quantity: number;
+    unitPriceMinor: number;
+    lineTotalMinor: number;
+    optional: boolean;
+  }[];
   subtotalMinor: number;
   taxMinor: number;
   totalMinor: number;
@@ -59,7 +53,11 @@ export type PublicQuote = {
   acceptedAt: string | null;
 };
 
-async function stateOf(tx: Tx, q: typeof quotes.$inferSelect, now: Date): Promise<PublicQuoteState> {
+async function stateOf(
+  tx: Tx,
+  q: typeof quotes.$inferSelect,
+  now: Date
+): Promise<PublicQuoteState> {
   if (q.status === 'void') return 'void';
   if (q.status === 'accepted') return 'accepted';
   if (q.status === 'declined') return 'declined';
@@ -189,7 +187,8 @@ export async function acceptPublicQuote(
       if (state === 'expired') return { status: 'expired' as const };
       if (q.status !== 'sent' && q.status !== 'viewed') return { status: 'not_open' as const };
       if (!q.termsHash) throw new AppError('CONFLICT');
-      const ip = opts.ip && z.union([z.ipv4(), z.ipv6()]).safeParse(opts.ip).success ? opts.ip : null;
+      const ip =
+        opts.ip && z.union([z.ipv4(), z.ipv6()]).safeParse(opts.ip).success ? opts.ip : null;
       const [acc] = await tx
         .insert(quoteAcceptances)
         .values({
@@ -236,10 +235,18 @@ export async function declinePublicQuote(
   return withTenant(
     { tenantId: r.tenantId, role: 'system' },
     async (tx) => {
-      const [q] = await tx.select().from(quotes).where(eq(quotes.id, r.quoteId)).for('update').limit(1);
+      const [q] = await tx
+        .select()
+        .from(quotes)
+        .where(eq(quotes.id, r.quoteId))
+        .for('update')
+        .limit(1);
       if (!q || q.status === 'draft') throw new AppError('NOT_FOUND');
       if (q.status !== 'sent' && q.status !== 'viewed') return { status: 'not_open' as const };
-      await tx.update(quotes).set({ status: 'declined', updatedAt: sql`now()` }).where(eq(quotes.id, q.id));
+      await tx
+        .update(quotes)
+        .set({ status: 'declined', updatedAt: sql`now()` })
+        .where(eq(quotes.id, q.id));
       await audit(tx, {
         action: 'quote.decline',
         entity: 'quote',
@@ -257,4 +264,3 @@ export async function declinePublicQuote(
     { db: opts.db }
   );
 }
-

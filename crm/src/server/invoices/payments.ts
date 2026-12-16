@@ -14,7 +14,7 @@ import { emitEvent } from '../events';
 import { requireModule } from '../modules';
 import { notify } from '../notifications';
 import { withTenant, type TenantContextInput } from '../tenancy';
-import { actorOf, loadInvoice } from './service';
+import { loadInvoice } from './service';
 import { postPaymentEntries } from './ledger-post';
 
 // SPEC-3-05 sections 5, 6, 11. Two ways in: a person records a payment by hand (Manual, unverified), or
@@ -52,7 +52,12 @@ export type ApplyPaymentInput = {
  * the first row and changes nothing. Overpayment is recorded and flagged, never refunded by itself.
  */
 export async function applyPaymentTx(tx: Tx, invoiceId: string, input: ApplyPaymentInput) {
-  const [inv] = await tx.select().from(invoices).where(eq(invoices.id, invoiceId)).for('update').limit(1);
+  const [inv] = await tx
+    .select()
+    .from(invoices)
+    .where(eq(invoices.id, invoiceId))
+    .for('update')
+    .limit(1);
   if (!inv) throw new AppError('NOT_FOUND');
   const [existing] = await tx
     .select()
@@ -109,7 +114,9 @@ export async function applyPaymentTx(tx: Tx, invoiceId: string, input: ApplyPaym
     entityId: invoiceId,
     after: { paymentId: payment!.id, amountMinor: input.amountMinor, verified: input.verified }
   });
-  const actor = input.verified ? ({ type: 'system' as const }) : ({ type: 'user' as const, id: input.recordedBy ?? undefined });
+  const actor = input.verified
+    ? { type: 'system' as const }
+    : { type: 'user' as const, id: input.recordedBy ?? undefined };
   await emitEvent(tx, {
     name: 'invoice.payment_recorded',
     tenantId: row!.tenantId,
@@ -197,7 +204,11 @@ export async function recordManualPayment(
       const { invoice } = await loadInvoice(tx, invoiceId);
       const balance = invoice.totalMinor - invoice.amountPaidMinor;
       const key = `manual:${invoiceId}:${body.idempotencyKey}`;
-      const [again] = await tx.select().from(payments).where(eq(payments.idempotencyKey, key)).limit(1);
+      const [again] = await tx
+        .select()
+        .from(payments)
+        .where(eq(payments.idempotencyKey, key))
+        .limit(1);
       if (again) return { payment: again, invoice, created: false as const };
       if (body.amountMinor > balance) {
         throw new ValidationError({ amountMinor: ['over_balance'] });

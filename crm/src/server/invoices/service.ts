@@ -39,7 +39,7 @@ export type InvoiceInput = z.input<typeof invoiceInputSchema>;
 
 type Deps = { db?: Db; now?: Date };
 export const actorOf = (ctx: TenantContextInput) =>
-  ctx.role === 'system' ? ({ type: 'system' as const }) : ({ type: 'user' as const, id: ctx.userId });
+  ctx.role === 'system' ? { type: 'system' as const } : { type: 'user' as const, id: ctx.userId };
 
 /**
  * Refund and void need a signed-in owner (or a Kynetic admin acting in a write view-as session). Staff,
@@ -231,7 +231,10 @@ export async function listInvoices(
         .select()
         .from(invoices)
         .where(
-          and(isNull(invoices.deletedAt), filter.status ? eq(invoices.status, filter.status) : undefined)
+          and(
+            isNull(invoices.deletedAt),
+            filter.status ? eq(invoices.status, filter.status) : undefined
+          )
         )
         .orderBy(desc(invoices.createdAt))
         .limit(Math.min(filter.limit ?? 50, 200));
@@ -262,7 +265,8 @@ export async function issueInvoice(ctx: TenantContextInput, id: string, opts: Is
     },
     { db: opts.db }
   );
-  if (first.invoice.status !== 'draft') throw new AppError('CONFLICT', { message: 'Already issued.' });
+  if (first.invoice.status !== 'draft')
+    throw new AppError('CONFLICT', { message: 'Already issued.' });
   if (first.lines.length === 0 || first.invoice.totalMinor <= 0) {
     throw new AppError('CONFLICT', { message: 'Add at least one line with an amount first.' });
   }
@@ -286,7 +290,12 @@ export async function issueInvoice(ctx: TenantContextInput, id: string, opts: Is
   return withTenant(
     ctx,
     async (tx) => {
-      const [locked] = await tx.select().from(invoices).where(eq(invoices.id, id)).for('update').limit(1);
+      const [locked] = await tx
+        .select()
+        .from(invoices)
+        .where(eq(invoices.id, id))
+        .for('update')
+        .limit(1);
       if (!locked || locked.status !== 'draft') throw new AppError('CONFLICT');
       const number = await nextDocNumber(tx, 'invoice');
       const [row] = await tx
@@ -308,7 +317,10 @@ export async function issueInvoice(ctx: TenantContextInput, id: string, opts: Is
           .update(scheduleMilestones)
           .set({ status: 'invoiced' })
           .where(
-            and(eq(scheduleMilestones.id, row!.scheduleMilestoneId), eq(scheduleMilestones.status, 'due'))
+            and(
+              eq(scheduleMilestones.id, row!.scheduleMilestoneId),
+              eq(scheduleMilestones.status, 'due')
+            )
           );
         await emitEvent(tx, {
           name: 'schedule.milestone_invoiced',
@@ -352,7 +364,12 @@ export async function voidInvoice(ctx: TenantContextInput, id: string, opts: Dep
     ctx,
     async (tx) => {
       await requireModule(ctx, 'invoices', { tx });
-      const [inv] = await tx.select().from(invoices).where(eq(invoices.id, id)).for('update').limit(1);
+      const [inv] = await tx
+        .select()
+        .from(invoices)
+        .where(eq(invoices.id, id))
+        .for('update')
+        .limit(1);
       if (!inv) throw new AppError('NOT_FOUND');
       if (inv.status === 'void') return loadInvoice(tx, id);
       const held = await netHeldMinor(tx, id);
@@ -377,7 +394,12 @@ export async function voidInvoice(ctx: TenantContextInput, id: string, opts: Dep
           .set({ status: 'due', invoiceId: null })
           .where(eq(scheduleMilestones.id, row!.scheduleMilestoneId));
       }
-      await audit(tx, { action: 'invoice.void', entity: 'invoice', entityId: id, before: { status: inv.status } });
+      await audit(tx, {
+        action: 'invoice.void',
+        entity: 'invoice',
+        entityId: id,
+        before: { status: inv.status }
+      });
       await emitEvent(tx, {
         name: 'invoice.voided',
         tenantId: row!.tenantId,

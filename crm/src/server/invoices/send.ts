@@ -4,7 +4,14 @@ import type { EmailProvider } from '../adapters/email';
 import type { SmsProvider } from '../adapters/sms/types';
 import { audit } from '../audit';
 import type { Db, Tx } from '../db/client';
-import { contacts, invoiceDeliveries, invoiceLinks, invoices, payments, tenants } from '../db/schema';
+import {
+  contacts,
+  invoiceDeliveries,
+  invoiceLinks,
+  invoices,
+  payments,
+  tenants
+} from '../db/schema';
 import { getEnv } from '../env';
 import { AppError } from '../errors';
 import { emitEvent } from '../events';
@@ -70,7 +77,11 @@ async function dispatch(ctx: TenantContextInput, d: Dispatch, deps: SendInvoiceD
     actor: d.actor
   };
   return d.channel === 'sms'
-    ? sendSms(ctx, { ...common, body: d.text }, { provider: deps.smsProvider ?? getSmsProvider(), now, gate: deps.gate })
+    ? sendSms(
+        ctx,
+        { ...common, body: d.text },
+        { provider: deps.smsProvider ?? getSmsProvider(), now, gate: deps.gate }
+      )
     : sendEmailToContact(
         ctx,
         { ...common, subject: d.subject, body: d.text },
@@ -95,7 +106,11 @@ async function recordDelivery(
         invoiceId,
         channel: d.channel,
         purpose: d.purpose,
-        gateDecision: { status: result.status, reason: result.reason ?? result.errorCode ?? null, ...extra },
+        gateDecision: {
+          status: result.status,
+          reason: result.reason ?? result.errorCode ?? null,
+          ...extra
+        },
         providerMessageId: result.messageId ?? null,
         sentAt: result.status === 'sent' ? now.toISOString() : null
       }),
@@ -111,7 +126,8 @@ export async function sendInvoice(
 ): Promise<SendInvoiceResult> {
   const { channel } = sendInvoiceSchema.parse(input);
   if (ctx.role === 'system' || !ctx.userId) throw new AppError('FORBIDDEN');
-  if (!(deps.flagEnabled ?? getEnv().INVOICES_SEND_ENABLED)) return { status: 'blocked', reason: 'flag_off' };
+  if (!(deps.flagEnabled ?? getEnv().INVOICES_SEND_ENABLED))
+    return { status: 'blocked', reason: 'flag_off' };
   const now = deps.now ?? new Date();
 
   const prep = await withTenant(
@@ -122,10 +138,23 @@ export async function sendInvoice(
       if (!['sent', 'viewed', 'partially_paid'].includes(invoice.status) || !invoice.contactId) {
         throw new AppError('CONFLICT', { message: 'Issue the invoice and add a customer first.' });
       }
-      const [contact] = await tx.select({ firstName: contacts.firstName }).from(contacts).where(eq(contacts.id, invoice.contactId)).limit(1);
-      const [tenant] = await tx.select({ name: tenants.name, tz: tenants.timezone }).from(tenants).limit(1);
+      const [contact] = await tx
+        .select({ firstName: contacts.firstName })
+        .from(contacts)
+        .where(eq(contacts.id, invoice.contactId))
+        .limit(1);
+      const [tenant] = await tx
+        .select({ name: tenants.name, tz: tenants.timezone })
+        .from(tenants)
+        .limit(1);
       const link = await newInvoiceLink(tx, invoiceId, now);
-      return { invoice, firstName: contact?.firstName || 'there', business: tenant?.name ?? 'us', day: dateInZone(now, tenant?.tz ?? 'UTC'), link };
+      return {
+        invoice,
+        firstName: contact?.firstName || 'there',
+        business: tenant?.name ?? 'us',
+        day: dateInZone(now, tenant?.tz ?? 'UTC'),
+        link
+      };
     },
     { db: deps.db }
   );
@@ -142,11 +171,36 @@ export async function sendInvoice(
     actor: { type: 'user', id: ctx.userId }
   };
   const result = await dispatch(ctx, d, deps, now);
-  const fields = result.status === 'blocked' ? { reason: result.reason } : result.status === 'failed' ? { errorCode: result.errorCode } : {};
-  await recordDelivery(ctx, invoiceId, d, { status: result.status, ...fields, messageId: result.status === 'sent' ? result.messageId : undefined }, {}, now, deps.db);
+  const fields =
+    result.status === 'blocked'
+      ? { reason: result.reason }
+      : result.status === 'failed'
+        ? { errorCode: result.errorCode }
+        : {};
+  await recordDelivery(
+    ctx,
+    invoiceId,
+    d,
+    {
+      status: result.status,
+      ...fields,
+      messageId: result.status === 'sent' ? result.messageId : undefined
+    },
+    {},
+    now,
+    deps.db
+  );
   if (result.status !== 'sent') {
     // The link was never delivered: revoke that one link.
-    await withTenant(ctx, (tx) => tx.update(invoiceLinks).set({ revokedAt: sql`now()` }).where(eq(invoiceLinks.tokenHash, prep.link.tokenHash)), { db: deps.db });
+    await withTenant(
+      ctx,
+      (tx) =>
+        tx
+          .update(invoiceLinks)
+          .set({ revokedAt: sql`now()` })
+          .where(eq(invoiceLinks.tokenHash, prep.link.tokenHash)),
+      { db: deps.db }
+    );
     return result.status === 'blocked'
       ? { status: 'blocked', reason: result.reason, retryAt: result.retryAt }
       : { status: 'failed', errorCode: result.errorCode };
@@ -154,8 +208,18 @@ export async function sendInvoice(
   await withTenant(
     ctx,
     async (tx) => {
-      await audit(tx, { action: 'invoice.send', entity: 'invoice', entityId: invoiceId, after: { channel } });
-      await emitEvent(tx, { name: 'invoice.sent', tenantId: prep.invoice.tenantId, actor: { type: 'user', id: ctx.userId }, payload: { invoiceId, channel } });
+      await audit(tx, {
+        action: 'invoice.send',
+        entity: 'invoice',
+        entityId: invoiceId,
+        after: { channel }
+      });
+      await emitEvent(tx, {
+        name: 'invoice.sent',
+        tenantId: prep.invoice.tenantId,
+        actor: { type: 'user', id: ctx.userId },
+        payload: { invoiceId, channel }
+      });
     },
     { db: deps.db }
   );
@@ -181,11 +245,28 @@ export async function sendReceipt(
       const dup = await tx
         .select({ id: invoiceDeliveries.id })
         .from(invoiceDeliveries)
-        .where(and(eq(invoiceDeliveries.invoiceId, invoice.id), eq(invoiceDeliveries.purpose, 'receipt'), sql`${invoiceDeliveries.gateDecision}->>'paymentId' = ${paymentId}`, sql`${invoiceDeliveries.sentAt} is not null`))
+        .where(
+          and(
+            eq(invoiceDeliveries.invoiceId, invoice.id),
+            eq(invoiceDeliveries.purpose, 'receipt'),
+            sql`${invoiceDeliveries.gateDecision}->>'paymentId' = ${paymentId}`,
+            sql`${invoiceDeliveries.sentAt} is not null`
+          )
+        )
         .limit(1);
       const [tenant] = await tx.select({ name: tenants.name }).from(tenants).limit(1);
-      const [contact] = await tx.select({ firstName: contacts.firstName }).from(contacts).where(eq(contacts.id, invoice.contactId)).limit(1);
-      return { p, invoice, already: dup.length > 0, business: tenant?.name ?? 'us', firstName: contact?.firstName || 'there' };
+      const [contact] = await tx
+        .select({ firstName: contacts.firstName })
+        .from(contacts)
+        .where(eq(contacts.id, invoice.contactId))
+        .limit(1);
+      return {
+        p,
+        invoice,
+        already: dup.length > 0,
+        business: tenant?.name ?? 'us',
+        firstName: contact?.firstName || 'there'
+      };
     },
     { db: deps.db }
   );
@@ -202,8 +283,25 @@ export async function sendReceipt(
     actor: { type: 'system' }
   };
   const result = await dispatch(ctx, d, deps, now);
-  const fields = result.status === 'blocked' ? { reason: result.reason } : result.status === 'failed' ? { errorCode: result.errorCode } : {};
-  await recordDelivery(ctx, prep.invoice.id, d, { status: result.status, ...fields, messageId: result.status === 'sent' ? result.messageId : undefined }, { paymentId }, now, deps.db);
+  const fields =
+    result.status === 'blocked'
+      ? { reason: result.reason }
+      : result.status === 'failed'
+        ? { errorCode: result.errorCode }
+        : {};
+  await recordDelivery(
+    ctx,
+    prep.invoice.id,
+    d,
+    {
+      status: result.status,
+      ...fields,
+      messageId: result.status === 'sent' ? result.messageId : undefined
+    },
+    { paymentId },
+    now,
+    deps.db
+  );
   return result.status;
 }
 
@@ -222,16 +320,40 @@ export async function sendFirstReminder(
       const cfg = await moduleConfig(tx, 'invoices');
       if (cfg.first_reminder !== true) return null;
       const [inv] = await tx.select().from(invoices).where(eq(invoices.id, invoiceId)).limit(1);
-      if (!inv || !inv.contactId || !inv.dueOn || !['sent', 'viewed', 'partially_paid'].includes(inv.status)) return null;
-      const [tenant] = await tx.select({ name: tenants.name, tz: tenants.timezone }).from(tenants).limit(1);
+      if (
+        !inv ||
+        !inv.contactId ||
+        !inv.dueOn ||
+        !['sent', 'viewed', 'partially_paid'].includes(inv.status)
+      )
+        return null;
+      const [tenant] = await tx
+        .select({ name: tenants.name, tz: tenants.timezone })
+        .from(tenants)
+        .limit(1);
       const today = dateInZone(now, tenant?.tz ?? 'UTC');
       const due = new Date(`${inv.dueOn}T00:00:00Z`).getTime() + 86_400_000;
       if (new Date(`${today}T00:00:00Z`).getTime() < due) return null;
-      const prior = await tx.select({ id: invoiceDeliveries.id }).from(invoiceDeliveries).where(and(eq(invoiceDeliveries.invoiceId, invoiceId), eq(invoiceDeliveries.purpose, 'reminder'))).limit(1);
+      const prior = await tx
+        .select({ id: invoiceDeliveries.id })
+        .from(invoiceDeliveries)
+        .where(
+          and(eq(invoiceDeliveries.invoiceId, invoiceId), eq(invoiceDeliveries.purpose, 'reminder'))
+        )
+        .limit(1);
       if (prior.length > 0) return null;
-      const [contact] = await tx.select({ firstName: contacts.firstName }).from(contacts).where(eq(contacts.id, inv.contactId)).limit(1);
+      const [contact] = await tx
+        .select({ firstName: contacts.firstName })
+        .from(contacts)
+        .where(eq(contacts.id, inv.contactId))
+        .limit(1);
       const link = await newInvoiceLink(tx, invoiceId, now);
-      return { inv, business: tenant?.name ?? 'us', firstName: contact?.firstName || 'there', token: link.token };
+      return {
+        inv,
+        business: tenant?.name ?? 'us',
+        firstName: contact?.firstName || 'there',
+        token: link.token
+      };
     },
     { db: deps.db }
   );
@@ -248,7 +370,24 @@ export async function sendFirstReminder(
     actor: { type: 'system' }
   };
   const result = await dispatch(ctx, d, deps, now);
-  const fields = result.status === 'blocked' ? { reason: result.reason } : result.status === 'failed' ? { errorCode: result.errorCode } : {};
-  await recordDelivery(ctx, invoiceId, d, { status: result.status, ...fields, messageId: result.status === 'sent' ? result.messageId : undefined }, {}, now, deps.db);
+  const fields =
+    result.status === 'blocked'
+      ? { reason: result.reason }
+      : result.status === 'failed'
+        ? { errorCode: result.errorCode }
+        : {};
+  await recordDelivery(
+    ctx,
+    invoiceId,
+    d,
+    {
+      status: result.status,
+      ...fields,
+      messageId: result.status === 'sent' ? result.messageId : undefined
+    },
+    {},
+    now,
+    deps.db
+  );
   return result.status;
 }

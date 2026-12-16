@@ -1,9 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type {
-  Capabilities,
-  Ctx,
-  PaymentProvider
-} from '@/server/payments/adapters';
+import type { Capabilities, Ctx, PaymentProvider } from '@/server/payments/adapters';
 import { UnsupportedCapability } from '@/server/payments/adapters';
 
 // The deterministic stub processor of SPEC-3-05 section 9: links look like https://stub.pay.invalid/<id>.
@@ -15,7 +11,14 @@ export class StubProcessor implements PaymentProvider {
   failRefunds = false;
 
   capabilities(): Capabilities {
-    return { paymentLink: true, invoice: false, refund: true, webhook: true, statusRead: true, partialPayment: true };
+    return {
+      paymentLink: true,
+      invoice: false,
+      refund: true,
+      webhook: true,
+      statusRead: true,
+      partialPayment: true
+    };
   }
   async connect(): Promise<never> {
     throw new UnsupportedCapability('stripe', 'connect');
@@ -40,9 +43,16 @@ export class StubProcessor implements PaymentProvider {
   parseEvent() {
     return { type: 'stub', externalId: null };
   }
-  async refund(_ctx: Ctx, input: { paymentExternalId: string; amountMinor: number; idempotencyKey: string }) {
+  async refund(
+    _ctx: Ctx,
+    input: { paymentExternalId: string; amountMinor: number; idempotencyKey: string }
+  ) {
     if (this.failRefunds) throw new Error('processor down');
-    this.refunds.push({ paymentExternalId: input.paymentExternalId, amountMinor: input.amountMinor, key: input.idempotencyKey });
+    this.refunds.push({
+      paymentExternalId: input.paymentExternalId,
+      amountMinor: input.amountMinor,
+      key: input.idempotencyKey
+    });
     return { externalId: `stub_ref_${this.refunds.length}` };
   }
   async disconnect() {}

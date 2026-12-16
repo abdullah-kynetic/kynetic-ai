@@ -142,7 +142,7 @@ export async function requestRefund(
     },
     { db: deps.db }
   );
-  if ('again' in prep) return prep.again;
+  if ('again' in prep) return prep.again!;
   if (prep.done) return { ...prep.ref, status: 'succeeded' as const };
 
   // Online payment: ask the processor, then wait for the verified event.
@@ -172,7 +172,12 @@ export async function requestRefund(
   }
 }
 
-async function markFailed(ctx: TenantContextInput, refundId: string, db: Db | undefined, why: string) {
+async function markFailed(
+  ctx: TenantContextInput,
+  refundId: string,
+  db: Db | undefined,
+  why: string
+) {
   await withTenant(
     ctx,
     async (tx) => {

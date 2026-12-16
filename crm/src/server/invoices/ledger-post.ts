@@ -9,7 +9,9 @@ type Invoice = typeof invoices.$inferSelect;
 type Payment = typeof payments.$inferSelect;
 type Refund = typeof refunds.$inferSelect;
 
-export function issuedLegs(inv: Pick<Invoice, 'kind' | 'subtotalMinor' | 'taxMinor' | 'totalMinor'>) {
+export function issuedLegs(
+  inv: Pick<Invoice, 'kind' | 'subtotalMinor' | 'taxMinor' | 'totalMinor'>
+) {
   const legs: LedgerLeg[] = [{ account: 'receivable', side: 'debit', amountMinor: inv.totalMinor }];
   if (inv.subtotalMinor > 0) {
     legs.push({

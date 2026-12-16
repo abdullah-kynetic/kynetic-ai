@@ -12,7 +12,8 @@ import { walk, type Finding } from './lib';
 const server = fileURLToPath(new URL('../../src/server', import.meta.url));
 const SENDERS = ['quotes/send.ts', 'invoices/send.ts'];
 const DISPATCH = /\b(?:sendSms|sendEmailToContact)\s*\(/;
-const PROVIDER_SEND = /\b(?:provider|sms|email|voice|resend|twilio)\w*\.(?:send|startOutboundCall)\s*\(/i;
+const PROVIDER_SEND =
+  /\b(?:provider|sms|email|voice|resend|twilio)\w*\.(?:send|startOutboundCall)\s*\(/i;
 const MESSAGING_IMPORT = /from\s+['"]\.\.\/(?:messaging|adapters)/;
 
 export function moneySendFindings(root: string): Finding[] {
@@ -59,7 +60,11 @@ describe('money send paths stay inside the gate', () => {
 
   it('SPEC-3-05-A11: invoice link, receipt and reminder paths all call the gate-checked sender', () => {
     expect(
-      sendersWithoutGate(join(server, 'invoices/send.ts'), ['sendInvoice', 'sendReceipt', 'sendFirstReminder'])
+      sendersWithoutGate(join(server, 'invoices/send.ts'), [
+        'sendInvoice',
+        'sendReceipt',
+        'sendFirstReminder'
+      ])
     ).toEqual([]);
   });
 
@@ -67,13 +72,20 @@ describe('money send paths stay inside the gate', () => {
     const dir = mkdtempSync(join(tmpdir(), 'gate-only-'));
     mkdirSync(join(dir, 'invoices'));
     writeFileSync(join(dir, 'invoices/rogue.ts'), 'await smsProvider.send({ to, body });');
-    expect(moneySendFindings(dir)).toEqual([{ file: 'invoices/rogue.ts', detail: 'direct provider send' }]);
+    expect(moneySendFindings(dir)).toEqual([
+      { file: 'invoices/rogue.ts', detail: 'direct provider send' }
+    ]);
   });
 
   it('fails on a planted sender outside send.ts, such as a schedule subscriber', () => {
     const dir = mkdtempSync(join(tmpdir(), 'gate-only-'));
     mkdirSync(join(dir, 'invoices'));
-    writeFileSync(join(dir, 'invoices/schedules.ts'), "import { sendEmailToContact } from '../messaging';\nawait sendEmailToContact(a, b, c);");
-    expect(moneySendFindings(dir)).toEqual([{ file: 'invoices/schedules.ts', detail: 'sends or imports a sender outside send.ts' }]);
+    writeFileSync(
+      join(dir, 'invoices/schedules.ts'),
+      "import { sendEmailToContact } from '../messaging';\nawait sendEmailToContact(a, b, c);"
+    );
+    expect(moneySendFindings(dir)).toEqual([
+      { file: 'invoices/schedules.ts', detail: 'sends or imports a sender outside send.ts' }
+    ]);
   });
 });

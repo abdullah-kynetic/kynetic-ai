@@ -78,6 +78,9 @@ export const MATRIX = {
   'billing.manage': { admin: Y, va: N, owner: N, staff: N, write: true },
   'tenant.delete': { admin: Y, va: N, owner: N, staff: N, write: true },
   'admin_accounts.manage': { admin: Y, va: N, owner: N, staff: N, write: true },
+  // SPEC-3-05 / SPEC-3-06: money that leaves or voids a document is the owner's call. Staff cannot.
+  'payments.refund': { admin: 'viewAs', va: N, owner: Y, staff: N, write: true },
+  'invoices.void': { admin: 'viewAs', va: N, owner: Y, staff: N, write: true },
   // M20-06: staff triage client support requests. VA may work the queue; clients only submit and read their own.
   'support.manage': { admin: Y, va: Y, owner: N, staff: N, write: true }
 } as const satisfies Record<string, Row>;

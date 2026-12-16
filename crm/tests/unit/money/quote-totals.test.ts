@@ -20,9 +20,19 @@ describe('SPEC-3-04 quote totals', () => {
   it('SPEC-3-04-A1: totals equal the sum of the lines and the tax, with decimal quantities', () => {
     const t = computeTotals(
       [
-        { description: 'Shingles per square', quantity: 12.5, unitPriceMinor: 45000, taxable: true },
+        {
+          description: 'Shingles per square',
+          quantity: 12.5,
+          unitPriceMinor: 45000,
+          taxable: true
+        },
         { description: 'Labor', quantity: 1, unitPriceMinor: 250000 },
-        { description: 'Optional gutter guards', quantity: 1, unitPriceMinor: 90000, optional: true }
+        {
+          description: 'Optional gutter guards',
+          quantity: 1,
+          unitPriceMinor: 90000,
+          optional: true
+        }
       ],
       825
     );
@@ -36,8 +46,14 @@ describe('SPEC-3-04 quote totals', () => {
 
   it('SPEC-3-04-A1: rejects a bad rate, a negative price and a zero quantity', () => {
     expect(() => computeTotals([], 2600)).toThrow();
-    expect(() => computeTotals([{ description: 'x', quantity: 1, unitPriceMinor: -1 }], 0)).toThrow();
-    expect(() => computeTotals([{ description: 'x', quantity: 0, unitPriceMinor: 1 }], 0)).toThrow();
-    expect(() => computeTotals([{ description: 'x', quantity: 1, unitPriceMinor: 1.5 }], 0)).toThrow();
+    expect(() =>
+      computeTotals([{ description: 'x', quantity: 1, unitPriceMinor: -1 }], 0)
+    ).toThrow();
+    expect(() =>
+      computeTotals([{ description: 'x', quantity: 0, unitPriceMinor: 1 }], 0)
+    ).toThrow();
+    expect(() =>
+      computeTotals([{ description: 'x', quantity: 1, unitPriceMinor: 1.5 }], 0)
+    ).toThrow();
   });
 });

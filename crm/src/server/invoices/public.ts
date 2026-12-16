@@ -31,7 +31,12 @@ export type PublicInvoice = {
   customerFirstName: string | null;
   kind: string;
   currency: 'USD';
-  lines: { description: string; quantity: number; unitPriceMinor: number; lineTotalMinor: number }[];
+  lines: {
+    description: string;
+    quantity: number;
+    unitPriceMinor: number;
+    lineTotalMinor: number;
+  }[];
   subtotalMinor: number;
   taxMinor: number;
   totalMinor: number;
@@ -46,7 +51,13 @@ export type PublicInvoice = {
 };
 
 const stateOf = (status: string): PublicInvoice['state'] =>
-  status === 'paid' ? 'paid' : status === 'void' ? 'void' : status === 'partially_paid' ? 'partially_paid' : 'open';
+  status === 'paid'
+    ? 'paid'
+    : status === 'void'
+      ? 'void'
+      : status === 'partially_paid'
+        ? 'partially_paid'
+        : 'open';
 
 export async function getPublicInvoice(
   token: string,
@@ -59,15 +70,32 @@ export async function getPublicInvoice(
     async (tx) => {
       const [inv] = await tx.select().from(invoices).where(eq(invoices.id, r.invoiceId)).limit(1);
       if (!inv || inv.status === 'draft') return null;
-      const lines = await tx.select().from(invoiceLines).where(eq(invoiceLines.invoiceId, inv.id)).orderBy(asc(invoiceLines.position));
+      const lines = await tx
+        .select()
+        .from(invoiceLines)
+        .where(eq(invoiceLines.invoiceId, inv.id))
+        .orderBy(asc(invoiceLines.position));
       const [tenant] = await tx.select({ name: tenants.name }).from(tenants).limit(1);
       const [contact] = inv.contactId
-        ? await tx.select({ firstName: contacts.firstName }).from(contacts).where(eq(contacts.id, inv.contactId)).limit(1)
+        ? await tx
+            .select({ firstName: contacts.firstName })
+            .from(contacts)
+            .where(eq(contacts.id, inv.contactId))
+            .limit(1)
         : [];
-      await tx.insert(invoiceViews).values({ tenantId: inv.tenantId, invoiceId: inv.id, ipHash: opts.ip ? hashIp(opts.ip) : null });
+      await tx.insert(invoiceViews).values({
+        tenantId: inv.tenantId,
+        invoiceId: inv.id,
+        ipHash: opts.ip ? hashIp(opts.ip) : null
+      });
       if (inv.status === 'sent') {
         await tx.update(invoices).set({ status: 'viewed' }).where(eq(invoices.id, inv.id));
-        await emitEvent(tx, { name: 'invoice.viewed', tenantId: inv.tenantId, actor: { type: 'system' }, payload: { invoiceId: inv.id } });
+        await emitEvent(tx, {
+          name: 'invoice.viewed',
+          tenantId: inv.tenantId,
+          actor: { type: 'system' },
+          payload: { invoiceId: inv.id }
+        });
       }
       const balance = Math.max(inv.totalMinor - inv.amountPaidMinor, 0);
       const payable = inv.status !== 'void' && inv.status !== 'paid';
@@ -78,7 +106,12 @@ export async function getPublicInvoice(
         customerFirstName: contact?.firstName || null,
         kind: inv.kind,
         currency: 'USD' as const,
-        lines: lines.map((l) => ({ description: l.description, quantity: l.quantity, unitPriceMinor: l.unitPriceMinor, lineTotalMinor: l.lineTotalMinor })),
+        lines: lines.map((l) => ({
+          description: l.description,
+          quantity: l.quantity,
+          unitPriceMinor: l.unitPriceMinor,
+          lineTotalMinor: l.lineTotalMinor
+        })),
         subtotalMinor: inv.subtotalMinor,
         taxMinor: inv.taxMinor,
         totalMinor: inv.totalMinor,
@@ -106,13 +139,22 @@ export async function checkInvoiceReturn(token: string, deps: Deps = {}) {
     { tenantId: r.tenantId, role: 'system' },
     async (tx) => {
       const [inv] = await tx
-        .select({ status: invoices.status, total: invoices.totalMinor, paid: invoices.amountPaidMinor })
+        .select({
+          status: invoices.status,
+          total: invoices.totalMinor,
+          paid: invoices.amountPaidMinor
+        })
         .from(invoices)
         .where(eq(invoices.id, r.invoiceId))
         .limit(1);
       if (!inv) return null;
       return {
-        state: inv.status === 'paid' ? ('paid' as const) : inv.status === 'void' ? ('void' as const) : ('checking' as const),
+        state:
+          inv.status === 'paid'
+            ? ('paid' as const)
+            : inv.status === 'void'
+              ? ('void' as const)
+              : ('checking' as const),
         balanceMinor: Math.max(inv.total - inv.paid, 0)
       };
     },

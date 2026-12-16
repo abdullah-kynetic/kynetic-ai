@@ -34,8 +34,8 @@ let n = 0;
 /** A synthetic customer in tenant A, with consent to the channel unless told not to. */
 export async function newCustomer(env: MoneyEnv, opts: { consent?: 'sms' | 'email' | null } = {}) {
   n += 1;
-  const [c] =
-    await env.tdb.admin`insert into contacts (tenant_id, first_name, primary_phone_e164, primary_email, timezone)
+  const [c] = await env.tdb
+    .admin`insert into contacts (tenant_id, first_name, primary_phone_e164, primary_email, timezone)
     values (${IDS.tenantA}, ${'Pat' + n}, ${'+1555555' + String(8000 + n)}, ${`pat${n}@example.test`}, 'America/Los_Angeles') returning id`;
   if (opts.consent) {
     await recordConsent(

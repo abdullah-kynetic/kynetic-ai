@@ -40,9 +40,7 @@ export type QuoteInput = z.input<typeof quoteInputSchema>;
 
 type Deps = { db?: Db; now?: Date };
 const actorOf = (ctx: TenantContextInput) =>
-  ctx.role === 'system'
-    ? ({ type: 'system' as const })
-    : ({ type: 'user' as const, id: ctx.userId });
+  ctx.role === 'system' ? { type: 'system' as const } : { type: 'user' as const, id: ctx.userId };
 
 export async function loadQuote(tx: Tx, id: string) {
   const [quote] = await tx
@@ -208,7 +206,10 @@ export async function listQuotes(
         .select()
         .from(quotes)
         .where(
-          and(isNull(quotes.deletedAt), filter.status ? eq(quotes.status, filter.status) : undefined)
+          and(
+            isNull(quotes.deletedAt),
+            filter.status ? eq(quotes.status, filter.status) : undefined
+          )
         )
         .orderBy(desc(quotes.createdAt))
         .limit(Math.min(filter.limit ?? 50, 200));
@@ -234,7 +235,10 @@ export async function voidQuote(ctx: TenantContextInput, id: string, deps: Deps 
       if (!['draft', 'sent', 'viewed'].includes(quote.status)) {
         throw new AppError('CONFLICT', { message: `A ${quote.status} quote cannot be voided.` });
       }
-      await tx.update(quotes).set({ status: 'void', updatedAt: sql`now()` }).where(eq(quotes.id, id));
+      await tx
+        .update(quotes)
+        .set({ status: 'void', updatedAt: sql`now()` })
+        .where(eq(quotes.id, id));
       // The link stays resolvable so the customer page can say "no longer available" (410).
       await audit(tx, {
         action: 'quote.void',
@@ -303,7 +307,12 @@ export async function extendQuote(
           updatedAt: sql`now()`
         })
         .where(eq(quotes.id, id));
-      await audit(tx, { action: 'quote.extend', entity: 'quote', entityId: id, after: { validUntil } });
+      await audit(tx, {
+        action: 'quote.extend',
+        entity: 'quote',
+        entityId: id,
+        after: { validUntil }
+      });
       return loadQuote(tx, id);
     },
     { db: deps.db }
@@ -316,7 +325,9 @@ export async function createQuoteLink(tx: Tx, quote: typeof quotes.$inferSelect,
   // The link outlives the quote's date by 30 days so the customer sees "this quote expired on DATE"
   // instead of a dead link (SPEC-3-04 section 10). The quote's own `valid_until` decides acceptance.
   const days30 = now.getTime() + 30 * 86_400_000;
-  const dateEnd = quote.validUntil ? Date.parse(`${quote.validUntil}T23:59:59Z`) + 30 * 86_400_000 : 0;
+  const dateEnd = quote.validUntil
+    ? Date.parse(`${quote.validUntil}T23:59:59Z`) + 30 * 86_400_000
+    : 0;
   const expires = new Date(Math.max(days30, dateEnd));
   await tx.insert(quoteLinks).values({
     tenantId: sql`app_tenant_id()` as unknown as string,
