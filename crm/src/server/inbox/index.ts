@@ -14,6 +14,8 @@ import { parseInput, uuidSchema } from '../validation';
 export const THREAD_FILTERS = ['all', 'unread', 'mine', 'open', 'closed'] as const;
 export type ThreadFilter = (typeof THREAD_FILTERS)[number];
 export const INBOX_PAGE_SIZE = 30;
+/** SPEC-1-07 section 5: 30 sends per user per minute. */
+export const SEND_RATE_LIMIT_PER_MINUTE = 30;
 
 export type ThreadKey = { contactId: string } | { e164: string };
 const e164Schema = z.string().regex(/^\+[1-9]\d{6,14}$/);
@@ -34,6 +36,7 @@ export type ThreadRow = {
   unreadCount: number;
   assigneeUserId: string | null;
   status: 'open' | 'snoozed' | 'closed';
+  snoozedUntil: string | null;
 };
 export type ThreadPage = { rows: ThreadRow[]; nextCursor: string | null };
 
@@ -72,7 +75,7 @@ export async function listThreads(
       SELECT v.thread_key, v.contact_id, v.counterpart_e164, v.last_activity_at, v.unread_count,
         m.body, m.direction, m.status,
         nullif(trim(concat_ws(' ', c.first_name, c.last_name)), '') AS name,
-        a.assignee_user_id, coalesce(a.status, 'open') AS thread_status
+        a.assignee_user_id, a.snoozed_until, coalesce(a.status, 'open') AS thread_status
       FROM message_threads_view v
       JOIN messages m ON m.id = v.last_message_id
       LEFT JOIN contacts c ON c.id = v.contact_id
@@ -80,7 +83,7 @@ export async function listThreads(
         AND (a.contact_id = v.contact_id OR (v.contact_id IS NULL AND a.counterpart_e164 = v.counterpart_e164))
       WHERE ${q.filter === 'unread' ? sql`v.unread_count > 0` : sql`true`}
         AND ${q.filter === 'mine' ? sql`a.assignee_user_id = ${ctx.userId ?? null}` : sql`true`}
-        AND ${q.filter === 'closed' ? sql`a.status = 'closed'` : q.filter === 'all' ? sql`true` : sql`coalesce(a.status, 'open') <> 'closed'`}
+        AND ${q.filter === 'closed' ? sql`a.status = 'closed'` : q.filter === 'all' ? sql`true` : sql`(coalesce(a.status, 'open') = 'open' OR (a.status = 'snoozed' AND a.snoozed_until <= now()))`}
         AND ${cAt ? sql`(v.last_activity_at, v.thread_key) < (${cAt}::timestamptz, ${cKey})` : sql`true`}
       ORDER BY v.last_activity_at DESC, v.thread_key DESC
       LIMIT ${INBOX_PAGE_SIZE + 1}`)) as unknown as Record<string, unknown>[];
@@ -95,7 +98,8 @@ export async function listThreads(
       lastActivityAt: new Date(String(r.last_activity_at)).toISOString(),
       unreadCount: Number(r.unread_count),
       assigneeUserId: (r.assignee_user_id as string | null) ?? null,
-      status: r.thread_status as ThreadRow['status']
+      status: r.thread_status as ThreadRow['status'],
+      snoozedUntil: r.snoozed_until ? new Date(String(r.snoozed_until)).toISOString() : null
     }));
     const last = page[page.length - 1];
     return {
@@ -269,6 +273,19 @@ export async function sendReply(
     return {
       status: 'blocked',
       message: 'Link this number to a contact before replying.'
+    };
+  }
+  const recent = await withTenant(ctx, async (tx) => {
+    const [row] = (await tx.execute(sql`
+      SELECT count(*)::int AS n FROM messages
+      WHERE direction = 'outbound' AND actor_type = 'user' AND actor_id = ${ctx.userId}
+        AND created_at > now() - interval '1 minute'`)) as unknown as { n: number }[];
+    return row?.n ?? 0;
+  });
+  if (recent >= SEND_RATE_LIMIT_PER_MINUTE) {
+    return {
+      status: 'failed',
+      message: 'You are sending texts very fast. Wait a minute and try again.'
     };
   }
   const existing = await withTenant(ctx, async (tx) => {
