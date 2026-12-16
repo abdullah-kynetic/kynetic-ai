@@ -545,50 +545,56 @@
       "idx": 77,
       "version": "7",
       "when": 1796128800000,
-<<<<<<< HEAD
-      "tag": "1115_tenant_sms_accounts",
-=======
       "tag": "1150_review_requests_auto",
->>>>>>> origin/main
       "breakpoints": true
     },
     {
       "idx": 78,
       "version": "7",
       "when": 1796215200000,
-<<<<<<< HEAD
-      "tag": "1116_phone_numbers_provisioning",
+      "tag": "1151_review_profiles",
       "breakpoints": true
     },
     {
       "idx": 79,
       "version": "7",
       "when": 1796301600000,
-      "tag": "1117_a2p_registrations",
+      "tag": "1115_tenant_sms_accounts",
       "breakpoints": true
     },
     {
       "idx": 80,
       "version": "7",
       "when": 1796388000000,
-      "tag": "1118_messages_inbound_receipt_fields",
+      "tag": "1116_phone_numbers_provisioning",
       "breakpoints": true
     },
     {
       "idx": 81,
       "version": "7",
       "when": 1796474400000,
-      "tag": "1119_tenant_messaging_settings",
+      "tag": "1117_a2p_registrations",
       "breakpoints": true
     },
     {
       "idx": 82,
       "version": "7",
       "when": 1796560800000,
+      "tag": "1118_messages_inbound_receipt_fields",
+      "breakpoints": true
+    },
+    {
+      "idx": 83,
+      "version": "7",
+      "when": 1796647200000,
+      "tag": "1119_tenant_messaging_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 84,
+      "version": "7",
+      "when": 1796733600000,
       "tag": "1120_messaging_rates",
-=======
-      "tag": "1151_review_profiles",
->>>>>>> origin/main
       "breakpoints": true
     }
   ]
