@@ -131,6 +131,7 @@ const EXTRA_TABLES = [
   'review_requests',
   'review_settings',
   'review_profiles',
+  'event_hook_deliveries',
   'client_referrals',
   // Phase 2 staff-only archive of the Twenty planning records.
   'archive_notes',

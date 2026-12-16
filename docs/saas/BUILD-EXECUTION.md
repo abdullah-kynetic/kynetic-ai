@@ -512,7 +512,7 @@ BRANCH: claude/t4-a
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: not started
+Status: PR open 2026-12-16 (branch claude/t4-a): S1-01 gated send, S1-02 hook v2 and delivery log, S1-03 recipe settings, S1-04 run log-back; migrations 1190 to 1193; merges on green CI, not deployed. Follow-ups: owner replay button and failure alert for the hook, owner settings screen, MCP tools (T4-C), emit points for `call.missed`, `appointment.cancelled`, `appointment.no_show`, `quote.sent`, `approval.decided`.
 
 ### T4-B: Composio per-client connections
 

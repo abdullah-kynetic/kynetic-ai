@@ -54,3 +54,28 @@ export type GateDecision = ContactDecision;
 
 /** Per-contact ceiling on outbound calls, regardless of `alex_configs.retry` (SECURITY 5.4). */
 export const CONTACT_CALL_CAPS = { perDay: 3, perWeek: 6 } as const;
+
+/**
+ * SPEC-4-S1-01: the rule list the gate applies, in order. Bump `GATE_RULES_VERSION` by hand when any
+ * rule in `gate.ts` or the consent check changes; `tests/unit/gate-version.test.ts` pins a hash of
+ * this list so adding or removing a rule without a bump fails the build.
+ */
+export const GATE_RULES = [
+  'outbound_disabled',
+  'global_pause',
+  'tenant_kill',
+  'tenant_suspended',
+  'spend_cap',
+  'module_off',
+  'alex_paused',
+  'sms_not_approved',
+  'rate_cap',
+  'autonomy',
+  'no_consent',
+  'consent_revoked',
+  'opted_out',
+  'internal_dnc',
+  'quiet_hours',
+  'unknown_timezone'
+] as const;
+export const GATE_RULES_VERSION = '2026-12-16.1';

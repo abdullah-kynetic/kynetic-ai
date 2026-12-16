@@ -44,8 +44,14 @@ export const SCOPE_GROUPS: {
   {
     id: 'messages',
     label: 'Messages',
-    hint: 'Read contact message threads. Sending is not offered yet.',
-    scopes: ['messages:read']
+    hint: 'Read contact message threads. Sending (off by default) lets a connection send texts and emails. Every send is still checked for consent, quiet hours and your pauses.',
+    scopes: ['messages:read', 'messages:send']
+  },
+  {
+    id: 'run-logs',
+    label: 'Run logs',
+    hint: 'Lets a workflow report what it did, so you can see it in one place.',
+    scopes: ['runs:write']
   },
   {
     id: 'calls',
@@ -150,5 +156,10 @@ export const SCOPE_PRESETS: { id: string; label: string; scopes: ServiceTokenSco
       'contact-decisions:write'
     ]
   },
-  { id: 'everything', label: 'Everything', scopes: [...SERVICE_TOKEN_SCOPES] }
+  // `messages:send` is never part of a preset: the owner ticks it per connection (SPEC-4-S1-01).
+  {
+    id: 'everything',
+    label: 'Everything',
+    scopes: SERVICE_TOKEN_SCOPES.filter((s) => s !== 'messages:send')
+  }
 ];

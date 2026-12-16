@@ -3600,4 +3600,11 @@ export const TOOLS: ToolDefinition[] = [
 export const ROUTES_WITHOUT_TOOLS = [
   { method: 'POST', path: '/api/service/call-results', scope: 'calls:write' },
   { method: 'POST', path: '/api/service/contact-decisions', scope: 'contact-decisions:write' },
+  // T4-A (SPEC-4-S1-01 to 04). The send route is for client tokens only (the admin key is refused), so
+  // the owner MCP cannot call it. The settings and run-report routes get tools in T4-C (SPEC-4-10).
+  { method: 'POST', path: '/api/service/messages/send', scope: 'messages:send' },
+  { method: 'GET', path: '/api/service/recipes/{key}/settings', scope: 'settings:read' },
+  { method: 'PUT', path: '/api/service/recipes/{key}/settings', scope: 'automation:write' },
+  { method: 'POST', path: '/api/service/runs', scope: 'runs:write' },
+  { method: 'POST', path: '/api/service/runs/{runId}/report', scope: 'runs:write' },
 ] as const;

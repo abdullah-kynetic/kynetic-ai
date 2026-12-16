@@ -1,0 +1,41 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import {
+  defaultsFor,
+  RECIPE_KEYS,
+  templateProblem,
+  writeSchema
+} from '@/server/automations/recipe-registry';
+
+// SPEC-4-S1-03-A1 and A7
+describe('recipe registry', () => {
+  it('keys equal the seeded automation_templates rows', () => {
+    const sql = readFileSync(
+      fileURLToPath(new URL('../../drizzle/0012_seed_reference.sql', import.meta.url)),
+      'utf8'
+    );
+    const block = sql.slice(sql.indexOf('INSERT INTO automation_templates'));
+    const seeded = [
+      ...block.slice(0, block.indexOf('ON CONFLICT')).matchAll(/\('([a-z_]+)',/g)
+    ].map((m) => m[1]);
+    expect([...RECIPE_KEYS].sort()).toEqual([...seeded].sort());
+  });
+  it('every schema has defaults that validate', () => {
+    for (const key of RECIPE_KEYS) {
+      expect(writeSchema(key).safeParse(defaultsFor(key)).success, key).toBe(true);
+    }
+  });
+  it('templates refuse links and unknown merge fields (A7)', () => {
+    expect(templateProblem('Hi {{firstName}}, this is {{businessName}}.')).toBeNull();
+    expect(templateProblem('See https://evil.test')).toBe('links_not_allowed');
+    expect(templateProblem('Visit example.com now')).toBe('links_not_allowed');
+    expect(templateProblem('Hi {{phone}}')).toBe('unknown_merge_field');
+    expect(templateProblem('Hi {{firstName')).toBe('bad_merge_syntax');
+    for (const key of RECIPE_KEYS) {
+      expect(writeSchema(key).safeParse({ messageTemplate: 'Go to www.x.com' }).success).toBe(
+        false
+      );
+    }
+  });
+});
