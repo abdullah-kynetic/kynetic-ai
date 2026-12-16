@@ -29,3 +29,4 @@ export * from './admin-api-keys';
 export * from './booking';
 export * from './messaging-core';
 export * from './runs';
+export * from './data-viewer';

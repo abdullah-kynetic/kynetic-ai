@@ -8,6 +8,7 @@ const B = '22222222-2222-2222-2222-222222222222';
 
 // Tables created by the gap-check additions and seed reference tables; not rows of the Entities table.
 const EXTRA_TABLES = [
+  'data_viewer_views',
   // Phase 2 booking (SPEC-2-01, 2-03, 2-06, 2-10), migrations 1140 to 1143.
   'resources',
   'services',
