@@ -35,3 +35,4 @@ export * from './inbox';
 export * from './data-viewer';
 export * from './tool-connections';
 export * from './forms';
+export * from './public-surfaces';

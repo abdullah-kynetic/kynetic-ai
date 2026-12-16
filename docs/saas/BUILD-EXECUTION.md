@@ -620,7 +620,7 @@ BRANCH: claude/t5-b
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: not started
+Status: PR 1 up 2026-12-16 (migrations 1230 to 1232): surveys, landing page render and publish gate, hosted form page, public-surface checks and the axe and budget tests. Builders, uploads, service API and weekly audit follow. See specs/phase-5/BUILD-NOTES.md.
 
 ### S6: Phase 6 module specs
 

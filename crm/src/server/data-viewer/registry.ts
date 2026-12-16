@@ -255,6 +255,26 @@ export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
   form_submissions: hidden(
     'Holds visitor-typed values and network identifiers; shown on the submissions screen.'
   ),
+  // ---- T5-B: surveys, landing pages, public surface checks ----
+  survey_templates: allow('Survey templates', {
+    clientSafe: true,
+    defaultSort: 'created_at',
+    sortable: ['created_at', 'name', 'status']
+  }),
+  survey_template_versions: hidden('Immutable survey questions; shown on the survey screen.'),
+  survey_invitations: hidden(SECRET),
+  survey_responses: hidden(
+    'Customer answers tied to a contact; shown on the survey results screen.'
+  ),
+  survey_answers: hidden('Free-text customer answers; shown on the survey results screen.'),
+  landing_pages: allow('Landing pages', {
+    clientSafe: true,
+    defaultSort: 'created_at',
+    sortable: ['created_at', 'name', 'status']
+  }),
+  landing_page_versions: hidden('Immutable page content; shown on the page editor.'),
+  page_assets: hidden('Storage keys; shown on the page editor.'),
+  page_check_results: hidden('Check results; shown on the page checks panel.'),
   // ---- T3-A: money (ledger, billing, webhook replays). Money has its own screens; none is browsable here ----
   ledger_transactions: hidden(
     'Append-only money ledger; shown on the Money screens, never in the viewer.'
