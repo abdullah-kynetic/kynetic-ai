@@ -49,7 +49,6 @@ import { handleBackupJob, type BackupJob } from './admin/backups';
 import { startWorkerHeartbeat } from './worker-heartbeat';
 import { processMissedCall } from './missed-call/service';
 import { releaseHeldSend } from './held-sends/service';
-import { getSmsProvider } from './messaging/provider';
 import { registerProviderProcessors } from './worker-boot';
 
 // Worker entry (kynetic_worker). Feature milestones register their subscribers and webhook
