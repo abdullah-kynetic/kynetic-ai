@@ -112,7 +112,7 @@ async function configDecision(
     (await monthCallCostCents(tx, ctx.tenantId, now, tenant.timezone ?? 'UTC')) >=
       tenant.monthlySpendCapCents
   ) {
-    await rememberSpendCap(tx, ctx.tenantId);
+    await rememberSpendCap(tx, ctx.tenantId, now);
     return deny('spend_cap');
   }
 
@@ -169,10 +169,10 @@ async function monthCallCostCents(
 }
 
 /** One in-app notice and one audit row per tenant per month. A failure still blocks the call. */
-async function rememberSpendCap(tx: Tx, tenantId: string): Promise<void> {
+async function rememberSpendCap(tx: Tx, tenantId: string, now: Date): Promise<void> {
   if (typeof tx.execute !== 'function') return;
   try {
-    await tx.execute(sql`select note_spend_cap_reached(${tenantId}::uuid)`);
+    await tx.execute(sql`select note_spend_cap_reached(${tenantId}::uuid, ${now.toISOString()}::timestamptz)`);
   } catch (error) {
     console.error(
       JSON.stringify({
