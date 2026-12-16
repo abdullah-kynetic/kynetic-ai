@@ -2,6 +2,14 @@
 
 > **Canonical plan (2026-11-08, precedence restated 2026-11-08 PST; portal line 2026-11-09 PST):** the business roadmap, progress baseline and scorecard live in Twenty: roadmap note `7bfdcb7e`, baseline v1 note `603fe300`, scorecard note `5c44b12e`. GitHub owns technical tracking only (code, PRs, CI, deploy evidence: `docs/audit/2026-11-08-code-evidence.md`). The operating summary, offer, pricing precedence, and the docs-reconciliation journal are in `docs/STATUS.md`. `docs/codex/COMPLETION-PLAN.md` is historical evidence, not a competing roadmap. Do not keep a second editable acceptance list in this repo.
 
+## T0-C cloud part: smoke harness, KI-006 status, staging runbook (2026-12-16)
+
+Same branch `claude/t0-c`. P0-10: `crm/scripts/smoke/` (Twilio, voice, Resend, Cal.com), read-only by default, refuse in CI and without `SMOKE_YES`, covered by `tests/unit/smoke-harness.test.ts`, never run. P0-06: per-bullet KI-006 status written from the repo; the MCP key lock and the live checks are Abdullah's. P0-09/P0-13: `docs/runbooks/staging.md` (staging on Oracle from the preview stack on synthetic data, flow run, drill table, uptime check), all unverified until Abdullah runs it. No server touched.
+
+## Authenticator restored for staff (2026-12-16)
+
+T0-C on `claude/t0-c` (P0-07). Removed the `STAFF_EMAIL_LOGIN` bypass: staff sign in with Google plus an authenticator only, and emailed codes are refused for staff. KI-033 resolved in code, takes effect at the next deploy. Decision D-028. No server touched.
+
 ## Phase 0 guards, spec trace, flag registry, gate matrix (2026-12-16)
 
 T0-A on `claude/t0-a`. Added `crm/tests/guards/` (gate bypass, unregistered queue, flag default, PII in payload, secret scan, missing RLS, isolation-coverage function, each with a planted fixture that must fail), `crm/scripts/spec-trace.ts` with `docs/saas/TRACE-PENDING.txt` (wired into `verify.sh`), `crm/scripts/flag-registry.ts` generating `docs/saas/FLAG-REGISTRY.md`, and `crm/tests/integration/gate-matrix.test.ts` (one test per refusal reason plus the order). No production code or schema changed. The isolation-coverage guard runs against main in T0-B (P0-05).

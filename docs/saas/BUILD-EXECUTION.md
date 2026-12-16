@@ -152,7 +152,7 @@ BRANCH: claude/t0-c
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: not started
+Status: cloud part done 2026-12-16 (P0-07 authenticator restored, P0-10 smoke harness, P0-06 KI-006 status, P0-09/P0-13 runbook written; P0-21 done in PR #285). Waiting on Abdullah's terminal: staging bring-up, drill, uptime check, MCP key lock, A/B isolation run.
 
 ### T0-D: Production line merge, spend-cap clock injection, 44px buttons, PR #275, CI move, deploy prep
 

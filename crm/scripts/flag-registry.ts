@@ -31,10 +31,6 @@ export const FLAG_META: Record<string, { owner: string; turnsOn: string }> = {
     owner: 'Abdullah',
     turnsOn: 'Set true so a client is emailed when Kynetic replies to a support request.'
   },
-  STAFF_EMAIL_LOGIN: {
-    owner: 'Abdullah',
-    turnsOn: 'Set true to let staff sign in with an emailed code and a 30 day session.'
-  },
   TERMS_GATE_ENABLED: {
     owner: 'Abdullah',
     turnsOn: 'Set true after counsel approves the Terms and Privacy wording.'
