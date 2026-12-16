@@ -103,9 +103,13 @@ describe('global pause, spend cap, and offboarding', () => {
       { db, outboundEnabled: true }
     );
     expect(again).toEqual({ allowed: false, reason: 'spend_cap' });
+    // note_spend_cap_reached() keys its dedupe on the database clock's month, and a test cannot
+    // freeze the database clock. Read that month from the same clock so the exact-once check stays strict.
+    const [{ month }] = await tdb.admin`
+      select to_char(now() at time zone coalesce((select timezone from tenants where id = ${IDS.tenantA}), 'UTC'), 'YYYY-MM') as month`;
     const notes = await tdb.admin`
       select count(*)::int as n from staff_notifications
-      where dedupe_key = ${'spend-cap:' + IDS.tenantA + ':2026-11'}`;
+      where dedupe_key = ${'spend-cap:' + IDS.tenantA + ':' + month}`;
     expect(notes[0].n).toBe(1);
     await expect(setMonthlySpendCap(va, IDS.tenantA, 10, { db })).rejects.toBeInstanceOf(AppError);
     await setMonthlySpendCap(admin, IDS.tenantA, null, { db });
@@ -177,8 +181,10 @@ describe('usage, alerts, and emails that stay off', () => {
   it('rolls usage up for one tenant and hides the other tenant from that read', async () => {
     await tdb.admin`
       insert into calls (tenant_id, contact_id, provider, provider_call_id, direction, started_at, duration_s, cost_cents)
-      values (${IDS.tenantB}, (select id from contacts where tenant_id = ${IDS.tenantB} limit 1),
-        'fake', 'usage-b', 'outbound', '2026-11-10T12:00:00Z', 30, 99)`;
+      values
+        (${IDS.tenantA}, ${contactA}, 'fake', 'usage-a', 'outbound', '2026-11-10T12:00:00Z', 30, 50),
+        (${IDS.tenantB}, (select id from contacts where tenant_id = ${IDS.tenantB} limit 1),
+          'fake', 'usage-b', 'outbound', '2026-11-10T12:00:00Z', 30, 99)`;
     await rollupUsageDaily({ tenantId: IDS.tenantA, day: '2026-11-10' }, { db: workerDb });
     const own = await tdb.app.begin(async (tx) => {
       await tx`select set_config('app.tenant_id', ${IDS.tenantA}, true), set_config('app.role', 'owner', true)`;

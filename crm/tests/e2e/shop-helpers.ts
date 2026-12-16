@@ -35,7 +35,7 @@ export type ShopCheck = { route: string; problems: string[] };
 /**
  * Loads a shop page at 1440 and 390 px in light and dark. Returns every problem found: HTTP error,
  * sideways scroll, a control under 44 px that is not inline text, an accessibility violation.
- * Saves light screenshots to `docs/phases/aa-shop/shots/<step>/` and dark ones to the scratch folder.
+ * Saves light screenshots to `docs/aa-shop/shots/<step>/` and dark ones to the scratch folder.
  */
 export async function checkShopPage(page: Page, route: string, step: string): Promise<ShopCheck> {
   const problems: string[] = [];
