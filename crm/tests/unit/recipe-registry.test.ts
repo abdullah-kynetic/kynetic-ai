@@ -16,9 +16,9 @@ describe('recipe registry', () => {
       'utf8'
     );
     const block = sql.slice(sql.indexOf('INSERT INTO automation_templates'));
-    const seeded = [...block.slice(0, block.indexOf('ON CONFLICT')).matchAll(/\('([a-z_]+)',/g)].map(
-      (m) => m[1]
-    );
+    const seeded = [
+      ...block.slice(0, block.indexOf('ON CONFLICT')).matchAll(/\('([a-z_]+)',/g)
+    ].map((m) => m[1]);
     expect([...RECIPE_KEYS].sort()).toEqual([...seeded].sort());
   });
   it('every schema has defaults that validate', () => {
@@ -33,7 +33,9 @@ describe('recipe registry', () => {
     expect(templateProblem('Hi {{phone}}')).toBe('unknown_merge_field');
     expect(templateProblem('Hi {{firstName')).toBe('bad_merge_syntax');
     for (const key of RECIPE_KEYS) {
-      expect(writeSchema(key).safeParse({ messageTemplate: 'Go to www.x.com' }).success).toBe(false);
+      expect(writeSchema(key).safeParse({ messageTemplate: 'Go to www.x.com' }).success).toBe(
+        false
+      );
     }
   });
 });

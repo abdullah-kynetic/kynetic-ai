@@ -82,7 +82,8 @@ describe('SPEC-4-S1-02 event hook', () => {
     const e = event('aaaaaaaa-0000-4000-8000-000000000004');
     await deliver(e, 'n8n-lead-created');
     await deliver(e, 'n8n-lead-created');
-    const [r] = await tdb.admin`select count(*)::int as n from runs where trigger_ref = 'lead.created'
+    const [r] =
+      await tdb.admin`select count(*)::int as n from runs where trigger_ref = 'lead.created'
       and external_ref = ${`${IDS.tenantA}:hook:${e.id}`}`;
     expect(r.n).toBe(1);
     expect(await deliveries(e.id)).toHaveLength(2);

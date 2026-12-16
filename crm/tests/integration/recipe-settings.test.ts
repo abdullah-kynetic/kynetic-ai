@@ -2,7 +2,10 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createDb, type Db } from '@/server/db/client';
 import { stopJobs } from '@/server/jobs';
 import { issueServiceToken } from '@/server/service-auth';
-import { GET as getSettings, PUT as putSettings } from '@/app/api/service/recipes/[key]/settings/route';
+import {
+  GET as getSettings,
+  PUT as putSettings
+} from '@/app/api/service/recipes/[key]/settings/route';
 import { ctx, IDS, seedTwoTenants } from '../helpers/fixtures';
 import { createTestDatabase, type TestDatabase } from '../helpers/db';
 
@@ -12,7 +15,10 @@ let keyN = 0;
 const params = (key: string) => ({ params: Promise.resolve({ key }) });
 const url = (key: string) => `http://localhost/api/service/recipes/${key}/settings`;
 const get = (key: string, token: string) =>
-  getSettings(new Request(url(key), { headers: { authorization: `Bearer ${token}` } }), params(key));
+  getSettings(
+    new Request(url(key), { headers: { authorization: `Bearer ${token}` } }),
+    params(key)
+  );
 const put = (key: string, body: unknown, token: string) =>
   putSettings(
     new Request(url(key), {
@@ -27,8 +33,13 @@ const put = (key: string, body: unknown, token: string) =>
     params(key)
   );
 const tok = async (owner: 'A' | 'B', scopes: string[]) =>
-  (await issueServiceToken(owner === 'A' ? ctx.ownerA() : ctx.ownerB(), { label: 't', scopes }, { db }))
-    .token;
+  (
+    await issueServiceToken(
+      owner === 'A' ? ctx.ownerA() : ctx.ownerB(),
+      { label: 't', scopes },
+      { db }
+    )
+  ).token;
 
 beforeAll(async () => {
   tdb = await createTestDatabase({ jobs: true });
@@ -84,9 +95,17 @@ describe('SPEC-4-S1-03 recipe settings', () => {
 
   it('A7: a template with a link or unknown merge field is rejected', async () => {
     const w = await tok('A', ['automation:write']);
-    const bad = await put('quote_followup', { ifMatchVersion: 2, settings: { messageTemplate: 'go to https://x.test' } }, w);
+    const bad = await put(
+      'quote_followup',
+      { ifMatchVersion: 2, settings: { messageTemplate: 'go to https://x.test' } },
+      w
+    );
     expect(bad.status).toBe(400);
-    const unknown = await put('quote_followup', { ifMatchVersion: 2, settings: { surprise: 1 } }, w);
+    const unknown = await put(
+      'quote_followup',
+      { ifMatchVersion: 2, settings: { surprise: 1 } },
+      w
+    );
     expect(unknown.status).toBe(400);
   });
 

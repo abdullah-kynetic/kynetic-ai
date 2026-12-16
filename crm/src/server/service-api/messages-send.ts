@@ -190,4 +190,3 @@ function fromSend(
     ...(r.status === 'failed' ? { errorCode: r.errorCode } : {})
   };
 }
-

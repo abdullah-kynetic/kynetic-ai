@@ -46,7 +46,12 @@ export type RecipeDef = {
 };
 
 export const RECIPES = {
-  speed_to_lead: { moduleKey: 'alex_core', shape: { ...common }, needsCounsel: false, agent: false },
+  speed_to_lead: {
+    moduleKey: 'alex_core',
+    shape: { ...common },
+    needsCounsel: false,
+    agent: false
+  },
   reactivation: {
     moduleKey: 'reactivation',
     shape: { ...common, maxContactsPerDay: z.number().int().min(1).max(50).default(10) },

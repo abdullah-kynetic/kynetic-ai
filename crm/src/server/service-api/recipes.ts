@@ -45,7 +45,11 @@ export async function getRecipeSettings(tx: Tx, svc: ServiceContext, rawKey: str
   const def = RECIPES[key];
   const row = await load(tx, key);
   const [tenant] = await tx
-    .select({ name: tenants.name, timezone: tenants.timezone, businessHours: tenants.businessHours })
+    .select({
+      name: tenants.name,
+      timezone: tenants.timezone,
+      businessHours: tenants.businessHours
+    })
     .from(tenants)
     .limit(1);
   const modules = await loadEnabledModules({ tenantId: svc.tenantId, role: 'system' }, { tx });
@@ -59,7 +63,11 @@ export async function getRecipeSettings(tx: Tx, svc: ServiceContext, rawKey: str
     else error = 'invalid_config';
   }
   const blocked =
-    !row?.enabled || !moduleOk || Boolean(error) || (def.needsCounsel && !COUNSEL_CLEARED) || def.agent;
+    !row?.enabled ||
+    !moduleOk ||
+    Boolean(error) ||
+    (def.needsCounsel && !COUNSEL_CLEARED) ||
+    def.agent;
   return {
     key,
     enabled: !blocked,
@@ -85,7 +93,12 @@ const putSchema = z.strictObject({
   settings: z.record(z.string(), z.unknown())
 });
 
-export async function putRecipeSettings(tx: Tx, svc: ServiceContext, rawKey: string, body: unknown) {
+export async function putRecipeSettings(
+  tx: Tx,
+  svc: ServiceContext,
+  rawKey: string,
+  body: unknown
+) {
   const key = keyOrThrow(rawKey);
   const input = putSchema.safeParse(body);
   if (!input.success) throw new ValidationError({ body: ['invalid'] });

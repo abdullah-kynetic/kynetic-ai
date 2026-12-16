@@ -126,7 +126,11 @@ describe('SPEC-4-S1-01 gated send', () => {
     // The tenant has no approved sending number, so an automated text is denied by the gate.
     const res = await post(sms(), t.token);
     const { data } = await res.json();
-    expect(data).toMatchObject({ decision: 'denied', reason: 'sms_not_approved', status: 'blocked' });
+    expect(data).toMatchObject({
+      decision: 'denied',
+      reason: 'sms_not_approved',
+      status: 'blocked'
+    });
     expect(spy).not.toHaveBeenCalled();
     spy.mockRestore();
     const [row] = await tdb.admin`select count(*)::int as n from activities
@@ -147,7 +151,8 @@ describe('SPEC-4-S1-01 gated send', () => {
     expect(second.data).toMatchObject({ status: 'sent', replayed: true });
     expect(second.data.messageId).toBe(first.data.messageId);
     expect(await sentRows()).toBe(before + 1);
-    const [m] = await tdb.admin`select source_recipe from messages where id = ${first.data.messageId}`;
+    const [m] =
+      await tdb.admin`select source_recipe from messages where id = ${first.data.messageId}`;
     expect(m.source_recipe).toBe('quote_followup');
   });
 
@@ -163,14 +168,20 @@ describe('SPEC-4-S1-01 gated send', () => {
     vi.setSystemTime(MIDDAY);
     setOutbound(true);
     const t = await token();
-    const [b0] = await tdb.admin`select count(*)::int as n from activities where tenant_id = ${IDS.tenantA}`;
+    const [b0] =
+      await tdb.admin`select count(*)::int as n from activities where tenant_id = ${IDS.tenantA}`;
     const before = await sentRows();
     const denied = (await (await post(sms({ dryRun: true }), t.token)).json()).data;
-    expect(denied).toMatchObject({ decision: 'denied', reason: 'sms_not_approved', status: 'dry_run' });
+    expect(denied).toMatchObject({
+      decision: 'denied',
+      reason: 'sms_not_approved',
+      status: 'dry_run'
+    });
     const allowed = (await (await post(email({ dryRun: true }), t.token)).json()).data;
     expect(allowed).toMatchObject({ decision: 'allowed', status: 'dry_run', messageId: null });
     expect(await sentRows()).toBe(before);
-    const [b1] = await tdb.admin`select count(*)::int as n from activities where tenant_id = ${IDS.tenantA}`;
+    const [b1] =
+      await tdb.admin`select count(*)::int as n from activities where tenant_id = ${IDS.tenantA}`;
     expect(b1.n).toBe(b0.n);
   });
 
@@ -180,7 +191,8 @@ describe('SPEC-4-S1-01 gated send', () => {
     const res = await post(email({ contactId: b.contactId }), t.token);
     expect(res.status).toBe(404);
     expect(await sentRows()).toBe(before);
-    const [r] = await tdb.admin`select count(*)::int as n from messages where contact_id = ${b.contactId}
+    const [r] =
+      await tdb.admin`select count(*)::int as n from messages where contact_id = ${b.contactId}
       and actor_type = 'automation'`;
     expect(r.n).toBe(0);
   });

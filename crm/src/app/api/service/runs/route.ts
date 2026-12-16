@@ -1,6 +1,11 @@
 import { errorResponse, ValidationError } from '@/server/errors';
 import { openServiceRun } from '@/server/service-api';
-import { auditService, idempotentResponse, runIdempotent, withServiceAuth } from '@/server/service-auth';
+import {
+  auditService,
+  idempotentResponse,
+  runIdempotent,
+  withServiceAuth
+} from '@/server/service-auth';
 
 export const dynamic = 'force-dynamic';
 

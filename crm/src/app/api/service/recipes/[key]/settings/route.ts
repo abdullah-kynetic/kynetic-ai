@@ -38,7 +38,11 @@ export const PUT = withServiceAuth(
         await auditService(tx, svc, {
           action: 'service.recipe_settings_put',
           entity: 'automation',
-          after: { route: 'PUT /api/service/recipes/{key}/settings', key, version: data.settingsVersion }
+          after: {
+            route: 'PUT /api/service/recipes/{key}/settings',
+            key,
+            version: data.settingsVersion
+          }
         });
         return { status: 200, body: { ok: true, data } };
       });

@@ -121,7 +121,9 @@ export async function reportServiceRun(tx: Tx, svc: ServiceContext, runId: strin
   const clamp = (t: string | undefined) => {
     if (!t) return undefined;
     const ms = Date.parse(t);
-    return Math.abs(ms - now) > 5 * 60_000 ? new Date(now).toISOString() : new Date(ms).toISOString();
+    return Math.abs(ms - now) > 5 * 60_000
+      ? new Date(now).toISOString()
+      : new Date(ms).toISOString();
   };
   if (r.steps.length > 0) {
     await tx

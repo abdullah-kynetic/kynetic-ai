@@ -180,7 +180,10 @@ async function deliver(
         .select({ n: count() })
         .from(eventHookDeliveries)
         .where(
-          and(eq(eventHookDeliveries.tenantId, env.tenantId), eq(eventHookDeliveries.eventId, env.id))
+          and(
+            eq(eventHookDeliveries.tenantId, env.tenantId),
+            eq(eventHookDeliveries.eventId, env.id)
+          )
         ),
     { db }
   );

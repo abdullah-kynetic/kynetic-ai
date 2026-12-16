@@ -118,7 +118,10 @@ describe('A7 behaviour: kill switch on, a fully scoped token still sends nothing
     ];
     expect(results.map((r) => r.status)).toEqual([200, 200, 400, 400, 400]);
     for (const r of results.slice(0, 2)) {
-      expect((await r.json()).data).toMatchObject({ decision: 'denied', reason: 'outbound_disabled' });
+      expect((await r.json()).data).toMatchObject({
+        decision: 'denied',
+        reason: 'outbound_disabled'
+      });
     }
     expect(spy).not.toHaveBeenCalled();
     const [row] = await tdb.admin`select count(*)::int as n from messages

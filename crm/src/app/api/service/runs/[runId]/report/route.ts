@@ -2,7 +2,12 @@ import { AppError, errorResponse, RateLimitedError, ValidationError } from '@/se
 import { getDb } from '@/server/db/client';
 import { MAX_REPORT_BYTES, reportServiceRun } from '@/server/service-api';
 import { consumeRateLimit, RATE_LIMITS } from '@/server/security/rate-limit';
-import { auditService, idempotentResponse, runIdempotent, withServiceAuth } from '@/server/service-auth';
+import {
+  auditService,
+  idempotentResponse,
+  runIdempotent,
+  withServiceAuth
+} from '@/server/service-auth';
 
 export const dynamic = 'force-dynamic';
 
