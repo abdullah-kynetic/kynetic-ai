@@ -179,6 +179,12 @@ async function seedTenant(
   await admin`insert into booking_page_settings (tenant_id) values (${t})`;
   await admin`insert into booking_submissions (tenant_id, idempotency_key, outcome) values (${t}, ${`seed-key-${key}`}, 'booked')`;
   await admin`insert into tenant_hosts (tenant_id, hostname) values (${t}, ${`book-${key.toLowerCase()}.example.com`})`;
+  const [fxForm] =
+    await admin`insert into forms (tenant_id, slug, name) values (${t}, 'fixture-form', 'Fixture form') returning id`;
+  const [fxVer] =
+    await admin`insert into form_versions (tenant_id, form_id, version, definition) values (${t}, ${fxForm!.id}, 1, '{}'::jsonb) returning id`;
+  await admin`insert into consent_wordings (tenant_id, key, version, channel, text) values (${t}, 'fixture_sms', 1, 'sms', 'Fixture wording that is long enough to pass the check.')`;
+  await admin`insert into form_submissions (tenant_id, form_id, form_version_id, idempotency_key, "values") values (${t}, ${fxForm!.id}, ${fxVer!.id}, ${`seed-sub-${key}`}, '{}'::jsonb)`;
   await admin`insert into metrics_daily (tenant_id, day) values (${t}, current_date)`;
   await admin`insert into reports (tenant_id, kind, period_start, status) values (${t}, 'monthly_roi', date '2026-09-01', 'ready')`;
   await admin`insert into reactivation_batches (tenant_id, audience_filter, status) values (${t}, '{}', 'completed')`;

@@ -25,6 +25,11 @@ const EXTRA_TABLES = [
   // SPEC-2-02, migration 1145.
   'booking_page_settings',
   'booking_submissions',
+  // T5-A (migrations 1220-1222)
+  'forms',
+  'form_versions',
+  'consent_wordings',
+  'form_submissions',
   'runs',
   'run_steps',
   'run_links',

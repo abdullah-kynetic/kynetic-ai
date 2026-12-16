@@ -2,7 +2,15 @@ import { randomBytes } from 'node:crypto';
 import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 import { recordConsent } from '../consent';
 import { getDb, getWorkerDb, type Db } from '../db/client';
-import { contacts, dealContacts, deals, pipelineStages, pipelines, tenants } from '../db/schema';
+import {
+  contacts,
+  dealContacts,
+  deals,
+  formSubmissions,
+  pipelineStages,
+  pipelines,
+  tenants
+} from '../db/schema';
 import { AppError, errorResponse } from '../errors';
 import { emitEvent } from '../events';
 import { ModuleDisabledError, moduleDisabledResponse, requireModule } from '../modules';
@@ -80,6 +88,24 @@ async function readCappedBody(request: Request, maxBytes: number): Promise<strin
   return Buffer.concat(chunks).toString('utf8');
 }
 
+/**
+ * The one way a lead enters the system (flow A1). The signed webhook calls it after its signature
+ * check; the hosted form route calls it after its own controls (SPEC-5-03). (source, external_id) is
+ * unique across all tenants, so the tenant id is part of the external id.
+ */
+export function ingestLead(tenantId: string, lead: LeadPayload, opts: { db?: Db } = {}) {
+  return ingestWebhook(
+    {
+      source: LEAD_WEBHOOK_SOURCE,
+      externalId: `${tenantId}:${lead.source}:${lead.externalId}`,
+      tenantId,
+      payload: lead,
+      verify: () => true
+    },
+    opts
+  );
+}
+
 /** The route body. Throws AppError for 401, 400 and 429; returns the Response otherwise. */
 export async function handleLeadIntake(
   request: Request,
@@ -127,18 +153,8 @@ export async function handleLeadIntake(
   }
   const lead = opts.validate ? opts.validate(json) : parseInput(leadPayloadSchema, json);
 
-  // 4. Store once, queue the processing. (source, external_id) is unique across all tenants, so the
-  // tenant id is part of the external id.
-  const result = await ingestWebhook(
-    {
-      source: LEAD_WEBHOOK_SOURCE,
-      externalId: `${tenantId}:${lead.source}:${lead.externalId}`,
-      tenantId,
-      payload: lead,
-      verify: () => true
-    },
-    { db }
-  );
+  // 4. Store once, queue the processing.
+  const result = await ingestLead(tenantId, lead, { db });
   return Response.json(
     { ok: true, data: { status: result.status === 'duplicate' ? 'duplicate' : 'accepted' } },
     { status: 200 }
@@ -267,6 +283,37 @@ export async function processLead(
             { tx }
           );
         }
+      }
+
+      if (lead.formConsent) {
+        const fc = lead.formConsent;
+        for (const g of fc.grants) {
+          await recordConsent(
+            ctx,
+            {
+              contactId,
+              channel: g.channel,
+              source: 'portal_form',
+              capturedText: g.capturedText,
+              wordingVersion: g.wordingVersion,
+              wordingId: g.wordingId,
+              ip: fc.ip,
+              capturedAt: new Date(fc.capturedAt),
+              pageUrl: fc.pageUrl,
+              formVersionId: fc.formVersionId,
+              userAgent: fc.userAgent
+            },
+            { tx }
+          );
+        }
+      }
+      if (lead.submissionId) {
+        await tx
+          .update(formSubmissions)
+          .set({ status: 'processed', contactId, dealId, processedAt: now.toISOString() })
+          .where(
+            and(eq(formSubmissions.id, lead.submissionId), eq(formSubmissions.status, 'received'))
+          );
       }
 
       await recordActivity(tx, {

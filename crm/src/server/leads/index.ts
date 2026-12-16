@@ -1,5 +1,6 @@
 export {
   handleLeadIntake,
+  ingestLead,
   issueLeadWebhookSecret,
   leadIntakeResponse,
   LEAD_WEBHOOK_IP_RULE,
