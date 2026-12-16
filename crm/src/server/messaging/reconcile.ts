@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import type { SmsProvider } from '../adapters/sms/types';
 import { getWorkerDb, type Db } from '../db/client';
+import { listScheduledTenants } from '../schedules/fanout';
 import { withTenant, type TenantContextInput } from '../tenancy';
 import { applyStatus } from './twilio-events';
 
@@ -47,4 +48,22 @@ export async function reconcileStuckSent(
     resolved += 1;
   }
   return { checked: stuck.length, resolved };
+}
+
+/** Every tenant that has a text stuck in `sent` is checked. Runs from the `messaging.reconcile` schedule. */
+export async function reconcileAllTenants(deps: {
+  provider: SmsProvider;
+  now?: Date;
+  db?: Db;
+}): Promise<{ tenants: number; resolved: number }> {
+  const db = deps.db ?? getWorkerDb();
+  if (!deps.provider.getMessageStatus) return { tenants: 0, resolved: 0 };
+  // Operating tenants come from the existing scheduler list; each is then handled under its own context.
+  const ids = (await listScheduledTenants({ db })).map((t) => ({ tenant_id: t.tenantId }));
+  let resolved = 0;
+  for (const { tenant_id } of ids) {
+    const r = await reconcileStuckSent({ tenantId: tenant_id, role: 'system' }, { ...deps, db });
+    resolved += r.resolved;
+  }
+  return { tenants: ids.length, resolved };
 }
