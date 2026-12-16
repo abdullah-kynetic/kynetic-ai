@@ -39,6 +39,18 @@ export const FLAG_META: Record<string, { owner: string; turnsOn: string }> = {
     owner: 'Abdullah',
     turnsOn: 'Set true only after counsel answers on AI texting and calling (DN-09). Unlocks go-live of AI contact per client.'
   },
+  PAYMENTS_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn: 'Set true to allow Kynetic billing actions (SPEC-3-02). Stripe test mode only; needs a named yes.'
+  },
+  PAYMENTS_WEBHOOKS_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn: 'Set true after STRIPE_WEBHOOK_SECRET is set, to open /api/webhooks/pay/stripe-platform (SPEC-3-01). Live change.'
+  },
+  PAYMENTS_LIVE_ALLOWED: {
+    owner: 'Abdullah',
+    turnsOn: 'Leave false. Live-mode money events and keys are refused until a named live approval.'
+  },
   REVIEW_REQUESTS_ENABLED: {
     owner: 'Abdullah',
     turnsOn: 'Set true (and OUTBOUND_ENABLED) to send queued review requests.'
@@ -66,6 +78,11 @@ export const FLAG_META: Record<string, { owner: string; turnsOn: string }> = {
     owner: 'Abdullah',
     turnsOn:
       'Set true for voice notes. Needs a transcription provider (Q-20); stub mode returns canned text.'
+  },
+  FORMS_PUBLIC_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn:
+      'Set true to serve hosted lead forms and the public submit API (SPEC-5-01). Each business also needs the forms module and a published form.'
   },
   BOOKING_PUBLIC_ENABLED: {
     owner: 'Abdullah',

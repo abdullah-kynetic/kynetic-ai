@@ -24,6 +24,10 @@ export const RATE_LIMITS = {
   serviceWrite: { name: 'service_write', limit: 60, windowSeconds: 60 },
   // SPEC-6-08. Notes, photos, sign-offs and voice from the field screens, per signed-in user.
   fieldWrite: { name: 'field_write', limit: 60, windowSeconds: 60 },
+  // SPEC-5-01: public hosted forms. The per-IP caps run before any body is parsed.
+  formViewIp: { name: 'form_view_ip', limit: 300, windowSeconds: 60 },
+  formSubmitIp: { name: 'form_submit_ip', limit: 20, windowSeconds: 60 },
+  formSubmitForm: { name: 'form_submit_form', limit: 120, windowSeconds: 60 },
   impersonationStart: { name: 'impersonation_start', limit: 20, windowSeconds: 3600 }
 } as const satisfies Record<string, RateLimitRule>;
 

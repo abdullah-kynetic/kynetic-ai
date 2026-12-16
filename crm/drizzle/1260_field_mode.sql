@@ -9,7 +9,7 @@ ALTER TABLE module_catalog DROP CONSTRAINT IF EXISTS module_catalog_module_key_c
 --> statement-breakpoint
 ALTER TABLE module_catalog ADD CONSTRAINT module_catalog_module_key_check CHECK (module_key IN (
   'platform','alex_core','quote_followup','after_hours','missed_call_textback',
-  'reactivation','opm','followup_bundle','crm','shop_ops','field_mode'));
+  'reactivation','opm','followup_bundle','crm','shop_ops','forms','field_mode'));
 --> statement-breakpoint
 INSERT INTO module_catalog (module_key, label, always_on) VALUES
   ('field_mode', 'Mobile field mode', false)

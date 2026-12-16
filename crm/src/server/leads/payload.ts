@@ -82,6 +82,32 @@ export const leadPayloadSchema = z
         ip: z.union([z.ipv4(), z.ipv6()]).optional(),
         channels: z.array(z.enum(CONSENT_CHANNELS)).min(1).max(3).default(['phone_call'])
       })
+      .optional(),
+    /** Set by the hosted form route only (SPEC-5-03): the submission this lead came from. */
+    submissionId: z.uuid().optional(),
+    /**
+     * Hosted-form consent (SPEC-5-02). Every grant carries the exact wording the visitor saw, copied
+     * from the pinned wording on the server. One express-written consent row per grant.
+     */
+    formConsent: z
+      .strictObject({
+        ip: z.union([z.ipv4(), z.ipv6()]),
+        capturedAt: z.iso.datetime(),
+        pageUrl: z.string().max(2000),
+        formVersionId: z.uuid(),
+        userAgent: z.string().max(300).optional(),
+        grants: z
+          .array(
+            z.strictObject({
+              channel: z.enum(CONSENT_CHANNELS),
+              wordingId: z.uuid(),
+              capturedText: text(1500),
+              wordingVersion: text(100)
+            })
+          )
+          .min(1)
+          .max(3)
+      })
       .optional()
   })
   .refine((v) => !!v.phone || !!v.email, {

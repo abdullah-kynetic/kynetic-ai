@@ -15,6 +15,8 @@ export type VerifiedEmailEvent = {
   providerId: string;
   kind: 'delivered' | 'bounced' | 'complained';
   address: string;
+  /** Resend bounce.type (Permanent or Temporary) on bounced events; absent otherwise (SPEC-6-04). */
+  bounceType?: string;
 };
 
 export interface EmailProvider {
