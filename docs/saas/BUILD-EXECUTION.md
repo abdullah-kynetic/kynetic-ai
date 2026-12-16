@@ -206,7 +206,7 @@ BRANCH: claude/t1-a
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: not started
+Status: PR open 2026-12-16 (#311): SPEC-1-01 to 1-06 and 1-11 in stub mode; gaps in specs/phase-1/BUILD-NOTES.md. SPEC-1-09 deferred.
 
 ### T1-C: Run recorder foundation: runs, run_steps, run_links tables, withRun wrapper, redact(), correlation id at webhook and job entry
 
