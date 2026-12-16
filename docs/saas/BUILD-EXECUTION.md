@@ -11,6 +11,22 @@ Status: approved by Abdullah 2026-12-15 (all decisions pre-approved). Written 20
 - **Merges.** Each thread opens a PR and merges it with a merge commit on green CI (pre-approved). Merging is not deploying. Deploys are separate and always need a named yes.
 - **State.** Each thread block ends with a status line that the thread updates (`not started`, `running`, `merged <PR>`, `blocked: <reason>`).
 
+## 1b. Settled for all threads (2026-12-16)
+**Migration number ranges** (latest applied on main is `1099`; spec and build threads use only their own range so parallel work cannot collide; gaps are fine):
+| Phase | Range | Notes |
+|---|---|---|
+| 0 | 1100 to 1109 | P0-22 spend-cap clock function takes 1100 |
+| 1 | 1110 to 1139 | messaging core, run recorder (O-1), autonomy settings |
+| 2 | 1140 to 1159 | booking, reviews, hostname-to-tenant mapping |
+| 3 | 1160 to 1189 | payments, ledger, quotes, invoices |
+| 4 | 1190 to 1219 | send endpoint support, Composio tables, agents |
+| 5 | 1220 to 1239 | forms, landing pages |
+| 6 | 1240 to 1269 | email domains, broadcasts, suppression |
+| 7 | 1270 to 1289 | custom domains, platform admin |
+Rule: a migration with a higher number must never be deployed before a lower-numbered migration that exists on `main`. Phases deploy in order, so this holds. A spec thread that needs more numbers than its range asks the planning thread; it never takes numbers from another range.
+
+**Who may send through the service API (S4 question Q2).** Only per-client service tokens carrying the `messages:send` scope may send, and every send passes the outbound gate and `OUTBOUND_ENABLED`. The owner admin key (and the MCP admin key) may not send messages, place calls or charge cards, so a leaked admin key cannot send to a client's customers. This keeps the 2026-11-20 rule "outbound via API stays off until Abdullah gives rules" and extends it: admin key never sends. Reversible by Abdullah.
+
 ## 2. Frontend items now in the plan
 
 | Item | Plan |
