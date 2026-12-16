@@ -77,6 +77,12 @@ export const envSchema = z.object({
   PROVIDER_MODE: z.enum(['live', 'stub']).default('live'),
   RESEND_API_KEY: z.string().min(1).optional(),
   RESEND_WEBHOOK_SECRET: z.string().min(1).optional(),
+  // Phase 3 money (SPEC-3-01, 3-02). All off; Stripe is test mode only until a named live approval.
+  PAYMENTS_ENABLED: booleanString.default(false),
+  PAYMENTS_WEBHOOKS_ENABLED: booleanString.default(false),
+  PAYMENTS_LIVE_ALLOWED: booleanString.default(false),
+  STRIPE_MODE: z.enum(['test']).default('test'),
+  STRIPE_WEBHOOK_SECRET: z.string().min(1).optional(),
   // Verified sending address for app email (ARCHITECTURE: Domain, DNS and email domain).
   EMAIL_FROM_ADDRESS: z.string().min(3).default('notifications@mail.kyneticai.com'),
   // Phase 5. All model calls go through OpenRouter. Off until Abdullah says so; the key is added
