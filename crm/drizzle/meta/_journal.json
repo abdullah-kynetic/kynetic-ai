@@ -545,27 +545,41 @@
       "idx": 77,
       "version": "7",
       "when": 1796128800000,
-      "tag": "1140_services_resources_availability",
+      "tag": "1150_review_requests_auto",
       "breakpoints": true
     },
     {
       "idx": 78,
       "version": "7",
       "when": 1796215200000,
-      "tag": "1141_appointments_resource_exclusion",
+      "tag": "1151_review_profiles",
       "breakpoints": true
     },
     {
       "idx": 79,
       "version": "7",
       "when": 1796301600000,
-      "tag": "1142_booking_reminders_links",
+      "tag": "1140_services_resources_availability",
       "breakpoints": true
     },
     {
       "idx": 80,
       "version": "7",
       "when": 1796388000000,
+      "tag": "1141_appointments_resource_exclusion",
+      "breakpoints": true
+    },
+    {
+      "idx": 81,
+      "version": "7",
+      "when": 1796474400000,
+      "tag": "1142_booking_reminders_links",
+      "breakpoints": true
+    },
+    {
+      "idx": 82,
+      "version": "7",
+      "when": 1796560800000,
       "tag": "1143_tenant_hosts",
       "breakpoints": true
     }

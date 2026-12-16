@@ -12,6 +12,8 @@ import { addCalendarDays } from '../metrics/formulas';
 import { withTenant, type TenantContextInput } from '../tenancy';
 import { enqueueReviewSend } from './send';
 
+export * from './auto';
+export * from './profile';
 export {
   registerReviewSendWorker,
   reviewMessage,
@@ -59,7 +61,12 @@ export type ReviewsData = {
   snapshots: ReviewSnapshotRow[];
   requests: ReviewRequestRow[];
   /** Live contacts the request form can pick, newest first. */
-  contactOptions: { id: string; name: string; phone: string | null; email: string | null }[];
+  contactOptions: {
+    id: string;
+    name: string;
+    phone: string | null;
+    email: string | null;
+  }[];
 };
 
 export type ReviewOpts = { db?: Db; tx?: Tx; now?: Date };
@@ -160,7 +167,11 @@ export async function reviewSummary(
       from latest l left join prior p using (source)
       where l.captured_on >= ${monthStart}::date
     `);
-    const trendRows = await tx.execute<{ month: string; source: string; rating: number }>(sql`
+    const trendRows = await tx.execute<{
+      month: string;
+      source: string;
+      rating: number;
+    }>(sql`
       select to_char(captured_on, 'YYYY-MM') as month,
              source,
              round(avg(average_rating)::numeric, 2)::float8 as rating
@@ -321,7 +332,11 @@ export async function requestReview(
       action: 'review.request',
       entity: 'review_request',
       entityId: row.id,
-      after: { contactId: value.contactId, channel: value.channel, status: 'queued' }
+      after: {
+        contactId: value.contactId,
+        channel: value.channel,
+        status: 'queued'
+      }
     });
     await recordActivity(tx, {
       contactId: value.contactId,
