@@ -1,6 +1,6 @@
 # Decisions
 
-Mirror of the Twenty decision notes. Twenty is the business source of truth. On a mismatch, flag both values. Do not reopen these without asking. This GitHub pass did not read Twenty. The parallel cleanup is the parent-reported verification in `docs/STATUS.md`.
+Business decision log, entries newest first. Since 2026-11-12 the portal (`crm/`) is the source of truth for lead, client and call data; Twenty notes below are the archived copy (read-only per `CLAUDE.md`, reported removed 2026-11-15 in project memory: flag both). On a mismatch, flag both values. Do not reopen these without asking. Current choices not logged here as D-numbers (GoHighLevel-style multi-tenant SaaS direction 2026-12-09, tenant zero, the 2026-12-15 consent and observability decisions, Phase 0 approval 2026-12-16) are in `docs/STATUS.md` and `docs/saas/DECISIONS-NEEDED.md`.
 
 ## Away mode is off the shop (2026-11-30)
 
@@ -244,3 +244,6 @@ Decided:
 3. The portal keeps its own one-way rules and the tools mirror them: caps only lowered, email flags only switched off, outbound only paused, no reinstating a suspended client, no voiding a signed contract. Loosening one is a portal change and Abdullah's call.
 4. Two settings tools can turn customer-facing activity on in the portal's own data: `update_alex_settings` (pause or resume Alex) and `set_automation` / `set_client_module`. Real sends stay off while OUTBOUND_ENABLED is off and PROVIDER_MODE is stub, which no tool can change. Abdullah should confirm he wants these two exposed before the server goes live.
 Replaced: nothing.
+
+## D-028: Restore the authenticator for staff (2026-12-16 PST, P0-07)
+Decided: Abdullah approved restoring the authenticator step for owner and partners (Phase 0 blocker 4, 12-16 02:50Z). Done: the `STAFF_EMAIL_LOGIN` bypass is removed from code; staff sign in with Google plus TOTP only (SECURITY 2.1 unchanged). Why: a mailbox takeover must not equal admin access. Effect starts at the next deploy; see KI-033.

@@ -1,3 +1,4 @@
+import { registerAgencyAuditBookedSubscriber } from './agency/audit-booked';
 import { registerOutboundCallSubscriber, registerOutboundCallWorker } from './calls';
 import { getEnv } from './env';
 import { wireEmail } from './email/wire';
@@ -11,10 +12,14 @@ import { registerLeadProcessor } from './leads';
 import { registerResendProcessor } from './email';
 import { registerWebhookWorker } from './webhooks';
 import { registerTaskDueWorker } from './tasks';
+import { registerReviewAutoSubscriber } from './reviews';
 import {
   registerAppointmentSubscriber,
+  registerBookingReminderSubscribers,
+  registerBookingReminderWorker,
   registerCalendarReconcileWorker,
   registerCalendarSyncSubscribers,
+  scheduleBookingReminders,
   scheduleCalendarReconcile
 } from './appointments';
 import { registerMetricsWorker } from './metrics';
@@ -39,8 +44,12 @@ import { getWorkerDb } from './db/client';
 import { purgeServiceIdempotency } from './service-auth';
 import { registerN8nEventSubscribers } from './integrations/n8n';
 import { registerWorker, scheduleRecurring } from './jobs';
+import { getSmsProvider, reconcileAllTenants } from './messaging';
+import { registerRunsWorkers, scheduleRunsJobs } from './runs/schedules';
 import { handleBackupJob, type BackupJob } from './admin/backups';
 import { startWorkerHeartbeat } from './worker-heartbeat';
+import { processMissedCall } from './missed-call/service';
+import { releaseHeldSend } from './held-sends/service';
 import { registerProviderProcessors } from './worker-boot';
 
 // Worker entry (kynetic_worker). Feature milestones register their subscribers and webhook
@@ -59,6 +68,10 @@ await registerOutboundCallWorker();
 await registerNotificationEmailWorker();
 await registerTaskDueWorker();
 registerAppointmentSubscriber();
+registerBookingReminderSubscribers();
+registerAgencyAuditBookedSubscriber();
+await registerBookingReminderWorker();
+registerReviewAutoSubscriber();
 registerCalendarSyncSubscribers();
 await registerCalendarReconcileWorker();
 await registerMetricsWorker();
@@ -85,6 +98,7 @@ await scheduleRecurring(
   'encrypted-backup-monthly-restore'
 );
 if (getEnv().CALCOM_SYNC_ENABLED) await scheduleCalendarReconcile();
+if (getEnv().BOOKING_REMINDERS_ENABLED) await scheduleBookingReminders();
 await registerAutomationWorker();
 await registerReportWorker();
 await registerScheduleWorkers();
@@ -105,6 +119,8 @@ await registerWorker('security.rate_limit_purge', async () => {
 });
 await scheduleTenantJobs();
 await scheduleRetentionPurge();
+await registerRunsWorkers();
+await scheduleRunsJobs();
 await scheduleRecurring(
   'worker',
   'admin.digest',
@@ -114,6 +130,17 @@ await scheduleRecurring(
   'America/Los_Angeles'
 );
 await scheduleRecurring('worker', 'monitor.check', '*/5 * * * *', {}, 'monitor-check-5min');
+// SPEC-1-05 A6: resolve texts stuck in `sent` (no-op when the provider cannot report status).
+await registerWorker('messaging.reconcile', async () => {
+  await reconcileAllTenants({ provider: getSmsProvider() });
+});
+await scheduleRecurring(
+  'worker',
+  'messaging.reconcile',
+  '*/15 * * * *',
+  {},
+  'messaging-reconcile-15min'
+);
 await scheduleRecurring(
   'worker',
   'security.rate_limit_purge',
@@ -121,6 +148,19 @@ await scheduleRecurring(
   {},
   'rate-limit-purge-hourly'
 );
+// SPEC-1-08 and SPEC-1-09 (T1-D): delayed missed-call texts and held texts. Both re-run the gate when they fire.
+await registerWorker<{ tenantId: string; rowId: string }>('messaging.missed_call', async (d) => {
+  await processMissedCall({ tenantId: d.tenantId, role: 'system' }, d.rowId, {
+    db: getWorkerDb(),
+    provider: getSmsProvider()
+  });
+});
+await registerWorker<{ tenantId: string; heldId: string }>('messaging.held_send', async (d) => {
+  await releaseHeldSend({ tenantId: d.tenantId, role: 'system' }, d.heldId, {
+    db: getWorkerDb(),
+    provider: getSmsProvider()
+  });
+});
 // /api/health reads this beat; it goes 503 if the worker stops beating (P0-3).
 const stopHeartbeat = startWorkerHeartbeat(getWorkerDb());
 console.log(JSON.stringify({ level: 'info', msg: 'worker started' }));

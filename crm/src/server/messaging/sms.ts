@@ -3,6 +3,8 @@ import { ProviderError } from '../adapters/errors';
 import type { SmsProvider } from '../adapters/sms/types';
 import { recordActivity } from '../activity';
 import { contacts, messages, phoneNumbers } from '../db/schema';
+import { currentRate, estimateCostMicros } from './cost';
+import { sql } from 'drizzle-orm';
 import { checkOutbound, type OutboundGateOpts, type OutboundModule } from '../outbound';
 import { withTenant, type TenantContextInput } from '../tenancy';
 
@@ -80,6 +82,14 @@ export async function sendSms(
         status: 'queued'
       })
       .returning({ id: messages.id });
+    // SPEC-1-11: store the estimate at insert; the receipt price replaces it later.
+    const rate = await currentRate(tx, now);
+    if (rate) {
+      const est = estimateCostMicros(req.body, rate);
+      await tx.execute(
+        sql`UPDATE messages SET segments = ${est.segments}, est_cost_micros = ${est.micros}, price_estimated = true WHERE id = ${row.id}`
+      );
+    }
     return { decision, messageId: row.id, to: contact.phone, from: from.e164 } as const;
   });
 

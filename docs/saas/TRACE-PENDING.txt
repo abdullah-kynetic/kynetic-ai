@@ -1,0 +1,9 @@
+# Acceptance ids that have no test yet, with the thread that will add it. spec-trace.ts fails when an
+# entry gains a test (remove the line) or when a P0-A id has no test and is not listed here.
+P0-A5 T0-C
+P0-A6 T0-C
+P0-A7 T0-C
+P0-A8 T0-C
+P0-A9 T0-D
+P0-A10 T0-D
+P0-A11 T0-D

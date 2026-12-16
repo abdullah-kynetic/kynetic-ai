@@ -181,6 +181,28 @@ async function main(): Promise<void> {
     values (${SHOP_TENANT}, 'elevenlabs', 'synthetic-e2e-shop-agent', 'Thanks for calling AA Auto Body.',
       ${JSON.stringify(['What year, make and model is the car?', 'Is this an insurance claim?'])}::jsonb, '+15555550142', false)`;
 
+  // SPEC-2-02 public booking page: one active business with a public service open every day.
+  const BOOK_TENANT = '77777777-7777-4777-8777-777777777777';
+  const bookHours = Object.fromEntries(
+    ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].map((d) => [
+      d,
+      [{ open: '09:00', close: '17:00' }]
+    ])
+  );
+  await db.admin`insert into tenants (id, slug, name, plan, status, timezone, business_hours, transfer_number_e164)
+    values (${BOOK_TENANT}, 'book-demo', 'E2E Book Demo', 'founding', 'onboarding', 'America/Chicago',
+      ${db.admin.json(bookHours)}, '+15555550143')`;
+  const [bookRes] = await db.admin`insert into resources (tenant_id, kind, name)
+    values (${BOOK_TENANT}, 'calendar', 'Main calendar') returning id`;
+  const [bookSvc] =
+    await db.admin`insert into services (tenant_id, slug, name, description, duration_minutes, min_notice_minutes, slot_step_minutes, public, intake_questions)
+    values (${BOOK_TENANT}, 'estimate', 'Free estimate', 'We visit, measure and quote.', 60, 60, 60, true,
+      ${db.admin.json([{ id: 'project', label: 'What are you planning?', type: 'short_text', required: true }])}) returning id`;
+  await db.admin`insert into service_resources (tenant_id, service_id, resource_id) values (${BOOK_TENANT}, ${bookSvc!.id}, ${bookRes!.id})`;
+  for (let weekday = 1; weekday <= 7; weekday++)
+    await db.admin`insert into availability_rules (tenant_id, resource_id, weekday, start_time, end_time)
+      values (${BOOK_TENANT}, ${bookRes!.id}, ${weekday}, '09:00', '17:00')`;
+
   await mkdir('/tmp', { recursive: true });
   await db.admin`insert into users (id, email, name, kynetic_role) values
     (${ENROL_USER}, 'enrol-va@example.test', 'Enrol VA', 'va'),
@@ -227,7 +249,8 @@ async function main(): Promise<void> {
     PROVIDER_MODE: 'stub',
     OUTBOUND_ENABLED: 'false',
     ELEVENLABS_LIVE_ENABLED: 'false',
-    COMPONENT_GALLERY: '1'
+    COMPONENT_GALLERY: '1',
+    BOOKING_PUBLIC_ENABLED: 'true'
   };
   // E2E_DEV=1 serves with `next dev` so page changes show without a build (screenshot review only).
   child = spawn('bun', ['run', process.env.E2E_DEV ? 'dev' : 'start', '-p', String(port)], {

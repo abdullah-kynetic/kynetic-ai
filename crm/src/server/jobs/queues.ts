@@ -16,6 +16,12 @@ const retrying: QueueDef = {
 };
 
 export const QUEUES = {
+  /** SPEC-1-01: create, suspend or close a tenant's texting account. One job per tenant and action. */
+  'messaging.provision': { ...retrying, policy: 'short' },
+  /** SPEC-1-05: fetch final price and segments for one message after a delay. */
+  /** SPEC-1-05 A6: resolves messages stuck in `sent` by asking the provider. */
+  'messaging.reconcile': { ...retrying, policy: 'short' },
+  'messaging.price_fetch': { ...retrying, policy: 'short' },
   /** One job per emitted event; the dispatcher fans it out to subscribers. */
   'event.dispatch': retrying,
   /** One job per (event, subscriber), so a failing subscriber retries alone. */
@@ -55,10 +61,20 @@ export const QUEUES = {
   'review.send': { ...retrying, policy: 'short' },
   /** Evaluates the alert rules (dead worker, backups, disk, queue). One notice per rule per six hours. */
   'monitor.check': { ...retrying, policy: 'short' },
+  /** SPEC-O1: closes runs stuck in running for over 15 minutes as failed (abandoned). */
+  'runs.reap': { ...retrying, policy: 'short' },
+  /** SPEC-O1: nulls step payloads after 30 days and deletes runs after 13 months. */
+  'runs.retention': { ...retrying, policy: 'short' },
   /** Deletes expired rate-limit counters. */
   'security.rate_limit_purge': { ...retrying, policy: 'short' },
+  /** SPEC-2-03. Sends due appointment confirmations and reminders; the handler no-ops unless BOOKING_REMINDERS_ENABLED. */
+  'booking.reminders': { ...retrying, policy: 'short' },
   /** One zip export for an offboarded client. */
-  'tenant.export': { ...retrying, policy: 'short' }
+  'tenant.export': { ...retrying, policy: 'short' },
+  /** SPEC-1-08. One delayed job per missed-call text-back row; the handler re-checks the gate. */
+  'messaging.missed_call': { ...retrying, policy: 'short' },
+  /** SPEC-1-09. One delayed job per held text; the handler re-runs the gate and sends once. */
+  'messaging.held_send': { ...retrying, policy: 'short' }
 } as const satisfies Record<string, QueueDef>;
 
 export type QueueName = keyof typeof QUEUES;

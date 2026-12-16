@@ -34,8 +34,15 @@ const SINGLE_WORKSPACE_TABLES = new Set([
   'agency_referrals',
   'agency_case_studies'
 ]);
+// T1-D (SPEC-1-10): a recording policy row means "this client chose a policy", and call processing
+// reads it, so the shared fixture must not give every client one. Isolation for these two tables is
+// proven in t1d-messaging-autonomy.test.ts (SPEC-1-10-A5); the checks below still require RLS forced.
+const OPT_IN_POLICY_TABLES = new Set([
+  'tenant_recording_policy',
+  'tenant_recording_policy_history'
+]);
 function seededTables() {
-  return tables.filter((t) => !SINGLE_WORKSPACE_TABLES.has(t));
+  return tables.filter((t) => !SINGLE_WORKSPACE_TABLES.has(t) && !OPT_IN_POLICY_TABLES.has(t));
 }
 const counts = new Map<string, { a: number; b: number }>();
 
@@ -80,7 +87,10 @@ beforeAll(async () => {
     order by c.relname`;
   tables = rows.map((r) => r.relname);
   for (const t of tables)
-    counts.set(t, { a: await count(t, IDS.tenantA), b: await count(t, IDS.tenantB) });
+    counts.set(t, {
+      a: await count(t, IDS.tenantA),
+      b: await count(t, IDS.tenantB)
+    });
 });
 afterAll(async () => {
   await db?.drop();
@@ -106,6 +116,34 @@ describe('SEC-T-01 schema check', () => {
       expect(c?.a, `${t} tenant A`).toBeGreaterThan(0);
       expect(c?.b, `${t} tenant B`).toBeGreaterThan(0);
     }
+  });
+});
+
+// P0-05 / P0-A3: every table with a tenant_id column is covered; nothing is silently skipped.
+const WORKER_CROSS_TENANT = ['tenant_secrets', 'automation_runs', 'webhook_events']; // backup_runs has no tenant_id
+describe('P0-A3 coverage of every tenant_id table', () => {
+  it('the checked list equals the schema list, and the table count is printed', async () => {
+    const schema = await db.admin`
+      select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
+      join pg_attribute a on a.attrelid = c.oid and a.attname = 'tenant_id' and not a.attisdropped
+      where n.nspname = 'public' and c.relkind = 'r' order by c.relname`;
+    const names = schema.map((r) => r.relname as string);
+    expect(tables).toEqual(names);
+    // eslint-disable-next-line no-console
+    console.log(`P0-A3 tenant_id tables checked: ${names.length}`);
+    expect(names.length).toBeGreaterThanOrEqual(80);
+  });
+
+  it('every documented exception names a real tenant table, and each is still RLS forced', async () => {
+    for (const t of [...SINGLE_WORKSPACE_TABLES, ...OPT_IN_POLICY_TABLES, ...WORKER_CROSS_TENANT])
+      expect(tables, `${t} is not a tenant_id table`).toContain(t);
+    const uncovered = tables.filter(
+      (t) =>
+        !seededTables().includes(t) &&
+        !SINGLE_WORKSPACE_TABLES.has(t) &&
+        !OPT_IN_POLICY_TABLES.has(t)
+    );
+    expect(uncovered).toEqual([]);
   });
 });
 
@@ -163,7 +201,10 @@ describe('SEC-T-02 SQL-level isolation for every tenant table', () => {
       const [rowA] = await db.admin.unsafe(
         `select to_jsonb(x) as j from ${t} x where tenant_id = '${IDS.tenantA}' limit 1`
       );
-      const forged = { ...(rowA.j as Record<string, unknown>), tenant_id: IDS.tenantB };
+      const forged = {
+        ...(rowA.j as Record<string, unknown>),
+        tenant_id: IDS.tenantB
+      };
       const ins = await attempt(
         as('app', IDS.tenantA, (tx) =>
           tx.unsafe(
@@ -186,7 +227,10 @@ describe('SEC-T-02 SQL-level isolation for every tenant table', () => {
         )
       );
       if (upd.ok) expect((upd.value as unknown as { count: number }).count, `update ${t}`).toBe(0);
-      const after = { a: await count(t, IDS.tenantA), b: await count(t, IDS.tenantB) };
+      const after = {
+        a: await count(t, IDS.tenantA),
+        b: await count(t, IDS.tenantB)
+      };
       expect(after, `${t} counts unchanged`).toEqual(counts.get(t));
     }
   });
@@ -229,7 +273,10 @@ describe('SEC-T-02 SQL-level isolation for every tenant table', () => {
       'tenant_secrets',
       'automation_runs',
       'webhook_events',
-      'backup_runs'
+      'backup_runs',
+      'runs',
+      'run_steps',
+      'run_links'
     ]);
     for (const t of tables) {
       if (crossTenant.has(t)) continue;

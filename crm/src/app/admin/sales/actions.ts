@@ -115,3 +115,16 @@ export async function movePipelineCardAction(
     return { ok: false, message: 'Could not save the stage. Try again.' };
   }
 }
+
+/** Creates the close-call link for an audit call. Nothing is sent; a person gives it to the prospect. */
+export async function createCloseLinkAction(appointmentId: string) {
+  try {
+    const caller = await pipelineCaller();
+    const { createAgencyCloseLink } = await import('@/server/agency/close-call');
+    const { url, expiresInDays } = await createAgencyCloseLink(caller, appointmentId);
+    return { ok: true, url, expiresInDays } as const;
+  } catch (error) {
+    if (error instanceof AppError) return { ok: false, message: error.message } as const;
+    return { ok: false, message: 'Could not create the link. Try again.' } as const;
+  }
+}

@@ -2,6 +2,17 @@
 
 > **Canonical plan (2026-11-08, precedence restated 2026-11-08 PST; portal line 2026-11-09 PST):** the business roadmap, progress baseline and scorecard live in Twenty: roadmap note `7bfdcb7e`, baseline v1 note `603fe300`, scorecard note `5c44b12e`. GitHub owns technical tracking only (code, PRs, CI, deploy evidence: `docs/audit/2026-11-08-code-evidence.md`). The operating summary, offer, pricing precedence, and the docs-reconciliation journal are in `docs/STATUS.md`. `docs/codex/COMPLETION-PLAN.md` is historical evidence, not a competing roadmap. Do not keep a second editable acceptance list in this repo.
 
+## T0-C cloud part: smoke harness, KI-006 status, staging runbook (2026-12-16)
+
+Same branch `claude/t0-c`. P0-10: `crm/scripts/smoke/` (Twilio, voice, Resend, Cal.com), read-only by default, refuse in CI and without `SMOKE_YES`, covered by `tests/unit/smoke-harness.test.ts`, never run. P0-06: per-bullet KI-006 status written from the repo; the MCP key lock and the live checks are Abdullah's. P0-09/P0-13: `docs/runbooks/staging.md` (staging on Oracle from the preview stack on synthetic data, flow run, drill table, uptime check), all unverified until Abdullah runs it. No server touched.
+
+## Authenticator restored for staff (2026-12-16)
+
+T0-C on `claude/t0-c` (P0-07). Removed the `STAFF_EMAIL_LOGIN` bypass: staff sign in with Google plus an authenticator only, and emailed codes are refused for staff. KI-033 resolved in code, takes effect at the next deploy. Decision D-028. No server touched.
+
+## Phase 0 guards, spec trace, flag registry, gate matrix (2026-12-16)
+
+T0-A on `claude/t0-a`. Added `crm/tests/guards/` (gate bypass, unregistered queue, flag default, PII in payload, secret scan, missing RLS, isolation-coverage function, each with a planted fixture that must fail), `crm/scripts/spec-trace.ts` with `docs/saas/TRACE-PENDING.txt` (wired into `verify.sh`), `crm/scripts/flag-registry.ts` generating `docs/saas/FLAG-REGISTRY.md`, and `crm/tests/integration/gate-matrix.test.ts` (one test per refusal reason plus the order). No production code or schema changed. The isolation-coverage guard runs against main in T0-B (P0-05).
 ## Shop: Away mode removed, Connections under Settings (2026-11-30)
 
 On `release/aa-sidebar-pricing-followups` (PR #280, not merged, not deployed). Away mode is gone from the shop sidebar, `/dashboard/shop/away`, the send-summary action, and the `shop_away` deny in `checkOutbound`. No migration. An existing `presence_items` row titled `Away mode (shop setting)` is left in place and still hidden from Get found. Connections is no longer its own sidebar item. It is a tab on the shop Settings area (`/dashboard/settings/connections`). `/dashboard/shop/connections` redirects there. Flags were not changed. Nothing was deployed.
@@ -486,3 +497,30 @@ Branch `t3/design-finish`, deployed to production at `1d02d4d23f835ff1ae21cf82d6
 ### 2026-11-20 — codebase map and cleanup
 
 Repo only, on `chore/ponytail-cleanup`. Built a Graphify code graph (13,091 nodes, 714 communities; AST only, no LLM); the report is `docs/map/graphify-report.md`, the graph itself stays local (`graphify-out/` is ignored, rebuild with `graphify update .`). Behavior-preserving cleanup in `crm/`: removed unused helpers, types and the data-table filter code behind them, the unused infobar and info button (about 800 lines), unused imports, and four copies of `pgCode` (now `server/db/pg-error.ts`). Verify: unit, typecheck, lint, format, build pass; integration fails only the known retention purge test (KI-043); e2e fails only the Cmd+K phone search spec, which also fails on main. Left alone on purpose: three `normalizePhone` copies that differ in what they accept, unused `signedTenantExportUrl` and `ModuleGate`.
+
+### 2026-12-16 — T2-A booking backend (Phase 2)
+
+Branch `claude/t2-a-booking-backend`, migrations 1140 to 1143, repo only. Availability engine with services, resources, rules, exceptions, notice, horizon and buffers; a database exclusion constraint so one resource can never be double booked; confirmations, reminders, manage links and no-show follow-up (planning and sending through the existing outbound gate, flag `BOOKING_REMINDERS_ENABLED` off); hostname to tenant mapping and the Caddy ask endpoint (flag `CUSTOM_DOMAINS_ENABLED` off, no Caddy or DNS change). Notes and open items: `docs/saas/specs/phase-2/BUILD-NOTES.md`. No deploy, no provider call, no secret.
+## 2026-12-16: T1-C run recorder foundation
+Migrations 1110 to 1112, `crm/src/server/runs/` (withRun, redact, kind registry), job and webhook instrumentation, correlation id on enqueue and webhook_events. Tests SPEC-O1-A1, A2, A4, A5, A6, A7, A8, A9, A10, A11, A12. Gate instrumentation and screens are later threads.
+## 2026-12-16 T0-B
+- Flow registry and conformance suite added (`crm/tests/flow/`): 51 client rows plus L1 to L14 each PROVEN, BROKEN with KI or OFF with flag; map statuses updated. New KI-048 (not built) and KI-049 (no test).
+- Isolation test now proves every `tenant_id` table (87) is checked (P0-A3). PHASE-0-PLAN count corrected from 109 to 87.
+- Remodeler path gap list: `docs/saas/REMODELER-PATH-GAPS.md`.
+## 2026-12-16: T1-C run recorder foundation
+Migrations 1110 to 1112, `crm/src/server/runs/` (withRun, redact, kind registry), job and webhook instrumentation, correlation id on enqueue and webhook_events. Tests SPEC-O1-A1, A2, A4, A5, A6, A7, A8, A9, A10, A11, A12. Gate instrumentation and screens are later threads.
+
+## 2026-12-16: T1-E history tab and safe data viewer
+Migrations 1135 to 1137 (indexes, `audit_entity_history`, `data_viewer_views`). `crm/src/server/history/` merges activities, audit (staff only), contact decisions, message errors and runs; History card on the contact page. `crm/src/server/data-viewer/` registry with a build-failing guard for undecided tables, keyset paging, row drawer, saved views, audited capped CSV; screens `/admin/data` and `/dashboard/data`. Specs: `specs/phase-1/O-3-data-viewer.md`, notes in `BUILD-NOTES-T1-E.md`.
+
+## 2026-12-16 T1-F
+- Agency Today scoreboard on `/admin`: signed this week, calls to audit booked, audit to proposal, proposal to signed, MRR, cash collected this month, clients at risk (DN-17). No migration. Definitions and open points: `docs/saas/specs/phase-1/BUILD-NOTES-T1-F.md`.
+- Flow row L6 now PROVEN (`tests/integration/agency-today-kpis.test.ts`); KI-049 list updated.
+
+## 2026-12-16 T1-A messaging core
+Migrations 1115 to 1120, stub-mode messaging core (subaccounts, numbers, A2P state, inbound match states, receipts, START, templates, cost helpers). Not built: 1-04-A5, gate cap wiring (T1-D), 1-05-A6, 1-06-A8. See specs/phase-1/BUILD-NOTES.md.
+
+### 2026-12-16 — T2-A follow-up: booking settings and MCP tools
+
+Branch `claude/t2-a2-booking-settings`, repo only, no migration. Settings functions and `/api/service/booking/*` routes for services, resources, weekly hours, days off and reminder or follow-up settings, plus 12 new MCP tools and optional `serviceId` and `resourceId` on the availability and booking tools. No flag, Caddy or deploy change.
+- T1-F SPEC-2-11 agency wiring: audit booking moves the deal to Audit pending, no reminders to DNC prospects, Today tile counts real audit bookings, staff close-call link button. Notes in `docs/saas/specs/phase-2/BUILD-NOTES.md`.

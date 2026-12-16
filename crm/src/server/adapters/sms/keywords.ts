@@ -9,3 +9,10 @@ export function isStopKeyword(body: string): boolean {
 export function isHelpKeyword(body: string): boolean {
   return body.trim().toLowerCase() === 'help';
 }
+
+// SPEC-1-06: exact-match opt-in words (carrier standard list).
+const START_WORDS = new Set(['start', 'unstop', 'yes']);
+
+export function isStartKeyword(body: string): boolean {
+  return START_WORDS.has(body.trim().toLowerCase());
+}

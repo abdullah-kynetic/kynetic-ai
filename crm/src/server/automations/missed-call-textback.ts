@@ -1,19 +1,22 @@
-import { and, eq } from 'drizzle-orm';
-import { getWorkerDb } from '../db/client';
-import { calls } from '../db/schema';
+import type { getWorkerDb } from '../db/client';
 import { subscribe } from '../events';
-import { getSmsProvider } from '../messaging/provider';
-import type { SmsProvider } from '../adapters/sms/types';
-import { sendSms } from '../messaging/sms';
-import { withTenant } from '../tenancy';
+import { decideMissedCall, type MissedCallDeps } from '../missed-call/service';
 
-/** F-81: one compliant SMS for an inbound call that was not answered. */
+/**
+ * F-81 / SPEC-1-08 v2. Subscribes to `call.completed` and records one decision per call. The text
+ * itself goes out from the delayed `messaging.missed_call` job (missed-call/service.ts), through the
+ * gate at send time. The v1 subscriber (id `missed-call-textback`, sent at once, once per call) is
+ * replaced; this id is new so the two never both act.
+ */
 export function registerMissedCallTextbackSubscriber(
-  opts: { db?: ReturnType<typeof getWorkerDb>; provider?: SmsProvider; now?: () => Date } = {}
+  opts: {
+    db?: ReturnType<typeof getWorkerDb>;
+    schedule?: MissedCallDeps['schedule'];
+  } = {}
 ): void {
   subscribe(
     'call.completed',
-    'missed-call-textback',
+    'missed-call-textback-v2',
     async (env) => {
       if (
         env.payload.direction !== 'inbound' ||
@@ -23,34 +26,10 @@ export function registerMissedCallTextbackSubscriber(
       }
       const callId = env.payload.callId;
       if (typeof callId !== 'string') return;
-
-      const [call] = await withTenant(
-        { tenantId: env.tenantId, role: 'system' },
-        (tx) =>
-          tx
-            .select({ contactId: calls.contactId })
-            .from(calls)
-            .where(and(eq(calls.id, callId), eq(calls.tenantId, env.tenantId)))
-            .limit(1),
-        { db: opts.db ?? getWorkerDb() }
-      );
-      if (!call?.contactId) return;
-
-      await sendSms(
-        { tenantId: env.tenantId, role: 'system' },
-        {
-          contactId: call.contactId,
-          module: 'missed_call_textback',
-          purpose: 'missed_call_textback',
-          body: 'Sorry we missed your call. Reply here and our team will get back to you shortly.',
-          idempotencyKey: `missed-call-textback:${callId}`,
-          actor: { type: 'automation' }
-        },
-        {
-          provider: opts.provider ?? getSmsProvider(),
-          now: opts.now?.() ?? new Date(env.occurredAt)
-        }
-      );
+      await decideMissedCall({ tenantId: env.tenantId, role: 'system' }, callId, {
+        db: opts.db,
+        schedule: opts.schedule
+      });
     },
     { module: 'missed_call_textback' }
   );
