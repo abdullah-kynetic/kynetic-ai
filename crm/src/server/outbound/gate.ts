@@ -14,6 +14,7 @@ import {
 } from '../db/schema';
 import { getEnv } from '../env';
 import { autonomyDecision, loadTenantWindow } from './autonomy';
+import { withRun } from '../runs';
 import { zonedMonthStart } from '../schedules/calendar';
 import { withTenant, type TenantContextInput } from '../tenancy';
 import {
@@ -58,7 +59,9 @@ export async function checkOutbound(
       ruleVersion: STATE_RULES.version
     });
   };
-  return opts.tx ? body(opts.tx) : withTenant(ctx, body, { db: opts.db });
+  const decision = await (opts.tx ? body(opts.tx) : withTenant(ctx, body, { db: opts.db }));
+  if (opts.audit !== false) await recordGateRun(ctx, req, opts, decision);
+  return decision;
 }
 
 const deny = (reason: Extract<GateDecision, { allowed: false }>['reason']): GateDecision => ({
@@ -253,4 +256,45 @@ async function logBlocked(
       reason: decision.reason
     }
   });
+}
+
+/**
+ * O-1: every allow or deny is a retained step with the rule code and rule version. This runs after
+ * the decision is made and never changes it; a recorder failure is swallowed (the activities row and
+ * the `contact_decisions` ledger remain the durable record). Read-only previews (`audit: false`)
+ * are not recorded.
+ */
+async function recordGateRun(
+  ctx: TenantContextInput,
+  req: OutboundRequest,
+  opts: OutboundGateOpts,
+  decision: GateDecision
+): Promise<void> {
+  try {
+    await withRun(
+      {
+        kind: 'outbound.gate',
+        source: 'job',
+        tenantId: ctx.tenantId,
+        entity: { type: 'contact', id: req.contactId }
+      },
+      async (run) => {
+        await run.step(
+          'gate.decide',
+          async () => ({
+            allowed: decision.allowed,
+            reason: decision.allowed ? null : decision.reason,
+            ruleVersion: STATE_RULES.version,
+            channel: req.channel,
+            module: req.module,
+            initiator: req.initiator ?? opts.initiator ?? 'user'
+          }),
+          { channel: req.channel, module: req.module, purpose: req.purpose ?? null }
+        );
+        run.link('contact', req.contactId, decision.allowed ? 'caused' : 'blocked');
+      }
+    );
+  } catch {
+    // Recording is best effort.
+  }
 }

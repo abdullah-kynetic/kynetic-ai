@@ -23,6 +23,18 @@ export const FLAG_META: Record<string, { owner: string; turnsOn: string }> = {
     owner: 'Abdullah',
     turnsOn: 'Set true with CAL_API_KEY and CAL_EVENT_TYPE_ID. Live change.'
   },
+  HELD_SENDS_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn: 'Set true to hold a text blocked only by quiet hours and send it at the next open time.'
+  },
+  RECORDING_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn: 'Set true to allow call recording storage. Needs counsel sign-off in KI-002 first.'
+  },
+  COUNSEL_CLEARED_AI_OUTREACH: {
+    owner: 'Abdullah',
+    turnsOn: 'Set true only after counsel answers on AI texting and calling (DN-09). Unlocks go-live of AI contact per client.'
+  },
   REVIEW_REQUESTS_ENABLED: {
     owner: 'Abdullah',
     turnsOn: 'Set true (and OUTBOUND_ENABLED) to send queued review requests.'

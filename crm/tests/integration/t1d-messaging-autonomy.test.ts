@@ -24,6 +24,7 @@ import {
   saveRecordingPolicy
 } from '@/server/calls/recording-policy';
 import { disclosureVersion } from '@/server/compliance';
+import { checkOutbound } from '@/server/outbound';
 import { withTenant } from '@/server/tenancy';
 import { ctx, IDS, seedTwoTenants } from '../helpers/fixtures';
 import { createTestDatabase, type TestDatabase } from '../helpers/db';
@@ -536,7 +537,7 @@ describe('SPEC-1-10 recording policy', () => {
     expect(two).toMatchObject({ ok: true, changed: true });
     const hist =
       await sql()`select disclosure_version from tenant_recording_policy_history where tenant_id = ${IDS.tenantA} order by changed_at`;
-    expect(hist.length).toBeGreaterThanOrEqual(3); // fixture row plus the two real changes
+    expect(hist).toHaveLength(2); // the first save and the changed text; the unchanged save added none
     const policy = await getRecordingPolicy(ctx.ownerA(), db);
     expect(policy?.disclosureVersion).toBe(disclosureVersion('Calls are recorded.'));
     expect(policy?.recordingEnabled).toBe(false);
@@ -566,5 +567,41 @@ describe('SPEC-1-10 recording policy', () => {
     expect(
       await saveRecordingPolicy(ctx.ownerA(), { ...input, recordingRetentionDays: 400 }, db)
     ).toMatchObject({ ok: false });
+  });
+});
+
+describe('SPEC-O1 gate decisions are recorded as runs', () => {
+  it('SPEC-O1-A3 a blocked send creates a run step with the rule code and rule version', async () => {
+    const c = await newContact(false);
+    const d = await checkOutbound(
+      ctx.ownerA(),
+      { contactId: c.id, channel: 'sms', module: 'alex_core' },
+      MIDDAY,
+      { db, outboundEnabled: true }
+    );
+    expect(d).toEqual({ allowed: false, reason: 'no_consent' });
+    const rows = await sql()`
+      select s.output from run_steps s join runs r on r.id = s.run_id
+      where r.kind = 'outbound.gate' and r.entity_id = ${c.id} and s.name = 'gate.decide'`;
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.output).toMatchObject({
+      allowed: false,
+      reason: 'no_consent',
+      ruleVersion: '2026-10-26-draft'
+    });
+    const links = await sql()`select relation from run_links where entity_id = ${c.id}`;
+    expect(links).toEqual([{ relation: 'blocked' }]);
+  });
+  it('SPEC-O1 a read-only preview records no run', async () => {
+    const c = await newContact(true);
+    await checkOutbound(
+      ctx.ownerA(),
+      { contactId: c.id, channel: 'sms', module: 'alex_core' },
+      MIDDAY,
+      { db, outboundEnabled: true, audit: false }
+    );
+    const rows =
+      await sql()`select id from runs where kind = 'outbound.gate' and entity_id = ${c.id}`;
+    expect(rows).toHaveLength(0);
   });
 });
