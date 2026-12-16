@@ -159,7 +159,8 @@ export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
   review_requests: allow('Review requests', {
     clientSafe: true,
     defaultSort: 'requested_at',
-    sortable: ['requested_at', 'status']
+    sortable: ['requested_at', 'status'],
+    hide: ['link_token_hash']
   }),
   review_snapshots: allow('Review snapshots', {
     clientSafe: true,
@@ -231,6 +232,9 @@ export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
     defaultSort: 'id',
     sortable: ['id', 'kind', 'status']
   }),
+
+  review_profiles: hidden(NO_KEY),
+  review_settings: hidden(NO_KEY),
 
   // ---- Hidden ----
   audit_log: hidden('Append-only; read only through audit_search and the History tab.'),
