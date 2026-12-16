@@ -1,6 +1,6 @@
 # Phase 4 specs index (thread S4, drafted 2026-12-15)
 
-Status of all files: **draft, not approved**. Nothing here is built. Evidence tags: [code] read from the repo, [web] read from public docs, [K] unverified, [proposal] a design choice for Abdullah to accept.
+Status: **approved by Abdullah 2026-12-15 (7:15 PM PT)**, with Q1 and Q2 answered below. Nothing is built. Nothing here is built. Evidence tags: [code] read from the repo, [web] read from public docs, [K] unverified, [proposal] a design choice for Abdullah to accept.
 
 | File | Spec id | What it covers |
 |---|---|---|
@@ -27,3 +27,8 @@ Status of all files: **draft, not approved**. Nothing here is built. Evidence ta
 4. Existing n8n workflows hold their own Gmail and Sheets credentials, which conflicts with Stage 1 rule 1 if reused for client sends.
 5. `messages:send` does not exist yet; the Messages scope group text says "Sending is not offered yet".
 6. Composio: deleting a session does not delete connected accounts [web], so offboarding needs an explicit revoke.
+
+## Decisions recorded 2026-12-15
+- **Q1:** migrations for Phase 4 use the range fixed in `BUILD-EXECUTION.md` section 1b: **1190 to 1219**. Order of use: 1190 recipe `config_version` columns (S1-03), 1191 `messages.source_*` and send support (S1-01), 1192 `event_hook_deliveries` (S1-02), 1193 run source columns only if O-1 does not own them (S1-04, Q10), 1195 to 1197 Composio tables, 1200 to 1205 agent runs, approvals, eval reports [proposal; the build thread may renumber inside the range].
+- **Q2:** client tokens only; the owner admin key may **not** send (S1-01-A10, 4-10 `send_message`).
+- Remaining open questions in OPEN-QUESTIONS.md keep their recommendations as the working answer unless Abdullah says otherwise.

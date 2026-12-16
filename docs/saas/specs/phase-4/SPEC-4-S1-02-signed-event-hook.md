@@ -2,10 +2,10 @@
 
 ```
 Module: Signed outbound event hook   Spec id: SPEC-4-S1-02
-Phase: 4 (Stage 1, DN-06)            Status: draft
+Phase: 4 (Stage 1, DN-06)            Status: approved
 PRD ids: F-70               Known issues touched: none
 Depends on: SPEC-4-S1-04 (run ids), O-1   Amends: PHASE-4 "Stage 1" (replaces polling)
-Approved by / date: (pending)
+Approved by / date: Abdullah, 2026-12-15 (thread message, 7:15 PM PT)
 ```
 
 ## 1. Purpose and non-goals

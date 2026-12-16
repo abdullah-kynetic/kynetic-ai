@@ -2,10 +2,10 @@
 
 ```
 Module: Gated send endpoint         Spec id: SPEC-4-S1-01
-Phase: 4 (Stage 1, DN-06)           Status: draft
+Phase: 4 (Stage 1, DN-06)            Status: approved
 PRD ids: F-47 (manual message), F-70 (modules)   Known issues touched: KI-002, KI-037
 Depends on: SPEC-1-xx autonomy settings (S1 thread), O-1 run recorder   Amends: PHASE-4-WORKFLOWS-AGENTS.md "Stage 1"
-Approved by / date: (pending)
+Approved by / date: Abdullah, 2026-12-15 (thread message, 7:15 PM PT)
 ```
 
 Facts below are read from the code on branch `main` at ddddacf unless marked [K] (unverified) or [proposal].

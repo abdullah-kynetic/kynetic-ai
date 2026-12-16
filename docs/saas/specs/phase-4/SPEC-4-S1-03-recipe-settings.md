@@ -2,10 +2,10 @@
 
 ```
 Module: Recipe settings endpoint     Spec id: SPEC-4-S1-03
-Phase: 4 (Stage 1, DN-06)            Status: draft
+Phase: 4 (Stage 1, DN-06)            Status: approved
 PRD ids: F-70            Known issues touched: none
 Depends on: none (reads existing tables)   Amends: PHASE-4 "Stage 1" rule 3
-Approved by / date: (pending)
+Approved by / date: Abdullah, 2026-12-15 (thread message, 7:15 PM PT)
 ```
 
 ## 1. Purpose and non-goals
