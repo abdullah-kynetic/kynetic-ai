@@ -701,6 +701,34 @@
       "when": 1797273600000,
       "tag": "1146_booking_close_links",
       "breakpoints": true
+    },
+    {
+      "idx": 97,
+      "version": "7",
+      "when": 1797277200000,
+      "tag": "1190_recipe_config_version",
+      "breakpoints": true
+    },
+    {
+      "idx": 98,
+      "version": "7",
+      "when": 1797280800000,
+      "tag": "1191_messages_source_run",
+      "breakpoints": true
+    },
+    {
+      "idx": 99,
+      "version": "7",
+      "when": 1797284400000,
+      "tag": "1192_event_hook_deliveries",
+      "breakpoints": true
+    },
+    {
+      "idx": 100,
+      "version": "7",
+      "when": 1797288000000,
+      "tag": "1193_runs_recipe",
+      "breakpoints": true
     }
   ]
 }
