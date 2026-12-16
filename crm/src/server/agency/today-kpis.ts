@@ -9,6 +9,8 @@ export type AgencyKpiInput = {
   now: Date;
   contracts: readonly { status: string; signedOn: string | null }[];
   calls: readonly { outcome: string; loggedAt: string }[];
+  /** Non-cancelled audit-call appointments (service slug `audit`), by when they were booked. SPEC-2-11-A9. */
+  auditBookings: readonly { createdAt: string }[];
   /** Live (not deleted) deals with their stored stage name. */
   deals: readonly { dealId: string; stageName: string }[];
   /** Monthly price per deal from agency_deal_terms. */
@@ -62,7 +64,7 @@ export function computeAgencyKpis(input: AgencyKpiInput): AgencyKpis {
 
   const weekCalls = input.calls.filter((c) => inLast7Days(pacificDay(c.loggedAt)));
   const callsToAuditBooked = {
-    booked: weekCalls.filter((c) => c.outcome === 'interested').length,
+    booked: input.auditBookings.filter((b) => inLast7Days(pacificDay(b.createdAt))).length,
     calls: weekCalls.length
   };
 
@@ -126,7 +128,7 @@ export function agencyKpiTiles(k: AgencyKpis): AgencyKpiTile[] {
     {
       label: 'Calls to audit booked',
       value: String(k.callsToAuditBooked.booked),
-      note: `of ${k.callsToAuditBooked.calls} calls in 7 days`
+      note: `booked in 7 days, ${k.callsToAuditBooked.calls} calls logged`
     },
     {
       label: 'Audit to proposal',

@@ -1,10 +1,12 @@
-import { and, eq, gte, isNull } from 'drizzle-orm';
+import { and, eq, gte, isNull, ne } from 'drizzle-orm';
 import type { StaffCaller } from '../admin/users';
 import { listAdminTenantOverview } from '../admin/overview';
 import { defaultLifecycleStage, listClientLifecycle } from '../admin/client-lifecycle';
 import type { Db } from '../db/client';
 import {
   agencyCallAttempts,
+  appointments,
+  services,
   agencyContracts,
   agencyDealTerms,
   agencyRevenueEntries,
@@ -12,6 +14,7 @@ import {
   pipelineStages
 } from '../db/schema';
 import { DEMO_CLIENT_PROFILES } from '../db/seed/demo-client-profiles';
+import { AUDIT_SERVICE_SLUG } from './audit-booked';
 import { inAgency } from './index';
 import { computeAgencyKpis, type AgencyKpis } from './today-kpis';
 
@@ -49,6 +52,17 @@ export async function loadAgencyKpis(
         .select({ outcome: agencyCallAttempts.outcome, loggedAt: agencyCallAttempts.loggedAt })
         .from(agencyCallAttempts)
         .where(gte(agencyCallAttempts.loggedAt, since)),
+      auditBookings: await tx
+        .select({ createdAt: appointments.createdAt })
+        .from(appointments)
+        .innerJoin(services, eq(services.id, appointments.serviceId))
+        .where(
+          and(
+            eq(services.slug, AUDIT_SERVICE_SLUG),
+            ne(appointments.status, 'cancelled'),
+            gte(appointments.createdAt, since)
+          )
+        ),
       deals: await tx
         .select({ dealId: deals.id, stageName: pipelineStages.name })
         .from(deals)

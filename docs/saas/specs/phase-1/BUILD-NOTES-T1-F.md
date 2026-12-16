@@ -4,7 +4,7 @@ Scope: the seven DN-17 numbers on `/admin` (Agency scoreboard), computed in `crm
 
 How each number is defined, from data that exists today. These are definitions I chose; please confirm.
 - Signed this week: `agency_contracts` with status `signed` and `signed_on` in the last 7 Pacific days.
-- Calls to audit booked: `agency_call_attempts` with outcome `interested` over all calls in the last 7 days. There is no audit-booked record until Phase 2 builds the booking page; then switch to booked appointments.
+- Calls to audit booked: audit-service appointments booked in the last 7 days (switched from the "interested" call proxy by SPEC-2-11 wiring).
 - Audit to proposal and proposal to signed: snapshot ratios of current deal stages (not stage history, which is not stored). Audit to proposal = (Proposal + Won) / (Audit pending + Proposal + Won). Proposal to signed = Won / (Proposal + Won). "No data yet" when the denominator is 0.
 - MRR: `agency_deal_terms.monthly_cents` of deals in a Won stage. Churn is not subtracted yet.
 - Cash collected this month: `agency_revenue_entries` (manual, not deleted) received in the current Pacific month. Won-deal value is bookings, not cash, so it is excluded (the Finance page still adds it).

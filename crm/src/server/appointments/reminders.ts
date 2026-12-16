@@ -1,12 +1,14 @@
-import { and, eq, inArray, lte, ne, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNull, lte, ne, sql } from 'drizzle-orm';
 import type { EmailProvider } from '../adapters/email';
 import type { SmsProvider } from '../adapters/sms/types';
 import {
+  agencyWorkspaces,
   appointmentReminders,
   appointments,
   bookingFollowupSettings,
   bookingReminderSettings,
   contacts,
+  dncEntries,
   services,
   tenants
 } from '../db/schema';
@@ -312,7 +314,11 @@ async function processOne(tenantId: string, reminderId: string, now: Date, deps:
       const [f] = await tx.select().from(bookingFollowupSettings).limit(1);
       const [c] = a?.contactId
         ? await tx
-            .select({ first: contacts.firstName })
+            .select({
+              first: contacts.firstName,
+              doNotCallAt: contacts.doNotCallAt,
+              phone: contacts.primaryPhoneE164
+            })
             .from(contacts)
             .where(eq(contacts.id, a.contactId))
             .limit(1)
@@ -324,7 +330,26 @@ async function processOne(tenantId: string, reminderId: string, now: Date, deps:
             .where(eq(services.id, a.serviceId))
             .limit(1)
         : [];
-      return { r, a, t, settings, f, c, svc };
+      // SPEC-2-11-A4: Kynetic's own workspace never texts or emails a prospect on the do-not-call list.
+      const [agencyRow] = await tx
+        .select({ id: agencyWorkspaces.tenantId })
+        .from(agencyWorkspaces)
+        .where(eq(agencyWorkspaces.tenantId, tenantId))
+        .limit(1);
+      const onDnc =
+        !!agencyRow &&
+        !!c &&
+        (c.doNotCallAt !== null ||
+          (c.phone
+            ? (
+                await tx
+                  .select({ id: dncEntries.id })
+                  .from(dncEntries)
+                  .where(and(eq(dncEntries.e164, c.phone), isNull(dncEntries.removedAt)))
+                  .limit(1)
+              ).length > 0
+            : false));
+      return { r, a, t, settings, f, c, svc, onDnc };
     },
     { db: deps.db }
   );
@@ -335,6 +360,7 @@ async function processOne(tenantId: string, reminderId: string, now: Date, deps:
 
   if (!enabled) return void (await finish({ status: 'skipped', skipReason: 'disabled' }));
   if (!a.contactId) return void (await finish({ status: 'skipped', skipReason: 'no_contact' }));
+  if (prep.onDnc) return void (await finish({ status: 'skipped', skipReason: 'dnc' }));
   if (kind === 'reminder' && now.getTime() - due.getTime() > STALE_MINUTES * MIN)
     return void (await finish({ status: 'skipped', skipReason: 'stale' }));
   if (['confirmation', 'reminder', 'rescheduled'].includes(kind) && a.status !== 'scheduled')

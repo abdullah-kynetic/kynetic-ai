@@ -85,7 +85,7 @@ describe('T1-F agency Today KPIs, L6 close call stage move and L14 Today', () =>
 
     const k = await loadAgencyKpis(agencyAdmin, { db, now });
     expect(k.signedThisWeek).toBe(1);
-    expect(k.callsToAuditBooked).toEqual({ booked: 1, calls: 2 });
+    expect(k.callsToAuditBooked).toEqual({ booked: 0, calls: 2 });
     expect(k.auditToProposal).toEqual({ numerator: 2, denominator: 3, rate: 2 / 3 });
     expect(k.proposalToSigned).toEqual({ numerator: 1, denominator: 2, rate: 0.5 });
     expect(k.mrrCents).toBe(120_000);

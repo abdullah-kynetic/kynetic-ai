@@ -7,6 +7,7 @@ const base: AgencyKpiInput = {
   now,
   contracts: [],
   calls: [],
+  auditBookings: [],
   deals: [],
   terms: [],
   revenue: [],
@@ -38,9 +39,10 @@ describe('agency Today KPIs (DN-17)', () => {
     expect(k.signedThisWeek).toBe(2);
   });
 
-  it('T1-F-A3 counts interested calls out of calls in the last 7 days', () => {
+  it('SPEC-2-11-A9 counts audit bookings made in the last 7 days, next to calls logged', () => {
     const k = computeAgencyKpis({
       ...base,
+      auditBookings: [{ createdAt: '2026-12-15T18:00:00Z' }, { createdAt: '2026-12-01T18:00:00Z' }],
       calls: [
         { outcome: 'interested', loggedAt: '2026-12-15T18:00:00Z' },
         { outcome: 'no_answer', loggedAt: '2026-12-14T18:00:00Z' },
