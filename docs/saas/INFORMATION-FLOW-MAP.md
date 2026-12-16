@@ -45,8 +45,8 @@ Method: built from reading the code on 2026-12-09 (branch `claude/project-thread
 | C2 | Provider delivery receipt updates status | webhook ingest [verify route exists] | **PROVEN** (P0-01, 2026-12-16); was: verify in Phase 0 |
 | C3 | Inbound text arrives, matched to contact, shown in conversation | [verify inbound handling exists] | **PROVEN** (P0-01, 2026-12-16); was: **probably MISSING for real use; confirm** |
 | C4 | STOP / HELP keywords set opt-out and reply | `consent/` has opt-out and DNC concepts [code]; carrier keyword handling to be confirmed | **PROVEN** (P0-01, 2026-12-16); was: verify in Phase 0 |
-| C5 | Number purchase, per-client numbers, brand and campaign registration | none | **BROKEN** (KI-045) (P0-01, 2026-12-16); was: MISSING (audit) |
-| C6 | Missed-call text-back | none as a packaged flow | **BROKEN** (KI-045) (P0-01, 2026-12-16); was: MISSING |
+| C5 | Number purchase, per-client numbers, brand and campaign registration | none | **BROKEN** (KI-048) (P0-01, 2026-12-16); was: MISSING (audit) |
+| C6 | Missed-call text-back | none as a packaged flow | **BROKEN** (KI-048) (P0-01, 2026-12-16); was: MISSING |
 
 Spec: Phase 1.
 
@@ -55,11 +55,11 @@ Spec: Phase 1.
 | Step | What happens | Code | Status |
 |---|---|---|---|
 | D1 | Appointment created by staff, Alex, or API | `appointments/*`, MCP `book_appointment` | **PROVEN** (P0-01, 2026-12-16); was: WIRED, UNPROVEN |
-| D2 | Availability uses opening hours and existing appointments | `appointments/*`, `get_appointment_availability` | **BROKEN** (KI-046) (P0-01, 2026-12-16); was: WIRED, UNPROVEN |
+| D2 | Availability uses opening hours and existing appointments | `appointments/*`, `get_appointment_availability` | **BROKEN** (KI-049) (P0-01, 2026-12-16); was: WIRED, UNPROVEN |
 | D3 | One-way sync to Cal.com, reconcile bookings back | `calendar.reconcile` queue; flag off | **OFF** (P0-01, 2026-12-16); was: OFF, unverified (KI-027) |
-| D4 | Public booking page | none | **BROKEN** (KI-045) (P0-01, 2026-12-16); was: MISSING |
-| D5 | Confirmation and reminders | automation steps, SMS-only | **BROKEN** (KI-045) (P0-01, 2026-12-16); was: OFF, STUB |
-| D6 | No-show, reschedule, cancel handling | `reschedule_appointment`, `cancel_appointment` tools | **BROKEN** (KI-046) (P0-01, 2026-12-16); was: WIRED internal; no customer-facing link |
+| D4 | Public booking page | none | **BROKEN** (KI-048) (P0-01, 2026-12-16); was: MISSING |
+| D5 | Confirmation and reminders | automation steps, SMS-only | **BROKEN** (KI-048) (P0-01, 2026-12-16); was: OFF, STUB |
+| D6 | No-show, reschedule, cancel handling | `reschedule_appointment`, `cancel_appointment` tools | **BROKEN** (KI-049) (P0-01, 2026-12-16); was: WIRED internal; no customer-facing link |
 
 Spec: Phase 2.
 
@@ -70,7 +70,7 @@ Spec: Phase 2.
 | E1 | After a completed job or appointment, a review request is queued | `reviews/send.ts`, queue `review.send` | **OFF** (P0-01, 2026-12-16); was: enqueued only when `REVIEW_REQUESTS_ENABLED` on; OFF |
 | E2 | Request goes out by text or email through the gate | gate, adapters | **OFF** (P0-01, 2026-12-16); was: OFF, STUB |
 | E3 | Rule (Abdullah, 2026-11-24): every customer gets the link, **no star filtering** | encoded in `reviews/send.ts` [verify] | **PROVEN** (P0-01, 2026-12-16); was: WIRED, UNPROVEN |
-| E4 | Review feed back into the portal (Google Business Profile) | none | **BROKEN** (KI-045) (P0-01, 2026-12-16); was: MISSING |
+| E4 | Review feed back into the portal (Google Business Profile) | none | **BROKEN** (KI-048) (P0-01, 2026-12-16); was: MISSING |
 
 ## Flow F: Automations and follow-up
 
@@ -79,16 +79,16 @@ Spec: Phase 2.
 | F1 | A rule fires on an event | `automations/rules.ts` | **PROVEN** (P0-01, 2026-12-16); was: WIRED, SMS steps only |
 | F2 | Delayed step runs | queue `automation.step`, `task.due` | **PROVEN** (P0-01, 2026-12-16); was: WIRED, UNPROVEN |
 | F3 | Cadence and copy edited by the client | `automations/editing.ts`; KI-028 says not editable in portal (may be stale) | **PROVEN** (P0-01, 2026-12-16); was: verify in Phase 0 |
-| F4 | Non-SMS actions (email, tag, task, webhook, wait, branch) | none | **BROKEN** (KI-045) (P0-01, 2026-12-16); was: MISSING (Phase 4) |
+| F4 | Non-SMS actions (email, tag, task, webhook, wait, branch) | none | **BROKEN** (KI-048) (P0-01, 2026-12-16); was: MISSING (Phase 4) |
 
 ## Flow G: Money
 
 | Step | What happens | Code | Status |
 |---|---|---|---|
-| G1 | Kynetic invoices a client (setup, monthly) | `agency/billing.ts`, `billing/index.ts`, manual invoice drafts | **BROKEN** (KI-046) (P0-01, 2026-12-16); was: WIRED manual; no payment |
-| G2 | Client pays Kynetic | none (no Stripe SDK, webhook, or checkout) | **BROKEN** (KI-045) (P0-01, 2026-12-16); was: MISSING |
-| G3 | Client quotes, invoices, takes deposits from their customer | proposals module exists for Kynetic's own proposals [code]; none for tenants | **BROKEN** (KI-045) (P0-01, 2026-12-16); was: MISSING |
-| G4 | Usage metering for rebilling | `client-usage/`, `usage.daily` | **BROKEN** (KI-046) (P0-01, 2026-12-16); was: WIRED, UNPROVEN, not priced |
+| G1 | Kynetic invoices a client (setup, monthly) | `agency/billing.ts`, `billing/index.ts`, manual invoice drafts | **BROKEN** (KI-049) (P0-01, 2026-12-16); was: WIRED manual; no payment |
+| G2 | Client pays Kynetic | none (no Stripe SDK, webhook, or checkout) | **BROKEN** (KI-048) (P0-01, 2026-12-16); was: MISSING |
+| G3 | Client quotes, invoices, takes deposits from their customer | proposals module exists for Kynetic's own proposals [code]; none for tenants | **BROKEN** (KI-048) (P0-01, 2026-12-16); was: MISSING |
+| G4 | Usage metering for rebilling | `client-usage/`, `usage.daily` | **BROKEN** (KI-049) (P0-01, 2026-12-16); was: WIRED, UNPROVEN, not priced |
 | G5 | Spend caps | gate spend cap, `set_client_spend_cap`, LLM cap | **PROVEN** (P0-01, 2026-12-16); was: WIRED, UNPROVEN |
 
 Spec: Phase 3.
@@ -98,9 +98,9 @@ Spec: Phase 3.
 | Step | What happens | Code | Status |
 |---|---|---|---|
 | H1 | Daily metrics rollup per tenant | `metrics.fanout`, `metrics.daily` | **PROVEN** (P0-01, 2026-12-16); was: WIRED, UNPROVEN |
-| H2 | Monthly report | `report.fanout`, `report.monthly` | **BROKEN** (KI-046) (P0-01, 2026-12-16); was: WIRED, UNPROVEN |
+| H2 | Monthly report | `report.fanout`, `report.monthly` | **BROKEN** (KI-049) (P0-01, 2026-12-16); was: WIRED, UNPROVEN |
 | H3 | Monday client email | `client.weekly_fanout`, `client.weekly_email`; no-op unless both email flags on | **OFF** (P0-01, 2026-12-16); was: OFF |
-| H4 | Admin daily digest | `admin.digest`; email off unless `ADMIN_ALERT_EMAIL_ENABLED` | **BROKEN** (KI-046) (P0-01, 2026-12-16); was: WIRED in-app |
+| H4 | Admin daily digest | `admin.digest`; email off unless `ADMIN_ALERT_EMAIL_ENABLED` | **BROKEN** (KI-049) (P0-01, 2026-12-16); was: WIRED in-app |
 
 ## Flow I: Account lifecycle
 
@@ -108,10 +108,10 @@ Spec: Phase 3.
 |---|---|---|---|
 | I1 | Proposal-stage client account created | `admin/onboarding.ts` (account made at Proposal, migration 1099 [memory]) | **PROVEN** (P0-01, 2026-12-16); was: WIRED, not deployed [memory 2026-11-26] |
 | I2 | Building, Testing, Live stages; build checklist | migration 1098 `client_build_systems`; `go_live_client` | **PROVEN** (P0-01, 2026-12-16); was: WIRED, not deployed |
-| I3 | Owner invite, one-time link, 7-day expiry (`INVITE_TTL_MS`) | `admin/onboarding.ts`; sends only on click, needs mailer | **BROKEN** (KI-046) (P0-01, 2026-12-16); was: WIRED |
+| I3 | Owner invite, one-time link, 7-day expiry (`INVITE_TTL_MS`) | `admin/onboarding.ts`; sends only on click, needs mailer | **BROKEN** (KI-049) (P0-01, 2026-12-16); was: WIRED |
 | I4 | Modules turned on per tenant | `tenant_modules`, `modules/catalog.ts`, `requireModule` 403 `MODULE_DISABLED` | **PROVEN** (P0-01, 2026-12-16); was: WIRED |
 | I5 | Industry template and snapshot applied | `admin/account-templates.ts` (config only, no content such as workflows, forms, pipelines beyond config) | **PROVEN** (P0-01, 2026-12-16); was: PARTIAL |
-| I6 | Suspend, offboard, export | `client-lifecycle`, queue for zip export, runbook `offboarding.md` | **BROKEN** (KI-046) (P0-01, 2026-12-16); was: WIRED, UNPROVEN |
+| I6 | Suspend, offboard, export | `client-lifecycle`, queue for zip export, runbook `offboarding.md` | **BROKEN** (KI-049) (P0-01, 2026-12-16); was: WIRED, UNPROVEN |
 
 ## Flow J: Operations and safety
 
@@ -119,8 +119,8 @@ Spec: Phase 3.
 |---|---|---|---|
 | J1 | Nightly backup to R2 at 02:00 UTC | `backup.run` | **PROVEN** (P0-01, 2026-12-16); was: WORKING [memory 2026-11-25]; restore drill passed 2026-11-14 [memory] |
 | J2 | Monitoring and alerts (dead worker, backups, disk, queue) | `monitor.check`, one notice per rule per six hours | **PROVEN** (P0-01, 2026-12-16); was: WIRED, UNPROVEN |
-| J3 | Retention purge (tenant-scoped; legal-hold skip is a follow-up) | `retention.purge` | **BROKEN** (KI-046) (P0-01, 2026-12-16); was: WIRED, gap noted [memory] |
-| J4 | Rate-limit counter cleanup | `security.rate_limit_purge` | **BROKEN** (KI-046) (P0-01, 2026-12-16); was: WIRED |
+| J3 | Retention purge (tenant-scoped; legal-hold skip is a follow-up) | `retention.purge` | **BROKEN** (KI-049) (P0-01, 2026-12-16); was: WIRED, gap noted [memory] |
+| J4 | Rate-limit counter cleanup | `security.rate_limit_purge` | **BROKEN** (KI-049) (P0-01, 2026-12-16); was: WIRED |
 | J5 | Service API and MCP (178 tools; 40 scopes; admin keys) | `service-api/`, `service-auth/scopes.ts`, `/opt/mcp-server` | **PROVEN** (P0-01, 2026-12-16); was: WORKING per memory; MCP cannot toggle modules, apply templates, create custom fields (gap) |
 
 ## Flow L: Agency operating loop (Kynetic as tenant zero)
@@ -129,16 +129,16 @@ Steps L1 to L14 (source, qualify, dial, audit call, report and proposal, close c
 
 | Step | What happens | Status |
 |---|---|---|
-| L1 | Source and enrich leads by niche and city (Maps, BBB, owner cascade) | **BROKEN** (KI-046) |
+| L1 | Source and enrich leads by niche and city (Maps, BBB, owner cascade) | **BROKEN** (KI-049) |
 | L2 | Qualify and score prospects, DNC scrub, assign to a dialer list | **PROVEN** |
 | L3 | Dial (human), log outcome, book the audit call | **PROVEN** |
-| L4 | Run the audit call; capture notes | **BROKEN** (KI-046) |
+| L4 | Run the audit call; capture notes | **BROKEN** (KI-049) |
 | L5 | Draft the audit report and proposal | **PROVEN** |
-| L6 | Second call: scope, pitch, close | **BROKEN** (KI-046) |
+| L6 | Second call: scope, pitch, close | **BROKEN** (KI-049) |
 | L7 | Contract sent and signed | **PROVEN** |
-| L8 | Collect setup payment | **BROKEN** (KI-045) |
+| L8 | Collect setup payment | **BROKEN** (KI-048) |
 | L9 | Create client account, build it, test it, go live | **PROVEN** |
-| L10 | Client success: weekly email, monthly report, support requests | **BROKEN** (KI-046) |
+| L10 | Client success: weekly email, monthly report, support requests | **BROKEN** (KI-049) |
 | L11 | Collect recurring revenue, dunning | **PROVEN** |
 | L12 | Track money: revenue, expenses, referrals, margin per client | **PROVEN** |
 | L13 | Ask for referral, review, case study | **PROVEN** |

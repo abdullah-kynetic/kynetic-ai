@@ -4,7 +4,7 @@ Every procedure here that touches the server, a bucket, a provider or a client's
 
 | Runbook | Use it when |
 |---|---|
-| [deploy.md](deploy.md) | Shipping a `main` commit to portal.kyneticai.com |
+| [deploy.md](deploy.md) | Shipping a `main` commit (full 40-character sha only, KI-043) to portal.kyneticai.com |
 | [rollback.md](rollback.md) | A deploy went bad, or the last good app and worker images must come back |
 | [restore.md](restore.md) | The database must be recovered, or the restore drill is due |
 | [incident.md](incident.md) | Something may have leaked, sent wrongly, or broken for clients |
@@ -13,7 +13,7 @@ Every procedure here that touches the server, a bucket, a provider or a client's
 | [monitoring.md](monitoring.md) | An alert fired, or alert settings need checking |
 | [demo-clients-seed.md](demo-clients-seed.md) | Loading or removing the demo workspaces |
 
-Facts these runbooks lean on, each checked against the code on 2026-11-13:
+Facts these runbooks lean on, each checked against the code on 2026-11-13 and reconciled 2026-12-16 (the live commit is `9574f06a`; `main` is the single line; backups now reach R2, see KI-034; Twenty is gone or read-only, so skip any Twenty step):
 
 - The live stack is `/opt/portal-new` (postgres, app, worker). The app listens on `127.0.0.1:3021`; host Caddy is outside the project.
 - Deploy tooling is `crm/deploy/portal-new/portal-new-deploy`, installed at `/usr/local/sbin/portal-new-deploy`.

@@ -2,6 +2,9 @@
 
 > **Canonical plan (2026-11-08, precedence restated 2026-11-08 PST; portal line 2026-11-09 PST):** the business roadmap, progress baseline and scorecard live in Twenty: roadmap note `7bfdcb7e`, baseline v1 note `603fe300`, scorecard note `5c44b12e`. GitHub owns technical tracking only (code, PRs, CI, deploy evidence: `docs/audit/2026-11-08-code-evidence.md`). The operating summary, offer, pricing precedence, and the docs-reconciliation journal are in `docs/STATUS.md`. `docs/codex/COMPLETION-PLAN.md` is historical evidence, not a competing roadmap. Do not keep a second editable acceptance list in this repo.
 
+## Phase 0 guards, spec trace, flag registry, gate matrix (2026-12-16)
+
+T0-A on `claude/t0-a`. Added `crm/tests/guards/` (gate bypass, unregistered queue, flag default, PII in payload, secret scan, missing RLS, isolation-coverage function, each with a planted fixture that must fail), `crm/scripts/spec-trace.ts` with `docs/saas/TRACE-PENDING.txt` (wired into `verify.sh`), `crm/scripts/flag-registry.ts` generating `docs/saas/FLAG-REGISTRY.md`, and `crm/tests/integration/gate-matrix.test.ts` (one test per refusal reason plus the order). No production code or schema changed. The isolation-coverage guard runs against main in T0-B (P0-05).
 ## Shop: Away mode removed, Connections under Settings (2026-11-30)
 
 On `release/aa-sidebar-pricing-followups` (PR #280, not merged, not deployed). Away mode is gone from the shop sidebar, `/dashboard/shop/away`, the send-summary action, and the `shop_away` deny in `checkOutbound`. No migration. An existing `presence_items` row titled `Away mode (shop setting)` is left in place and still hidden from Get found. Connections is no longer its own sidebar item. It is a tab on the shop Settings area (`/dashboard/settings/connections`). `/dashboard/shop/connections` redirects there. Flags were not changed. Nothing was deployed.
@@ -488,6 +491,6 @@ Branch `t3/design-finish`, deployed to production at `1d02d4d23f835ff1ae21cf82d6
 Repo only, on `chore/ponytail-cleanup`. Built a Graphify code graph (13,091 nodes, 714 communities; AST only, no LLM); the report is `docs/map/graphify-report.md`, the graph itself stays local (`graphify-out/` is ignored, rebuild with `graphify update .`). Behavior-preserving cleanup in `crm/`: removed unused helpers, types and the data-table filter code behind them, the unused infobar and info button (about 800 lines), unused imports, and four copies of `pgCode` (now `server/db/pg-error.ts`). Verify: unit, typecheck, lint, format, build pass; integration fails only the known retention purge test (KI-043); e2e fails only the Cmd+K phone search spec, which also fails on main. Left alone on purpose: three `normalizePhone` copies that differ in what they accept, unused `signedTenantExportUrl` and `ModuleGate`.
 
 ## 2026-12-16 T0-B
-- Flow registry and conformance suite added (`crm/tests/flow/`): 51 client rows plus L1 to L14 each PROVEN, BROKEN with KI or OFF with flag; map statuses updated. New KI-045 (not built) and KI-046 (no test).
+- Flow registry and conformance suite added (`crm/tests/flow/`): 51 client rows plus L1 to L14 each PROVEN, BROKEN with KI or OFF with flag; map statuses updated. New KI-048 (not built) and KI-049 (no test).
 - Isolation test now proves every `tenant_id` table (87) is checked (P0-A3). PHASE-0-PLAN count corrected from 109 to 87.
 - Remodeler path gap list: `docs/saas/REMODELER-PATH-GAPS.md`.

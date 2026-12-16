@@ -17,13 +17,13 @@ const P = (id: string, f: string, title: string): FlowRow => ({
 const NB = (id: string, why: string): FlowRow => ({
   id,
   status: 'BROKEN',
-  ki: 'KI-045',
+  ki: 'KI-048',
   why
 });
 const NT = (id: string, why: string): FlowRow => ({
   id,
   status: 'BROKEN',
-  ki: 'KI-046',
+  ki: 'KI-049',
   why
 });
 
