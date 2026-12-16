@@ -244,3 +244,6 @@ Decided:
 3. The portal keeps its own one-way rules and the tools mirror them: caps only lowered, email flags only switched off, outbound only paused, no reinstating a suspended client, no voiding a signed contract. Loosening one is a portal change and Abdullah's call.
 4. Two settings tools can turn customer-facing activity on in the portal's own data: `update_alex_settings` (pause or resume Alex) and `set_automation` / `set_client_module`. Real sends stay off while OUTBOUND_ENABLED is off and PROVIDER_MODE is stub, which no tool can change. Abdullah should confirm he wants these two exposed before the server goes live.
 Replaced: nothing.
+
+## D-028: Restore the authenticator for staff (2026-12-16 PST, P0-07)
+Decided: Abdullah approved restoring the authenticator step for owner and partners (Phase 0 blocker 4, 12-16 02:50Z). Done: the `STAFF_EMAIL_LOGIN` bypass is removed from code; staff sign in with Google plus TOTP only (SECURITY 2.1 unchanged). Why: a mailbox takeover must not equal admin access. Effect starts at the next deploy; see KI-033.
