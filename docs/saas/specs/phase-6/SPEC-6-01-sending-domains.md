@@ -8,7 +8,7 @@ Depends on: none (Phase 5 exit for entry)   Amends: PHASE-6-EMAIL-SOCIAL-PWA.md 
 Approved by / date:
 ```
 
-Code facts used: Resend adapter `crm/src/server/adapters/email/resend.ts` (send, parseWebhook only), single env sender `EMAIL_FROM_ADDRESS` in `env.ts`, `sendEmailToContact` in `messaging/email.ts` passes `deps.fromAddress ?? env.EMAIL_FROM_ADDRESS`. No per-tenant domain exists today [code]. Resend limits and endpoints are marked [K] and must be checked against current Resend docs before build (see OPEN-QUESTIONS Q-1).
+Code facts used: Resend adapter `crm/src/server/adapters/email/resend.ts` (send, parseWebhook only), single env sender `EMAIL_FROM_ADDRESS` in `env.ts`, `sendEmailToContact` in `messaging/email.ts` passes `deps.fromAddress ?? env.EMAIL_FROM_ADDRESS`. No per-tenant domain exists today [code]. Resend facts below were checked against resend.com docs on 2026-12-16 (sources in INDEX.md); anything still marked [K] was not confirmable from the docs pages read and must be checked before build (OPEN-QUESTIONS Q-1).
 
 ## 1. Purpose and non-goals
 Let each tenant verify its own sending domain with Resend so mail comes from the client's own name, in two separate streams (system and marketing) on separate subdomains, and block any send from an unverified domain.
@@ -19,7 +19,7 @@ Non-goals: sending through a client's Gmail or Outlook (decided no, DN-05); a se
 Adds flow map section "Email" (new rows E-1..E-4, to be copied into `INFORMATION-FLOW-MAP.md` by the T6-A thread; this spec does not edit the map).
 | Step | Writer | Table | Provider | Gate/flag | Event |
 |---|---|---|---|---|---|
-| E-1 Client owner enters a domain and picks stream subdomains | server action `createSendingDomain` | `email_sending_domains` | Resend create domain [K] | module `email_marketing` or `platform`; `EMAIL_DOMAINS_ENABLED` | `email.domain_created` |
+| E-1 Client owner enters a domain and picks stream subdomains | server action `createSendingDomain` | `email_sending_domains` | Resend `POST /domains` (confirmed; takes `name`, `region`, return-path subdomain default `send`) | module `email_marketing` or `platform`; `EMAIL_DOMAINS_ENABLED` | `email.domain_created` |
 | E-2 Portal shows DNS records, polls verification | job `email.domain.verify` | same | Resend verify/get domain [K] | PROVIDER_MODE | `email.domain_status_changed` |
 | E-3 First send from a verified sender | `sendEmailToContact` / broadcast sender | `email_senders` read | Resend send | outbound gate + domain status `verified` | none new |
 | E-4 Domain fails later (DNS removed) | job re-check | `email_sending_domains.status` | Resend get domain | monitor alert | `email.domain_status_changed` |
@@ -65,7 +65,7 @@ Server actions (staff and client owner only, per module permissions):
 |---|---|---|---|---|
 | `createSendingDomain` | stream, domain (fqdn, not a free-mail domain list: gmail, outlook, yahoo, icloud, etc.) | domain row with records | VALIDATION_FAILED, CONFLICT (taken), MODULE_OFF, PROVIDER_UNAVAILABLE | idempotency: same tenant+stream+domain returns existing |
 | `refreshSendingDomain` | id | row | RATE_LIMITED (1 per 30 s per domain) | enqueues verify job |
-| `removeSendingDomain` | id | ok | IN_USE (a broadcast is scheduled) | sets suspended, calls Resend delete [K] |
+| `removeSendingDomain` | id | ok | IN_USE (a broadcast is scheduled) | sets suspended, calls Resend delete (path [K]) |
 | `saveSender` | stream, local_part, from_name, reply_to, business_address | row | VALIDATION_FAILED, DOMAIN_NOT_VERIFIED | |
 Service scopes (provisional): `email:domains:read`, `email:domains:write` in `service-auth/scopes.ts`. MCP tools: `list_sending_domains`, `get_sending_domain` read-only in v1.
 
@@ -79,7 +79,9 @@ This module sends nothing itself. It adds a pre-check inside the existing send p
 `EMAIL_DOMAINS_ENABLED` (env, default false); per-tenant module `email_marketing` (new key in `modules/keys.ts`, default off) for the marketing stream; system stream domain needs only `platform`. Turned on by staff after a test domain passes. `OUTBOUND_ENABLED=false` still blocks every send even with a verified domain.
 
 ## 9. Provider contract
-Extend `EmailProvider` interface (`adapters/email/types.ts`) with `createDomain(domain) -> {id, records[]}`, `getDomain(id) -> {status, records[]}`, `verifyDomain(id)`, `deleteDomain(id)`; stub (`fake.ts`) returns deterministic records and flips to verified after N polls. Real: timeout 10 s; 401/403 -> `config`; 429 and 5xx -> `transient`; 409/422 -> `permanent` mapped to `DOMAIN_TAKEN` or `INVALID_DOMAIN`. Domain-level webhook events (`domain.updated` [K]) accepted through the existing signed Resend webhook; unknown types stay `ignored_event`. Replay rule: provider status wins, writes are last-write-by-checked-time.
+Resend plan limit (confirmed 2026-12-16): Free 3 domains, Pro 10 domains, Scale 1,000 domains. Two streams per tenant means two domains per tenant, so Pro covers about 5 tenants including Kynetic's own; Scale ($90 and up) is needed from about the sixth client (OPEN Q-1b). Resend also recommends sending from subdomains and separate subdomains for marketing and transactional [confirmed].
+
+Extend `EmailProvider` interface (`adapters/email/types.ts`) with `createDomain(domain) -> {id, records[]}`, `getDomain(id) -> {status, records[]}`, `verifyDomain(id)`, `deleteDomain(id)` (create is confirmed; the exact verify/get/delete paths and the full status value list were not on the pages read and stay [K]); stub (`fake.ts`) returns deterministic records and flips to verified after N polls. Real: timeout 10 s; 401/403 -> `config`; 429 and 5xx -> `transient`; 409/422 -> `permanent` mapped to `DOMAIN_TAKEN` or `INVALID_DOMAIN`. Domain-level webhook events (`domain.created`, `domain.updated`, `domain.deleted`, confirmed) accepted through the existing signed Resend webhook; unknown types stay `ignored_event`. Replay rule: provider status wins, writes are last-write-by-checked-time.
 
 ## 10. UI states
 Screen: Settings > Email sending (client) and a read view on admin client page.
@@ -131,7 +133,7 @@ Log events `email.domain.*`; metric: domains by status per tenant; alert rule vi
 | SPEC-6-01-A8 | The domains page renders every state in section 10 with no axe violations at 1280 and 390 px | e2e, `crm/tests/e2e/email-domains.spec.ts` |
 
 ## 17. Rollout and rollback
-Order: migration 1100 -> deploy with `EMAIL_DOMAINS_ENABLED=false` -> staff flip flag on staging copy -> real-provider smoke test with one Kynetic-owned test domain under a named approval (definition of done item 11). Runbook `docs/runbooks/deploy.md`. Rollback: flag off; revert deploy; drop tables only if no domain was created (otherwise leave tables, they are inert). Data lost on table drop: configured domains and senders.
+Order: migration 1240 -> deploy with `EMAIL_DOMAINS_ENABLED=false` -> staff flip flag on staging copy -> real-provider smoke test with one Kynetic-owned test domain under a named approval (definition of done item 11). Runbook `docs/runbooks/deploy.md`. Rollback: flag off; revert deploy; drop tables only if no domain was created (otherwise leave tables, they are inert). Data lost on table drop: configured domains and senders.
 
 ## 18. Open questions
 Q-1 (Resend facts and plan limits), Q-2 (subdomain naming `mail.` and `news.` vs client choice), Q-3 (who adds DNS: client or Kynetic) in OPEN-QUESTIONS.md.

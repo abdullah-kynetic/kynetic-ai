@@ -47,8 +47,8 @@ Migration `1102_email_broadcasts.sql` (provisional).
 | created_by | uuid | no | | |
 | created_at / updated_at | timestamptz | no | now() | |
 `email_broadcast_recipients`: id, tenant_id, broadcast_id, contact_id, address (lower), status check in ('queued','sent','delivered','bounced','complained','skipped','failed'), skip_reason (text, a gate or suppression reason), message_id (FK messages, nullable), sent_at; unique (broadcast_id, contact_id); index (broadcast_id, status). Merge fields allowed: first_name, business_name, unsubscribe_url only (whitelist).
-`messages` gets nullable `broadcast_id` (migration 1102) so `email_message_tenant()` attribution and webhooks work unchanged.
-Warm-up: table `email_warmup_steps` is NOT created; the schedule is a constant in code (OPEN Q-8): domain age day 1-3: 50/day, 4-7: 150, 8-14: 500, 15-30: 1,500, then tenant daily cap [K, proposed, check Resend guidance]. Per-tenant daily cap column `tenants`-level setting stored in `tenant_modules.config` for `email_marketing` (`daily_cap`, default 500).
+`messages` gets nullable `broadcast_id` (migration 1242) so `email_message_tenant()` attribution and webhooks work unchanged.
+Warm-up: table `email_warmup_steps` is NOT created; the schedule is a constant in code (OPEN Q-8): domain age day 1-3: 50/day, 4-7: 150, 8-14: 500, 15-30: 1,500, then tenant daily cap [proposed; Resend's docs pages read give no warm-up numbers, so these are ours, Q-8]. Per-tenant daily cap column `tenants`-level setting stored in `tenant_modules.config` for `email_marketing` (`daily_cap`, default 500).
 Backfill: none. Rollback: drop both tables and `messages.broadcast_id`; sent messages remain as plain messages after column drop only if column is dropped last (spec order: null out then drop).
 
 ## 4. Tenant isolation and RLS
@@ -65,7 +65,7 @@ Both tables forced RLS on `tenant_id`; app and worker roles per tenant policy. S
 Scopes: `email:broadcasts:read`, `email:broadcasts:write`. MCP: `list_email_broadcasts` and `get_email_broadcast_stats` read-only; creating or scheduling by API/MCP is NOT exposed in v1 (OPEN Q-9: DN 2026-11-20 says API = full access, but outbound-by-API stays off until Abdullah gives rules).
 
 ## 6. Events and jobs
-Events: `email.broadcast_scheduled|started|paused|finished|failed` (broadcastId, tenantId, counts). Jobs: `email.broadcast.dispatch` (payload broadcastId, tenantId; singleton key broadcast id), `email.broadcast.send_batch` (payload broadcastId, tenantId, batch cursor; batch of up to 100 recipients; re-enqueues itself delayed by throttle). Retry per queue defaults (30 s doubling, 6 tries); exhausted batch marks affected recipients `failed`, broadcast `failed` after 3 failed batches, owner notified in-app. Duplicate batch run: recipients updated by `status = 'queued'` compare-and-set, provider `Idempotency-Key = broadcastId:contactId`.
+Events: `email.broadcast_scheduled|started|paused|finished|failed` (broadcastId, tenantId, counts). Jobs: `email.broadcast.dispatch` (payload broadcastId, tenantId; singleton key broadcast id), `email.broadcast.send_batch` (payload broadcastId, tenantId, batch cursor; batch of up to 100 recipients; re-enqueues itself delayed by throttle). Retry per queue defaults (30 s doubling, 6 tries); exhausted batch marks affected recipients `failed`, broadcast `failed` after 3 failed batches, owner notified in-app. Duplicate batch run: recipients updated by `status = 'queued'` compare-and-set, provider `Idempotency-Key = broadcastId:contactId` (Resend keys last 24 hours and are up to 256 chars, confirmed, so a retry after 24 h relies on our own recipient status compare-and-set).
 
 ## 7. Outbound and consent
 Every recipient goes through `checkOutbound(ctx, {contactId, channel:'email', module:'email_marketing', purpose:'marketing'}, now)` inside the batch job, then `isEmailSuppressed(...,'marketing')`, then the 6-01 domain check, then the adapter. A deny becomes `skipped` with the reason, never silently dropped. `OutboundModule` and `MODULE_KEYS` gain `email_marketing` (T6-A). Segment membership is resolved at dispatch time, not at schedule time; count differences are logged (PHASE-6 failure mode). Contacts with no marketing consent are excluded from the segment automatically. A static grep test ensures no code path calls `provider.send` outside the gate-wrapped function.
@@ -74,7 +74,7 @@ Every recipient goes through `checkOutbound(ctx, {contactId, channel:'email', mo
 `EMAIL_BROADCASTS_ENABLED` env (default false) AND module `email_marketing` AND `OUTBOUND_ENABLED` AND `PROVIDER_MODE=live` for real sends. Tenant `outbound_kill_switch` and global pause stop in-flight batches within one batch. Turned on per tenant by Abdullah/staff only.
 
 ## 9. Provider contract
-Uses `EmailProvider.send` with new optional `headers` (List-Unsubscribe, List-Unsubscribe-Post) and `tags` [K: Resend supports custom headers and tags]. Optionally `sendBatch` (Resend batch endpoint, up to 100 [K]); v1 uses single sends in a loop to keep per-recipient error mapping simple. Timeouts 10 s; 429 -> transient with back-off and the broadcast slows to half rate for an hour; 5xx transient; 4xx permanent -> recipient `failed`. Stub: fake provider records sends, supports forced failures.
+Uses `EmailProvider.send` with new optional `headers` (List-Unsubscribe, List-Unsubscribe-Post) and `tags` (confirmed 2026-12-16: Resend send accepts a `headers` object and `tags` name/value pairs, ASCII letters, digits, underscores, dashes, up to 256 chars). Optionally `sendBatch` (Resend batch endpoint, up to 100 emails per call, `to` max 50, no attachments, confirmed); v1 uses single sends in a loop to keep per-recipient error mapping simple. Resend's default API limit is 10 requests per second per team, shared by all keys and all tenants (confirmed), so the worker uses one shared token bucket across tenants below 10/s (OPEN Q-1c); 429 carries `retry-after`. Timeouts 10 s; 429 -> transient with back-off and the broadcast slows to half rate for an hour; 5xx transient; 4xx permanent -> recipient `failed`. Stub: fake provider records sends, supports forced failures.
 
 ## 10. UI states
 Screens: Broadcasts list, Broadcast builder (steps: Audience, Content, Review, Schedule), Broadcast report.
@@ -132,7 +132,7 @@ Counts per broadcast, per tenant per day; alert on failed broadcast; run recorde
 | SPEC-6-02-A13 | Grep test: no `provider.send` call outside the gate-wrapped sender | guard |
 
 ## 17. Rollout and rollback
-Order: migration 1102 -> deploy flags off -> staging run with fake provider and 1,000 synthetic contacts -> real-provider smoke test: 3 Kynetic-owned test addresses under a named approval. Rollback: set flags off; in-flight broadcast pauses; drop `broadcast_id` last. Data lost on rollback: broadcast history.
+Order: migration 1242 -> deploy flags off -> staging run with fake provider and 1,000 synthetic contacts -> real-provider smoke test: 3 Kynetic-owned test addresses under a named approval. Rollback: set flags off; in-flight broadcast pauses; drop `broadcast_id` last. Data lost on rollback: broadcast history.
 
 ## 18. Open questions
 Q-7, Q-8, Q-9, Q-10 in OPEN-QUESTIONS.md. Blocking for approval: Q-7, Q-5.

@@ -103,7 +103,7 @@ Metrics: notes/photos/sign-offs per tenant per day; queue depth, upload failure 
 | SPEC-6-08-A12 | Event `field.signed_off` is emitted once per sign-off and triggers no direct send | flow |
 
 ## 17. Rollout and rollback
-Migration 1105 -> deploy flags off -> staging with fake storage/transcriber -> real-device test (A11) under named approval with Kynetic test data only (no real client data). Rollback: flags off; drop tables after exporting R2 keys list. Data lost: field notes, photos, sign-offs captured since go-live (so only roll back before any real client uses it).
+Migration 1245 -> deploy flags off -> staging with fake storage/transcriber -> real-device test (A11) under named approval with Kynetic test data only (no real client data). Rollback: flags off; drop tables after exporting R2 keys list. Data lost: field notes, photos, sign-offs captured since go-live (so only roll back before any real client uses it).
 
 ## 18. Open questions
 Q-20 (transcription provider), Q-21 (photo consent wording), Q-22 (retention of photos and sign-offs). Blocking: Q-20 only for voice; the rest of the spec can be approved without it.

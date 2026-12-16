@@ -1,20 +1,20 @@
 # Phase 6 specs: email, PWA, field mode
 
-Status: all draft, awaiting Abdullah's approval. Written 2026-12-16 by thread S6 from `PHASE-6-EMAIL-SOCIAL-PWA.md`, the decided email platform section (DN-05) and the current code under `crm/src/server/email`, `messaging/email.ts`, `adapters/email`, `outbound/gate.ts`. Nothing here has been built or run against Resend. Facts marked [K] are from memory and must be checked against current Resend documentation (OPEN-QUESTIONS Q-1) before approval.
+Status: all draft, awaiting Abdullah's approval. Written 2026-12-16 by thread S6 from `PHASE-6-EMAIL-SOCIAL-PWA.md`, the decided email platform section (DN-05) and the current code under `crm/src/server/email`, `messaging/email.ts`, `adapters/email`, `outbound/gate.ts`. Nothing here has been built or run against Resend. Resend facts were checked against resend.com docs on 2026-12-16 (pages: webhooks event types and bounced event, send email, send batch, create domain, domains introduction, rate limit, pricing); those are marked confirmed. Facts still marked [K] could not be confirmed from those pages (OPEN-QUESTIONS Q-1).
 
 | Spec | File | Migration (provisional) | Build thread | Depends on |
 |---|---|---|---|---|
-| SPEC-6-01 Sending domains | SPEC-6-01-sending-domains.md | 1100 | T6-A | none |
-| SPEC-6-04 Unsubscribe and bounce handling | SPEC-6-04-unsubscribe-bounce.md | 1101 | T6-A | 6-01 |
-| SPEC-6-02 Broadcasts | SPEC-6-02-broadcasts.md | 1102 | T6-A | 6-01, 6-04, 6-05 content |
-| SPEC-6-06 Deliverability monitor | SPEC-6-06-deliverability-monitor.md | 1104 | T6-A | 6-02, 6-04 |
-| SPEC-6-05 Email editor | SPEC-6-05-email-editor.md | 1103 (one file with 6-03) | T6-B | 6-01 |
-| SPEC-6-03 Email sequences | SPEC-6-03-email-sequences.md | 1103 | T6-B | 6-01, 6-04, 6-05, Phase 4 gated send endpoint |
+| SPEC-6-01 Sending domains | SPEC-6-01-sending-domains.md | 1240 | T6-A | none |
+| SPEC-6-04 Unsubscribe and bounce handling | SPEC-6-04-unsubscribe-bounce.md | 1241 | T6-A | 6-01 |
+| SPEC-6-02 Broadcasts | SPEC-6-02-broadcasts.md | 1242 | T6-A | 6-01, 6-04, 6-05 content |
+| SPEC-6-06 Deliverability monitor | SPEC-6-06-deliverability-monitor.md | 1244 | T6-A | 6-02, 6-04 |
+| SPEC-6-05 Email editor | SPEC-6-05-email-editor.md | 1243 (one file with 6-03) | T6-B | 6-01 |
+| SPEC-6-03 Email sequences | SPEC-6-03-email-sequences.md | 1243 | T6-B | 6-01, 6-04, 6-05, Phase 4 gated send endpoint |
 | SPEC-6-07 PWA | SPEC-6-07-pwa.md | none | T6-C | none |
-| SPEC-6-08 Mobile field mode | SPEC-6-08-mobile-field-mode.md | 1105 | T6-C | 6-07, Phase 2 appointments |
+| SPEC-6-08 Mobile field mode | SPEC-6-08-mobile-field-mode.md | 1245 | T6-C | 6-07, Phase 2 appointments |
 | SPEC-6-09 Social planner | paragraph below | none | not scheduled | cut line |
 
-Migration numbers are the next free after 1099 and must be renumbered by whichever thread merges second (PROTOCOL).
+Migration numbers are fixed by BUILD-EXECUTION section 1b: Phase 6 uses only 1240-1269.
 
 ## Design in one paragraph
 Resend is the only email transport. The portal owns domains, senders, segments, templates, suppression, consent and the gate; Resend's own Audiences and Broadcasts products are not used, so isolation and suppression stay in our database (Q-7 asks Abdullah to confirm this reading of DN-05). Each tenant has two verified streams on separate subdomains (system, marketing). A marketing send passes in this order: `OUTBOUND_ENABLED` and flags, `checkOutbound` (module `email_marketing`, purpose `marketing`), suppression by stream scope, verified domain, provider. Unsubscribe is stateless and signed, one-click per RFC 8058, and the footer address is mandatory. Bounce and complaint webhooks reuse the existing signed route and `applyEmailEvent`, extended for hard versus soft bounces and stream scope. Sequences are one email step shared by n8n (through the gated send endpoint) and the future portal engine, so no second engine is built. The PWA is a manifest plus a small service worker with a self-unregistering kill switch and 24 hour per-user offline cache. Field mode is phone-first notes, photos and sign-off with an idempotent offline queue.
