@@ -1,6 +1,8 @@
 # Product Requirements Document
 
-> **Technical requirements for the portal codebase (scope banner, 2026-11-08 PST).** This file is not the business roadmap. Current direction, offer, and pricing precedence: `docs/STATUS.md`. Decision 1, decision 12, F-85, F-86, and the module-catalog prices are the 2026-10-25 Lite/Full commercial menu. That menu is historical. The CRM is one configurable deliverable. Rows that say `crm (Lite)` or `crm (Full)` remain the internal capability split the code still gates on. This banner does not change schema or code. Do not quote the dollar amounts below as the current price. `docs/codex/COMPLETION-PLAN.md` is historical evidence, not authority. Do not continue `dev/codex-setup`.
+> **Technical requirements for the portal codebase (scope banner, 2026-11-08 PST).** This file is not the business roadmap. Current direction, offer, and pricing precedence: `docs/STATUS.md`. Decision 1, decision 12, F-85, F-86, and the module-catalog prices are the 2026-10-25 Lite/Full commercial menu. That menu is historical. The CRM is one configurable deliverable. Rows that say `crm (Lite)` or `crm (Full)` remain the internal capability split the code still gates on. This banner does not change schema or code. Do not quote the dollar amounts below as the current price. The old completion plan is historical evidence, not authority. Do not continue `dev/codex-setup`.
+>
+> **Reconciled 2026-12-16 (Phase 0 task P0-15).** The app is `crm/` (Next.js 16.4, React 19, TypeScript 7, Bun, Drizzle, Better Auth, pg-boss 12, Zod 4, Postgres 16); the old `portal/` is deleted. `main` is the single production line (PR #283 merged the release line). The live portal runs with `PROVIDER_MODE=stub` and `OUTBOUND_ENABLED=false`. Current plan: `docs/saas/README.md` and `docs/saas/PHASE-0-PLAN.md`; decisions awaiting an answer: `docs/saas/DECISIONS-NEEDED.md`. `bun run verify` in `crm/` is the check command.
 
 Kynetic Client CRM & Portal. Target path in the build repo: `docs/PRD.md`.
 
@@ -288,7 +290,7 @@ Founding clients: fixed $6,500 setup covering the first 3 months, then $1,500/mo
 - Backups: nightly job success rate and a passing monthly restore drill (spec M10: restore drill must pass before pilot).
 - Dashboard accuracy: numbers equal seeded fixture expectations exactly (spec M6 test).
 - Accessibility and performance: touch targets 44px minimum on daily-use pages (spec). Further numeric targets are not in the spec: Decided 2026-10-25 (recommended option approved: WCAG 2.2 AA for all pages, mobile LCP at or under 2.5 s at the 75th percentile on seeded data, 95th percentile API reads under 500 ms for list endpoints with 10,000 contacts).
-- Commands to measure the above: Not configured. The commands for lint, typecheck, Vitest, Playwright, load test and restore drill are defined when M0 sets up CI and are recorded in `TESTING.md`.
+- Commands to measure the above: configured. `bun run verify` in `crm/` (see `docs/TESTING.md`); load test `tests/integration/load-m10.test.ts` (KI-040); restore drill `docs/runbooks/restore.md`. Original note: Not configured. The commands for lint, typecheck, Vitest, Playwright, load test and restore drill are defined when M0 sets up CI and are recorded in `TESTING.md`.
 
 ## Decisions log
 Approved by Abdullah on 2026-10-25. Numbers are kept so other docs can cite them (PRD OD-n). "Recommended option approved" means Abdullah told us to take the recommended option for anything not decided explicitly.

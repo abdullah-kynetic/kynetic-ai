@@ -75,6 +75,7 @@ run_step "typecheck" bun run typecheck
 run_step "lint" bun run lint
 run_step "format" bun run format:check
 run_step "unit tests" bun run test
+run_step "spec trace" bun scripts/spec-trace.ts
 
 if [ "$mode" != "quick" ]; then
   if postgres_ready; then
