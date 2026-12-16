@@ -29,3 +29,19 @@ export async function shopContext(): Promise<TenantContextInput> {
   if (!(await isModuleEnabled(ctx, 'shop_ops'))) forbidden();
   return ctx;
 }
+
+/** True when the signed-in client has shop_ops. False when nobody is signed in. */
+export async function shopOpsEnabled(): Promise<boolean> {
+  const [cookieStore, requestHeaders] = await Promise.all([cookies(), headers()]);
+  const shell = await loadShellContext(
+    requestHeaders,
+    cookieStore.get('tenant_id')?.value,
+    undefined,
+    cookieStore.get(VIEW_AS_COOKIE)?.value
+  );
+  if (!shell?.tenant) return false;
+  return isModuleEnabled(
+    { tenantId: shell.tenant.id, userId: shell.user.id, role: shell.role },
+    'shop_ops'
+  );
+}
