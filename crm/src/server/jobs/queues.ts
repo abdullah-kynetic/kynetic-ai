@@ -59,6 +59,10 @@ export const QUEUES = {
   'review.send': { ...retrying, policy: 'short' },
   /** Evaluates the alert rules (dead worker, backups, disk, queue). One notice per rule per six hours. */
   'monitor.check': { ...retrying, policy: 'short' },
+  /** SPEC-O1: closes runs stuck in running for over 15 minutes as failed (abandoned). */
+  'runs.reap': { ...retrying, policy: 'short' },
+  /** SPEC-O1: nulls step payloads after 30 days and deletes runs after 13 months. */
+  'runs.retention': { ...retrying, policy: 'short' },
   /** Deletes expired rate-limit counters. */
   'security.rate_limit_purge': { ...retrying, policy: 'short' },
   /** One zip export for an offboarded client. */

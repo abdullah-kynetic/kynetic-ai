@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
 import { cookies, headers } from 'next/headers';
 import { bookAppointment, cancelAppointment, updateAppointment } from '@/server/appointments';
 import { searchContacts } from '@/server/contacts';
@@ -21,7 +22,11 @@ async function context() {
     c.get(VIEW_AS_COOKIE)?.value
   );
   if (!shell?.tenant) throw new Error('unauthorized');
-  const ctx = { tenantId: shell.tenant.id, userId: shell.user.id, role: shell.role };
+  const ctx = {
+    tenantId: shell.tenant.id,
+    userId: shell.user.id,
+    role: shell.role
+  };
   return { shell, ctx };
 }
 
@@ -66,12 +71,29 @@ export async function searchAppointmentContacts(
 export async function rescheduleAppointment(id: string, startsAt: string, endsAt: string) {
   const { shell, ctx } = await context();
   await refuseViewAsWrite(shell, ctx);
-  await updateAppointment(ctx, id, { startsAt: new Date(startsAt), endsAt: new Date(endsAt) });
+  await updateAppointment(ctx, id, {
+    startsAt: new Date(startsAt),
+    endsAt: new Date(endsAt)
+  });
   revalidatePath('/dashboard/appointments');
 }
 
 export async function rescheduleAppointmentForm(id: string, form: FormData) {
-  await rescheduleAppointment(id, String(form.get('startsAt')), String(form.get('endsAt')));
+  try {
+    await rescheduleAppointment(id, String(form.get('startsAt')), String(form.get('endsAt')));
+  } catch (error) {
+    // SPEC-2-04: an overlapping move is refused and shown as a banner, not an error page.
+    if (error instanceof AppError && error.code === 'CONFLICT')
+      redirect('/dashboard/appointments?conflict=1');
+    throw error;
+  }
+}
+
+export async function setAppointmentStatusAction(id: string, status: 'completed' | 'no_show') {
+  const { shell, ctx } = await context();
+  await refuseViewAsWrite(shell, ctx);
+  await updateAppointment(ctx, id, { status });
+  revalidatePath('/dashboard/appointments');
 }
 
 export async function createAppointmentAction(form: FormData) {

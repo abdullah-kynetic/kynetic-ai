@@ -3,9 +3,10 @@ import type { EmailProvider } from '../adapters/email';
 import type { SmsProvider } from '../adapters/sms/types';
 import { recordActivity } from '../activity';
 import { audit } from '../audit';
-import { contacts, reviewRequests, tenantModules, tenants } from '../db/schema';
+import { contacts, reviewRequests, tenants } from '../db/schema';
 import { getEnv } from '../env';
 import { enqueue, registerWorker } from '../jobs';
+import { getReviewLink } from './profile';
 import { getSmsProvider, sendEmailToContact, sendSms } from '../messaging';
 import type { OutboundGateOpts } from '../outbound';
 import type { Tx } from '../db/client';
@@ -76,12 +77,7 @@ export async function sendReviewRequest(
       .from(tenants)
       .where(eq(tenants.id, job.tenantId))
       .limit(1);
-    const [mod] = await tx
-      .select({ config: tenantModules.config })
-      .from(tenantModules)
-      .where(and(eq(tenantModules.tenantId, job.tenantId), eq(tenantModules.moduleKey, 'opm')))
-      .limit(1);
-    const url = (mod?.config as { review_url?: unknown } | undefined)?.review_url;
+    const url = await getReviewLink(tx);
     return {
       row,
       business: tenant?.name ?? 'us',
@@ -112,7 +108,11 @@ export async function sendReviewRequest(
         )
       : await sendEmailToContact(
           ctx,
-          { ...base, subject: `A quick favor from ${found.business}`, body: text },
+          {
+            ...base,
+            subject: `A quick favor from ${found.business}`,
+            body: text
+          },
           { provider: deps.emailProvider, now, gate: deps.gate }
         );
 
@@ -120,7 +120,11 @@ export async function sendReviewRequest(
     withTenant(ctx, async (tx) => {
       await tx
         .update(reviewRequests)
-        .set({ status, completedAt: status === 'cancelled' ? now.toISOString() : null })
+        .set({
+          status,
+          completedAt: status === 'cancelled' ? now.toISOString() : null,
+          sentAt: status === 'sent' ? now.toISOString() : null
+        })
         .where(eq(reviewRequests.id, found.row.id));
       await audit(tx, {
         action: `review.${status}`,
@@ -156,9 +160,17 @@ export async function sendReviewRequest(
 }
 
 /** Queues the send for one request, only while the flag is on. Joins the caller's transaction. */
-export async function enqueueReviewSend(tx: Tx, job: ReviewSendJob): Promise<void> {
+export async function enqueueReviewSend(
+  tx: Tx,
+  job: ReviewSendJob,
+  startAfter?: Date
+): Promise<void> {
   if (!getEnv().REVIEW_REQUESTS_ENABLED) return;
-  await enqueue('review.send', job, { tx, singletonKey: job.requestId });
+  await enqueue('review.send', job, {
+    tx,
+    singletonKey: job.requestId,
+    ...(startAfter ? { startAfter } : {})
+  });
 }
 
 /** For after the flag is turned on: queue every request that is still waiting. */
