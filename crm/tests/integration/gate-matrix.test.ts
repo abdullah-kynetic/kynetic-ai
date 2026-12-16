@@ -397,3 +397,13 @@ describe('SPEC-1-AUTO gate refusals: one test per new reason', () => {
     expect(rows[0]?.meta.ruleVersion).toBe('2026-10-26-draft');
   });
 });
+
+describe('O-2 gate blocks carry the rule version', () => {
+  it('a config refusal (kill switch) records meta.ruleVersion on its activity row', async () => {
+    const c = await contact();
+    await gate(c.id, {}, { outboundEnabled: false });
+    const rows =
+      await sql()`select meta from activities where contact_id = ${c.id} and meta->>'check' = 'outbound_gate'`;
+    expect(rows[0]?.meta.ruleVersion).toBe('2026-10-26-draft');
+  });
+});

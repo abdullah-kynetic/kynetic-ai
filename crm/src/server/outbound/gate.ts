@@ -263,7 +263,8 @@ async function logBlocked(
       module: req.module,
       purpose: req.purpose ?? null,
       allowed: false,
-      reason: decision.reason
+      reason: decision.reason,
+      ruleVersion: STATE_RULES.version
     }
   });
 }
