@@ -2,11 +2,11 @@
 
 ```
 Module: Platform admin                Spec id: SPEC-7-08
-Phase: 7                              Status: draft
+Phase: 7                              Status: draft (decisions recorded, see section 18)
 PRD ids: F-xx (staff operations, to map at approval)   Known issues touched: KI-034 (backups), DB size report open item in DECISIONS-NEEDED.md
 Depends on: SPEC-7-05 (Domains tab), OBSERVABILITY-AND-DATA-VIEWER-SPEC.md (what staff may see), SPEC-7-10 (size and cost snapshots)
 Amends: PHASE-7-PRODUCTIZE.md SPEC-7-08 row; docs/runbooks/offboarding.md (adds a deletion step, not run by this spec)
-Approved by / date: not approved
+Approved by / date: Abdullah, 2026-12-15 (PT) on OQ-7-01, 08, 10, 13 as written below; remaining blockers listed in section 18
 ```
 
 Tags: [code] read in the repo, [proposal] my recommendation.
@@ -68,6 +68,8 @@ Index `(tenant_id, taken_at desc)`. Unique `(tenant_id, taken_at, table_name)`. 
 | requested_at | timestamptz | no | now() | |
 | backup_run_id | uuid | no | | the backup taken for this request; must be a good run |
 | export_ready_at | timestamptz | no | | export zip existed and was downloaded at least once |
+| recordings_waiver_noted_at | timestamptz | no | | when staff recorded the client's written confirmation |
+| recordings_waiver_note | text | no | | who confirmed and how, no personal data beyond a name and date |
 | status | text | no | `requested` | check in (`requested`,`running`,`done`,`failed`,`cancelled`) |
 | finished_at | timestamptz | yes | | |
 | row_counts | jsonb | yes | | counts deleted per table, written at the end (no row content) |
@@ -96,7 +98,7 @@ All routes are staff-only under `/admin/**` and `/api/admin/**`, which `proxy.ts
 | Action `runSizeSnapshot` | POST | `tenantId` or all | queued | `ALREADY_RUNNING` | 4 per hour | one queued job per tenant |
 | Action `suspendTenant`, `resumeTenant` | POST | `tenantId`, typed slug | status | `NOT_FOUND`, `SLUG_MISMATCH` | existing | repeating returns the current state |
 | Action `offboardTenant` | POST | `tenantId`, typed slug | existing behavior [code] | existing | existing | existing (dates do not move) |
-| Action `requestTenantDeletion` | POST | `tenantId`, typed slug, typed phrase `DELETE <slug>` | request row | `NOT_OFFBOARDED`, `DUE_DATE_NOT_REACHED`, `NO_GOOD_BACKUP`, `EXPORT_NOT_DOWNLOADED`, `FLAG_OFF`, `ACTIVE_JOBS` | 2 per day | one open request per tenant |
+| Action `requestTenantDeletion` | POST | `tenantId`, typed slug, typed phrase `DELETE <slug>` | request row | `NOT_OFFBOARDED`, `DUE_DATE_NOT_REACHED`, `RECORDINGS_WAIVER_MISSING`, `NO_GOOD_BACKUP`, `EXPORT_NOT_DOWNLOADED`, `FLAG_OFF`, `ACTIVE_JOBS` | 2 per day | one open request per tenant |
 | Action `cancelTenantDeletion` | POST | `requestId` | status `cancelled` | `ALREADY_RUNNING` | none | repeat safe |
 
 Deletion pre-conditions, all checked in one transaction (each is an error code above): tenant is offboarded; `deletion_due_on` has passed; a backup run finished good after the offboarding; an export zip exists and a signed URL for it was issued at least once; no queued or running jobs for the tenant; `TENANT_DELETE_ENABLED=true`; the caller is admin; the tenant is not tenant zero (Kynetic's own agency workspace), is not AA Auto Body, and is not one of the protected demo or no-touch records [DECISIONS: standing hard rules]. Executing the request requires Abdullah's explicit yes at the time, as `docs/runbooks/offboarding.md` already says; the flag is the technical form of that yes.
@@ -170,13 +172,13 @@ Health dot rules [proposal]: red if outbound is paused by a spend cap, any `fail
 - Access: staff with second factor [code]. Mutations: admin role only. Every mutation and every CSV export writes an audit row [code: `audit-viewer.ts`].
 - Never logged: row contents, contact fields, the R2 keys of individual files, the typed confirmation phrase beyond success or failure.
 - Retention: snapshots 13 months; deletion certificates kept indefinitely (no personal data).
-- Deletion path for personal data in a tenant is the deletion job itself; call recordings and transcripts, which are not in the export zip [code: offboarding runbook], are deleted with the R2 prefix. A client that wants its recordings must request them before deletion; the dialog states this (OQ-7-08).
+- Deletion path for personal data in a tenant is the deletion job itself; call recordings and transcripts, which are not in the export zip [code: offboarding runbook], are deleted with the R2 prefix. Decided 2026-12-15 (OQ-7-08, option b): the delete dialog requires a stored written confirmation from the client that they do not need their recordings and transcripts (a note with date and who confirmed, field `recordings_waiver_noted_at` plus `recordings_waiver_note` on the deletion request), and states in plain words that recordings and transcripts are deleted with everything else. Counsel review of the wording stays open under DN-09 and KI-002. Pre-condition `RECORDINGS_WAIVER_MISSING` is added to the list in section 5, and test SPEC-7-08-A17 asserts that deletion is refused without it.
 - Secrets: none new. R2 credentials are existing runtime env.
 
 ## 13. Compliance
 
 - Retention and deletion on request (12-15 observability decision) are implemented by the offboard-then-delete path. State rules for call-recording retention differ; counsel list under DN-09 and KI-002. Until counsel answers, the default is: keep 30 days after offboarding, as the runbook says [code].
-- Legal hold: the retention purge has a known gap, "legal-hold skip is a follow-up" (project memory). The deletion action therefore refuses when a `legal_hold` flag exists on the tenant; the flag does not exist today, so this spec adds a nullable `tenants.legal_hold_at` column in the same migration [proposal, OQ-7-10].
+- Legal hold: the retention purge has a known gap, "legal-hold skip is a follow-up" (project memory). The deletion action therefore refuses when a legal hold is set. Decided 2026-12-15 (OQ-7-10): add the nullable column `tenants.legal_hold_at` in the same migration.
 - No TCPA or 10DLC aspect.
 
 ## 14. Observability
@@ -202,6 +204,7 @@ Metrics: tenants by status, tenants red or amber, snapshot job age, deletion req
 | SPEC-7-08-A13 | integration | `tests/integration/platform-admin.test.ts` | Storage CSV export writes an audit row and is rate limited |
 | SPEC-7-08-A14 | integration | same | Partner role can read screens A to D and gets 403 on every mutating action |
 | SPEC-7-08-A15 | e2e | `tests/e2e/platform-admin.spec.ts` | Staff opens the Clients list and a detail page on desktop and phone width; no console errors |
+| SPEC-7-08-A17 | integration | `tests/integration/platform-delete.test.ts` | Deletion is refused with `RECORDINGS_WAIVER_MISSING` until the written confirmation is stored |
 | SPEC-7-08-A16 | unit | `tests/unit/platform-copy.test.ts` | Every state in section 10 has copy (a missing key fails) |
 | SPEC-7-08-I1 to I3 | isolation | `tests/integration/isolation.test.ts` | Section 4 |
 | SPEC-7-08-M1 | manual, named approval | none | One deletion of a throwaway tenant on staging, never on production first |
@@ -231,4 +234,4 @@ Rollback: flags off, redeploy previous image. Loses nothing from before; snapsho
 
 ## 18. Open questions
 
-In `OPEN-QUESTIONS.md`. Blocking approval: OQ-7-08 (recordings and transcripts on deletion), OQ-7-10 (legal hold column). Not blocking: OQ-7-09 and the health thresholds in section 10 (marked [proposal]).
+In `OPEN-QUESTIONS.md`. Answered 2026-12-15: OQ-7-08 (written client confirmation, option b), OQ-7-10 (add `legal_hold_at`). Not blocking: OQ-7-09 and the health thresholds in section 10 (marked [proposal]).

@@ -8,12 +8,12 @@ Status as of 2026-12-16. Only three Phase 7 specs are active. The rest are parke
 | SPEC-7-02 | Self-serve signup | Parked by DN-25. | none |
 | SPEC-7-03 | Plans and entitlements | Parked by DN-25. | none |
 | SPEC-7-04 | White-label | Parked by DN-25. (Custom domains, a part of white-label, are active as SPEC-7-05 because DN-10 was answered.) | none |
-| SPEC-7-05 | Custom domains | Draft, full spec, awaiting approval. Blocking questions: OQ-7-01, 02, 03. | `SPEC-7-05-custom-domains.md` |
+| SPEC-7-05 | Custom domains | Decisions recorded 2026-12-15. OQ-7-01 answered (option A; production Caddy, firewall and DNS change is an execution-time gate). Open before build start: OQ-7-02, 03. | `SPEC-7-05-custom-domains.md` |
 | SPEC-7-06 | Agency sub-account switching | Parked by DN-25. (Staff "view as client" already exists [code: `impersonation/`].) | none |
 | SPEC-7-07 | Help and onboarding | Parked by DN-25. | none |
-| SPEC-7-08 | Platform admin | Draft, full spec, awaiting approval. Blocking questions: OQ-7-08, 10. | `SPEC-7-08-platform-admin.md` |
+| SPEC-7-08 | Platform admin | Decisions recorded 2026-12-15 (OQ-7-08 written client confirmation; OQ-7-10 add `legal_hold_at`). Ready to build. | `SPEC-7-08-platform-admin.md` |
 | SPEC-7-09 | Public API and webhooks for clients | Parked by DN-25. | none |
-| SPEC-7-10 | Scale and cost review | Draft, full spec, awaiting approval. Blocking question: OQ-7-13. | `SPEC-7-10-scale-cost-review.md` |
+| SPEC-7-10 | Scale and cost review | Decisions recorded 2026-12-15 (OQ-7-13 working values 4 h downtime, 24 h data loss). Ready to build. | `SPEC-7-10-scale-cost-review.md` |
 
 ## How the three fit together
 
