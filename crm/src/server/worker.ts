@@ -1,3 +1,4 @@
+import { registerAgencyAuditBookedSubscriber } from './agency/audit-booked';
 import { registerOutboundCallSubscriber, registerOutboundCallWorker } from './calls';
 import { getEnv } from './env';
 import { wireEmail } from './email/wire';
@@ -68,6 +69,7 @@ await registerNotificationEmailWorker();
 await registerTaskDueWorker();
 registerAppointmentSubscriber();
 registerBookingReminderSubscribers();
+registerAgencyAuditBookedSubscriber();
 await registerBookingReminderWorker();
 registerReviewAutoSubscriber();
 registerCalendarSyncSubscribers();

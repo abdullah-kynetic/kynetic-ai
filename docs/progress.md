@@ -523,3 +523,4 @@ Migrations 1115 to 1120, stub-mode messaging core (subaccounts, numbers, A2P sta
 ### 2026-12-16 — T2-A follow-up: booking settings and MCP tools
 
 Branch `claude/t2-a2-booking-settings`, repo only, no migration. Settings functions and `/api/service/booking/*` routes for services, resources, weekly hours, days off and reminder or follow-up settings, plus 12 new MCP tools and optional `serviceId` and `resourceId` on the availability and booking tools. No flag, Caddy or deploy change.
+- T1-F SPEC-2-11 agency wiring: audit booking moves the deal to Audit pending, no reminders to DNC prospects, Today tile counts real audit bookings, staff close-call link button. Notes in `docs/saas/specs/phase-2/BUILD-NOTES.md`.

@@ -47,3 +47,12 @@ Branch `claude/t2-b-agency-booking`. Migration 1146 (`booking_links.purpose` gai
 - Agency page is the same page configured by data: headline, intro and confirmation text come from `booking_page_settings`; the audit and close services are rows. No pricing or result text exists in code.
 - Not built (SPEC-2-11): subscriber `agency-audit-booked` (attach to prospect, move deal to Audit pending, notify call owner), DNC suppression of reminders, the Today tile count (A9), Google busy time (A8), a staff button for "Send close-call link" and prefill. These need the agency stage model and prospect matching; build them in a thread that owns agency pipeline code.
 - The host name, durations and consent wording are still open (OQ-7, OQ-16). Nothing is turned on: `BOOKING_PUBLIC_ENABLED` stays off.
+
+## T1-F SPEC-2-11 agency wiring (2026-12-16)
+Branch `claude/t1-f-agency-booking`. No migration (1138-1139 unused).
+- Subscriber `agency-audit-booked` (`crm/src/server/agency/audit-booked.ts`, registered in the worker): on `appointment.booked` in the agency workspace for service slug `audit`, attaches the appointment to the prospect's deal (creates one if the contact has none), moves a New deal to Audit pending (stored stage `Contacted`), writes one activity row and notifies the call owner (every owner if the resource user is not a member). Other stages are left alone, so a duplicate event changes nothing. Nothing is sent to the prospect.
+- Reminders (`appointments/reminders.ts`): in the agency workspace a prospect with `do_not_call_at` or an active `dnc_entries` row is skipped with reason `dnc` (SPEC-2-11-A4). Client workspaces are unchanged.
+- Today tile "calls to audit booked" now counts non-cancelled `audit` appointments created in the last 7 days (A9); calls logged show beside it.
+- Staff button "Create close-call link" on `/admin/sales` under "Audit calls coming up" (`close-call.ts`, `close-link-button.tsx`). Link is `/book/<slug>/close?l=<token>`, 14 days. The portal sends nothing.
+- Skipped on purpose: Google busy-time blocking (A8, needs OAuth). Not built: the agency page copy and settings rows (config, Abdullah).
+- Open: the subscriber assumes the agency services use slugs `audit` and `close`; set them when the agency config rows are created.
