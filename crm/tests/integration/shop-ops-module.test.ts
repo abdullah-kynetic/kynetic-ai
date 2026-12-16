@@ -52,11 +52,20 @@ describe('A-1 shop_ops is a module key', () => {
 
 describe('A-2 the migration is idempotent', () => {
   it('running 1097 again changes nothing and adds no second row', async () => {
-    const sqlText = readFileSync('drizzle/1097_shop_ops_module.sql', 'utf8');
+    // 1097 narrows the module_key check to its own list, so a later module (1220 added `forms`) must be
+    // out of the way while it re-runs and is put back by the later migration, as on a fresh database.
     const before = await db.admin`select count(*)::int as n from module_catalog`;
-    for (const statement of sqlText.split('--> statement-breakpoint')) {
+    const one = readFileSync('drizzle/1097_shop_ops_module.sql', 'utf8').split(
+      '--> statement-breakpoint'
+    );
+    await db.admin.unsafe(one[0]!);
+    await db.admin`delete from module_catalog where module_key = 'forms'`;
+    for (const statement of one.slice(1)) await db.admin.unsafe(statement);
+    const later = readFileSync('drizzle/1220_forms_core.sql', 'utf8').split(
+      '--> statement-breakpoint'
+    );
+    for (const statement of later.filter((st) => st.includes('module_catalog')))
       await db.admin.unsafe(statement);
-    }
     const after = await db.admin`select count(*)::int as n from module_catalog`;
     expect(after[0]!.n).toBe(before[0]!.n);
     const force =

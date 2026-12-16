@@ -144,6 +144,26 @@ async function seedTenant(
     values (${t}, ${svcToken.id}, ${`fixture-key-${key}`}, 'POST', '/api/service/fixture', ${'0'.repeat(64)}, 201, '{}')`;
   await admin`insert into appointments (tenant_id, contact_id, deal_id, starts_at, ends_at, booked_by)
     values (${t}, ${contact.id}, ${deal.id}, now() + interval '1 day', now() + interval '1 day 1 hour', 'alex')`;
+  // Phase 3 money tables (migrations 1160, 1162, 1163).
+  const [whEvent] = await admin`select id from webhook_events where tenant_id = ${t} limit 1`;
+  await admin`insert into webhook_replays (webhook_event_id, tenant_id, requested_by, reason) values (${whEvent.id}, ${t}, ${IDS.admin}, 'fixture')`;
+  await admin`with tx as (insert into ledger_transactions (tenant_id, kind, source_type, idempotency_key, occurred_at, verified)
+      values (${t}, 'adjustment', 'fixture', ${`fixture-${key}`}, now(), true) returning id)
+    insert into ledger_entries (tenant_id, transaction_id, account, side, amount_minor)
+      select ${t}::uuid, id, 'revenue', 'credit', 100 from tx union all select ${t}::uuid, id, 'receivable', 'debit', 100 from tx`;
+  await admin`insert into processor_balance_txns (tenant_id, connection_id, external_id, type, amount_minor, net_minor, occurred_at)
+    values (${t}, gen_random_uuid(), ${`fixture-${key}`}, 'charge', 100, 100, now())`;
+  const [recon] =
+    await admin`insert into reconciliation_runs (tenant_id, period_start, period_end, ledger_total_minor, processor_total_minor, difference_minor, status)
+    values (${t}, date '2026-01-01', date '2026-02-01', 0, 0, 0, 'match') returning id`;
+  await admin`insert into reconciliation_lines (tenant_id, run_id, state) values (${t}, ${recon.id}, 'matched')`;
+  const [billPlan] =
+    await admin`insert into billing_plans (tenant_id, name, setup_minor, monthly_minor, grace_days) values (${t}, 'fixture', 0, 0, 1) returning id`;
+  const [billSub] =
+    await admin`insert into billing_subscriptions (tenant_id, plan_id) values (${t}, ${billPlan.id}) returning id`;
+  await admin`insert into billing_invoices (tenant_id, subscription_id, stripe_invoice_id, kind, amount_due_minor, status)
+    values (${t}, ${billSub.id}, ${`in_fixture_${key}`}, 'other', 0, 'open')`;
+  await admin`insert into billing_actions (tenant_id, kind, proposed_by) values (${t}, 'start', 'system')`;
   // Booking tables (SPEC-2-01, 2-03, 2-06, 2-10). The appointment trigger created the default resource.
   const [fxAppt] =
     await admin`select id, resource_id from appointments where tenant_id = ${t} limit 1`;
@@ -162,6 +182,12 @@ async function seedTenant(
   await admin`insert into booking_page_settings (tenant_id) values (${t})`;
   await admin`insert into booking_submissions (tenant_id, idempotency_key, outcome) values (${t}, ${`seed-key-${key}`}, 'booked')`;
   await admin`insert into tenant_hosts (tenant_id, hostname) values (${t}, ${`book-${key.toLowerCase()}.example.com`})`;
+  const [fxForm] =
+    await admin`insert into forms (tenant_id, slug, name) values (${t}, 'fixture-form', 'Fixture form') returning id`;
+  const [fxVer] =
+    await admin`insert into form_versions (tenant_id, form_id, version, definition) values (${t}, ${fxForm!.id}, 1, '{}'::jsonb) returning id`;
+  await admin`insert into consent_wordings (tenant_id, key, version, channel, text) values (${t}, 'fixture_sms', 1, 'sms', 'Fixture wording that is long enough to pass the check.')`;
+  await admin`insert into form_submissions (tenant_id, form_id, form_version_id, idempotency_key, "values") values (${t}, ${fxForm!.id}, ${fxVer!.id}, ${`seed-sub-${key}`}, '{}'::jsonb)`;
   await admin`insert into metrics_daily (tenant_id, day) values (${t}, current_date)`;
   await admin`insert into reports (tenant_id, kind, period_start, status) values (${t}, 'monthly_roi', date '2026-09-01', 'ready')`;
   await admin`insert into reactivation_batches (tenant_id, audience_filter, status) values (${t}, '{}', 'completed')`;
