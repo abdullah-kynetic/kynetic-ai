@@ -82,7 +82,9 @@ export const MATRIX = {
   'payments.refund': { admin: 'viewAs', va: N, owner: Y, staff: N, write: true },
   'invoices.void': { admin: 'viewAs', va: N, owner: Y, staff: N, write: true },
   // M20-06: staff triage client support requests. VA may work the queue; clients only submit and read their own.
-  'support.manage': { admin: Y, va: Y, owner: N, staff: N, write: true }
+  'support.manage': { admin: Y, va: Y, owner: N, staff: N, write: true },
+  // SPEC-4-08: deciding an approval. The approval's own `required_role` narrows this further.
+  'approvals.decide': { admin: Y, va: N, owner: Y, staff: Y, write: true }
 } as const satisfies Record<string, Row>;
 
 export type Action = keyof typeof MATRIX;

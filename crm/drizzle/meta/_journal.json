@@ -797,20 +797,27 @@
       "idx": 113,
       "version": "7",
       "when": 1798069200000,
-      "tag": "1175_quotes",
+      "tag": "1194_approvals",
       "breakpoints": true
     },
     {
       "idx": 114,
       "version": "7",
       "when": 1798072800000,
-      "tag": "1176_invoices",
+      "tag": "1175_quotes",
       "breakpoints": true
     },
     {
       "idx": 115,
       "version": "7",
       "when": 1798076400000,
+      "tag": "1176_invoices",
+      "breakpoints": true
+    },
+    {
+      "idx": 116,
+      "version": "7",
+      "when": 1798080000000,
       "tag": "1177_payment_schedules",
       "breakpoints": true
     }

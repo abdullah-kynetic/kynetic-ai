@@ -59,6 +59,7 @@ const EXPECTED: Record<Action, Expect> = {
   'alex.pause_and_hours': { admin: true, va: false, owner: true, staff: true },
   'alex.prompt.manage': { admin: true, va: false, owner: false, staff: false },
   'automations.toggle': { admin: true, va: false, owner: true, staff: false },
+  'approvals.decide': { admin: true, va: false, owner: true, staff: true },
   'automations.edit': { admin: true, va: false, owner: true, staff: false },
   'automations.approve': { admin: true, va: false, owner: false, staff: false },
   'modules.manage': { admin: true, va: false, owner: false, staff: false },

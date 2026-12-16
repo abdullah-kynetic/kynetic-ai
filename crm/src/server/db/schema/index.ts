@@ -36,3 +36,4 @@ export * from './data-viewer';
 export * from './tool-connections';
 export * from './quotes-invoices';
 export * from './forms';
+export * from './approvals';

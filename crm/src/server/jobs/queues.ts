@@ -63,6 +63,8 @@ export const QUEUES = {
   'monitor.check': { ...retrying, policy: 'short' },
   /** SPEC-O1: closes runs stuck in running for over 15 minutes as failed (abandoned). */
   'runs.reap': { ...retrying, policy: 'short' },
+  /** SPEC-4-08: expires pending approvals past their deadline. Cron every 15 minutes. */
+  'approvals.expire': { ...retrying, policy: 'short' },
   /** SPEC-O1: nulls step payloads after 30 days and deletes runs after 13 months. */
   'runs.retention': { ...retrying, policy: 'short' },
   /** Deletes expired rate-limit counters. */
