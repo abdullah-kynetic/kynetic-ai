@@ -18,3 +18,11 @@ export {
 } from './unsubscribe-token';
 export { buildMarketingEnvelope } from './marketing-headers';
 export { recordUnsubscribe } from './unsubscribe';
+export {
+  checkSendingDomain,
+  createSendingDomain,
+  EmailDomainError,
+  refreshSendingDomain,
+  saveSender
+} from './domains';
+export { validateSender, validateSendingDomain } from './domain-validation';
