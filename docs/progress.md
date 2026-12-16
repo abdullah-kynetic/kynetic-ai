@@ -500,3 +500,7 @@ Repo only, on `chore/ponytail-cleanup`. Built a Graphify code graph (13,091 node
 
 ## 2026-12-16: T1-C run recorder foundation
 Migrations 1110 to 1112, `crm/src/server/runs/` (withRun, redact, kind registry), job and webhook instrumentation, correlation id on enqueue and webhook_events. Tests SPEC-O1-A1, A2, A4, A5, A6, A7, A8, A9, A10, A11, A12. Gate instrumentation and screens are later threads.
+## 2026-12-16 T0-B
+- Flow registry and conformance suite added (`crm/tests/flow/`): 51 client rows plus L1 to L14 each PROVEN, BROKEN with KI or OFF with flag; map statuses updated. New KI-048 (not built) and KI-049 (no test).
+- Isolation test now proves every `tenant_id` table (87) is checked (P0-A3). PHASE-0-PLAN count corrected from 109 to 87.
+- Remodeler path gap list: `docs/saas/REMODELER-PATH-GAPS.md`.
