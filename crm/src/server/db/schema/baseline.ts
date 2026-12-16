@@ -1916,7 +1916,8 @@ export const webhookEvents = pgTable(
     processedAt: timestamp('processed_at', { withTimezone: true, mode: 'string' }),
     attempts: integer().default(0).notNull(),
     nextAttemptAt: timestamp('next_attempt_at', { withTimezone: true, mode: 'string' }),
-    lastError: text('last_error')
+    lastError: text('last_error'),
+    correlationId: uuid('correlation_id')
   },
   (table) => [
     index('webhook_events_pending_idx')
