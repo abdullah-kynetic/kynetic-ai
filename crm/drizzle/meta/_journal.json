@@ -512,6 +512,34 @@
       "when": 1795696800000,
       "tag": "1099_client_proposal_stage",
       "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1795783200000,
+      "tag": "1140_services_resources_availability",
+      "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "7",
+      "when": 1795869600000,
+      "tag": "1141_appointments_resource_exclusion",
+      "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "7",
+      "when": 1795956000000,
+      "tag": "1142_booking_reminders_links",
+      "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1796042400000,
+      "tag": "1143_tenant_hosts",
+      "breakpoints": true
     }
   ]
 }

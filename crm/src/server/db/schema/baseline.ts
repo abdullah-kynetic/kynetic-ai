@@ -1441,7 +1441,15 @@ export const appointments = pgTable(
       .notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'string' })
       .defaultNow()
-      .notNull()
+      .notNull(),
+    // Migrations 1141 and 1142 (SPEC-2-01, SPEC-2-06). A BEFORE trigger fills defaults for legacy writers.
+    resourceId: uuid('resource_id').notNull(),
+    serviceId: uuid('service_id'),
+    blocksFrom: timestamp('blocks_from', { withTimezone: true, mode: 'string' }).notNull(),
+    blocksUntil: timestamp('blocks_until', { withTimezone: true, mode: 'string' }).notNull(),
+    source: text().default('staff').notNull(),
+    statusChangedAt: timestamp('status_changed_at', { withTimezone: true, mode: 'string' }),
+    statusChangedBy: uuid('status_changed_by')
   },
   (table) => [
     index('appointments_calendar_idx')

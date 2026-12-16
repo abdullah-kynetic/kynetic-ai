@@ -9,6 +9,8 @@ import { withTenant, type TenantContextInput } from '../tenancy';
 import { parseInput, uuidSchema } from '../validation';
 import { businessHoursSchema, type BusinessHours } from '../settings/hours';
 import { availableSlots } from './availability';
+import { assertServiceSlot, ensureDefaultResource, loadService } from './scheduling';
+import { resources } from '../db/schema';
 import { z } from 'zod';
 
 export const isoDate = z.coerce.date();
@@ -17,7 +19,10 @@ export const appointmentInput = z
     contactId: uuidSchema.nullish(),
     dealId: uuidSchema.nullish(),
     startsAt: isoDate,
-    endsAt: isoDate,
+    endsAt: isoDate.optional(),
+    serviceId: uuidSchema.nullish(),
+    resourceId: uuidSchema.nullish(),
+    source: z.enum(['staff', 'alex', 'api', 'public_page', 'calendar_sync', 'agency_page']).optional(),
     address: z.record(z.string(), z.unknown()).default({}),
     notes: z.string().trim().max(20000).nullish(),
     externalEventId: z.string().trim().min(1).max(200).nullish()
@@ -126,90 +131,137 @@ export async function listAvailableSlots(
   });
 }
 
+const SOURCE_BY_BOOKER = { alex: 'alex', user: 'staff', automation: 'api', client_portal: 'staff' } as const;
+
+/** Postgres exclusion violation: another booking holds this resource at that time. */
+const isOverlap = (e: unknown) => {
+  const c = e as { code?: string; cause?: { code?: string } };
+  return c?.code === '23P01' || c?.cause?.code === '23P01';
+};
+
 export async function bookAppointment(
   ctx: TenantContextInput,
   input: BookAppointmentInput,
-  opts: AppointmentOpts & { bookedBy?: 'alex' | 'user' | 'automation' | 'client_portal' } = {}
+  opts: AppointmentOpts & {
+    bookedBy?: 'alex' | 'user' | 'automation' | 'client_portal';
+    now?: Date;
+  } = {}
 ): Promise<Appointment> {
   const v = parseInput(appointmentInput, input);
-  if (v.endsAt <= v.startsAt) throw new ValidationError({ endsAt: ['after_starts_at'] });
-  return run(ctx, opts, async (tx) => {
-    await lockCalendar(tx);
-    if (v.externalEventId) {
-      const [existing] = await tx
-        .select()
+  if (!v.serviceId && !v.endsAt) throw new ValidationError({ endsAt: ['required'] });
+  if (v.endsAt && v.endsAt <= v.startsAt) throw new ValidationError({ endsAt: ['after_starts_at'] });
+  try {
+    return await run(ctx, opts, async (tx) => {
+      await lockCalendar(tx);
+      if (v.externalEventId) {
+        const [existing] = await tx
+          .select()
+          .from(appointments)
+          .where(eq(appointments.externalEventId, v.externalEventId))
+          .limit(1);
+        if (existing) return existing;
+      }
+      let resourceId: string;
+      let endsAt: Date;
+      let blocksFrom: Date;
+      let blocksUntil: Date;
+      if (v.serviceId) {
+        const svc = await loadService(tx, v.serviceId);
+        resourceId = v.resourceId ?? (await ensureDefaultResource(tx));
+        const [resource] = await tx.select().from(resources).where(eq(resources.id, resourceId)).limit(1);
+        if (!resource || !resource.active) throw new ValidationError({ resourceId: ['not_found'] });
+        ({ endsAt } = await assertServiceSlot(tx, svc, resource, v.startsAt, opts.now));
+        if (v.endsAt && v.endsAt.getTime() !== endsAt.getTime())
+          throw new ValidationError({ endsAt: ['does_not_match_service'] });
+        blocksFrom = new Date(v.startsAt.getTime() - svc.bufferBeforeMinutes * 60_000);
+        blocksUntil = new Date(endsAt.getTime() + svc.bufferAfterMinutes * 60_000);
+      } else {
+        endsAt = v.endsAt!;
+        resourceId = v.resourceId ?? (await ensureDefaultResource(tx));
+        const settings = await tenantSettings(tx);
+        const inside = availableSlots({
+          hours: settings.businessHours,
+          timezone: settings.timezone,
+          from: v.startsAt,
+          to: endsAt,
+          durationMinutes: (endsAt.getTime() - v.startsAt.getTime()) / 60000,
+          slotMinutes: 1
+        });
+        if (!inside.some((at) => at.getTime() === v.startsAt.getTime()))
+          throw new ValidationError({ startsAt: ['outside_business_hours'] });
+        blocksFrom = v.startsAt;
+        blocksUntil = endsAt;
+      }
+      await assertLinks(tx, v.contactId, v.dealId);
+      const [collision] = await tx
+        .select({ id: appointments.id })
         .from(appointments)
-        .where(eq(appointments.externalEventId, v.externalEventId))
-        .limit(1);
-      if (existing) return existing;
-    }
-    const settings = await tenantSettings(tx);
-    const inside = availableSlots({
-      hours: settings.businessHours,
-      timezone: settings.timezone,
-      from: v.startsAt,
-      to: v.endsAt,
-      durationMinutes: (v.endsAt.getTime() - v.startsAt.getTime()) / 60000,
-      slotMinutes: 1
-    });
-    if (!inside.some((at) => at.getTime() === v.startsAt.getTime()))
-      throw new ValidationError({ startsAt: ['outside_business_hours'] });
-    await assertLinks(tx, v.contactId, v.dealId);
-    const [collision] = await tx
-      .select({ id: appointments.id })
-      .from(appointments)
-      .where(
-        and(
-          ne(appointments.status, 'cancelled'),
-          lt(appointments.startsAt, v.endsAt.toISOString()),
-          gt(appointments.endsAt, v.startsAt.toISOString())
+        .where(
+          and(
+            eq(appointments.resourceId, resourceId),
+            ne(appointments.status, 'cancelled'),
+            lt(appointments.blocksFrom, blocksUntil.toISOString()),
+            gt(appointments.blocksUntil, blocksFrom.toISOString())
+          )
         )
-      )
-      .limit(1);
-    if (collision) throw new AppError('CONFLICT');
-    const [row] = await tx
-      .insert(appointments)
-      .values({
-        tenantId: sql`app_tenant_id()` as unknown as string,
-        contactId: v.contactId ?? null,
-        dealId: v.dealId ?? null,
-        startsAt: v.startsAt.toISOString(),
-        endsAt: v.endsAt.toISOString(),
-        address: v.address,
-        notes: v.notes ?? null,
-        externalEventId: v.externalEventId ?? null,
-        bookedBy: opts.bookedBy ?? 'alex',
-        createdBy: ctx.userId ?? null
-      })
-      .returning();
-    await recordActivity(tx, {
-      contactId: row.contactId,
-      dealId: row.dealId,
-      type: 'appointment',
-      refTable: 'appointments',
-      refId: row.id,
-      summary: 'Appointment booked',
-      actor: { type: 'alex' }
-    });
-    await audit(tx, {
-      action: 'appointment.create',
-      entity: 'appointment',
-      entityId: row.id,
-      after: { startsAt: row.startsAt, endsAt: row.endsAt, bookedBy: row.bookedBy }
-    });
-    await emitEvent(tx, {
-      name: 'appointment.booked',
-      tenantId: ctx.tenantId,
-      actor: { type: (opts.bookedBy === 'user' ? 'user' : 'alex') as 'alex' | 'user' },
-      payload: {
-        appointmentId: row.id,
+        .limit(1);
+      if (collision) throw new AppError('CONFLICT', { message: 'slot_taken' });
+      const booker = opts.bookedBy ?? 'alex';
+      const [row] = await tx
+        .insert(appointments)
+        .values({
+          tenantId: sql`app_tenant_id()` as unknown as string,
+          contactId: v.contactId ?? null,
+          dealId: v.dealId ?? null,
+          startsAt: v.startsAt.toISOString(),
+          endsAt: endsAt.toISOString(),
+          resourceId,
+          serviceId: v.serviceId ?? null,
+          blocksFrom: blocksFrom.toISOString(),
+          blocksUntil: blocksUntil.toISOString(),
+          source: v.source ?? SOURCE_BY_BOOKER[booker],
+          address: v.address,
+          notes: v.notes ?? null,
+          externalEventId: v.externalEventId ?? null,
+          bookedBy: booker,
+          createdBy: ctx.userId ?? null
+        })
+        .returning();
+      await recordActivity(tx, {
         contactId: row.contactId,
         dealId: row.dealId,
-        ...originTag(opts)
-      }
+        type: 'appointment',
+        refTable: 'appointments',
+        refId: row.id,
+        summary: 'Appointment booked',
+        actor: { type: 'alex' }
+      });
+      await audit(tx, {
+        action: 'appointment.create',
+        entity: 'appointment',
+        entityId: row.id,
+        after: { startsAt: row.startsAt, endsAt: row.endsAt, bookedBy: row.bookedBy }
+      });
+      await emitEvent(tx, {
+        name: 'appointment.booked',
+        tenantId: ctx.tenantId,
+        actor: { type: (opts.bookedBy === 'user' ? 'user' : 'alex') as 'alex' | 'user' },
+        payload: {
+          appointmentId: row.id,
+          contactId: row.contactId,
+          dealId: row.dealId,
+          resourceId: row.resourceId,
+          serviceId: row.serviceId,
+          source: row.source,
+          ...originTag(opts)
+        }
+      });
+      return row;
     });
-    return row;
-  });
+  } catch (e) {
+    if (isOverlap(e)) throw new AppError('CONFLICT', { message: 'slot_taken', cause: e });
+    throw e;
+  }
 }
 
 export async function updateAppointment(
@@ -247,6 +299,12 @@ export async function updateAppointment(
     const startsAt = v.startsAt ?? new Date(before.startsAt);
     const endsAt = v.endsAt ?? new Date(before.endsAt);
     if (endsAt <= startsAt) throw new ValidationError({ endsAt: ['after_starts_at'] });
+    const blocksFrom = new Date(
+      startsAt.getTime() - (new Date(before.startsAt).getTime() - new Date(before.blocksFrom).getTime())
+    );
+    const blocksUntil = new Date(
+      endsAt.getTime() + (new Date(before.blocksUntil).getTime() - new Date(before.endsAt).getTime())
+    );
     if (v.startsAt || v.endsAt) {
       const collision = await tx
         .select({ id: appointments.id })
@@ -254,19 +312,22 @@ export async function updateAppointment(
         .where(
           and(
             ne(appointments.id, id),
+            eq(appointments.resourceId, before.resourceId),
             ne(appointments.status, 'cancelled'),
-            lt(appointments.startsAt, endsAt.toISOString()),
-            gt(appointments.endsAt, startsAt.toISOString())
+            lt(appointments.blocksFrom, blocksUntil.toISOString()),
+            gt(appointments.blocksUntil, blocksFrom.toISOString())
           )
         )
         .limit(1);
-      if (collision.length) throw new AppError('CONFLICT');
+      if (collision.length) throw new AppError('CONFLICT', { message: 'slot_taken' });
     }
     const [after] = await tx
       .update(appointments)
       .set({
         startsAt: startsAt.toISOString(),
         endsAt: endsAt.toISOString(),
+        blocksFrom: blocksFrom.toISOString(),
+        blocksUntil: blocksUntil.toISOString(),
         ...(v.status !== undefined ? { status: v.status } : {}),
         ...(v.notes !== undefined ? { notes: v.notes } : {}),
         updatedAt: sql`now()`
@@ -284,7 +345,13 @@ export async function updateAppointment(
       name: `appointment.${v.status === 'cancelled' ? 'cancelled' : 'updated'}`,
       tenantId: ctx.tenantId,
       actor: { type: 'user', id: ctx.userId },
-      payload: { appointmentId: id, ...originTag(opts) }
+      payload: {
+        appointmentId: id,
+        resourceId: after.resourceId,
+        serviceId: after.serviceId,
+        source: after.source,
+        ...originTag(opts)
+      }
     });
     return after;
   });
