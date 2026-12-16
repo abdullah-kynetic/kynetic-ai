@@ -2,10 +2,10 @@
 
 ```
 Module: Agent runtime                Spec id: SPEC-4-07
-Phase: 4                             Status: draft
+Phase: 4                             Status: approved
 PRD ids: F-70            Known issues touched: none
 Depends on: O-1, COMPOSIO-SPEC, SPEC-4-08, SPEC-4-09, SPEC-4-S1-01   Amends: PHASE-4 table row 4-07
-Approved by / date: (pending)
+Approved by / date: Abdullah, 2026-12-15 (thread message, 7:15 PM PT)
 ```
 
 ## 1. Purpose and non-goals

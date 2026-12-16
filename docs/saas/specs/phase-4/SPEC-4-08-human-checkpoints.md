@@ -2,10 +2,10 @@
 
 ```
 Module: Human checkpoints (approvals)   Spec id: SPEC-4-08
-Phase: 4                                Status: draft
+Phase: 4                                Status: approved
 PRD ids: F-70            Known issues touched: KI-002
 Depends on: SPEC-4-07, SPEC-4-S1-02   Amends: PHASE-4 row 4-08
-Approved by / date: (pending)
+Approved by / date: Abdullah, 2026-12-15 (thread message, 7:15 PM PT)
 ```
 
 ## 1. Purpose and non-goals

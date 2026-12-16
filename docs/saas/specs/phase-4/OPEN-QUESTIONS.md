@@ -4,8 +4,8 @@ None of these blocks drafting. Each blocks approval of the named spec. Recommend
 
 | Q | Spec | Question | Recommendation |
 |---|---|---|---|
-| Q1 | all | Migration numbers: five threads write specs against "next free after 1099". Who reserves ranges? | Reserve at build time in order of merge; no numbers in specs |
-| Q2 | S1-01, 4-10 | May the owner admin key call `send`? | No. Client token only, so every send is attributable to one client |
+| Q1 | all | **ANSWERED 2026-12-15:** use the Phase 4 range 1190 to 1219 from BUILD-EXECUTION.md section 1b. | done |
+| Q2 | S1-01, 4-10 | **ANSWERED 2026-12-15 (Abdullah):** client tokens only; the admin key may not send. | done |
 | Q3 | S1-01 | Name of the autonomy flag from the Phase 1 spec that gates automation sends | Align with S1 thread output |
 | Q4 | S1-01 | Add a reconciliation job comparing provider message ids to `messages` to close the crash-after-send window? | Yes, as a known issue first |
 | Q5 | S1-02 | Final Stage 1 event catalog | Start with the list in the spec; add per recipe |

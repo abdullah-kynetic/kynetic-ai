@@ -2,10 +2,10 @@
 
 ```
 Module: Client tool connections      Spec id: SPEC-COMP (acceptance ids SPEC-COMP-A1..A10)
-Phase: 4                             Status: draft (expanded 2026-12-15 by thread S4)
+Phase: 4                             Status: approved (expanded 2026-12-15 by thread S4)
 PRD ids: F-70                        Known issues touched: none
 Depends on: O-1 run recorder, SPEC-4-07 agent runtime   Amends: PHASE-4 (Composio), DN-24
-Approved by / date: (pending; the 2026-12-15 build plan approved the decision, not this spec)
+Approved by / date: Abdullah, 2026-12-15 (thread message, 7:15 PM PT)
 ```
 
 Evidence labels: **[web]** read from Composio's public docs on 2026-12-15 (links in section 9); **[code]** read from this repo; **[K]** not verified, check before the build thread.

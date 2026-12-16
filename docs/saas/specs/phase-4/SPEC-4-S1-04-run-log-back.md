@@ -2,10 +2,10 @@
 
 ```
 Module: n8n run log-back             Spec id: SPEC-4-S1-04
-Phase: 4 (Stage 1, DN-06)            Status: draft
+Phase: 4 (Stage 1, DN-06)            Status: approved
 PRD ids: F-70            Known issues touched: none
 Depends on: O-1 run recorder (S1 thread: `runs`, `run_steps`, `run_links`, `redact`)   Amends: OBSERVABILITY-AND-DATA-VIEWER-SPEC.md O-6
-Approved by / date: (pending)
+Approved by / date: Abdullah, 2026-12-15 (thread message, 7:15 PM PT)
 ```
 
 ## 1. Purpose and non-goals

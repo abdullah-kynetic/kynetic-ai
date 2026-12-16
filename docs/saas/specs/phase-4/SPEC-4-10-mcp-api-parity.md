@@ -2,10 +2,10 @@
 
 ```
 Module: MCP and API parity           Spec id: SPEC-4-10
-Phase: 4                             Status: draft
+Phase: 4                             Status: approved
 PRD ids: F-70            Known issues touched: KI-044 (untested)
 Depends on: S1-01..04, SPEC-4-07..09   Amends: PHASE-4 row 4-10; mcp/README.md rules
-Approved by / date: (pending)
+Approved by / date: Abdullah, 2026-12-15 (thread message, 7:15 PM PT)
 ```
 
 ## 1. Purpose and non-goals
