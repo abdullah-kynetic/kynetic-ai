@@ -23,6 +23,10 @@ export const FLAG_META: Record<string, { owner: string; turnsOn: string }> = {
     owner: 'Abdullah',
     turnsOn: 'Set true, and the per-client toggle, to send the weekly client email and report link.'
   },
+  EMAIL_DOMAINS_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn: 'Set true to let staff add and verify client sending domains with Resend (SPEC-6-01). Live change.'
+  },
   CALCOM_SYNC_ENABLED: {
     owner: 'Abdullah',
     turnsOn: 'Set true with CAL_API_KEY and CAL_EVENT_TYPE_ID. Live change.'
