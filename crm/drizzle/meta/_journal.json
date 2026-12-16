@@ -645,6 +645,34 @@
       "when": 1797079200000,
       "tag": "1143_tenant_hosts",
       "breakpoints": true
+    },
+    {
+      "idx": 89,
+      "version": "7",
+      "when": 1797082800000,
+      "tag": "1130_autonomy_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 90,
+      "version": "7",
+      "when": 1797086400000,
+      "tag": "1131_quiet_hours_held_sends",
+      "breakpoints": true
+    },
+    {
+      "idx": 91,
+      "version": "7",
+      "when": 1797090000000,
+      "tag": "1132_missed_call_textback",
+      "breakpoints": true
+    },
+    {
+      "idx": 92,
+      "version": "7",
+      "when": 1797093600000,
+      "tag": "1133_recording_policy",
+      "breakpoints": true
     }
   ]
 }

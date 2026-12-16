@@ -5,6 +5,7 @@ export type RunKindDef = { label: string; clientSafe: boolean; replayable: boole
 export const RUN_KINDS: Record<string, RunKindDef> = {
   'webhook.process': { label: 'Webhook processing', clientSafe: false, replayable: true },
   'job.run': { label: 'Background job', clientSafe: false, replayable: false },
+  'outbound.gate': { label: 'Send decision', clientSafe: true, replayable: false },
   'runs.test': { label: 'Run recorder test kind', clientSafe: true, replayable: false },
   'runs.test.platform': { label: 'Platform-only test kind', clientSafe: false, replayable: false }
 };

@@ -132,12 +132,17 @@ describe('P0-12 gate coverage matrix: one test per refusal reason', () => {
     const c = await contact();
     expect(await only('suspended', () => gate(c.id))).toEqual(deny('tenant_suspended'));
   });
-  it('spend_cap: calls only', async () => {
+  it('spend_cap: calls', async () => {
     const c = await contact();
     expect(await only('spendCap', () => gate(c.id))).toEqual(deny('spend_cap'));
+  });
+  it('SPEC-1-11-A1 spend_cap: texts count toward the cap, but a STOP or HELP reply is exempt', async () => {
     const t = await contact('sms');
-    const text = await only('spendCap', () => gate(t.id, { channel: 'sms' }));
-    expect(text).not.toEqual(deny('spend_cap'));
+    expect(await only('spendCap', () => gate(t.id, { channel: 'sms' }))).toEqual(deny('spend_cap'));
+    const reply = await only('spendCap', () =>
+      gate(t.id, { channel: 'sms' }, { replyToInbound: true })
+    );
+    expect(reply).not.toEqual(deny('spend_cap'));
   });
   it('module_off', async () => {
     const c = await contact();
@@ -167,7 +172,12 @@ describe('P0-12 gate coverage matrix: one test per refusal reason', () => {
     const c = await contact();
     await revokeConsent(
       ctx.ownerA(),
-      { contactId: c.id, channel: 'phone_call', source: 'staff', capturedText: 'revoked' },
+      {
+        contactId: c.id,
+        channel: 'phone_call',
+        source: 'staff',
+        capturedText: 'revoked'
+      },
       { db }
     );
     expect(await gate(c.id)).toEqual(deny('consent_revoked'));
@@ -176,7 +186,12 @@ describe('P0-12 gate coverage matrix: one test per refusal reason', () => {
     const c = await contact();
     await revokeConsent(
       ctx.ownerA(),
-      { contactId: c.id, channel: 'phone_call', source: 'call', capturedText: 'stop' },
+      {
+        contactId: c.id,
+        channel: 'phone_call',
+        source: 'call',
+        capturedText: 'stop'
+      },
       { db }
     );
     expect(await gate(c.id)).toEqual(deny('opted_out'));
@@ -241,5 +256,144 @@ describe('P0-12 gate order', () => {
       'alex_paused',
       'no_consent'
     ]);
+  });
+});
+
+// T1-D (SPEC-1-AUTO): refusals that apply only when the AI starts a send (initiator 'ai').
+describe('SPEC-1-AUTO gate refusals: one test per new reason', () => {
+  const ai = { initiator: 'ai' as const };
+  async function aiContact(opts: { origin?: string | null; channel?: 'sms' | 'phone_call' } = {}) {
+    const channel = opts.channel ?? 'sms';
+    const c = await contact(channel);
+    const origin = opts.origin === undefined ? 'inbound_inquiry' : opts.origin;
+    await sql()`update contacts set lead_origin = ${origin} where id = ${c.id}`;
+    return c;
+  }
+  // Every call starts from the defaults, so tests do not depend on order.
+  const settings = async (patch = '') => {
+    await sql()`delete from tenant_autonomy_settings where tenant_id = ${IDS.tenantA}`;
+    await sql().unsafe(
+      `insert into tenant_autonomy_settings (tenant_id, ai_text_enabled, ai_call_enabled, human_line_e164)
+       values ('${IDS.tenantA}', true, true, '+15555550177')`
+    );
+    if (patch) {
+      await sql().unsafe(
+        `update tenant_autonomy_settings set ${patch} where tenant_id = '${IDS.tenantA}'`
+      );
+    }
+  };
+  const reset = () => sql()`delete from tenant_autonomy_settings where tenant_id = ${IDS.tenantA}`;
+  const insertMessages = async (contactId: string, n: number) => {
+    for (let i = 0; i < n; i += 1) {
+      await sql()`insert into messages (tenant_id, contact_id, channel, direction, actor_type, from_address, to_address, body, provider, status, created_at)
+        values (${IDS.tenantA}, ${contactId}, 'sms', 'outbound', 'alex', '+15555550100', '+15555550101', 'x', 'twilio', 'sent', ${new Date(MIDDAY.getTime() - (i + 1) * 60_000).toISOString()})`;
+    }
+  };
+  beforeAll(async () => {
+    await sql()`update phone_numbers set a2p_status = 'approved' where tenant_id = ${IDS.tenantA}`;
+  });
+  afterAll(async () => {
+    await sql()`update phone_numbers set a2p_status = 'not_registered' where tenant_id = ${IDS.tenantA}`;
+    await reset();
+  });
+
+  it('SPEC-1-AUTO-A7 ai_text_off: with no settings row the AI cannot text, a person still can', async () => {
+    await reset();
+    const c = await aiContact();
+    expect(await gate(c.id, { channel: 'sms', ...ai })).toEqual(deny('ai_text_off'));
+    expect(await gate(c.id, { channel: 'sms' })).toEqual({ allowed: true });
+  });
+  it('ai_call_off: the call switch is separate from the text switch', async () => {
+    await reset();
+    await sql()`insert into tenant_autonomy_settings (tenant_id, ai_text_enabled) values (${IDS.tenantA}, true)`;
+    const c = await aiContact({ channel: 'phone_call' });
+    expect(await gate(c.id, { channel: 'phone_call', ...ai })).toEqual(deny('ai_call_off'));
+  });
+  it('SPEC-1-AUTO-A6 lead_not_eligible: scraped, purchased and unknown origins are refused', async () => {
+    await settings();
+    for (const origin of ['scraped', 'purchased', null]) {
+      const c = await aiContact({ origin });
+      expect(await gate(c.id, { channel: 'sms', ...ai }), String(origin)).toEqual(
+        deny('lead_not_eligible')
+      );
+    }
+    const ok = await aiContact({ origin: 'inbound_inquiry' });
+    expect(await gate(ok.id, { channel: 'sms', ...ai })).toEqual({
+      allowed: true
+    });
+  });
+  it('ai_paused: pausing one person stops only the AI for that person', async () => {
+    await settings();
+    const c = await aiContact();
+    await sql()`update contacts set ai_paused_at = now() where id = ${c.id}`;
+    expect(await gate(c.id, { channel: 'sms', ...ai })).toEqual(deny('ai_paused'));
+    expect(await gate(c.id, { channel: 'sms' })).toEqual({ allowed: true });
+  });
+  it('ai_contact_stopped: a stop beats a pause', async () => {
+    await settings();
+    const c = await aiContact();
+    await sql()`update contacts set ai_paused_at = now(), ai_contact_stopped_at = now() where id = ${c.id}`;
+    expect(await gate(c.id, { channel: 'sms', ...ai })).toEqual(deny('ai_contact_stopped'));
+  });
+  it('SPEC-1-AUTO-A5 ai_attempt_cap: the day cap, then the week cap', async () => {
+    await settings('max_ai_texts_per_lead_day = 2, max_ai_texts_per_lead_week = 4');
+    const c = await aiContact();
+    await insertMessages(c.id, 1);
+    expect(await gate(c.id, { channel: 'sms', ...ai })).toEqual({
+      allowed: true
+    });
+    await insertMessages(c.id, 1);
+    expect(await gate(c.id, { channel: 'sms', ...ai })).toEqual(deny('ai_attempt_cap'));
+    const w = await aiContact();
+    for (const days of [2, 3, 4, 5]) {
+      await sql()`insert into messages (tenant_id, contact_id, channel, direction, actor_type, from_address, to_address, body, provider, status, created_at)
+        values (${IDS.tenantA}, ${w.id}, 'sms', 'outbound', 'alex', '+15555550100', '+15555550101', 'x', 'twilio', 'sent', ${new Date(MIDDAY.getTime() - days * 86_400_000).toISOString()})`;
+    }
+    expect(await gate(w.id, { channel: 'sms', ...ai })).toEqual(deny('ai_attempt_cap'));
+  });
+  it('ai_daily_cap: the client-wide limit counts every person', async () => {
+    await sql()`update messages set created_at = created_at - interval '60 days' where tenant_id = ${IDS.tenantA} and direction = 'outbound'`;
+    await sql()`update calls set started_at = started_at - interval '60 days' where tenant_id = ${IDS.tenantA} and direction = 'outbound'`;
+    await settings('max_ai_contacts_per_day = 3');
+    const other = await aiContact();
+    await insertMessages(other.id, 1);
+    const c = await aiContact();
+    expect(await gate(c.id, { channel: 'sms', ...ai })).toEqual({
+      allowed: true
+    });
+    await insertMessages(other.id, 0);
+    await sql()`update tenant_autonomy_settings set max_ai_contacts_per_day = 1 where tenant_id = ${IDS.tenantA}`;
+    expect(await gate(c.id, { channel: 'sms', ...ai })).toEqual(deny('ai_daily_cap'));
+  });
+  it('SPEC-1-AUTO-A1 an AI text without stored consent is refused after every AI check passes', async () => {
+    await settings();
+    const c = await contact(null);
+    await sql()`update contacts set lead_origin = 'inbound_inquiry' where id = ${c.id}`;
+    expect(await gate(c.id, { channel: 'sms', ...ai })).toEqual(deny('no_consent'));
+  });
+  it('SPEC-1-09-A3 a tenant narrowing to 9 AM to 6 PM denies 10 AM-later hours and cannot be wider than default', async () => {
+    const c = await contact('sms');
+    await sql()`insert into tenant_quiet_hours (tenant_id, quiet_start_minute, quiet_end_minute) values (${IDS.tenantA}, 540, 1080)
+      on conflict (tenant_id) do update set quiet_start_minute = 540, quiet_end_minute = 1080`;
+    try {
+      // 8:30 AM PDT = 15:30Z: open by default, closed for the narrowed tenant.
+      const early = new Date('2026-10-26T15:30:00Z');
+      expect(await gate(c.id, { channel: 'sms' }, {}, early)).toMatchObject(deny('quiet_hours'));
+      // 11:00 AM PDT stays open.
+      expect(await gate(c.id, { channel: 'sms' })).toEqual({ allowed: true });
+      // Wider than the default cannot be stored.
+      await expect(
+        sql()`update tenant_quiet_hours set quiet_start_minute = 420 where tenant_id = ${IDS.tenantA}`
+      ).rejects.toThrow();
+    } finally {
+      await sql()`delete from tenant_quiet_hours where tenant_id = ${IDS.tenantA}`;
+    }
+  });
+  it('SPEC-1-09-A7 the decision records the rule table version', async () => {
+    const c = await contact('sms');
+    await gate(c.id, { channel: 'sms' });
+    const rows =
+      await sql()`select meta from activities where contact_id = ${c.id} and meta->>'check' = 'can_contact'`;
+    expect(rows[0]?.meta.ruleVersion).toBe('2026-10-26-draft');
   });
 });

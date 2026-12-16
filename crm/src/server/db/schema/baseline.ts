@@ -763,6 +763,9 @@ export const contacts = pgTable(
     ownerId: uuid('owner_id'),
     custom: jsonb().default({}).notNull(),
     doNotCallAt: timestamp('do_not_call_at', { withTimezone: true, mode: 'string' }),
+    leadOrigin: text('lead_origin'),
+    aiPausedAt: timestamp('ai_paused_at', { withTimezone: true, mode: 'string' }),
+    aiContactStoppedAt: timestamp('ai_contact_stopped_at', { withTimezone: true, mode: 'string' }),
     mergedIntoId: uuid('merged_into_id'),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
       .defaultNow()
@@ -1106,6 +1109,7 @@ export const calls = pgTable(
     disclosureGiven: boolean('disclosure_given').default(false).notNull(),
     disclosureVersion: text('disclosure_version'),
     recordingKey: text('recording_key'),
+    recordingBasis: text('recording_basis'),
     recordingProviderUrl: text('recording_provider_url'),
     transcript: text(),
     transcriptSegments: jsonb('transcript_segments'),
