@@ -511,3 +511,6 @@ Migrations 1110 to 1112, `crm/src/server/runs/` (withRun, redact, kind registry)
 ## 2026-12-16 T1-F
 - Agency Today scoreboard on `/admin`: signed this week, calls to audit booked, audit to proposal, proposal to signed, MRR, cash collected this month, clients at risk (DN-17). No migration. Definitions and open points: `docs/saas/specs/phase-1/BUILD-NOTES-T1-F.md`.
 - Flow row L6 now PROVEN (`tests/integration/agency-today-kpis.test.ts`); KI-049 list updated.
+
+## 2026-12-16 T1-A messaging core
+Migrations 1115 to 1120, stub-mode messaging core (subaccounts, numbers, A2P state, inbound match states, receipts, START, templates, cost helpers). Not built: 1-04-A5, gate cap wiring (T1-D), 1-05-A6, 1-06-A8. See specs/phase-1/BUILD-NOTES.md.
