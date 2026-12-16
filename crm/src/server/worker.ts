@@ -40,6 +40,7 @@ import { getWorkerDb } from './db/client';
 import { purgeServiceIdempotency } from './service-auth';
 import { registerN8nEventSubscribers } from './integrations/n8n';
 import { registerWorker, scheduleRecurring } from './jobs';
+import { getSmsProvider, reconcileAllTenants } from './messaging';
 import { registerRunsWorkers, scheduleRunsJobs } from './runs/schedules';
 import { handleBackupJob, type BackupJob } from './admin/backups';
 import { startWorkerHeartbeat } from './worker-heartbeat';
@@ -119,6 +120,17 @@ await scheduleRecurring(
   'America/Los_Angeles'
 );
 await scheduleRecurring('worker', 'monitor.check', '*/5 * * * *', {}, 'monitor-check-5min');
+// SPEC-1-05 A6: resolve texts stuck in `sent` (no-op when the provider cannot report status).
+await registerWorker('messaging.reconcile', async () => {
+  await reconcileAllTenants({ provider: getSmsProvider() });
+});
+await scheduleRecurring(
+  'worker',
+  'messaging.reconcile',
+  '*/15 * * * *',
+  {},
+  'messaging-reconcile-15min'
+);
 await scheduleRecurring(
   'worker',
   'security.rate_limit_purge',

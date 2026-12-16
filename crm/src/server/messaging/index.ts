@@ -48,3 +48,4 @@ export {
 } from './cost';
 export { saveReplyTemplate, validateReplyTemplate, defaultReply } from './templates';
 export { reconcileStuckSent } from './reconcile';
+export { reconcileAllTenants } from './reconcile';
