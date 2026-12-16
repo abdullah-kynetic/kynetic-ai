@@ -14,8 +14,11 @@ import { registerTaskDueWorker } from './tasks';
 import { registerReviewAutoSubscriber } from './reviews';
 import {
   registerAppointmentSubscriber,
+  registerBookingReminderSubscribers,
+  registerBookingReminderWorker,
   registerCalendarReconcileWorker,
   registerCalendarSyncSubscribers,
+  scheduleBookingReminders,
   scheduleCalendarReconcile
 } from './appointments';
 import { registerMetricsWorker } from './metrics';
@@ -61,6 +64,8 @@ await registerOutboundCallWorker();
 await registerNotificationEmailWorker();
 await registerTaskDueWorker();
 registerAppointmentSubscriber();
+registerBookingReminderSubscribers();
+await registerBookingReminderWorker();
 registerReviewAutoSubscriber();
 registerCalendarSyncSubscribers();
 await registerCalendarReconcileWorker();
@@ -88,6 +93,7 @@ await scheduleRecurring(
   'encrypted-backup-monthly-restore'
 );
 if (getEnv().CALCOM_SYNC_ENABLED) await scheduleCalendarReconcile();
+if (getEnv().BOOKING_REMINDERS_ENABLED) await scheduleBookingReminders();
 await registerAutomationWorker();
 await registerReportWorker();
 await registerScheduleWorkers();

@@ -210,7 +210,8 @@ async function seedTenant(sql: Sql, spec: TenantSpec, now: Date): Promise<void> 
       values (${t}, ${contactId}, ${deal!.id}, 'fake', ${`${spec.slug}-call-${i}`}, 'outbound', ${callAt}, ${new Date(callAt.getTime() + 95_000)}, 95,
         ${stageIdx >= 3 ? 'booked' : 'no_answer'}, ${stageIdx >= 3 ? 'positive' : 'unknown'})`;
     if (stageIdx >= 3 && stageIdx <= 5) {
-      const start = new Date(now.getTime() + (stageIdx - 3 + 1) * 86_400_000);
+      // One hour apart per contact: appointments_no_overlap (SPEC-2-01) forbids two on the same resource at once.
+      const start = new Date(now.getTime() + (stageIdx - 3 + 1) * 86_400_000 + i * 3_600_000);
       await sql`insert into appointments (tenant_id, contact_id, deal_id, starts_at, ends_at, booked_by)
         values (${t}, ${contactId}, ${deal!.id}, ${start}, ${new Date(start.getTime() + 3_600_000)}, 'alex')`;
     }

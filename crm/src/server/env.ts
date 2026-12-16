@@ -32,6 +32,8 @@ export const envSchema = z.object({
   RETELL_API_KEY: z.string().min(1).optional(),
   RETELL_FROM_NUMBER: z.string().min(1).optional(),
   OUTBOUND_ENABLED: booleanString.default(false),
+  // SPEC-1-01. Per-tenant Twilio subaccounts. Off: provisioning refuses and nothing calls Twilio.
+  TWILIO_SUBACCOUNTS_ENABLED: booleanString.default(false),
   // Staff failure alerts and the daily admin digest. In-app notices still appear when this is off.
   ADMIN_ALERT_EMAIL_ENABLED: booleanString.default(false),
   // Weekly client email and the monthly report link. Both also need the per-client toggle.
@@ -55,6 +57,12 @@ export const envSchema = z.object({
     .transform((v) => (v === '' ? undefined : v))
     .pipe(z.email().optional())
     .optional(),
+  // SPEC-2-10. Caddy asks the portal before requesting a certificate for a client's own domain. Off
+  // answers 404 for every name. The secret is set by Abdullah; unset means the ask endpoint refuses all.
+  CUSTOM_DOMAINS_ENABLED: booleanString.default(false),
+  HOST_ASK_SECRET: z.string().min(16).optional(),
+  // SPEC-2-03. Appointment confirmations and reminders. Off writes skipped rows and calls no provider.
+  BOOKING_REMINDERS_ENABLED: booleanString.default(false),
   // AU-28. Off until counsel approves the Terms and Privacy wording.
   TERMS_GATE_ENABLED: booleanString.default(false),
   // `stub` is an explicit deployment/test setting; default live mode keeps production fail-closed.

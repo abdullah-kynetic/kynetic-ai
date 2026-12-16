@@ -1206,7 +1206,18 @@ export const messages = pgTable(
     deliveredAt: timestamp('delivered_at', { withTimezone: true, mode: 'string' }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
       .defaultNow()
-      .notNull()
+      .notNull(),
+    // SPEC-1-04, 1-05, 1-11 (migration 1118)
+    numMedia: integer('num_media').default(0).notNull(),
+    media: jsonb(),
+    matchState: text('match_state'),
+    readAt: timestamp('read_at', { withTimezone: true, mode: 'string' }),
+    segments: integer(),
+    priceMicros: bigint('price_micros', { mode: 'number' }),
+    priceUnit: text('price_unit'),
+    errorClass: text('error_class'),
+    estCostMicros: bigint('est_cost_micros', { mode: 'number' }),
+    priceEstimated: boolean('price_estimated').default(false).notNull()
   },
   (table) => [
     index('messages_contact_idx').using(
@@ -1333,7 +1344,15 @@ export const phoneNumbers = pgTable(
     providerSid: text('provider_sid').notNull(),
     purpose: text().notNull(),
     a2PStatus: text('a2p_status').default('not_registered').notNull(),
-    releasedAt: timestamp('released_at', { withTimezone: true, mode: 'string' })
+    releasedAt: timestamp('released_at', { withTimezone: true, mode: 'string' }),
+    // SPEC-1-02 (migration 1116)
+    subaccountId: uuid('subaccount_id'),
+    capabilities: jsonb().default({ sms: true, mms: false, voice: false }).notNull(),
+    status: text().default('active').notNull(),
+    purchasedAt: timestamp('purchased_at', { withTimezone: true, mode: 'string' }),
+    monthlyCostCents: integer('monthly_cost_cents'),
+    purchaseCostCents: integer('purchase_cost_cents'),
+    lastError: text('last_error')
   },
   (table) => [
     foreignKey({
@@ -1441,7 +1460,15 @@ export const appointments = pgTable(
       .notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'string' })
       .defaultNow()
-      .notNull()
+      .notNull(),
+    // Migrations 1141 and 1142 (SPEC-2-01, SPEC-2-06). A BEFORE trigger fills defaults for legacy writers.
+    resourceId: uuid('resource_id').notNull(),
+    serviceId: uuid('service_id'),
+    blocksFrom: timestamp('blocks_from', { withTimezone: true, mode: 'string' }).notNull(),
+    blocksUntil: timestamp('blocks_until', { withTimezone: true, mode: 'string' }).notNull(),
+    source: text().default('staff').notNull(),
+    statusChangedAt: timestamp('status_changed_at', { withTimezone: true, mode: 'string' }),
+    statusChangedBy: uuid('status_changed_by')
   },
   (table) => [
     index('appointments_calendar_idx')

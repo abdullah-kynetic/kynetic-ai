@@ -11,6 +11,10 @@ export const FLAG_META: Record<string, { owner: string; turnsOn: string }> = {
     owner: 'Abdullah',
     turnsOn: 'Set true in the production environment file. Live change: needs a named yes.'
   },
+  TWILIO_SUBACCOUNTS_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn: 'Set true to let staff create per-client Twilio subaccounts (SPEC-1-01). Live change.'
+  },
   ADMIN_ALERT_EMAIL_ENABLED: {
     owner: 'Abdullah',
     turnsOn: 'Set true to email staff failure alerts and the daily admin digest.'
@@ -30,6 +34,16 @@ export const FLAG_META: Record<string, { owner: string; turnsOn: string }> = {
   SUPPORT_ALERT_EMAIL_ENABLED: {
     owner: 'Abdullah',
     turnsOn: 'Set true so a client is emailed when Kynetic replies to a support request.'
+  },
+  CUSTOM_DOMAINS_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn:
+      'Set true after the Caddy on-demand TLS block and HOST_ASK_SECRET are in place (SPEC-2-10). Live change: needs a named yes.'
+  },
+  BOOKING_REMINDERS_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn:
+      'Set true (and OUTBOUND_ENABLED) to send appointment confirmations, reminders and no-show follow-ups (SPEC-2-03).'
   },
   TERMS_GATE_ENABLED: {
     owner: 'Abdullah',
