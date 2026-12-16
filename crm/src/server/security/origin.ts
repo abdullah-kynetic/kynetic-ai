@@ -7,7 +7,8 @@ const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 // Machine callers: provider and lead webhooks (signature) and service tokens (bearer). Browsers do
 // not call these, and they have their own authentication.
-const MACHINE_PREFIXES = ['/api/hooks/', '/api/service/'];
+// '/api/email/unsubscribe' is the RFC 8058 one-click POST sent by mail clients (no Origin); signed token.
+const MACHINE_PREFIXES = ['/api/hooks/', '/api/service/', '/api/email/unsubscribe'];
 
 export function isStateChanging(method: string): boolean {
   return !SAFE_METHODS.has(method.toUpperCase());

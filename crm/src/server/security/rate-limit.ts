@@ -22,7 +22,8 @@ export const RATE_LIMITS = {
   searchUser: { name: 'search_user', limit: 30, windowSeconds: 60 },
   serviceRead: { name: 'service_read', limit: 120, windowSeconds: 60 },
   serviceWrite: { name: 'service_write', limit: 60, windowSeconds: 60 },
-  impersonationStart: { name: 'impersonation_start', limit: 20, windowSeconds: 3600 }
+  impersonationStart: { name: 'impersonation_start', limit: 20, windowSeconds: 3600 },
+  publicToken: { name: 'public_token', limit: 30, windowSeconds: 60 }
 } as const satisfies Record<string, RateLimitRule>;
 
 export type RateLimitResult = {

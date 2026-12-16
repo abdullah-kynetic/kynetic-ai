@@ -17,4 +17,4 @@ export {
   verifyUnsubscribeToken
 } from './unsubscribe-token';
 export { buildMarketingEnvelope } from './marketing-headers';
-export { recordUnsubscribe } from './unsubscribe';
+export { recordUnsubscribe, unsubscribePageContext } from './unsubscribe';
