@@ -687,6 +687,13 @@
       "when": 1797266400000,
       "tag": "1126_admin_runs_functions",
       "breakpoints": true
+    },
+    {
+      "idx": 95,
+      "version": "7",
+      "when": 1797270000000,
+      "tag": "1145_public_booking_page",
+      "breakpoints": true
     }
   ]
 }

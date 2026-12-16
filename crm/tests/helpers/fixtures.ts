@@ -155,6 +155,8 @@ async function seedTenant(
   await admin`insert into booking_links (tenant_id, appointment_id, token_hash, expires_at)
     values (${t}, ${fxAppt.id}, ${`hash-${key}`}, now() + interval '1 day')`;
   await admin`insert into booking_followup_settings (tenant_id) values (${t})`;
+  await admin`insert into booking_page_settings (tenant_id) values (${t})`;
+  await admin`insert into booking_submissions (tenant_id, idempotency_key, outcome) values (${t}, ${`seed-key-${key}`}, 'booked')`;
   await admin`insert into tenant_hosts (tenant_id, hostname) values (${t}, ${`book-${key.toLowerCase()}.example.com`})`;
   await admin`insert into metrics_daily (tenant_id, day) values (${t}, current_date)`;
   await admin`insert into reports (tenant_id, kind, period_start, status) values (${t}, 'monthly_roi', date '2026-09-01', 'ready')`;

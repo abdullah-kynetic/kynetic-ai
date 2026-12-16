@@ -228,6 +228,11 @@ export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
   }),
   availability_exceptions: hidden(NO_KEY_DATE),
   booking_links: hidden(SECRET),
+  // ---- T2-B: public booking page ----
+  booking_page_settings: hidden(NO_KEY),
+  booking_submissions: hidden(
+    'Holds hashed visitor network and browser identifiers; staff see the booking itself.'
+  ),
   // ---- T1-D: messaging autonomy, held sends, missed-call text-back, recording policy ----
   tenant_autonomy_settings: hidden(
     'One row per client, keyed by tenant; edited on its settings screen.'

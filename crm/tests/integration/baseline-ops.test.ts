@@ -22,6 +22,9 @@ const EXTRA_TABLES = [
   'booking_links',
   'booking_followup_settings',
   'tenant_hosts',
+  // SPEC-2-02, migration 1145.
+  'booking_page_settings',
+  'booking_submissions',
   'runs',
   'run_steps',
   'run_links',

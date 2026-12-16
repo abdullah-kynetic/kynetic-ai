@@ -150,3 +150,26 @@ export const tenantHosts = pgTable('tenant_hosts', {
   createdAt: ts('created_at').notNull().defaultNow(),
   updatedAt: ts('updated_at').notNull().defaultNow()
 });
+
+export const bookingPageSettings = pgTable('booking_page_settings', {
+  tenantId: uuid('tenant_id').primaryKey(),
+  headline: text(),
+  intro: text(),
+  confirmationText: text('confirmation_text'),
+  showPhone: boolean('show_phone').notNull().default(true),
+  requirePhone: boolean('require_phone').notNull().default(false),
+  smsConsentText: text('sms_consent_text').notNull(),
+  updatedAt: ts('updated_at').notNull().defaultNow()
+});
+
+export const bookingSubmissions = pgTable('booking_submissions', {
+  id: uuid().defaultRandom().primaryKey(),
+  tenantId: uuid('tenant_id').notNull(),
+  idempotencyKey: text('idempotency_key').notNull(),
+  contactId: uuid('contact_id'),
+  appointmentId: uuid('appointment_id'),
+  ipHash: text('ip_hash'),
+  userAgentHash: text('user_agent_hash'),
+  outcome: text().notNull(),
+  createdAt: ts('created_at').notNull().defaultNow()
+});

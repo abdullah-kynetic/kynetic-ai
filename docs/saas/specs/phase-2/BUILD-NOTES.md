@@ -28,6 +28,13 @@ Written 2026-12-16 by the T2-A build thread. Branch `claude/t2-a-booking-backend
 - OQ-1/OQ-2 go-live checks (btree_gist privilege, legacy overlaps) are still read-only checks on staging.
 - Should `notify` get a dedicated type for failed booking messages? Used `action_needed`.
 
+## T2-B public booking page (2026-12-16)
+Branch `claude/t2-b-booking-ui`. Migration 1145 (`booking_page_settings`, `booking_submissions`, `public_resolve_page`). Flag `BOOKING_PUBLIC_ENABLED` (default off).
+- Routes: `/book/[tenantSlug]`, `/book/[tenantSlug]/[serviceSlug]`, `GET /api/public/booking/slots`, `POST /api/public/booking/book`. Server code in `crm/src/server/booking-public/`.
+- Deviation from SPEC-2-02 section 4: `public_book` and `public_list_slots` are not definer functions. The resolver is (it returns only public columns), and slots and the booking run in TypeScript under `withTenant` with role `system`, after the resolver proved the service is active and public. This keeps one tested booking path (`bookAppointment`). The spec's I3 catalog test for a `public_booking` role is not added because that role does not exist yet.
+- OQ-5: contact find-or-create is inlined in `booking-public/service.ts`, not extracted from `leads/intake.ts` (that function also creates a deal and needs module alex_core). Extract later if a third caller appears.
+- Honeypot and IP rate limit: the IP limit runs first, so bots count against it.
+- Not built: mapped-host root paths (`/` on a client's own domain) need a proxy rewrite and Caddy; Turnstile (OQ-6); module `booking` gating (catalog file is shared); `/b/<token>` manage page; booking page settings screen; SPEC-2-11 agency page, close-link and subscriber.
 ## T2-A follow-up: settings and MCP tools (branch claude/t2-a2-booking-settings, no new migration)
 - `crm/src/server/appointments/booking-settings.ts`: tenant-transaction functions for services, resources, weekly hours, days off, reminder and follow-up settings. The booking settings screens (T2-B) should call these functions; they audit and emit `service.updated` / `availability.updated`.
 - Service API under `/api/service/booking/*` (scopes `appointments:read` and `appointments:write`, writes need an Idempotency-Key). `GET /api/service/appointments/availability` and `POST /api/service/appointments` also take `serviceId` and `resourceId`.
