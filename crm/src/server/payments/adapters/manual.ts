@@ -1,13 +1,13 @@
-import { randomUUID } from 'node:crypto';
-import { assertAmount } from './amount';
+import { randomUUID } from "node:crypto";
+import { assertAmount } from "./amount";
 import {
   ConnectionRevoked,
   UnsupportedCapability,
   type Capabilities,
   type ConnectionPatch,
   type Ctx,
-  type PaymentProvider
-} from './types';
+  type PaymentProvider,
+} from "./types";
 
 // Manual adapter (SPEC-3-03 section 9): record only. No processor, no network, no secrets.
 const CAPS: Capabilities = {
@@ -16,15 +16,15 @@ const CAPS: Capabilities = {
   refund: true,
   webhook: false,
   statusRead: false,
-  partialPayment: true
+  partialPayment: true,
 };
 
 function guard(ctx: Ctx) {
-  if (ctx.connectionStatus === 'revoked') throw new ConnectionRevoked();
+  if (ctx.connectionStatus === "revoked") throw new ConnectionRevoked();
 }
 
 export class ManualPaymentProvider implements PaymentProvider {
-  readonly id = 'manual' as const;
+  readonly id = "manual" as const;
   private readonly seen = new Map<string, string>();
 
   capabilities(): Capabilities {
@@ -32,7 +32,11 @@ export class ManualPaymentProvider implements PaymentProvider {
   }
 
   private patch(): ConnectionPatch {
-    return { status: 'active', externalAccountId: null, capabilities: this.capabilities() };
+    return {
+      status: "active",
+      externalAccountId: null,
+      capabilities: this.capabilities(),
+    };
   }
 
   async connect(ctx: Ctx) {
@@ -45,7 +49,10 @@ export class ManualPaymentProvider implements PaymentProvider {
     return this.patch();
   }
 
-  async createPaymentRequest(ctx: Ctx, req: Parameters<PaymentProvider['createPaymentRequest']>[1]) {
+  async createPaymentRequest(
+    ctx: Ctx,
+    req: Parameters<PaymentProvider["createPaymentRequest"]>[1],
+  ) {
     guard(ctx);
     assertAmount(req.amountMinor, req.currency);
     const key = `${ctx.tenantId}:${req.idempotencyKey}`;
@@ -54,25 +61,32 @@ export class ManualPaymentProvider implements PaymentProvider {
       externalId = randomUUID();
       this.seen.set(key, externalId);
     }
-    return { externalId, url: null, status: 'open' as const };
+    return { externalId, url: null, status: "open" as const };
   }
 
   async readStatus(ctx: Ctx): Promise<never> {
     guard(ctx);
-    throw new UnsupportedCapability(this.id, 'readStatus');
+    throw new UnsupportedCapability(this.id, "readStatus");
   }
 
   verifyWebhook(): boolean {
-    throw new UnsupportedCapability(this.id, 'verifyWebhook');
+    throw new UnsupportedCapability(this.id, "verifyWebhook");
   }
 
   parseEvent(): never {
-    throw new UnsupportedCapability(this.id, 'parseEvent');
+    throw new UnsupportedCapability(this.id, "parseEvent");
   }
 
-  async refund(ctx: Ctx, input: { paymentExternalId: string; amountMinor: number; idempotencyKey: string }) {
+  async refund(
+    ctx: Ctx,
+    input: {
+      paymentExternalId: string;
+      amountMinor: number;
+      idempotencyKey: string;
+    },
+  ) {
     guard(ctx);
-    assertAmount(input.amountMinor, 'USD');
+    assertAmount(input.amountMinor, "USD");
     const key = `${ctx.tenantId}:refund:${input.idempotencyKey}`;
     let externalId = this.seen.get(key);
     if (!externalId) {
@@ -88,6 +102,9 @@ export class ManualPaymentProvider implements PaymentProvider {
 
   async health(ctx: Ctx) {
     guard(ctx);
-    return { health: 'ok' as const, detail: 'Manual recording is always available.' };
+    return {
+      health: "ok" as const,
+      detail: "Manual recording is always available.",
+    };
   }
 }
