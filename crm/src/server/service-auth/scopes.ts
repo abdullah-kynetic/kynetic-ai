@@ -43,5 +43,7 @@ export const SERVICE_TOKEN_SCOPES = [
   'support:write',
   'tasks:write',
   'messages:send',
-  'runs:write'
+  'runs:write',
+  'approvals:read',
+  'approvals:write'
 ] as const;

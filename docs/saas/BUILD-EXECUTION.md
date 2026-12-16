@@ -548,7 +548,7 @@ BRANCH: claude/t4-c
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: not started
+Status: in progress. Part 1 (human checkpoints, SPEC-4-08, migration 1194) PR open (branch claude/t4-c). Eval, agent runtime and MCP parity to follow.
 
 ### T4-D: Recipe SOPs for remodelers (S1, S3, S4, S5, S12, S20) written as ICM stage folders; n8n workflow builds are Abdullah-gated
 

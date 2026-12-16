@@ -48,6 +48,12 @@ export const SCOPE_GROUPS: {
     scopes: ['messages:read', 'messages:send']
   },
   {
+    id: 'approvals',
+    label: 'Approvals',
+    hint: 'Lets a workflow ask a person to approve something and read the answer. A connection can never approve for them.',
+    scopes: ['approvals:read', 'approvals:write']
+  },
+  {
     id: 'run-logs',
     label: 'Run logs',
     hint: 'Lets a workflow report what it did, so you can see it in one place.',
