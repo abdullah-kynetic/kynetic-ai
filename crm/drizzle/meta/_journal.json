@@ -526,6 +526,13 @@
       "when": 1800103200000,
       "tag": "1150_review_requests_auto",
       "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "7",
+      "when": 1800189600000,
+      "tag": "1151_review_profiles",
+      "breakpoints": true
     }
   ]
 }

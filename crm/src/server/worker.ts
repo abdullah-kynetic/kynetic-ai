@@ -11,6 +11,7 @@ import { registerLeadProcessor } from './leads';
 import { registerResendProcessor } from './email';
 import { registerWebhookWorker } from './webhooks';
 import { registerTaskDueWorker } from './tasks';
+import { registerReviewAutoSubscriber } from './reviews';
 import {
   registerAppointmentSubscriber,
   registerCalendarReconcileWorker,
@@ -59,6 +60,7 @@ await registerOutboundCallWorker();
 await registerNotificationEmailWorker();
 await registerTaskDueWorker();
 registerAppointmentSubscriber();
+registerReviewAutoSubscriber();
 registerCalendarSyncSubscribers();
 await registerCalendarReconcileWorker();
 await registerMetricsWorker();

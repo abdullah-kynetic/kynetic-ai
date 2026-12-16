@@ -1,31 +1,27 @@
-import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
-import { z } from "zod";
-import { recordActivity } from "../activity";
-import { audit } from "../audit";
-import { canContact } from "../consent";
-import type { Db, Tx } from "../db/client";
-import {
-  contacts,
-  demoSeedRecords,
-  reviewRequests,
-  reviewSnapshots,
-} from "../db/schema";
-import { AppError } from "../errors";
-import { requireModule } from "../modules";
-import { calendarDateInTimeZone } from "../metrics";
-import { addCalendarDays } from "../metrics/formulas";
-import { withTenant, type TenantContextInput } from "../tenancy";
-import { enqueueReviewSend } from "./send";
+import { and, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
+import { z } from 'zod';
+import { recordActivity } from '../activity';
+import { audit } from '../audit';
+import { canContact } from '../consent';
+import type { Db, Tx } from '../db/client';
+import { contacts, demoSeedRecords, reviewRequests, reviewSnapshots } from '../db/schema';
+import { AppError } from '../errors';
+import { requireModule } from '../modules';
+import { calendarDateInTimeZone } from '../metrics';
+import { addCalendarDays } from '../metrics/formulas';
+import { withTenant, type TenantContextInput } from '../tenancy';
+import { enqueueReviewSend } from './send';
 
-export * from "./auto";
+export * from './auto';
+export * from './profile';
 export {
   registerReviewSendWorker,
   reviewMessage,
   sendReviewRequest,
   sweepQueuedReviewRequests,
-  type ReviewSendOutcome,
-} from "./send";
-import { parseInput, uuidSchema } from "../validation";
+  type ReviewSendOutcome
+} from './send';
+import { parseInput, uuidSchema } from '../validation';
 
 /**
  * Reviews page data (SPEC 01). OPM surface: `review_snapshots` holds the monthly rating and count per
@@ -33,7 +29,7 @@ import { parseInput, uuidSchema } from "../validation";
  * message; a request is a queued row until live messaging is approved (P-A3).
  */
 
-export const REVIEW_TREND_RANGES = ["90d", "12m"] as const;
+export const REVIEW_TREND_RANGES = ['90d', '12m'] as const;
 export type ReviewTrendRange = (typeof REVIEW_TREND_RANGES)[number];
 
 export type ReviewSnapshotRow = {
@@ -50,7 +46,7 @@ export type ReviewRequestRow = {
   id: string;
   contactId: string;
   contactName: string;
-  channel: "sms" | "email";
+  channel: 'sms' | 'email';
   status: string;
   requestedAt: string;
 };
@@ -75,23 +71,19 @@ export type ReviewsData = {
 
 export type ReviewOpts = { db?: Db; tx?: Tx; now?: Date };
 
-function run<T>(
-  ctx: TenantContextInput,
-  opts: ReviewOpts,
-  fn: (tx: Tx) => Promise<T>,
-) {
+function run<T>(ctx: TenantContextInput, opts: ReviewOpts, fn: (tx: Tx) => Promise<T>) {
   return opts.tx ? fn(opts.tx) : withTenant(ctx, fn, { db: opts.db });
 }
 
 const firstName = (row: { firstName: string; lastName: string | null }) =>
-  [row.firstName, row.lastName].filter(Boolean).join(" ") || "Unnamed contact";
+  [row.firstName, row.lastName].filter(Boolean).join(' ') || 'Unnamed contact';
 
 export function reviewTrendStart(
   range: ReviewTrendRange,
   today: string,
-  monthStart: string,
+  monthStart: string
 ): string {
-  if (range === "12m") {
+  if (range === '12m') {
     const d = new Date(`${monthStart}T00:00:00.000Z`);
     d.setUTCMonth(d.getUTCMonth() - 11);
     return d.toISOString().slice(0, 10);
@@ -99,10 +91,8 @@ export function reviewTrendStart(
   return addCalendarDays(today, -89);
 }
 
-export function resolveReviewTrendRange(
-  raw: string | undefined,
-): ReviewTrendRange {
-  return raw === "12m" ? "12m" : "90d";
+export function resolveReviewTrendRange(raw: string | undefined): ReviewTrendRange {
+  return raw === '12m' ? '12m' : '90d';
 }
 
 type LatestSnapshot = {
@@ -128,7 +118,7 @@ async function latestSnapshots(tx: Tx): Promise<LatestSnapshot[]> {
     source: r.source,
     capturedOn: String(r.captured_on).slice(0, 10),
     reviewCount: Number(r.review_count),
-    averageRating: r.average_rating == null ? null : Number(r.average_rating),
+    averageRating: r.average_rating == null ? null : Number(r.average_rating)
   }));
 }
 
@@ -147,16 +137,16 @@ export function weightedRating(rows: readonly LatestSnapshot[]): number | null {
 
 export async function reviewSummary(
   ctx: TenantContextInput,
-  opts: ReviewOpts & { range?: ReviewTrendRange } = {},
+  opts: ReviewOpts & { range?: ReviewTrendRange } = {}
 ): Promise<ReviewsData> {
   const now = opts.now ?? new Date();
-  const range = opts.range ?? "90d";
+  const range = opts.range ?? '90d';
   const read = async (tx: Tx): Promise<ReviewsData> => {
-    await requireModule(ctx, "opm", { tx });
+    await requireModule(ctx, 'opm', { tx });
     const [tenant] = await tx.execute<{ timezone: string }>(
-      sql`select timezone from tenants where id = app_tenant_id()`,
+      sql`select timezone from tenants where id = app_tenant_id()`
     );
-    const today = calendarDateInTimeZone(now, tenant?.timezone ?? "UTC");
+    const today = calendarDateInTimeZone(now, tenant?.timezone ?? 'UTC');
     const monthStart = `${today.slice(0, 7)}-01`;
     const trendStart = reviewTrendStart(range, today, monthStart);
 
@@ -195,10 +185,7 @@ export async function reviewSummary(
     const snapshotRows = await tx
       .select()
       .from(reviewSnapshots)
-      .orderBy(
-        desc(reviewSnapshots.capturedOn),
-        desc(reviewSnapshots.createdAt),
-      )
+      .orderBy(desc(reviewSnapshots.capturedOn), desc(reviewSnapshots.createdAt))
       .limit(50);
     const requestRows = await tx
       .select({
@@ -208,22 +195,20 @@ export async function reviewSummary(
         status: reviewRequests.status,
         requestedAt: reviewRequests.requestedAt,
         firstName: contacts.firstName,
-        lastName: contacts.lastName,
+        lastName: contacts.lastName
       })
       .from(reviewRequests)
       .innerJoin(contacts, eq(contacts.id, reviewRequests.contactId))
       .orderBy(desc(reviewRequests.requestedAt))
       .limit(20);
-    const [requestCount] = await tx
-      .select({ n: sql<number>`count(*)::int` })
-      .from(reviewRequests);
+    const [requestCount] = await tx.select({ n: sql<number>`count(*)::int` }).from(reviewRequests);
     const contactRows = await tx
       .select({
         id: contacts.id,
         firstName: contacts.firstName,
         lastName: contacts.lastName,
         phone: contacts.primaryPhoneE164,
-        email: contacts.primaryEmail,
+        email: contacts.primaryEmail
       })
       .from(contacts)
       .where(and(isNull(contacts.deletedAt), isNull(contacts.mergedIntoId)))
@@ -238,12 +223,12 @@ export async function reviewSummary(
           .from(demoSeedRecords)
           .where(
             and(
-              eq(demoSeedRecords.tableName, "review_snapshots"),
+              eq(demoSeedRecords.tableName, 'review_snapshots'),
               inArray(
                 demoSeedRecords.recordId,
-                snapshotRows.map((r) => r.id),
-              ),
-            ),
+                snapshotRows.map((r) => r.id)
+              )
+            )
           );
         for (const row of ledger) demoIds.add(row.recordId);
       } catch {
@@ -276,22 +261,22 @@ export async function reviewSummary(
         capturedOn: r.capturedOn,
         reviewCount: r.reviewCount,
         averageRating: r.averageRating == null ? null : Number(r.averageRating),
-        demo: demoIds.has(r.id),
+        demo: demoIds.has(r.id)
       })),
       requests: requestRows.map((r) => ({
         id: r.id,
         contactId: r.contactId,
         contactName: firstName(r),
-        channel: r.channel === "email" ? "email" : "sms",
+        channel: r.channel === 'email' ? 'email' : 'sms',
         status: r.status,
-        requestedAt: r.requestedAt,
+        requestedAt: r.requestedAt
       })),
       contactOptions: contactRows.map((r) => ({
         id: r.id,
         name: firstName(r),
         phone: r.phone,
-        email: r.email,
-      })),
+        email: r.email
+      }))
     };
   };
   return run(ctx, opts, read);
@@ -299,7 +284,7 @@ export async function reviewSummary(
 
 export const requestReviewSchema = z.strictObject({
   contactId: uuidSchema,
-  channel: z.enum(["sms", "email"]),
+  channel: z.enum(['sms', 'email'])
 });
 export type RequestReviewInput = z.input<typeof requestReviewSchema>;
 
@@ -307,13 +292,13 @@ export type RequestReviewInput = z.input<typeof requestReviewSchema>;
 export async function requestReview(
   ctx: TenantContextInput,
   input: RequestReviewInput,
-  opts: ReviewOpts = {},
-): Promise<{ id: string; status: "queued" }> {
+  opts: ReviewOpts = {}
+): Promise<{ id: string; status: 'queued' }> {
   const value = parseInput(requestReviewSchema, input);
-  if (ctx.readOnly) throw new AppError("FORBIDDEN");
+  if (ctx.readOnly) throw new AppError('FORBIDDEN');
   const now = opts.now ?? new Date();
   const write = async (tx: Tx) => {
-    await requireModule(ctx, "opm", { tx });
+    await requireModule(ctx, 'opm', { tx });
     const [contact] = await tx
       .select({ id: contacts.id })
       .from(contacts)
@@ -321,21 +306,15 @@ export async function requestReview(
         and(
           eq(contacts.id, value.contactId),
           isNull(contacts.deletedAt),
-          isNull(contacts.mergedIntoId),
-        ),
+          isNull(contacts.mergedIntoId)
+        )
       )
       .limit(1);
-    if (!contact) throw new AppError("NOT_FOUND");
-    const decision = await canContact(
-      ctx,
-      value.contactId,
-      value.channel,
-      now,
-      { tx },
-    );
+    if (!contact) throw new AppError('NOT_FOUND');
+    const decision = await canContact(ctx, value.contactId, value.channel, now, { tx });
     if (!decision.allowed) {
-      throw new AppError("CONFLICT", {
-        message: `This contact cannot be contacted by ${value.channel} right now (${decision.reason}).`,
+      throw new AppError('CONFLICT', {
+        message: `This contact cannot be contacted by ${value.channel} right now (${decision.reason}).`
       });
     }
     const [row] = await tx
@@ -344,32 +323,32 @@ export async function requestReview(
         tenantId: sql`app_tenant_id()` as unknown as string,
         contactId: value.contactId,
         channel: value.channel,
-        status: "queued",
+        status: 'queued',
         requestedAt: now.toISOString(),
-        createdBy: ctx.userId ?? null,
+        createdBy: ctx.userId ?? null
       })
       .returning({ id: reviewRequests.id });
     await audit(tx, {
-      action: "review.request",
-      entity: "review_request",
+      action: 'review.request',
+      entity: 'review_request',
       entityId: row.id,
       after: {
         contactId: value.contactId,
         channel: value.channel,
-        status: "queued",
-      },
+        status: 'queued'
+      }
     });
     await recordActivity(tx, {
       contactId: value.contactId,
-      type: "system",
-      refTable: "review_request",
+      type: 'system',
+      refTable: 'review_request',
       refId: row.id,
       summary: `Review request queued (${value.channel})`,
-      actor: { type: "user", id: ctx.userId ?? null },
-      occurredAt: now,
+      actor: { type: 'user', id: ctx.userId ?? null },
+      occurredAt: now
     });
     await enqueueReviewSend(tx, { tenantId: ctx.tenantId, requestId: row.id });
-    return { id: row.id, status: "queued" as const };
+    return { id: row.id, status: 'queued' as const };
   };
   return run(ctx, opts, write);
 }

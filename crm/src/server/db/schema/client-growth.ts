@@ -125,3 +125,14 @@ export const reviewSettings = pgTable('review_settings', {
   messageTemplate: text('message_template'),
   updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull()
 });
+
+/** SPEC-2-08 Part A: the client's Google review link. */
+export const reviewProfiles = pgTable('review_profiles', {
+  tenantId: uuid('tenant_id')
+    .primaryKey()
+    .references(() => tenants.id, { onDelete: 'restrict' }),
+  googleReviewUrl: text('google_review_url'),
+  connectionStatus: text('connection_status').default('none').notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+  updatedBy: uuid('updated_by').references(() => users.id)
+});
