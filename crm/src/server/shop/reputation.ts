@@ -4,8 +4,10 @@ import { contacts, presenceItems, reviewRequests, reviewSnapshots } from '../db/
 import { AppError } from '../errors';
 import { weightedRating } from '../reviews';
 import type { TenantContextInput } from '../tenancy';
-import { AWAY_ITEM_TITLE } from './away';
 import { shopRun, type ShopOpts } from './guard';
+
+/** Old away-mode setting row. It is not read anymore, and it is not a listing. */
+const AWAY_ITEM_TITLE = 'Away mode (shop setting)';
 
 /**
  * Drafted review replies live in `presence_items`, whose `kind` is limited by a database check to
