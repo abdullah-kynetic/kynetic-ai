@@ -28,7 +28,7 @@ Rows touched: **A1** (attachment on a lead), documents row group (storage). New 
 
 ## 3. Data model
 
-Migration: provisional `1165_form_files.sql`. Rollback: `DROP TABLE form_files`; objects in R2 under `<tenant>/forms/` are not deleted by the rollback and need the purge tool (list in section 17).
+Migration: provisional `1225_form_files.sql`. Rollback: `DROP TABLE form_files`; objects in R2 under `<tenant>/forms/` are not deleted by the rollback and need the purge tool (list in section 17).
 
 `form_files`
 | Column | Type | Null | Default | Notes |
@@ -167,7 +167,7 @@ Counters: `form_file_uploaded`, `refused_by_reason`, `scan_clean`, `scan_infecte
 
 ## 17. Rollout and rollback
 
-Order: 1165 after 1162. Flags: `FORM_UPLOADS_ENABLED=false` and `FORM_SCANNER=off` on deploy; enable uploads on the Kynetic tenant in staging with the fake adapter, then real R2 on staging; real tenants only after Abdullah's yes and OQ-5-11. A real-provider smoke test (one upload to R2 and one signed-link fetch) is run once under a named approval. Rollback: set `FORM_UPLOADS_ENABLED=false`. Objects remain in R2 until the purge runs; manual removal command is `list('<tenant>/forms/')` then `remove`, run only with a yes. Dropping the table loses file metadata, so run the purge before dropping.
+Order: 1225 after 1222. Flags: `FORM_UPLOADS_ENABLED=false` and `FORM_SCANNER=off` on deploy; enable uploads on the Kynetic tenant in staging with the fake adapter, then real R2 on staging; real tenants only after Abdullah's yes and OQ-5-11. A real-provider smoke test (one upload to R2 and one signed-link fetch) is run once under a named approval. Rollback: set `FORM_UPLOADS_ENABLED=false`. Objects remain in R2 until the purge runs; manual removal command is `list('<tenant>/forms/')` then `remove`, run only with a yes. Dropping the table loses file metadata, so run the purge before dropping.
 
 ## 18. Open questions
 

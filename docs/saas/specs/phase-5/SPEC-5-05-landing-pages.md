@@ -28,7 +28,7 @@ Rows touched: **A1** (page is one of the lead sources, adds `landingUrl` attribu
 
 ## 3. Data model
 
-Migration: provisional `1164_landing_pages.sql`. Rollback: drop `page_assets`, `landing_page_versions`, `landing_pages` in order (R2 asset objects under `<tenant>/pages/` need the purge command).
+Migration: provisional `1224_landing_pages.sql`. Rollback: drop `page_assets`, `landing_page_versions`, `landing_pages` in order (R2 asset objects under `<tenant>/pages/` need the purge command).
 
 `landing_pages`: `id`, `tenant_id`, `slug` (`^[a-z0-9-]{3,60}$`, unique `(tenant_id, slug)` where not archived), `name`, `template_key` (check in the shipped list), `status` ('draft','published','unpublished','archived'), `published_version_id`, `seo_title` (max 70), `seo_description` (max 160), `noindex` (bool default true until the client turns indexing on), `created_at`, `updated_at`, `archived_at`.
 
@@ -147,7 +147,7 @@ Counters: `page_views` (server side), `page_form_submits`, conversion rate (subm
 
 ## 17. Rollout and rollback
 
-Order: after 1162 and SPEC-5-07's budget tooling. Flags: `PAGES_PUBLIC_ENABLED=false`, module `sites` off; enable on the Kynetic tenant first and publish one test page marked `noindex`; real clients later after Abdullah's yes. Custom domains are not in this release. Runbook `docs/runbooks/deploy.md`. Rollback: set `PAGES_PUBLIC_ENABLED=false` (all pages 503 at once) or unpublish a page; revert PR. Dropping tables loses page content; assets stay in R2 until purged.
+Order: after 1222 and SPEC-5-07's budget tooling. Flags: `PAGES_PUBLIC_ENABLED=false`, module `sites` off; enable on the Kynetic tenant first and publish one test page marked `noindex`; real clients later after Abdullah's yes. Custom domains are not in this release. Runbook `docs/runbooks/deploy.md`. Rollback: set `PAGES_PUBLIC_ENABLED=false` (all pages 503 at once) or unpublish a page; revert PR. Dropping tables loses page content; assets stay in R2 until purged.
 
 ## 18. Open questions
 

@@ -35,7 +35,7 @@ Flow after step 4 is owned by SPEC-5-03.
 
 ## 3. Data model
 
-Migration: provisional `1160_forms_core.sql` (see INDEX for renumbering rule). Rollback: `DROP TABLE form_versions, forms` in that order (no other table references them until 1161).
+Migration: provisional `1220_forms_core.sql` (see INDEX for renumbering rule). Rollback: `DROP TABLE form_versions, forms` in that order (no other table references them until 1221).
 
 `forms`
 | Column | Type | Null | Default | Notes |
@@ -105,7 +105,7 @@ New scopes (`service-auth/scopes.ts`): `forms:read`, `forms:write`. MCP tools (n
 
 New rate-limit rules added to `RATE_LIMITS`: `formViewIp {300/60}`, `formSubmitIp {20/60}`, `formSubmitForm {120/60}`. The pattern copies `LEAD_WEBHOOK_IP_RULE`: the per-IP cap runs first, before parsing the body, so floods cost almost nothing.
 
-Embed snippet: a single `<iframe src="https://portal.../f/slug?embed=1" loading="lazy" title="...">` plus an optional 6-line `<script>` that only resizes the iframe via `postMessage` (origin-checked). Default snippet is iframe only so a client site needs no script. `Content-Security-Policy: frame-ancestors` for form pages is the client's declared site origins (`forms.allowed_embed_origins text[]`, added in 1160, default empty meaning hosted page only).
+Embed snippet: a single `<iframe src="https://portal.../f/slug?embed=1" loading="lazy" title="...">` plus an optional 6-line `<script>` that only resizes the iframe via `postMessage` (origin-checked). Default snippet is iframe only so a client site needs no script. `Content-Security-Policy: frame-ancestors` for form pages is the client's declared site origins (`forms.allowed_embed_origins text[]`, added in 1220, default empty meaning hosted page only).
 
 ## 6. Events and jobs
 
@@ -217,7 +217,7 @@ Metrics: `form_views`, `form_submit_attempts`, `form_submit_accepted`, `form_spa
 
 ## 17. Rollout and rollback
 
-Migration order: 1160 (this spec) before 1161 (SPEC-5-02). Flag sequence: deploy with module `forms` off and `FORMS_PUBLIC_ENABLED=false`; enable the module on the Kynetic agency tenant (tenant zero); publish one test form; run flow conformance; then flip `FORMS_PUBLIC_ENABLED=true` in staging; production flip is Abdullah's explicit yes. Runbook: `docs/runbooks/deploy.md`. Rollback: set `FORMS_PUBLIC_ENABLED=false` (instant, no data change); for a code rollback the tables stay (additive). `DROP` only on a fresh database. Data lost on a full table drop: form definitions only (no leads, those live in contacts and submissions).
+Migration order: 1220 (this spec) before 1221 (SPEC-5-02). Flag sequence: deploy with module `forms` off and `FORMS_PUBLIC_ENABLED=false`; enable the module on the Kynetic agency tenant (tenant zero); publish one test form; run flow conformance; then flip `FORMS_PUBLIC_ENABLED=true` in staging; production flip is Abdullah's explicit yes. Runbook: `docs/runbooks/deploy.md`. Rollback: set `FORMS_PUBLIC_ENABLED=false` (instant, no data change); for a code rollback the tables stay (additive). `DROP` only on a fresh database. Data lost on a full table drop: form definitions only (no leads, those live in contacts and submissions).
 
 ## 18. Open questions
 

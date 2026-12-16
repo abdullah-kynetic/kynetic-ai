@@ -32,7 +32,7 @@ Rows touched: **A1** (consent row written while the lead is processed) and the c
 
 ## 3. Data model
 
-Migration: provisional `1161_consent_wordings_and_capture.sql`. Rollback: `ALTER TABLE consents DROP COLUMN page_url, form_version_id, wording_id; DROP TABLE consent_wordings;` (rows written by this module lose only those three extra columns; the text, time and IP stay in the original columns).
+Migration: provisional `1221_consent_wordings_and_capture.sql`. Rollback: `ALTER TABLE consents DROP COLUMN page_url, form_version_id, wording_id; DROP TABLE consent_wordings;` (rows written by this module lose only those three extra columns; the text, time and IP stay in the original columns).
 
 `consent_wordings` (append only)
 | Column | Type | Null | Default | Notes |
@@ -191,7 +191,7 @@ Counters: `consent_recorded`, `consent_capture_failed`, `consent_text_mismatch_i
 
 ## 17. Rollout and rollback
 
-Order: 1160 forms core, then 1161 (this). Flags: ship with module `forms` off. Seed default wordings (draft text, `CONSENT_WORDING_COUNSEL_APPROVED=false`) on the Kynetic tenant only. Real client forms wait for counsel. Runbook `docs/runbooks/deploy.md`. Rollback: the additive columns can stay unused; dropping them (SQL in section 3) loses page URL, form version, wording id and user agent for rows created since, but not text, time or IP. Wording rows are evidence: do not drop the table once any `consents.wording_id` references it.
+Order: 1220 forms core, then 1221 (this). Flags: ship with module `forms` off. Seed default wordings (draft text, `CONSENT_WORDING_COUNSEL_APPROVED=false`) on the Kynetic tenant only. Real client forms wait for counsel. Runbook `docs/runbooks/deploy.md`. Rollback: the additive columns can stay unused; dropping them (SQL in section 3) loses page URL, form version, wording id and user agent for rows created since, but not text, time or IP. Wording rows are evidence: do not drop the table once any `consents.wording_id` references it.
 
 ## 18. Open questions
 

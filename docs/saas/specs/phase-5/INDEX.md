@@ -16,7 +16,7 @@ Location note: SPEC-TEMPLATE names `docs/saas/specs/<phase>-<module>.md`; this t
 
 ## Shared conventions (apply to every spec here)
 
-- **Migrations:** provisional numbers 1160 forms core, 1161 consent wordings and capture, 1162 form submissions, 1163 surveys, 1164 landing pages, 1165 form files, 1166 public surface checks. The last committed migration read today is 1099, and Phases 0 to 4 will take numbers first. The build thread uses the next free number at merge and renames the file; the second thread to merge renumbers (PROTOCOL concurrency rule). Order dependencies are fixed: 1160 before 1161, 1162, 1164, 1165.
+- **Migrations:** provisional numbers 1220 forms core, 1221 consent wordings and capture, 1222 form submissions, 1223 surveys, 1224 landing pages, 1225 form files, 1226 public surface checks. Phase 5 is assigned the fixed range 1220 to 1239 (BUILD-EXECUTION.md section 1b); the numbers below sit inside it, so no renumbering is expected. Order dependencies are fixed: 1220 before 1221, 1222, 1224, 1225.
 - **RLS idiom:** `ENABLE` and `FORCE ROW LEVEL SECURITY`, policies on `tenant_id = app_tenant_id()`, writes gated by `app_role()` and `NOT app_read_only()`, `REVOKE ALL` then explicit `GRANT`, composite FK `(id, tenant_id)` like `consents`. Roles: `kynetic_app`, `kynetic_worker`. Public routes reach data only through SECURITY DEFINER functions.
 - **Immutability pattern:** a `*_versions` table with a trigger that rejects UPDATE and DELETE once `published_at` is set (forms, consent wordings, survey template versions, landing page versions).
 - **Public routes** have no HMAC (a browser cannot hold a secret). Their controls are per-IP rate rules (pattern of `LEAD_WEBHOOK_IP_RULE`), per-object caps, honeypot and fill-time, and server-derived tenant, source and consent text.
@@ -27,8 +27,8 @@ Location note: SPEC-TEMPLATE names `docs/saas/specs/<phase>-<module>.md`; this t
 ## Order inside Phase 5
 
 1. SPEC-5-07 checks and CI jobs (so every later PR is held to them).
-2. T5-A: 1160, SPEC-5-02 (1161), the `ingestLead` extraction with the existing webhook tests green first, SPEC-5-03 (1162), SPEC-5-01 UI, SPEC-5-06 (1165).
-3. T5-B: SPEC-5-04 (1163), SPEC-5-05 (1164) after SPEC-5-01 publishes forms and Phase 2 booking exists for the booking block.
+2. T5-A: 1220, SPEC-5-02 (1221), the `ingestLead` extraction with the existing webhook tests green first, SPEC-5-03 (1222), SPEC-5-01 UI, SPEC-5-06 (1225).
+3. T5-B: SPEC-5-04 (1223), SPEC-5-05 (1224) after SPEC-5-01 publishes forms and Phase 2 booking exists for the booking block.
 
 ## Cross-spec decisions worth a second look
 

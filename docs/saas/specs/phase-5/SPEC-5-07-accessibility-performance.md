@@ -26,7 +26,7 @@ Not a data flow; it is a set of constraints and checks. Rows of `INFORMATION-FLO
 
 ## 3. Data model
 
-Migration: provisional `1166_public_surface_checks.sql`. Rollback: `DROP TABLE page_check_results`.
+Migration: provisional `1226_public_surface_checks.sql`. Rollback: `DROP TABLE page_check_results`.
 
 `page_check_results`: `id` uuid PK, `tenant_id` uuid, `surface_kind` ('form','page','survey'), `surface_id` uuid, `version_id` uuid, `check` text (e.g. `weight`, `heading_order`, `alt_text`, `contrast`, `third_party`, `axe`), `status` ('pass','warn','fail'), `detail` jsonb (≤ 4 KB: numbers and selectors, no visitor data), `checked_at` timestamptz default now(). Index `(tenant_id, surface_kind, surface_id, checked_at desc)`. Append only (no UPDATE grant).
 
@@ -137,7 +137,7 @@ A manual check is also recorded in the spec's closing report: screen reader pass
 
 ## 17. Rollout and rollback
 
-Build the checks and CI jobs **first** within Phase 5 (before SPEC-5-01 and -05 UI) so every later PR is held to them. Order: 1166 after 1165 (or earlier; it has no dependency on other Phase 5 tables other than uuids). Flags: enforcement on from the first PR. Rollback: dropping the table loses history only; the CI checks are code and stay. Do not roll back by disabling a check. Runbook `docs/runbooks/deploy.md`.
+Build the checks and CI jobs **first** within Phase 5 (before SPEC-5-01 and -05 UI) so every later PR is held to them. Order: 1226 after 1225 (or earlier; it has no dependency on other Phase 5 tables other than uuids). Flags: enforcement on from the first PR. Rollback: dropping the table loses history only; the CI checks are code and stay. Do not roll back by disabling a check. Runbook `docs/runbooks/deploy.md`.
 
 ## 18. Open questions
 

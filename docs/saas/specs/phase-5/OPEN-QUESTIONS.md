@@ -12,7 +12,7 @@ Raised by thread S5 on 2026-12-16. None of these was answered in `DECISIONS-NEED
 | OQ-5-06 | 5-02 | Must each client's consent wording match its own Twilio A2P campaign sample (DN-04)? | Yes; wording review is part of campaign registration | per-client go-live |
 | OQ-5-07 | 5-03 | Does `deals` have a lead-source-detail column, or is attribution kept in activities only? | Build thread checks the schema; either works | nothing |
 | OQ-5-08 | 5-03 | Per-tenant daily form submission cap default 500 | Accept | nothing |
-| OQ-5-09 | 5-03 | Separate Postgres role for public routes (a VPS change needing a yes) or `kynetic_app` plus SECURITY DEFINER functions? | Functions only for v1, no server change | migration text of 1162 |
+| OQ-5-09 | 5-03 | Separate Postgres role for public routes (a VPS change needing a yes) or `kynetic_app` plus SECURITY DEFINER functions? | Functions only for v1, no server change | migration text of 1222 |
 | OQ-5-10 | 5-04 | Show the Google review button to every survey respondent regardless of score | Yes (no star filtering) | nothing |
 | OQ-5-11 | 5-06 | Malware scanning: ClamAV daemon (server change, needs a yes) or images only on real tenants for now | Images only until a client needs PDFs | PDF upload on real tenants |
 | OQ-5-12 | 5-06 | Strip EXIF GPS from uploaded images | Yes, choose an image library in the build thread | nothing (staff warned meanwhile) |

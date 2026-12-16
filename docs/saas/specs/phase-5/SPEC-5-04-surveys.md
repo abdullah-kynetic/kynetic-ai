@@ -32,7 +32,7 @@ Rows touched: the **reviews** row group (review request after job). Added step: 
 
 ## 3. Data model
 
-Migration: provisional `1163_surveys.sql`. Rollback: drop in reverse order (`survey_answers`, `survey_responses`, `survey_invitations`, `survey_template_versions`, `survey_templates`); response data is lost, contacts are not.
+Migration: provisional `1223_surveys.sql`. Rollback: drop in reverse order (`survey_answers`, `survey_responses`, `survey_invitations`, `survey_template_versions`, `survey_templates`); response data is lost, contacts are not.
 
 `survey_templates`: `id`, `tenant_id`, `name` (1..120), `status` ('draft','published','archived'), `published_version_id`, `created_at`, `archived_at`. Unique `(tenant_id, lower(name)) WHERE archived_at IS NULL`.
 
@@ -147,7 +147,7 @@ Counters: `survey_invited`, `survey_viewed`, `survey_completed`, response rate, 
 
 ## 17. Rollout and rollback
 
-Order: after 1162. Flags: module `surveys` off and `SURVEYS_PUBLIC_ENABLED=false`; enable on the Kynetic tenant with a test contact in stub mode; AA Auto Body is not touched (cleanup and demo rules). Runbook `docs/runbooks/deploy.md`. Rollback: set the flag false (public pages 503, nothing lost); code revert is safe since tables are additive. Dropping the tables loses all survey data.
+Order: after 1222. Flags: module `surveys` off and `SURVEYS_PUBLIC_ENABLED=false`; enable on the Kynetic tenant with a test contact in stub mode; AA Auto Body is not touched (cleanup and demo rules). Runbook `docs/runbooks/deploy.md`. Rollback: set the flag false (public pages 503, nothing lost); code revert is safe since tables are additive. Dropping the tables loses all survey data.
 
 ## 18. Open questions
 
