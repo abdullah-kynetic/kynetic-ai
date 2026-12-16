@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { FieldHeader } from '@/components/field/field-header';
+import { PwaProvider, ServiceWorkerRegistrar } from '@/components/pwa/pwa-provider';
+import { getEnv } from '@/server/env';
 import { FieldProvider } from '@/components/field/field-provider';
 import { clientUserScope } from '@/server/pwa/scope';
 import { requireFieldMode, FIELD_OFF } from '@/server/field';
@@ -26,12 +28,15 @@ export default async function FieldLayout({ children }: { children: React.ReactN
     return <Notice text={FIELD_OFF} />;
   }
   return (
-    <FieldProvider userId={ctx.userId} tenantId={ctx.tenantId}>
-      <div className='bg-background text-foreground mx-auto min-h-dvh max-w-xl pb-[env(safe-area-inset-bottom)]'>
-        <FieldHeader />
-        <main>{children}</main>
-      </div>
-    </FieldProvider>
+    <PwaProvider enabled={getEnv().PWA_ENABLED}>
+      <FieldProvider userId={ctx.userId} tenantId={ctx.tenantId}>
+        <ServiceWorkerRegistrar enabled={getEnv().PWA_ENABLED} />
+        <div className='bg-background text-foreground mx-auto min-h-dvh max-w-xl pb-[env(safe-area-inset-bottom)]'>
+          <FieldHeader />
+          <main>{children}</main>
+        </div>
+      </FieldProvider>
+    </PwaProvider>
   );
 }
 

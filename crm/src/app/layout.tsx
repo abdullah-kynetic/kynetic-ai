@@ -1,5 +1,4 @@
 import Providers from '@/components/layout/providers';
-import { PwaProvider } from '@/components/pwa/pwa-provider';
 import { getEnv } from '@/server/env';
 import { Toaster } from '@/components/ui/sonner';
 import { fontVariables } from '@/components/themes/font.config';
@@ -58,7 +57,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           >
             <Providers>
               <Toaster />
-              <PwaProvider enabled={pwa}>{children}</PwaProvider>
+              {children}
             </Providers>
           </ThemeProvider>
         </NuqsAdapter>

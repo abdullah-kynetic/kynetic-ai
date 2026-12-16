@@ -30,3 +30,4 @@ Branch `claude/t6-c`. Migration `1260_field_mode.sql`. Flags `PWA_ENABLED`, `FIE
 - Q-18 (device cache sensitivity) is answered by the spec default (24 h, minimised, purge on sign-out); Q-20 (transcription provider), Q-21, Q-22 still open.
 - Both specs stay `Status: draft` until the manual items have evidence.
 - Event subscribers for `field.*` (recipes) are Phase 4 work; nothing reacts to them yet.
+10. The service worker registration and the install banner are mounted by the `/field` layout only, not the root layout. A global client provider changed the timing of an existing e2e test (`phase-1-a11y` deal panel), so the PWA client code stays out of the other screens. The manifest and meta tags are still served from the root layout when `PWA_ENABLED` is on.

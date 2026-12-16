@@ -4,8 +4,9 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { sendTelemetry } from '@/lib/pwa/client';
 
-// SPEC-6-07. Registers the worker, shows the install banner and announces updates. With the flag off it
-// renders nothing and registers nothing (an old worker is removed by the kill switch served at /sw.js).
+// SPEC-6-07. Shows the install banner (Android prompt, iOS instructions). The worker itself is registered by
+// ServiceWorkerRegistrar. Both are mounted by the field screens only, so no other page of the portal runs
+// any of this code.
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -41,47 +42,6 @@ export function PwaProvider({
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
   const [ios, setIos] = useState(false);
   const [hidden, setHidden] = useState(false);
-
-  useEffect(() => {
-    if (!enabled || !('serviceWorker' in navigator)) return;
-    let cancelled = false;
-    navigator.serviceWorker
-      .register('/sw.js', { scope: '/' })
-      .then((reg) => {
-        if (cancelled) return;
-        const announce = (worker: ServiceWorker | null) => {
-          if (!worker || !navigator.serviceWorker.controller) return;
-          sendTelemetry('sw_update');
-          toast('A new version is ready.', {
-            duration: Infinity,
-            action: {
-              label: 'Reload',
-              onClick: () => {
-                worker.postMessage({ type: 'SKIP_WAITING' });
-                navigator.serviceWorker.addEventListener(
-                  'controllerchange',
-                  () => location.reload(),
-                  {
-                    once: true
-                  }
-                );
-              }
-            }
-          });
-        };
-        if (reg.waiting) announce(reg.waiting);
-        reg.addEventListener('updatefound', () => {
-          const w = reg.installing;
-          w?.addEventListener('statechange', () => {
-            if (w.state === 'installed') announce(w);
-          });
-        });
-      })
-      .catch(() => undefined);
-    return () => {
-      cancelled = true;
-    };
-  }, [enabled]);
 
   useEffect(() => {
     if (!enabled) return;
@@ -136,6 +96,55 @@ export function PwaProvider({
     [hidden, enabled, deferred, ios, install, dismiss]
   );
   return <InstallContext.Provider value={value}>{children}</InstallContext.Provider>;
+}
+
+/**
+ * Registers the worker. Mounted by the field screens only: the worker exists to open `/field` offline, so
+ * the rest of the portal is never put behind it. With the flag off it renders nothing and registers
+ * nothing (an old worker is removed by the kill switch served at /sw.js).
+ */
+export function ServiceWorkerRegistrar({ enabled }: { enabled: boolean }) {
+  useEffect(() => {
+    if (!enabled || !('serviceWorker' in navigator)) return;
+    let cancelled = false;
+    navigator.serviceWorker
+      .register('/sw.js', { scope: '/' })
+      .then((reg) => {
+        if (cancelled) return;
+        const announce = (worker: ServiceWorker | null) => {
+          if (!worker || !navigator.serviceWorker.controller) return;
+          sendTelemetry('sw_update');
+          toast('A new version is ready.', {
+            duration: Infinity,
+            action: {
+              label: 'Reload',
+              onClick: () => {
+                worker.postMessage({ type: 'SKIP_WAITING' });
+                navigator.serviceWorker.addEventListener(
+                  'controllerchange',
+                  () => location.reload(),
+                  {
+                    once: true
+                  }
+                );
+              }
+            }
+          });
+        };
+        if (reg.waiting) announce(reg.waiting);
+        reg.addEventListener('updatefound', () => {
+          const w = reg.installing;
+          w?.addEventListener('statechange', () => {
+            if (w.state === 'installed') announce(w);
+          });
+        });
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [enabled]);
+  return null;
 }
 
 export function InstallBanner() {
