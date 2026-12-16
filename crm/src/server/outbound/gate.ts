@@ -172,7 +172,9 @@ async function monthCallCostCents(
 async function rememberSpendCap(tx: Tx, tenantId: string, now: Date): Promise<void> {
   if (typeof tx.execute !== 'function') return;
   try {
-    await tx.execute(sql`select note_spend_cap_reached(${tenantId}::uuid, ${now.toISOString()}::timestamptz)`);
+    await tx.execute(
+      sql`select note_spend_cap_reached(${tenantId}::uuid, ${now.toISOString()}::timestamptz)`
+    );
   } catch (error) {
     console.error(
       JSON.stringify({
