@@ -30,4 +30,5 @@ export * from './autonomy';
 export * from './booking';
 export * from './messaging-core';
 export * from './runs';
+export * from './inbox';
 export * from './data-viewer';

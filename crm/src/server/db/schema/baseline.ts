@@ -1221,7 +1221,8 @@ export const messages = pgTable(
     priceUnit: text('price_unit'),
     errorClass: text('error_class'),
     estCostMicros: bigint('est_cost_micros', { mode: 'number' }),
-    priceEstimated: boolean('price_estimated').default(false).notNull()
+    priceEstimated: boolean('price_estimated').default(false).notNull(),
+    clientKey: text('client_key')
   },
   (table) => [
     index('messages_contact_idx').using(

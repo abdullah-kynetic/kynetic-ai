@@ -93,6 +93,8 @@ async function seedTenant(
   await admin`insert into run_links (run_id, tenant_id, entity_type, entity_id, relation)
     values (${fixtureRun!.id}, ${t}, 'tenant', ${t}, 'caused')`;
 
+  await admin`insert into thread_assignments (tenant_id, counterpart_e164) values (${t}, '+15555550199')`;
+  await admin`insert into message_templates (tenant_id, name, body) values (${t}, 'Fixture template', 'Hello')`;
   await admin`insert into data_viewer_views (tenant_id, user_id, table_name, name, config)
     values (${t}, ${owner}, 'contacts', 'Fixture view', '{}'::jsonb)`;
 

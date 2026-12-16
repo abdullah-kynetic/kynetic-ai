@@ -242,7 +242,7 @@ BRANCH: claude/t1-b
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: not started
+Status: PR open from claude/t1-b-inbox-runs-ui (2026-12-16). Inbox (SPEC-1-07, A1-A8) and staff Runs list and detail (O-1 screens) done against T1-C code; see specs/phase-1/BUILD-NOTES-T1-B.md. Waiting on T1-A merge for inbound media and receipt columns.
 
 ### T1-D: Missed-call text-back, call recording and disclosure, autonomy settings
 
