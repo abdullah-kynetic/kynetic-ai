@@ -705,28 +705,35 @@
     {
       "idx": 97,
       "version": "7",
-      "when": 1797277200000,
+      "when": 1797360000000,
+      "tag": "1205_tool_connections",
+      "breakpoints": true
+    },
+    {
+      "idx": 101,
+      "version": "7",
+      "when": 1797363600000,
       "tag": "1190_recipe_config_version",
       "breakpoints": true
     },
     {
-      "idx": 98,
+      "idx": 102,
       "version": "7",
-      "when": 1797280800000,
+      "when": 1797367200000,
       "tag": "1191_messages_source_run",
       "breakpoints": true
     },
     {
-      "idx": 99,
+      "idx": 103,
       "version": "7",
-      "when": 1797284400000,
+      "when": 1797370800000,
       "tag": "1192_event_hook_deliveries",
       "breakpoints": true
     },
     {
-      "idx": 100,
+      "idx": 104,
       "version": "7",
-      "when": 1797288000000,
+      "when": 1797374400000,
       "tag": "1193_runs_recipe",
       "breakpoints": true
     }
