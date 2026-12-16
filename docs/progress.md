@@ -1,5 +1,9 @@
 # Progress
 
+## T5-A forms backend, consent capture, submissions (2026-12-16)
+
+Hosted lead forms now store one consent record per ticked wording: exact wording text from the pinned version, server time, IP, page URL and form version. Migrations 1220 to 1223, `crm/src/server/forms/`, `POST /api/public/forms/:formId/submit` (off behind `FORMS_PUBLIC_ENABLED`), and `ingestLead` shared with the signed webhook. Uploads, evidence export and screens are next. Details and deviations: `docs/saas/specs/phase-5/BUILD-NOTES.md`.
+
 > **Canonical plan (2026-11-08, precedence restated 2026-11-08 PST; portal line 2026-11-09 PST):** the business roadmap, progress baseline and scorecard live in Twenty: roadmap note `7bfdcb7e`, baseline v1 note `603fe300`, scorecard note `5c44b12e`. GitHub owns technical tracking only (code, PRs, CI, deploy evidence: `docs/audit/2026-11-08-code-evidence.md`). The operating summary, offer, pricing precedence, and the docs-reconciliation journal are in `docs/STATUS.md`. `docs/codex/COMPLETION-PLAN.md` is historical evidence, not a competing roadmap. Do not keep a second editable acceptance list in this repo.
 
 ## T0-C cloud part: smoke harness, KI-006 status, staging runbook (2026-12-16)
@@ -498,6 +502,9 @@ Branch `t3/design-finish`, deployed to production at `1d02d4d23f835ff1ae21cf82d6
 
 Repo only, on `chore/ponytail-cleanup`. Built a Graphify code graph (13,091 nodes, 714 communities; AST only, no LLM); the report is `docs/map/graphify-report.md`, the graph itself stays local (`graphify-out/` is ignored, rebuild with `graphify update .`). Behavior-preserving cleanup in `crm/`: removed unused helpers, types and the data-table filter code behind them, the unused infobar and info button (about 800 lines), unused imports, and four copies of `pgCode` (now `server/db/pg-error.ts`). Verify: unit, typecheck, lint, format, build pass; integration fails only the known retention purge test (KI-043); e2e fails only the Cmd+K phone search spec, which also fails on main. Left alone on purpose: three `normalizePhone` copies that differ in what they accept, unused `signedTenantExportUrl` and `ModuleGate`.
 
+### 2026-12-16 — T3-A: money webhook ingest, ledger, Kynetic billing tables
+
+Branch `claude/t3-a-ledger`, repo only, nothing deployed, flags off, Stripe test mode only. Migrations 1160, 1162, 1163. New `crm/src/server/billing/` files for signature check, append-only ledger (database triggers refuse update, delete and truncate for every role), reconciliation, verified-first webhook ingest and processing, and Kynetic billing rules (no default amounts, no automatic suspension, live keys refused). Route `/api/webhooks/pay/stripe-platform` stays 404 until `PAYMENTS_WEBHOOKS_ENABLED`. Stripe API calls, the start saga, UI and worker registration wait on SPEC-3-03 (T3-B); list in `docs/saas/specs/phase-3/BUILD-NOTES.md`.
 ### 2026-12-16 — T2-A booking backend (Phase 2)
 
 Branch `claude/t2-a-booking-backend`, migrations 1140 to 1143, repo only. Availability engine with services, resources, rules, exceptions, notice, horizon and buffers; a database exclusion constraint so one resource can never be double booked; confirmations, reminders, manage links and no-show follow-up (planning and sending through the existing outbound gate, flag `BOOKING_REMINDERS_ENABLED` off); hostname to tenant mapping and the Caddy ask endpoint (flag `CUSTOM_DOMAINS_ENABLED` off, no Caddy or DNS change). Notes and open items: `docs/saas/specs/phase-2/BUILD-NOTES.md`. No deploy, no provider call, no secret.

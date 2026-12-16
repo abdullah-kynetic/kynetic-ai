@@ -469,7 +469,7 @@ export const moduleCatalog = pgTable(
   (table) => [
     check(
       'module_catalog_module_key_check',
-      sql`module_key = ANY (ARRAY['platform'::text, 'alex_core'::text, 'quote_followup'::text, 'after_hours'::text, 'missed_call_textback'::text, 'reactivation'::text, 'opm'::text, 'followup_bundle'::text, 'crm'::text, 'shop_ops'::text])`
+      sql`module_key = ANY (ARRAY['platform'::text, 'alex_core'::text, 'quote_followup'::text, 'after_hours'::text, 'missed_call_textback'::text, 'reactivation'::text, 'opm'::text, 'followup_bundle'::text, 'crm'::text, 'shop_ops'::text, 'forms'::text])`
     )
   ]
 );
@@ -1903,7 +1903,12 @@ export const consents = pgTable(
     revokedAt: timestamp('revoked_at', { withTimezone: true, mode: 'string' }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
       .defaultNow()
-      .notNull()
+      .notNull(),
+    // Migration 1221 (SPEC-5-02): evidence for form-captured consent.
+    pageUrl: text('page_url'),
+    formVersionId: uuid('form_version_id'),
+    wordingId: uuid('wording_id'),
+    userAgent: text('user_agent')
   },
   (table) => [
     index('consents_current_idx').using(
@@ -1949,6 +1954,12 @@ export const webhookEvents = pgTable(
     attempts: integer().default(0).notNull(),
     nextAttemptAt: timestamp('next_attempt_at', { withTimezone: true, mode: 'string' }),
     lastError: text('last_error'),
+    eventType: text('event_type'),
+    providerAccount: text('provider_account'),
+    livemode: boolean().default(false).notNull(),
+    providerCreatedAt: timestamp('provider_created_at', { withTimezone: true, mode: 'string' }),
+    status: text().default('received').notNull(),
+    deadAt: timestamp('dead_at', { withTimezone: true, mode: 'string' }),
     correlationId: uuid('correlation_id')
   },
   (table) => [
