@@ -11,7 +11,7 @@ const kiText = readFileSync(resolve(root, '../docs/known-issues.md'), 'utf8');
 const mapIds = [...mapText.matchAll(/^\| ([A-JL]\d+) \|/gm)].map((m) => m[1]);
 const envText = readFileSync(resolve(root, 'src/server/env.ts'), 'utf8');
 
-describe('flow conformance registry', () => {
+describe('P0-A1 flow conformance registry', () => {
   it('has exactly one entry per row of the flow map, no unknown cells', () => {
     expect(new Set(FLOW_ROWS.map((r) => r.id)).size).toBe(FLOW_ROWS.length);
     expect([...mapIds].sort()).toEqual(FLOW_ROWS.map((r) => r.id).sort());
