@@ -514,3 +514,7 @@ Migrations 1110 to 1112, `crm/src/server/runs/` (withRun, redact, kind registry)
 
 ## 2026-12-16 T1-A messaging core
 Migrations 1115 to 1120, stub-mode messaging core (subaccounts, numbers, A2P state, inbound match states, receipts, START, templates, cost helpers). Not built: 1-04-A5, gate cap wiring (T1-D), 1-05-A6, 1-06-A8. See specs/phase-1/BUILD-NOTES.md.
+
+### 2026-12-16 — T2-A follow-up: booking settings and MCP tools
+
+Branch `claude/t2-a2-booking-settings`, repo only, no migration. Settings functions and `/api/service/booking/*` routes for services, resources, weekly hours, days off and reminder or follow-up settings, plus 12 new MCP tools and optional `serviceId` and `resourceId` on the availability and booking tools. No flag, Caddy or deploy change.
