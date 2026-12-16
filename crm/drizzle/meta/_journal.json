@@ -701,6 +701,13 @@
       "when": 1797273600000,
       "tag": "1146_booking_close_links",
       "breakpoints": true
+    },
+    {
+      "idx": 97,
+      "version": "7",
+      "when": 1797360000000,
+      "tag": "1205_tool_connections",
+      "breakpoints": true
     }
   ]
 }
