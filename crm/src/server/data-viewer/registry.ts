@@ -233,6 +233,23 @@ export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
   booking_submissions: hidden(
     'Holds hashed visitor network and browser identifiers; staff see the booking itself.'
   ),
+  // ---- T3-A: money (ledger, billing, webhook replays). Money has its own screens; none is browsable here ----
+  ledger_transactions: hidden(
+    'Append-only money ledger; shown on the Money screens, never in the viewer.'
+  ),
+  ledger_entries: hidden(
+    'Append-only money ledger; shown on the Money screens, never in the viewer.'
+  ),
+  processor_balance_txns: hidden(
+    'Processor report rows used for reconciliation; Money screens only.'
+  ),
+  reconciliation_runs: hidden('Reconciliation results; shown on the Money screens.'),
+  reconciliation_lines: hidden('Reconciliation results; shown on the Money screens.'),
+  billing_plans: hidden("Kynetic's own billing of a client; admin billing screens only."),
+  billing_subscriptions: hidden("Kynetic's own billing of a client; admin billing screens only."),
+  billing_invoices: hidden("Kynetic's own billing of a client; admin billing screens only."),
+  billing_actions: hidden("Kynetic's own billing of a client; admin billing screens only."),
+  webhook_replays: hidden('Admin replay audit rows; Operations screen only.'),
   // ---- T1-D: messaging autonomy, held sends, missed-call text-back, recording policy ----
   tenant_autonomy_settings: hidden(
     'One row per client, keyed by tenant; edited on its settings screen.'
