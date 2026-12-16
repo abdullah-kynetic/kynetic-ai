@@ -34,8 +34,15 @@ const SINGLE_WORKSPACE_TABLES = new Set([
   'agency_referrals',
   'agency_case_studies'
 ]);
+// T1-D (SPEC-1-10): a recording policy row means "this client chose a policy", and call processing
+// reads it, so the shared fixture must not give every client one. Isolation for these two tables is
+// proven in t1d-messaging-autonomy.test.ts (SPEC-1-10-A5); the checks below still require RLS forced.
+const OPT_IN_POLICY_TABLES = new Set([
+  'tenant_recording_policy',
+  'tenant_recording_policy_history'
+]);
 function seededTables() {
-  return tables.filter((t) => !SINGLE_WORKSPACE_TABLES.has(t));
+  return tables.filter((t) => !SINGLE_WORKSPACE_TABLES.has(t) && !OPT_IN_POLICY_TABLES.has(t));
 }
 const counts = new Map<string, { a: number; b: number }>();
 
@@ -128,10 +135,13 @@ describe('P0-A3 coverage of every tenant_id table', () => {
   });
 
   it('every documented exception names a real tenant table, and each is still RLS forced', async () => {
-    for (const t of [...SINGLE_WORKSPACE_TABLES, ...WORKER_CROSS_TENANT])
+    for (const t of [...SINGLE_WORKSPACE_TABLES, ...OPT_IN_POLICY_TABLES, ...WORKER_CROSS_TENANT])
       expect(tables, `${t} is not a tenant_id table`).toContain(t);
     const uncovered = tables.filter(
-      (t) => !seededTables().includes(t) && !SINGLE_WORKSPACE_TABLES.has(t)
+      (t) =>
+        !seededTables().includes(t) &&
+        !SINGLE_WORKSPACE_TABLES.has(t) &&
+        !OPT_IN_POLICY_TABLES.has(t)
     );
     expect(uncovered).toEqual([]);
   });

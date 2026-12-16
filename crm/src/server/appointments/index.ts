@@ -54,3 +54,24 @@ export {
   renderTemplate,
   scheduleBookingReminders
 } from './reminders';
+export {
+  bookingSettingsSchema,
+  createException,
+  createResource,
+  createService,
+  deleteException,
+  exceptionSchema,
+  getBookingSettings,
+  listExceptions,
+  listResources,
+  listServices,
+  resourceCreateSchema,
+  resourceUpdateSchema,
+  rulesSchema,
+  serviceCreateSchema,
+  serviceUpdateSchema,
+  setResourceRules,
+  updateBookingSettings,
+  updateResource,
+  updateService
+} from './booking-settings';

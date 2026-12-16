@@ -194,43 +194,43 @@
     {
       "idx": 27,
       "version": "7",
-      "when": 1793210175000,
-      "tag": "0900_contacts_phone_search",
-      "breakpoints": true
-    },
-    {
-      "idx": 28,
-      "version": "7",
       "when": 1793210176000,
       "tag": "0059_admin_backup_runs",
       "breakpoints": true
     },
     {
-      "idx": 29,
+      "idx": 28,
       "version": "7",
       "when": 1793210177000,
       "tag": "0060_fix_admin_integration_health",
       "breakpoints": true
     },
     {
-      "idx": 30,
+      "idx": 29,
       "version": "7",
       "when": 1793210178000,
       "tag": "0061_replay_failed_webhooks",
       "breakpoints": true
     },
     {
-      "idx": 31,
+      "idx": 30,
       "version": "7",
       "when": 1793242200000,
       "tag": "0062_backup_role_read_access",
       "breakpoints": true
     },
     {
-      "idx": 32,
+      "idx": 31,
       "version": "7",
       "when": 1793242500000,
       "tag": "0063_backup_drizzle_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1793210175000,
+      "tag": "0900_contacts_phone_search",
       "breakpoints": true
     },
     {
@@ -376,15 +376,15 @@
     {
       "idx": 53,
       "version": "7",
-      "when": 1793601000000,
-      "tag": "1040_demo_seed_ledger",
+      "when": 1793604000000,
+      "tag": "1020_client_growth_reviews_referrals",
       "breakpoints": true
     },
     {
       "idx": 54,
       "version": "7",
-      "when": 1793604000000,
-      "tag": "1020_client_growth_reviews_referrals",
+      "when": 1793601000000,
+      "tag": "1040_demo_seed_ledger",
       "breakpoints": true
     },
     {
@@ -545,11 +545,32 @@
       "idx": 77,
       "version": "7",
       "when": 1796128800000,
-      "tag": "1150_review_requests_auto",
+      "tag": "1135_history_indexes_audit_fn",
       "breakpoints": true
     },
     {
       "idx": 78,
+      "version": "7",
+      "when": 1796215200000,
+      "tag": "1136_data_viewer_views",
+      "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "7",
+      "when": 1796301600000,
+      "tag": "1137_data_viewer_sort_indexes",
+      "breakpoints": true
+    },
+    {
+      "idx": 80,
+      "version": "7",
+      "when": 1796128800000,
+      "tag": "1150_review_requests_auto",
+      "breakpoints": true
+    },
+    {
+      "idx": 81,
       "version": "7",
       "when": 1796215200000,
       "tag": "1151_review_profiles",
@@ -628,14 +649,42 @@
     {
       "idx": 89,
       "version": "7",
-      "when": 1797165600000,
-      "tag": "1125_inbox",
+      "when": 1797082800000,
+      "tag": "1130_autonomy_settings",
       "breakpoints": true
     },
     {
       "idx": 90,
       "version": "7",
-      "when": 1797252000000,
+      "when": 1797086400000,
+      "tag": "1131_quiet_hours_held_sends",
+      "breakpoints": true
+    },
+    {
+      "idx": 91,
+      "version": "7",
+      "when": 1797090000000,
+      "tag": "1132_missed_call_textback",
+      "breakpoints": true
+    },
+    {
+      "idx": 92,
+      "version": "7",
+      "when": 1797093600000,
+      "tag": "1133_recording_policy",
+      "breakpoints": true
+    },
+    {
+      "idx": 93,
+      "version": "7",
+      "when": 1797180000000,
+      "tag": "1125_inbox",
+      "breakpoints": true
+    },
+    {
+      "idx": 94,
+      "version": "7",
+      "when": 1797266400000,
       "tag": "1126_admin_runs_functions",
       "breakpoints": true
     }

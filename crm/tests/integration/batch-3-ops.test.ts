@@ -94,8 +94,15 @@ describe('global pause, spend cap, and offboarding', () => {
       new Date('2026-11-10T18:00:00Z'),
       { db, outboundEnabled: true }
     );
-    expect(text.allowed).toBe(false);
-    if (!text.allowed) expect(text.reason).not.toBe('spend_cap');
+    // SPEC-1-11-A1: texts share the cap with calls; only a STOP or HELP reply is exempt.
+    expect(text).toEqual({ allowed: false, reason: 'spend_cap' });
+    const stopReply = await checkOutbound(
+      gateCtx,
+      { contactId: contactA, channel: 'sms', module: 'alex_core' },
+      new Date('2026-11-10T18:00:00Z'),
+      { db, outboundEnabled: true, replyToInbound: true }
+    );
+    if (!stopReply.allowed) expect(stopReply.reason).not.toBe('spend_cap');
     const again = await checkOutbound(
       gateCtx,
       { contactId: contactA, channel: 'phone_call', module: 'alex_core' },

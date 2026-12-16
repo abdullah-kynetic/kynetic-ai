@@ -13,6 +13,7 @@ import {
   maybeWarnCap80,
   NumberUnavailableError,
   provisionTenantSms,
+  reconcileAllTenants,
   reconcileStuckSent,
   releaseTenantNumber,
   sendSms,
@@ -691,6 +692,22 @@ describe('SPEC-1-05-A6 reconcile and SPEC-1-06-A8 merge', () => {
     sms.statuses.set(r.providerId, { status: 'delivered' });
     await tdb.admin`update messages set sent_at = now() - interval '45 minutes' where id = ${r.messageId}`;
     const out = await reconcileStuckSent(sysA, { provider: sms, db: workerDb });
+    expect(out.resolved).toBeGreaterThanOrEqual(1);
+    const [m] = await tdb.admin`select status from messages where id = ${r.messageId}`;
+    expect(m.status).toBe('delivered');
+  });
+
+  it('SPEC-1-05-A6 the scheduled sweep finds stuck texts across tenants', async () => {
+    const lead = await newLead();
+    const r = await sendSms(
+      sysA,
+      { contactId: lead.id, module: 'alex_core', body: 'hi', idempotencyKey: `sw${n}` },
+      { provider: sms, now: NOON, gate }
+    );
+    if (r.status !== 'sent') throw new Error('setup');
+    sms.statuses.set(r.providerId, { status: 'delivered' });
+    await tdb.admin`update messages set sent_at = now() - interval '2 hours' where id = ${r.messageId}`;
+    const out = await reconcileAllTenants({ provider: sms, db: workerDb });
     expect(out.resolved).toBeGreaterThanOrEqual(1);
     const [m] = await tdb.admin`select status from messages where id = ${r.messageId}`;
     expect(m.status).toBe('delivered');
