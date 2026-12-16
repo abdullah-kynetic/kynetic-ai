@@ -263,7 +263,10 @@ describe('SEC-T-02 SQL-level isolation for every tenant table', () => {
       'tenant_secrets',
       'automation_runs',
       'webhook_events',
-      'backup_runs'
+      'backup_runs',
+      'runs',
+      'run_steps',
+      'run_links'
     ]);
     for (const t of tables) {
       if (crossTenant.has(t)) continue;

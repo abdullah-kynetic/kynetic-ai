@@ -134,7 +134,7 @@ Steps L1 to L14 (source, qualify, dial, audit call, report and proposal, close c
 | L3 | Dial (human), log outcome, book the audit call | **PROVEN** |
 | L4 | Run the audit call; capture notes | **BROKEN** (KI-049) |
 | L5 | Draft the audit report and proposal | **PROVEN** |
-| L6 | Second call: scope, pitch, close | **BROKEN** (KI-049) |
+| L6 | Second call: scope, pitch, close | **PROVEN** |
 | L7 | Contract sent and signed | **PROVEN** |
 | L8 | Collect setup payment | **BROKEN** (KI-048) |
 | L9 | Create client account, build it, test it, go live | **PROVEN** |

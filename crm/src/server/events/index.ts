@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { Tx } from '../db/client';
 import { enqueue, registerWorker } from '../jobs';
+import { currentCorrelationId, withCorrelation } from '../runs';
 import { ModuleDisabledError, requireModule, type ModuleKey } from '../modules';
 
 // ARCHITECTURE section 6. Delivery is at-least-once, so every subscriber is idempotent by env.id.
@@ -15,7 +16,9 @@ export const envelopeSchema = z.object({
     type: z.enum(['user', 'alex', 'automation', 'system']),
     id: z.string().optional()
   }),
-  payload: z.record(z.string(), z.unknown())
+  payload: z.record(z.string(), z.unknown()),
+  /** SPEC-O1: ties everything one real-world event caused. Optional, so version stays 1. */
+  correlationId: z.uuid().optional()
 });
 export type EventEnvelope = z.infer<typeof envelopeSchema>;
 
@@ -33,6 +36,7 @@ export async function emitEvent(tx: Tx, input: EmitInput): Promise<EventEnvelope
     ...input,
     id: input.id ?? crypto.randomUUID(),
     version: 1,
+    correlationId: input.correlationId ?? currentCorrelationId(),
     occurredAt: input.occurredAt ?? new Date().toISOString()
   });
   await enqueue('event.dispatch', envelope, { tx });
@@ -81,7 +85,13 @@ export async function deliver(
       throw e;
     }
   }
-  await sub.handler(env);
+  if (env.correlationId) {
+    await withCorrelation({ correlationId: env.correlationId, tenantId: env.tenantId }, () =>
+      sub.handler(env)
+    );
+  } else {
+    await sub.handler(env);
+  }
   return 'ran';
 }
 

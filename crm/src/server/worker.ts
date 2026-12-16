@@ -42,6 +42,7 @@ import { getWorkerDb } from './db/client';
 import { purgeServiceIdempotency } from './service-auth';
 import { registerN8nEventSubscribers } from './integrations/n8n';
 import { registerWorker, scheduleRecurring } from './jobs';
+import { registerRunsWorkers, scheduleRunsJobs } from './runs/schedules';
 import { handleBackupJob, type BackupJob } from './admin/backups';
 import { startWorkerHeartbeat } from './worker-heartbeat';
 import { registerProviderProcessors } from './worker-boot';
@@ -111,6 +112,8 @@ await registerWorker('security.rate_limit_purge', async () => {
 });
 await scheduleTenantJobs();
 await scheduleRetentionPurge();
+await registerRunsWorkers();
+await scheduleRunsJobs();
 await scheduleRecurring(
   'worker',
   'admin.digest',

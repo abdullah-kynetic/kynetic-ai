@@ -501,7 +501,13 @@ Repo only, on `chore/ponytail-cleanup`. Built a Graphify code graph (13,091 node
 ### 2026-12-16 — T2-A booking backend (Phase 2)
 
 Branch `claude/t2-a-booking-backend`, migrations 1140 to 1143, repo only. Availability engine with services, resources, rules, exceptions, notice, horizon and buffers; a database exclusion constraint so one resource can never be double booked; confirmations, reminders, manage links and no-show follow-up (planning and sending through the existing outbound gate, flag `BOOKING_REMINDERS_ENABLED` off); hostname to tenant mapping and the Caddy ask endpoint (flag `CUSTOM_DOMAINS_ENABLED` off, no Caddy or DNS change). Notes and open items: `docs/saas/specs/phase-2/BUILD-NOTES.md`. No deploy, no provider call, no secret.
+## 2026-12-16: T1-C run recorder foundation
+Migrations 1110 to 1112, `crm/src/server/runs/` (withRun, redact, kind registry), job and webhook instrumentation, correlation id on enqueue and webhook_events. Tests SPEC-O1-A1, A2, A4, A5, A6, A7, A8, A9, A10, A11, A12. Gate instrumentation and screens are later threads.
 ## 2026-12-16 T0-B
 - Flow registry and conformance suite added (`crm/tests/flow/`): 51 client rows plus L1 to L14 each PROVEN, BROKEN with KI or OFF with flag; map statuses updated. New KI-048 (not built) and KI-049 (no test).
 - Isolation test now proves every `tenant_id` table (87) is checked (P0-A3). PHASE-0-PLAN count corrected from 109 to 87.
 - Remodeler path gap list: `docs/saas/REMODELER-PATH-GAPS.md`.
+
+## 2026-12-16 T1-F
+- Agency Today scoreboard on `/admin`: signed this week, calls to audit booked, audit to proposal, proposal to signed, MRR, cash collected this month, clients at risk (DN-17). No migration. Definitions and open points: `docs/saas/specs/phase-1/BUILD-NOTES-T1-F.md`.
+- Flow row L6 now PROVEN (`tests/integration/agency-today-kpis.test.ts`); KI-049 list updated.
