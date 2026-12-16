@@ -16,7 +16,12 @@ const recordInput = z
     capturedText: z.string().min(1).optional(),
     wordingVersion: z.string().min(1).optional(),
     ip: z.string().optional(),
-    capturedAt: z.date().optional()
+    capturedAt: z.date().optional(),
+    // SPEC-5-02 evidence for hosted forms.
+    pageUrl: z.string().max(2000).optional(),
+    formVersionId: z.uuid().optional(),
+    wordingId: z.uuid().optional(),
+    userAgent: z.string().max(300).optional()
   })
   // Manual entry needs a free-text basis (SECURITY 3.2). Form leads carry the wording they saw.
   .refine((v) => !['staff', 'form'].includes(v.source) || !!v.capturedText, {
@@ -44,7 +49,11 @@ export async function recordConsent(
         capturedText: v.capturedText,
         wordingVersion: v.wordingVersion,
         ip: v.ip,
-        capturedAt: v.capturedAt?.toISOString()
+        capturedAt: v.capturedAt?.toISOString(),
+        pageUrl: v.pageUrl,
+        formVersionId: v.formVersionId,
+        wordingId: v.wordingId,
+        userAgent: v.userAgent
       })
       .returning();
     return row;
