@@ -362,7 +362,9 @@ export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
   module_prices: hidden(GLOBAL),
   automation_templates: hidden(GLOBAL),
   backup_runs: hidden(GLOBAL),
-  approvals: hidden('Pending approvals have their own inbox; payloads are not shown as table rows.'),
+  approvals: hidden(
+    'Pending approvals have their own inbox; payloads are not shown as table rows.'
+  ),
   event_hook_deliveries: hidden(
     'Delivery log of event pushes to n8n; read on the run screens, not as a table.'
   ),
