@@ -14,18 +14,22 @@ import { VIEW_AS_COOKIE } from '@/server/impersonation';
 import {
   cancelAppointmentAction,
   createAppointmentAction,
-  rescheduleAppointmentForm
+  rescheduleAppointmentForm,
+  setAppointmentStatusAction
 } from './actions';
 import { NoAccess } from '@/components/ui/states';
 import { cookies, headers } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 
-export const metadata = { title: 'Appointments', robots: { index: false, follow: false } };
+export const metadata = {
+  title: 'Appointments',
+  robots: { index: false, follow: false }
+};
 
 export default async function AppointmentsPage({
   searchParams
 }: {
-  searchParams: Promise<{ date?: string; view?: string }>;
+  searchParams: Promise<{ date?: string; view?: string; conflict?: string }>;
 }) {
   const [sp, cookieStore, requestHeaders] = await Promise.all([searchParams, cookies(), headers()]);
   const shell = await loadShellContext(
@@ -36,7 +40,10 @@ export default async function AppointmentsPage({
   );
   if (!shell) redirect('/sign-in');
   if (!shell.tenant) notFound();
-  const enabled = { keys: new Set(shell.modules.keys), crmLevel: shell.modules.crmLevel };
+  const enabled = {
+    keys: new Set(shell.modules.keys),
+    crmLevel: shell.modules.crmLevel
+  };
   if (!moduleSatisfied(enabled, { module: 'crm', level: 'lite' })) {
     return (
       <PageContainer pageTitle='Appointments'>
@@ -47,7 +54,11 @@ export default async function AppointmentsPage({
       </PageContainer>
     );
   }
-  const ctx = { tenantId: shell.tenant.id, userId: shell.user.id, role: shell.role };
+  const ctx = {
+    tenantId: shell.tenant.id,
+    userId: shell.user.id,
+    role: shell.role
+  };
   const business = await getBusinessSettings(ctx);
   // The page is a server component; the request-time clock is the default date.
   // eslint-disable-next-line react/purity
@@ -102,6 +113,8 @@ export default async function AppointmentsPage({
         }))}
         cancelAction={cancelAppointmentAction}
         rescheduleAction={rescheduleAppointmentForm}
+        statusAction={setAppointmentStatusAction}
+        conflict={sp.conflict === '1'}
       />
     </PageContainer>
   );

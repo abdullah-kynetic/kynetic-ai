@@ -1,8 +1,5 @@
 // Pure layout helpers for the staff calendar (SPEC-2-04). No React, no dates beyond Intl.
-import {
-  zonedMidnight,
-  addCalendarDays,
-} from "@/components/appointments/model";
+import { zonedMidnight, addCalendarDays } from '@/components/appointments/model';
 
 export type LayoutItem = { id: string; startMs: number; endMs: number };
 export type Placed = LayoutItem & { column: number; columns: number };
@@ -12,9 +9,7 @@ export type Placed = LayoutItem & { column: number; columns: number };
  * cluster; every card in a cluster gets the same column count so widths line up.
  */
 export function layoutOverlaps(items: LayoutItem[]): Placed[] {
-  const sorted = [...items].sort(
-    (a, b) => a.startMs - b.startMs || b.endMs - a.endMs,
-  );
+  const sorted = items.toSorted((a, b) => a.startMs - b.startMs || b.endMs - a.endMs);
   const out: Placed[] = [];
   let cluster: Placed[] = [];
   let clusterEnd = -Infinity;
@@ -51,14 +46,14 @@ export function hourStarts(isoDate: string, timeZone: string): Date[] {
 /** True when two half-open ranges overlap. Used for the client-side red shading before a drop. */
 export function overlaps(
   a: { startMs: number; endMs: number },
-  b: { startMs: number; endMs: number },
+  b: { startMs: number; endMs: number }
 ) {
   return a.startMs < b.endMs && b.startMs < a.endMs;
 }
 
 export function firstConflict<T extends LayoutItem>(
   moving: { id: string; startMs: number; endMs: number },
-  others: T[],
+  others: T[]
 ): T | undefined {
   return others.find((o) => o.id !== moving.id && overlaps(moving, o));
 }
