@@ -11,6 +11,7 @@ import { registerLeadProcessor } from './leads';
 import { registerResendProcessor } from './email';
 import { registerWebhookWorker } from './webhooks';
 import { registerTaskDueWorker } from './tasks';
+import { registerReviewAutoSubscriber } from './reviews';
 import {
   registerAppointmentSubscriber,
   registerCalendarReconcileWorker,
@@ -39,6 +40,7 @@ import { getWorkerDb } from './db/client';
 import { purgeServiceIdempotency } from './service-auth';
 import { registerN8nEventSubscribers } from './integrations/n8n';
 import { registerWorker, scheduleRecurring } from './jobs';
+import { registerRunsWorkers, scheduleRunsJobs } from './runs/schedules';
 import { handleBackupJob, type BackupJob } from './admin/backups';
 import { startWorkerHeartbeat } from './worker-heartbeat';
 import { registerProviderProcessors } from './worker-boot';
@@ -59,6 +61,7 @@ await registerOutboundCallWorker();
 await registerNotificationEmailWorker();
 await registerTaskDueWorker();
 registerAppointmentSubscriber();
+registerReviewAutoSubscriber();
 registerCalendarSyncSubscribers();
 await registerCalendarReconcileWorker();
 await registerMetricsWorker();
@@ -105,6 +108,8 @@ await registerWorker('security.rate_limit_purge', async () => {
 });
 await scheduleTenantJobs();
 await scheduleRetentionPurge();
+await registerRunsWorkers();
+await scheduleRunsJobs();
 await scheduleRecurring(
   'worker',
   'admin.digest',
