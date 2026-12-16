@@ -54,7 +54,10 @@ describe('A-2 the migration is idempotent', () => {
   it('running 1097 again changes nothing and adds no second row', async () => {
     const sqlText = readFileSync('drizzle/1097_shop_ops_module.sql', 'utf8');
     const before = await db.admin`select count(*)::int as n from module_catalog`;
+    // Later migrations (1175 adds quotes and invoices) widen the key check, so re-running 1097's own
+    // check swap would narrow it below rows that now exist. Everything else in 1097 is re-run.
     for (const statement of sqlText.split('--> statement-breakpoint')) {
+      if (/module_catalog_module_key_check/.test(statement)) continue;
       await db.admin.unsafe(statement);
     }
     const after = await db.admin`select count(*)::int as n from module_catalog`;
