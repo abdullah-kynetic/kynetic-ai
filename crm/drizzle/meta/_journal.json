@@ -544,26 +544,40 @@
     {
       "idx": 77,
       "version": "7",
+      "when": 1796128800000,
+      "tag": "1150_review_requests_auto",
+      "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1796215200000,
+      "tag": "1151_review_profiles",
+      "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "7",
       "when": 1796303600000,
       "tag": "1130_autonomy_settings",
       "breakpoints": true
     },
     {
-      "idx": 78,
+      "idx": 80,
       "version": "7",
       "when": 1796307200000,
       "tag": "1131_quiet_hours_held_sends",
       "breakpoints": true
     },
     {
-      "idx": 79,
+      "idx": 81,
       "version": "7",
       "when": 1796310800000,
       "tag": "1132_missed_call_textback",
       "breakpoints": true
     },
     {
-      "idx": 80,
+      "idx": 82,
       "version": "7",
       "when": 1796314400000,
       "tag": "1133_recording_policy",
