@@ -512,6 +512,13 @@
       "when": 1795696800000,
       "tag": "1099_client_proposal_stage",
       "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1795783200000,
+      "tag": "1100_spend_cap_clock",
+      "breakpoints": true
     }
   ]
 }
