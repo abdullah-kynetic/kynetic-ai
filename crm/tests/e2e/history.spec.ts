@@ -35,7 +35,12 @@ for (const [name, viewport] of sizes) {
   }) => {
     await page.setViewportSize(viewport);
     await page.goto('/dashboard/contacts');
-    const href = await page.locator('a[href^="/dashboard/contacts/"]:not([href*="import"]):not([href*="new"]):not([href*="merge"])').first().getAttribute('href');
+    const href = await page
+      .locator(
+        'a[href^="/dashboard/contacts/"]:not([href*="import"]):not([href*="new"]):not([href*="merge"])'
+      )
+      .first()
+      .getAttribute('href');
     await page.goto(href!);
     const card = page.locator('#history');
     await expect(card.getByText('Why things happened')).toBeVisible();
