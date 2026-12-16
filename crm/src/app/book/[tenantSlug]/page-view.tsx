@@ -7,13 +7,15 @@ import { loadPublicPage } from '@/server/booking-public';
 /** Shared by /book/[slug] and /book/[slug]/[service]. Unknown, off, suspended and empty pages are all a 404. */
 export async function BookingPageView({
   slug,
-  serviceSlug
+  serviceSlug,
+  closeToken
 }: {
   slug: string;
   serviceSlug?: string;
+  closeToken?: string;
 }) {
   await headers();
-  const page = await loadPublicPage({ slug });
+  const page = await loadPublicPage({ slug, closeToken });
   if (!page) notFound();
   const services = serviceSlug
     ? page.services.filter((s) => s.slug === serviceSlug)
@@ -33,6 +35,7 @@ export async function BookingPageView({
       </header>
       <BookingFlow
         tenantSlug={page.slug}
+        closeToken={closeToken}
         businessName={page.name}
         businessPhone={page.phone}
         timezone={page.timezone}

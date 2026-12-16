@@ -34,6 +34,8 @@ export const bookInputSchema = z.strictObject({
     .transform((v) => (v ? v : undefined)),
   answers: z.record(z.string(), z.string().max(2000)).default({}),
   smsConsent: z.boolean().default(false),
+  /** SPEC-2-11. Opens one non-public service (the close call) for this visitor. */
+  closeToken: z.string().max(100).optional(),
   /** Honeypot. Real people never see this input. */
   website: z.string().max(200).optional()
 });

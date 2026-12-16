@@ -40,3 +40,10 @@ Branch `claude/t2-b-booking-ui`. Migration 1145 (`booking_page_settings`, `booki
 - Service API under `/api/service/booking/*` (scopes `appointments:read` and `appointments:write`, writes need an Idempotency-Key). `GET /api/service/appointments/availability` and `POST /api/service/appointments` also take `serviceId` and `resourceId`.
 - MCP tools: `list_services`, `create_service`, `update_service`, `list_resources`, `create_resource`, `update_resource`, `set_resource_hours`, `list_availability_exceptions`, `add_availability_exception`, `remove_availability_exception`, `get_booking_settings`, `update_booking_settings`; `get_appointment_availability` and `book_appointment` gained the optional service inputs.
 - Role rule (owner or admin for staff screens) is the screen layer's job; the service API relies on the token scopes.
+
+## T2-B follow-up: browser tests and the close-call link (2026-12-16)
+Branch `claude/t2-b-agency-booking`. Migration 1146 (`booking_links.purpose` gains `close`, new `service_id`).
+- Built: `tests/e2e/public-booking.spec.ts` (SPEC-2-02-A10, A11: 390 and 1280 px, keyboard only, axe) with a seeded `book-demo` business in `tests/e2e/server.ts`; `createCloseLink` (owner, admin, manager) and the `?l=<token>` close link that opens exactly one non-public service for that visitor (SPEC-2-11-A3, I2); copy and no-send guards (A6, A7).
+- Agency page is the same page configured by data: headline, intro and confirmation text come from `booking_page_settings`; the audit and close services are rows. No pricing or result text exists in code.
+- Not built (SPEC-2-11): subscriber `agency-audit-booked` (attach to prospect, move deal to Audit pending, notify call owner), DNC suppression of reminders, the Today tile count (A9), Google busy time (A8), a staff button for "Send close-call link" and prefill. These need the agency stage model and prospect matching; build them in a thread that owns agency pipeline code.
+- The host name, durations and consent wording are still open (OQ-7, OQ-16). Nothing is turned on: `BOOKING_PUBLIC_ENABLED` stays off.
