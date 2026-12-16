@@ -88,16 +88,10 @@ describe('booking settings through the service API', () => {
     );
     expect(res.status).toBe(401);
     expect(
-      (await servicesGet(new Request('http://localhost/x', { headers: hdr(ro, '') }), {} as never))
-        .status
+      (await servicesGet(new Request('http://localhost/x', { headers: hdr(ro, '') }))).status
     ).toBe(200);
     expect(
-      (
-        await servicesGet(
-          new Request('http://localhost/x', { headers: hdr(undefined, '') }),
-          {} as never
-        )
-      ).status
+      (await servicesGet(new Request('http://localhost/x', { headers: hdr(undefined, '') }))).status
     ).toBe(401);
   });
 
@@ -141,8 +135,7 @@ describe('booking settings through the service API', () => {
       serviceId: svcId
     });
     const av = await availabilityGet(
-      new Request(`http://localhost/x?${q}`, { headers: hdr(w, '') }),
-      {} as never
+      new Request(`http://localhost/x?${q}`, { headers: hdr(w, '') })
     );
     const body = await av.json();
     expect(av.status).toBe(200);
@@ -178,8 +171,7 @@ describe('booking settings through the service API', () => {
       serviceId: svcId
     });
     const av = await availabilityGet(
-      new Request(`http://localhost/x?${q}`, { headers: hdr(w, '') }),
-      {} as never
+      new Request(`http://localhost/x?${q}`, { headers: hdr(w, '') })
     );
     expect((await av.json()).data.slots).toEqual([]);
     await tdb.admin`delete from availability_exceptions`;
@@ -227,7 +219,7 @@ describe('booking settings through the service API', () => {
     );
     expect(ok.status).toBe(200);
     const got = await (
-      await settingsGet(new Request('http://localhost/x', { headers: hdr(w, '') }), {} as never)
+      await settingsGet(new Request('http://localhost/x', { headers: hdr(w, '') }))
     ).json();
     expect(got.data).toMatchObject({
       offsetsMinutes: [60, 1440],
@@ -247,19 +239,18 @@ describe('booking settings through the service API', () => {
   it('SPEC-2-01-I1 tenant B sees none of tenant A booking settings', async () => {
     const b = await tok('B', ['appointments:read', 'appointments:write']);
     const list = await (
-      await servicesGet(new Request('http://localhost/x', { headers: hdr(b, '') }), {} as never)
+      await servicesGet(new Request('http://localhost/x', { headers: hdr(b, '') }))
     ).json();
     expect(list.data).toEqual([]);
     const res = await (
-      await resourcesGet(new Request('http://localhost/x', { headers: hdr(b, '') }), {} as never)
+      await resourcesGet(new Request('http://localhost/x', { headers: hdr(b, '') }))
     ).json();
     expect(res.data.every((x: { name: string }) => x.name !== 'Bay 1')).toBe(true);
     const av = await availabilityGet(
       new Request(
         `http://localhost/x?${new URLSearchParams({ from: `${day}T00:00:00Z`, to: `${day}T23:59:00Z`, serviceId: svcId })}`,
         { headers: hdr(b, '') }
-      ),
-      {} as never
+      )
     );
     expect(av.status).toBe(404);
   });
