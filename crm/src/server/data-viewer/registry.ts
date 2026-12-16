@@ -41,6 +41,7 @@ const AUTH = 'Sign-in and session data; never shown.';
 const SECRET = 'Holds credentials or keys; never shown.';
 const AGENCY = "Kynetic's own agency records have their own screens.";
 const NO_KEY = 'No single `id` key, so keyset paging is not possible. Add a decision when needed.';
+const NO_KEY_DATE = 'Rows are managed on the booking screens.';
 const GLOBAL = 'Not tenant data; platform settings and catalog tables have their own screens.';
 
 export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
@@ -203,6 +204,38 @@ export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
     sortable: ['started_at', 'status', 'kind'],
     search: ['kind']
   }),
+  services: allow('Services', {
+    clientSafe: true,
+    defaultSort: 'created_at',
+    sortable: ['created_at', 'name', 'sort'],
+    search: ['name']
+  }),
+  resources: allow('Resources', {
+    clientSafe: true,
+    defaultSort: 'created_at',
+    sortable: ['created_at', 'name'],
+    search: ['name']
+  }),
+  appointment_reminders: allow('Appointment reminders', {
+    clientSafe: true,
+    defaultSort: 'due_at',
+    sortable: ['due_at', 'created_at', 'status']
+  }),
+  availability_rules: allow('Availability rules', {
+    clientSafe: true,
+    defaultSort: 'created_at',
+    sortable: ['created_at', 'weekday']
+  }),
+  availability_exceptions: hidden(NO_KEY_DATE),
+  booking_links: hidden(SECRET),
+  tenant_hosts: hidden('Domain verification tokens; has its own screen.'),
+  a2p_registrations: hidden('Carrier registration data; has its own screen.'),
+  tenant_sms_accounts: hidden('Provider account ids; has its own screen.'),
+  tenant_messaging_settings: hidden(NO_KEY),
+  messaging_rates: hidden(GLOBAL),
+  booking_followup_settings: hidden(NO_KEY),
+  booking_reminder_settings: hidden(NO_KEY),
+  service_resources: hidden(NO_KEY),
   // ---- Platform detail: staff only ----
   run_steps: redact('Run steps', {
     clientSafe: false,
