@@ -13,6 +13,8 @@ Code facts: today email bodies are plain text wrapped in `<p>` with `escapeHtml`
 ## 1. Purpose and non-goals
 A block editor producing safe, responsive HTML plus a plain-text part, reusable templates, in-app previews, and click tracking the tenant can turn off.
 
+Resend can also track opens and clicks per domain, but only when a verified tracking subdomain is set on the domain (confirmed); v1 uses our own click redirect instead, so tracking works without extra DNS and stays under our per-tenant opt-out. Open question Q-24 asks whether to switch to Resend tracking later.
+
 Non-goals: raw HTML upload (v1 refuses); drag-and-drop absolute positioning; image hosting beyond R2 uploads; third-party client rendering previews (Litmus-style, OPEN Q-14); open-pixel tracking by default.
 
 ## 2. Information flow

@@ -77,7 +77,7 @@ Metrics are the module itself; alert rules `email.stream_paused` (admin), `no de
 | SPEC-6-06-A8 | Health card renders every state at 1280 and 390 px with no axe violations | e2e |
 
 ## 17. Rollout and rollback
-Migration 1104 -> deploy -> monitor in warn-only on staging with replayed fake events -> enable autopause. Rollback: flag false; leave tables.
+Migration 1244 -> deploy -> monitor in warn-only on staging with replayed fake events -> enable autopause. Rollback: flag false; leave tables.
 
 ## 18. Open questions
 Q-11 (thresholds), Q-12 (does a Kynetic-wide Resend account pause need a platform-level circuit breaker).

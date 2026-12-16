@@ -47,7 +47,7 @@ Token format: `base64url(tenantId.addressHash.broadcastId.issuedAt).hmac` using 
 | `/u/[token]` | GET | public | token | page naming the tenant with a "Confirm unsubscribe" button (scanners that prefetch links must not unsubscribe on GET) | 404 on bad token (same page for all failures, no oracle) | `RATE_LIMITS.publicToken` per IP |
 | `/api/email/unsubscribe` | POST | public, signed token | `List-Unsubscribe=One-Click` form body (RFC 8058) and token in query | 200 empty | 400 | per IP + per token |
 | `/u/[token]/done` | GET | public | token | confirmation naming the tenant, link to resubscribe request (staff-mediated) | | |
-Idempotency: repeating the POST returns 200 and writes nothing new. Existing `/api/hooks/resend` unchanged in path; handler extended to read bounce type [K: Resend bounce payload field names to verify].
+Idempotency: repeating the POST returns 200 and writes nothing new. Existing `/api/hooks/resend` unchanged in path; handler extended to read `bounce.type` (field name confirmed).
 Scope: `email:suppressions:read` and `:write` (staff manual add/remove). MCP: `list_email_suppressions` read-only.
 
 ## 6. Events and jobs
@@ -61,7 +61,7 @@ Order inside the send path: gate -> `isEmailSuppressed(tenant, address, stream)`
 `EMAIL_UNSUB_SECRET` must be set or marketing sends refuse. No separate flag; follows `email_marketing` module and `OUTBOUND_ENABLED`. The unsubscribe routes work even when outbound is off (a link in an old email must still work).
 
 ## 9. Provider contract
-Resend events handled: delivered, bounced (read `bounce.type` permanent/transient [K]), complained, delivery_delayed (log only). Signature check unchanged (Svix, 300 s tolerance). Unknown type -> `ignored_event` 200. Stub: `FakeEmailProvider` gets `simulateEvent(kind, address)` for tests. Replay: processed by `webhook_events` external id (svix-id).
+Resend events handled (event list confirmed 2026-12-16: `email.sent, delivered, delivery_delayed, bounced, complained, suppressed, failed, opened, clicked, received, scheduled`): delivered, bounced, complained; `delivery_delayed` and `suppressed` (Resend's own suppression) logged and, for `suppressed`, mirrored into `email_suppressions` source `provider`; others ignored. `email.bounced` carries `bounce.type` with values "Permanent" and "Temporary" (docs examples) plus `bounce.subType` (e.g. Suppressed, MessageRejected), `bounce.message` and `bounce.diagnosticCode`. Mapping: Permanent -> hard (suppress scope all); Temporary -> soft counter; any other or missing type -> treated as soft, logged. The full list of type values was not on the page read [K]. Signature check unchanged (Svix, 300 s tolerance). Unknown type -> `ignored_event` 200. Stub: `FakeEmailProvider` gets `simulateEvent(kind, address)` for tests. Replay: processed by `webhook_events` external id (svix-id).
 
 ## 10. UI states
 Public pages (unauthenticated, tenant-branded, English v1):
@@ -109,7 +109,7 @@ Metrics: unsubscribes, hard/soft bounces, complaints per tenant per day. Log eve
 | SPEC-6-04-A11 | Suppression precedence: marketing never downgrades `all`; complained beats bounced | unit |
 
 ## 17. Rollout and rollback
-Migration 1101 first, deploy with behavior behind `email_marketing` off (old bounce behavior preserved for the system stream: any bounce still suppresses). Real-provider smoke test: send to a Resend test mailbox [K] and a Kynetic-owned inbox, unsubscribe via link, bounce via Resend's bounce simulator address [K]. Rollback: revert deploy; migration is additive and safe to leave.
+Migration 1241 first, deploy with behavior behind `email_marketing` off (old bounce behavior preserved for the system stream: any bounce still suppresses). Real-provider smoke test: send to a Resend test mailbox [K] and a Kynetic-owned inbox, unsubscribe via link, bounce via Resend's bounce simulator address [K]. Rollback: revert deploy; migration is additive and safe to leave.
 
 ## 18. Open questions
 Q-4 (consent purpose in `canContact`), Q-5 (marketing consent basis for existing customers), Q-6 (suppression retention after delete-on-request).
