@@ -96,6 +96,19 @@ The client portal (portal.kyneticai.com) must not hold real client data until th
 - ~~The portal DNS A record is not set~~ Closed 2026-10-17: portal.kyneticai.com resolves to 40.160.150.91 and `/api/health` answers ok.
 - The manual client A/B isolation test has not been run.
 
+**Status per bullet, checked from the repo 2026-12-16 (P0-06, T0-C). Nothing here was checked on a server; "needs live check" means only Abdullah's terminal can prove it.**
+
+| Bullet | State | Evidence and what is left |
+|---|---|---|
+| `RESEND_API_KEY` unset | Closed 2026-10-17 | Already recorded above. |
+| DB superuser and owner passwords in the app container | Closed in repo, needs live check | `crm/deploy/prod/compose.yml` gives the app only `DATABASE_URL` (app role), `_AUTH`, `_WORKER` and `_BACKUP` urls. The owner url `DATABASE_URL_MIGRATE` is only on the one-shot `migrate` service (profile `tools`). Roles are created NOSUPERUSER NOBYPASSRLS in `crm/deploy/db/bootstrap.sql` (`kynetic_backup` has BYPASSRLS by design, for pg_dump). Left: Abdullah confirms with `docker inspect` that the running app and worker containers have no owner or postgres url, then records the date here. |
+| Off-server backups | Closed 2026-11-14 (KI-034), nightly run needs live check | Encrypted dumps reach R2 `backups/kynetic-crm/<date>/` (`docs/runbooks/restore.md`). Memory from the portal thread says the in-app 02:00 nightly works; the old `/etc/cron.d/portal-backup` is dead and its removal is pending Abdullah's yes. Left: one look at `/admin/backups` for a nightly `ok` row, recorded here with the date. |
+| Restore test | Closed 2026-11-14 | Drill passed on 2026-11-14 (table in `docs/runbooks/restore.md`: decrypted, 102 tables, isolation held as `kynetic_app`). Left: repeat on staging under P0-09. |
+| MCP admin key not locked to the VPS address | Open, Abdullah acts | Address lock exists in code (`service-auth/address.ts`, `admin-api-keys.ts`). Abdullah sets the allowed address on the admin key himself; then record the date here. |
+| Manual client A/B isolation test | Open, needs a yes | Automated isolation tests exist; the production A/B run is P0-05 and needs Abdullah's yes (read-only, two test clients). Steps are in `docs/runbooks/restore.md` section "Tenant isolation" for the throwaway copy. |
+
+P0-A7 is met when the three "Left" items are recorded with dates and evidence.
+
 ### KI-007: Portal low-severity items (low)
 - 12h admin session cap.
 - `trusted_proxies` not set.
