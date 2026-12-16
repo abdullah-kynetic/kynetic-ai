@@ -49,6 +49,14 @@ export const SYSTEM_CATALOG: Record<ModuleKey, { label: string; outcome: string 
     label: 'Shop operations',
     outcome:
       'Front desk, jobs board, quotes, insurance, money, and reviews are laid out the way a repair shop runs.'
+  },
+  quotes: {
+    label: 'Quotes',
+    outcome: 'Build a quote, send a link, and get a recorded acceptance from the customer.'
+  },
+  invoices: {
+    label: 'Invoices and payments',
+    outcome: 'Invoice a job, take deposits and milestone payments, and keep the books balanced.'
   }
 };
 

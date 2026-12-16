@@ -51,6 +51,18 @@ export const FLAG_META: Record<string, { owner: string; turnsOn: string }> = {
     owner: 'Abdullah',
     turnsOn: 'Leave false. Live-mode money events and keys are refused until a named live approval.'
   },
+  QUOTES_SEND_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn: 'Set true (and OUTBOUND_ENABLED) to let a person send a quote link to a customer (SPEC-3-04).'
+  },
+  INVOICES_SEND_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn: 'Set true (and OUTBOUND_ENABLED) to send invoice links, receipts and the first reminder (SPEC-3-05).'
+  },
+  REFUNDS_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn: 'Set true to let an owner issue a refund. Needs PAYMENTS_ENABLED for online refunds (SPEC-3-05).'
+  },
   REVIEW_REQUESTS_ENABLED: {
     owner: 'Abdullah',
     turnsOn: 'Set true (and OUTBOUND_ENABLED) to send queued review requests.'

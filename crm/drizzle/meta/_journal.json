@@ -736,6 +736,27 @@
       "when": 1797705600000,
       "tag": "1163_kynetic_billing",
       "breakpoints": true
+    },
+    {
+      "idx": 102,
+      "version": "7",
+      "when": 1797792000000,
+      "tag": "1175_quotes",
+      "breakpoints": true
+    },
+    {
+      "idx": 103,
+      "version": "7",
+      "when": 1797878400000,
+      "tag": "1176_invoices",
+      "breakpoints": true
+    },
+    {
+      "idx": 104,
+      "version": "7",
+      "when": 1797964800000,
+      "tag": "1177_payment_schedules",
+      "breakpoints": true
     }
   ]
 }
