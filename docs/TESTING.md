@@ -1,6 +1,8 @@
 # Testing
 
 > **Technical test plan for the portal codebase (scope banner, 2026-11-08 PST).** Not the business roadmap. Rows that treat CRM Lite/Full as paid upsells, and the founding-price line, are the historical 2026-10-25 menu. Current precedence: `docs/STATUS.md`. `lite` / `full` remain internal capability gates to test. Do not quote the dollar amounts as the current price. This banner does not change tests or schema.
+>
+> **Reconciled 2026-12-16 (Phase 0 task P0-15).** The app is `crm/` (Next.js 16.4, React 19, TypeScript 7, Bun, Drizzle, Better Auth, pg-boss 12, Zod 4, Postgres 16); the old `portal/` is deleted. `main` is the single production line (PR #283 merged the release line). The live portal runs with `PROVIDER_MODE=stub` and `OUTBOUND_ENABLED=false`. Current plan: `docs/saas/README.md` and `docs/saas/PHASE-0-PLAN.md`; decisions awaiting an answer: `docs/saas/DECISIONS-NEEDED.md`. `bun run verify` in `crm/` is the check command.
 
 Kynetic Client CRM & Portal. Target path in the build repo: `docs/TESTING.md`.
 
@@ -359,7 +361,7 @@ Cross-module rules to test (release-blocking, recommended option wherever marked
 
 ## Verified commands
 
-No command has been run against this repo's CI in any source. Each line stays `Not configured` until M0 sets up CI and the command has run.
+Reconciled 2026-12-16: every command below exists in `crm/package.json` and runs in CI (`.github/workflows/crm-ci.yml`). The one-command check is `bun run verify` in `crm/` (`scripts/verify.sh`: quick = typecheck, lint, format, unit; full adds integration against Postgres 16, the deploy-script rehearsal and the build; e2e adds Playwright). A step that cannot run counts as not passed. The suite is about 291 unit and integration test files and 53 browser spec files. Static guards and the spec-trace check live in `crm/tests/guards/`; the flag registry check is `crm/scripts/flag-registry.ts`.
 
 All run from `crm/` with bun (Node 22). Verified locally on 2026-10-26 (M0-02); CI workflow `.github/workflows/crm-ci.yml` runs them on every PR touching `crm/`.
 
@@ -375,7 +377,7 @@ All run from `crm/` with bun (Node 22). Verified locally on 2026-10-26 (M0-02); 
 - Local synthetic contact-search load baseline: `TEST_DATABASE_ADMIN_URL=postgres://box@127.0.0.1:55432/postgres bun run test:integration -- tests/integration/load-m10.test.ts` from `crm/`. It creates and drops its own disposable database, loads 10,000 synthetic contacts and runs 100 searches at concurrency 20 and 100 using the app-equivalent pool (`max=10`), asserting p95 <500ms locally (CI sets `LOAD_P95_MS=5000`, a sanity ceiling because shared-runner timings swing 2x between runs; the index-use EXPLAIN assertion still runs because shared runners are slower; decided 2026-11-02, target DC-033 unchanged). EXPLAIN asserts phone-fragment search uses `contacts_phone_fragment_trgm`. Docker-based production-like load and capacity checks remain blocked without Docker.
 - M10 accessibility/security browser review: `TEST_DATABASE_ADMIN_URL=postgres://box@127.0.0.1:55432/postgres bun run test:e2e -- tests/e2e/m10-a11y-security.spec.ts` from `crm/`. Uses the synthetic Playwright fixture; scans owner and admin pages with axe WCAG 2.2 AA tags, checks keyboard focus and that captured browser responses do not expose provider secrets. Screen-reader review remains manual.
 - Authorized live R2 acceptance is opt-in (`R2_LIVE_TESTS=1`) in `tests/integration/r2-live-m8b.test.ts` and `tests/e2e/m9-r2-logo.spec.ts`. Supply credentials only as ephemeral process environment, enforce `STORAGE_BUCKET=kynetic-portal-test`, and do not persist credentials. These tests use random synthetic keys and assert cleanup; they must never target any other bucket.
-- Backup restore drill: Not configured.
+- Backup restore drill: run by hand per `docs/runbooks/restore.md`; passed 2026-11-14 (from the known-issues record). The repeatable authenticator and restore drill is Phase 0 task P0-10.
 
 
 ---
@@ -431,7 +433,7 @@ Owner of release sign-off: Abdullah (PRD decision maker).
 
 ## Results
 
-No executions recorded yet. All acceptance rows are `Not run`. No command is verified (see Verified commands). No regression tests exist yet.
+Per-row Pass entries in the tables above are dated and name their test file. Rows still reading `Not run` have not been re-checked since the 2026-10 draft and are not claimed to pass; Phase 0 task P0-04 (spec trace) maps every acceptance line to a named test. Regression tests exist and run in CI.
 
 Keep `Not run` distinct from `Passed`. Record each run here in this form:
 
@@ -511,7 +513,7 @@ Abdullah approved these explicitly or told us to take the recommended option. Te
 
 ### Items this document does not decide
 
-- No test command is verified, so all are `Not configured`.
+- Test commands are verified; see Verified commands. Per-run results are recorded in CI and in `docs/progress.md`, not in this file.
 - Nothing has been run. No pass is recorded.
 - No real provider call or SMS is covered by an automated test.
 

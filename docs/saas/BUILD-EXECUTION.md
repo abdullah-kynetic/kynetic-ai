@@ -81,6 +81,8 @@ Phase 0 now has **21 tasks**: P0-01 to P0-07 and P0-09 to P0-22 (P0-08, the coun
 | T7-B | 7 | backend+frontend | Platform admin and scale and cost review | SPEC-7-08, 7-10 | S7 | T7-A |
 
 Parked by DN-25 (the portal is features of the consulting service, not a standalone SaaS): SPEC-7-01 snapshots v2, 7-02 self-serve signup, 7-03 plans and entitlements, 7-04 white-label, 7-06 agency sub-account switching, 7-07 help and onboarding, 7-09 public API for clients. Commercial core (SPEC-C-01..12) waits for the commercial remodeler segment. Social planner (SPEC-6-09) is the cut line.
+Phase 0 tasks with no T0 thread: P0-15 (document drift) runs in its own docs thread on branch `claude/t0-p015-docs`. P0-20 (branch triage) status: done 2026-12-16 as a proposal only (`BRANCH-TRIAGE-PROPOSAL.md`); no branch is deleted without Abdullah's yes and an archive tag first.
+
 
 ## 5. Kickoff prompts (copy and paste one per thread)
 
