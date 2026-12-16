@@ -358,6 +358,9 @@ export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
   phone_numbers: hidden('Has its own screen; provider ids.'),
   support_requests: hidden('Support has its own screens.'),
   support_request_messages: hidden('Support has its own screens.'),
+  // Phase 1 messaging tables: managed on the inbox and messaging settings screens.
+  message_templates: hidden('Managed on the inbox screen.'),
+  thread_assignments: hidden('Managed on the inbox screen.'),
   system_requests: hidden('Has its own screen.'),
   client_build_systems: hidden('Has its own screen.'),
   demo_seed_records: hidden('Seed ledger.'),

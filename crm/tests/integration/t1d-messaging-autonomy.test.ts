@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createDb, type Db } from '@/server/db/client';
+import { mergeContacts } from '@/server/contacts/service';
 import { contacts, tenantRecordingPolicyHistory } from '@/server/db/schema';
 import { FakeSmsProvider } from '@/server/adapters/sms/fake';
 import { recordConsent, revokeConsent } from '@/server/consent';
@@ -25,6 +26,7 @@ import {
 } from '@/server/calls/recording-policy';
 import { disclosureVersion } from '@/server/compliance';
 import { checkOutbound } from '@/server/outbound';
+import { stopJobs } from '@/server/jobs';
 import { withTenant } from '@/server/tenancy';
 import { ctx, IDS, seedTwoTenants } from '../helpers/fixtures';
 import { createTestDatabase, type TestDatabase } from '../helpers/db';
@@ -48,7 +50,7 @@ const sql = () => tdb.admin;
 const gate = { outboundEnabled: true };
 
 beforeAll(async () => {
-  tdb = await createTestDatabase();
+  tdb = await createTestDatabase({ jobs: true });
   await seedTwoTenants(tdb.admin);
   Object.assign(process.env, {
     APP_BASE_URL: 'http://localhost:3000',
@@ -64,6 +66,7 @@ beforeAll(async () => {
     on conflict (tenant_id, module_key) do update set enabled = true`;
 });
 afterAll(async () => {
+  await stopJobs();
   await tdb?.drop();
 });
 
@@ -603,5 +606,31 @@ describe('SPEC-O1 gate decisions are recorded as runs', () => {
     const rows =
       await sql()`select id from runs where kind = 'outbound.gate' and entity_id = ${c.id}`;
     expect(rows).toHaveLength(0);
+  });
+});
+
+describe('SPEC-1-AUTO-A2 the AI stop survives a contact merge', () => {
+  it('SPEC-1-AUTO-A2 a stop or pause on the merged-away contact holds for the survivor, and consent does not carry', async () => {
+    const survivor = await newContact(true);
+    const loser = await newContact(true);
+    await revokeConsent(
+      ctx.ownerA(),
+      { contactId: loser.id, channel: 'sms', source: 'sms_keyword', capturedText: 'STOP' },
+      { db }
+    );
+    await sql()`update contacts set ai_paused_at = now() where id = ${loser.id}`;
+    await mergeContacts(ctx.ownerA(), survivor.id, loser.id, { db });
+    const [row] =
+      await sql()`select ai_contact_stopped_at, ai_paused_at from contacts where id = ${survivor.id}`;
+    expect(row!.ai_contact_stopped_at).not.toBeNull();
+    expect(row!.ai_paused_at).not.toBeNull();
+    const provider = new TestSmsProvider();
+    const r = await sendSms(ctx.ownerA(), req(survivor.id, 'merge-a2'), {
+      provider,
+      now: MIDDAY,
+      gate: { ...gate, db, initiator: 'ai' }
+    });
+    expect(r).toMatchObject({ status: 'blocked' });
+    expect(provider.sent).toHaveLength(0);
   });
 });
