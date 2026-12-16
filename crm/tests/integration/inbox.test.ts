@@ -207,3 +207,38 @@ describe('SPEC-1-07 inbox', () => {
     await expect(setThreadStatus(ro, { contactId: c.id }, 'closed')).rejects.toThrow();
   });
 });
+
+describe('SPEC-1-07 follow-up', () => {
+  it('SPEC-1-07-A9 a snoozed thread leaves the open filter until it wakes', async () => {
+    const c = await contact();
+    await inbound(IDS.tenantA, c.phone, 'Later', c.id, '2026-10-26T15:00:00Z');
+    await setThreadStatus(
+      ctx.ownerA(),
+      { contactId: c.id },
+      'snoozed',
+      new Date(Date.now() + 3_600_000).toISOString()
+    );
+    const open = await listThreads(ctx.ownerA(), { filter: 'open' });
+    expect(open.rows.some((r) => r.contactId === c.id)).toBe(false);
+    const all = await listThreads(ctx.ownerA(), { filter: 'all' });
+    expect(all.rows.find((r) => r.contactId === c.id)?.status).toBe('snoozed');
+    await tdb.admin`update thread_assignments set snoozed_until = now() - interval '1 minute' where contact_id = ${c.id}`;
+    const woke = await listThreads(ctx.ownerA(), { filter: 'open' });
+    expect(woke.rows.some((r) => r.contactId === c.id)).toBe(true);
+  });
+
+  it('SPEC-1-07-A10 the 31st reply in a minute is refused with no provider call', async () => {
+    const c = await contact();
+    await tdb.admin`insert into messages (tenant_id, contact_id, channel, direction, actor_type, actor_id, from_address, to_address, body, status)
+      select ${IDS.tenantA}, ${c.id}, 'sms', 'outbound', 'user', ${IDS.ownerA}, ${A_NUMBER}, ${c.phone}, 'x', 'sent' from generate_series(1, 30)`;
+    sms.sent.length = 0;
+    const r = await sendReply(
+      ctx.ownerA(),
+      { contactId: c.id },
+      { body: 'one more', clientKey: crypto.randomUUID() },
+      deps
+    );
+    expect(r.status).toBe('failed');
+    expect(sms.sent).toHaveLength(0);
+  });
+});

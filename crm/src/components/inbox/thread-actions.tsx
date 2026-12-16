@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
 import {
+  snoozeThreadAction,
   assignThreadAction,
   markReadAction,
   setThreadStatusAction
@@ -15,11 +16,13 @@ export function ThreadActions({
   threadKey,
   status,
   assigneeUserId,
+  snoozedUntil,
   members
 }: {
   threadKey: ThreadKey;
   status: 'open' | 'snoozed' | 'closed';
   assigneeUserId: string | null;
+  snoozedUntil: string | null;
   members: { userId: string; label: string }[];
 }) {
   const router = useRouter();

@@ -4,6 +4,7 @@ import { EmptyState } from '@/components/ui/states';
 import { AutoRefresh } from '@/components/inbox/auto-refresh';
 import { ReplyBox } from '@/components/inbox/reply-box';
 import { ThreadActions } from '@/components/inbox/thread-actions';
+import { ThreadKeys } from '@/components/inbox/thread-keys';
 import { ThreadList } from '@/components/inbox/thread-list';
 import { ThreadView } from '@/components/inbox/thread-view';
 import {
@@ -191,6 +192,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Sea
             />
           ) : (
             <>
+              <ThreadKeys />
               <ThreadList rows={page.rows} selected={selectedParam} hrefFor={href} />
               {page.nextCursor && (
                 <div className='flex justify-center p-3'>
@@ -226,6 +228,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Sea
                 threadKey={selectedKey}
                 status={row?.status ?? 'open'}
                 assigneeUserId={row?.assigneeUserId ?? null}
+                snoozedUntil={row?.snoozedUntil ?? null}
                 members={members}
               />
               <div className='flex-1 overflow-y-auto'>

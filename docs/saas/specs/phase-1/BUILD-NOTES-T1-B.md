@@ -8,3 +8,6 @@
 - Not built: MMS media viewing (disabled note shown, OQ-1-07-1), keyboard `r` shortcut and arrow-key row movement (rows are links, Tab works), snooze UI (status supports it), client-facing Runs page (O-6), MCP mapping to the new queries, per-user rate limit of 30 sends a minute.
 - Schema drift test now counts base tables only because the view is raw SQL.
 - This branch contains a merge of `claude/t1-c-run-recorder` (PR #300) because the runs tables are needed; it becomes a no-op once #300 is on main.
+
+## Follow-up (2026-12-16)
+Built: snooze (1 hour, 4 hours, tomorrow, 1 week), arrow keys and `r` shortcuts, 30 sends per user per minute (checked from stored outbound messages). Still open: viewing received pictures, which needs the storage and scanning decision in OQ-1-07-1.
