@@ -136,7 +136,7 @@ export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
     clientSafe: true,
     defaultSort: 'captured_at',
     sortable: ['captured_at', 'created_at', 'channel'],
-    hide: ['ip'],
+    hide: ['ip', 'user_agent'],
     piiText: ['captured_text']
   }),
   dnc_entries: allow('Do-not-contact list', {
@@ -232,6 +232,21 @@ export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
   booking_page_settings: hidden(NO_KEY),
   booking_submissions: hidden(
     'Holds hashed visitor network and browser identifiers; staff see the booking itself.'
+  ),
+  // ---- T5-A: forms and consent capture ----
+  forms: allow('Forms', {
+    clientSafe: true,
+    defaultSort: 'created_at',
+    sortable: ['created_at', 'name', 'status']
+  }),
+  form_versions: hidden('Immutable form definitions; shown on the form screen.'),
+  consent_wordings: allow('Consent wordings', {
+    clientSafe: true,
+    defaultSort: 'created_at',
+    sortable: ['created_at', 'key', 'version']
+  }),
+  form_submissions: hidden(
+    'Holds visitor-typed values and network identifiers; shown on the submissions screen.'
   ),
   // ---- T1-D: messaging autonomy, held sends, missed-call text-back, recording policy ----
   tenant_autonomy_settings: hidden(
