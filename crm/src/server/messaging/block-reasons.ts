@@ -54,8 +54,6 @@ export function describeBlock(
       return 'Your account is paused, so messages cannot be sent.';
     case 'alex_paused':
       return 'Messaging is paused on your account.';
-    case 'shop_away':
-      return 'The shop is away on these dates, so calls and messages wait until away mode is over.';
     case 'spend_cap':
     case 'rate_cap':
       return 'A sending limit was reached. Try again later.';
