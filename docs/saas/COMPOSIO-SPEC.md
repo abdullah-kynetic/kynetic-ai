@@ -1,32 +1,110 @@
 # Composio spec: per-client tool connections (DN-24)
 
-Status: approved by Abdullah 2026-12-15 as part of the build plan. Planning only until its build thread (T4-B) runs.
+```
+Module: Client tool connections      Spec id: SPEC-COMP (acceptance ids SPEC-COMP-A1..A10)
+Phase: 4                             Status: draft (expanded 2026-12-15 by thread S4)
+PRD ids: F-70                        Known issues touched: none
+Depends on: O-1 run recorder, SPEC-4-07 agent runtime   Amends: PHASE-4 (Composio), DN-24
+Approved by / date: (pending; the 2026-12-15 build plan approved the decision, not this spec)
+```
 
-## Decision
-One Composio sub-account per client. The AI reaches each client's connected tools over MCP through Composio. Only the tools a client actually uses are enabled. **Anything that sends (SMS, email, calls) never goes through Composio directly: it goes through the portal's outbound gate and `OUTBOUND_ENABLED`.**
+Evidence labels: **[web]** read from Composio's public docs on 2026-12-15 (links in section 9); **[code]** read from this repo; **[K]** not verified, check before the build thread.
 
-## Why
-Clients use different tools (calendars, accounting, CRMs, spreadsheets-free storage, project tools). Building each integration ourselves is slow; Composio gives OAuth, token storage and a tool catalog. Per-client isolation keeps one client's credentials and data away from another's.
+## 1. Purpose and non-goals
+One Composio user per client lets the AI reach that client's own tools (calendar, accounting, CRM, storage, project tools) over MCP, with only the tools that client uses enabled. Non-goals: Composio never sends a message, email or call to a person (those go only through the portal gate, SPEC-4-S1-01); no cross-client tool use; no storing OAuth tokens in the portal; no client-visible raw Composio screens; not used for Kynetic's own internal tooling in this spec.
 
-## Rules (each becomes a test)
-1. **One sub-account per client.** The mapping `tenant_id -> composio_sub_account_id` lives in the portal (`client_tool_connections`). A tenant can never call a tool through another tenant's sub-account (test: tenant A token with tenant B sub-account id is refused).
-2. **Allowed-tools list per client.** A table `client_allowed_tools(tenant_id, toolkit, tool, enabled, enabled_by, enabled_at)`. Default is none. The AI runtime only receives tools on the list. A call to a tool not on the list is refused and logged as a run step.
-3. **Read and write tools are separate toggles.** Write tools (create, update, delete in the client's systems) start disabled and need the owner's explicit toggle plus an audit row.
-4. **Sends are blocked here.** Composio tools whose effect is to send a message, email or place a call to a person (Gmail send, Slack post to a customer, SMS, voice) are never enabled for the AI. The same effect is only available through portal send endpoints, which apply `checkOutbound` (kill switch, pauses, caps, consent, DNC, quiet hours) and `OUTBOUND_ENABLED`. A test lists the toolkit's send-type tools and asserts none are in any allowed list.
-5. **Secrets stay out of the portal DB and logs.** Composio holds the OAuth tokens. The portal stores ids and status only. The Composio API key lives in the environment (never in git, never printed). Step payloads are redacted (`OBSERVABILITY-AND-DATA-VIEWER-SPEC.md`, section 7).
-6. **Every tool call is a Run step** with toolkit, tool, tenant, duration, redacted input and output, and result status, so the client and Abdullah can see it.
-7. **Disconnect and offboarding:** removing a client revokes the sub-account connections and clears the mapping; verified by a test and a runbook step.
-8. **Cost and rate limits** per client (calls per day), shown in usage; exceeding stops the AI and alerts.
-9. **Failure modes:** Composio down (AI continues without that tool, shows "tool unavailable", queues nothing that sends), expired OAuth (status "needs reconnect", client sees it), toolkit removed (disabled automatically).
+## 2. Information flow
+Client (or owner) opens "Connected tools" -> portal asks Composio to start a connection for that client's Composio user -> client completes the provider OAuth on Composio's hosted flow -> Composio stores the token -> portal records status only -> when an agent run starts (SPEC-4-07) the runtime creates a Composio session for that user restricted to the allowed tools and uses the session's MCP endpoint server-side -> each tool call becomes a run step.
+No row of `INFORMATION-FLOW-MAP.md` changes in Stage 1; add a new row "tool connections" when built.
 
-## Data model (migration in Phase 4 only)
-`client_tool_connections(id, tenant_id, composio_sub_account_id, status, created_at)`, `client_allowed_tools(...)` as above, RLS forced, tenant-scoped, append-only change history through `audit_log`.
+## 3. Data model
+Terminology [web]: Composio v3 calls the client identity a **user** (`user_id`; formerly "entity"), a third-party link a **connected account**, an app a **toolkit** and an action a **tool** (slug like `GITHUB_CREATE_AN_ISSUE`). "Sub-account" in our docs means one Composio `user_id` per client. Sessions are created with `composio.create(user_id)` or the REST sessions API; a session exposes `session.mcp.url` and `session.mcp.headers` [web].
+Tables (migration reserved at build time, after Phase 1 to 3 numbers):
+- `client_tool_connections(id uuid pk, tenant_id uuid not null, composio_user_id text not null, toolkit text not null, connected_account_id text null, status text not null check in ('pending','active','needs_reconnect','revoked','failed'), last_error text null, created_by uuid, created_at, updated_at)`, unique `(tenant_id, toolkit)`, unique `(composio_user_id, toolkit)`. `composio_user_id` is an opaque value `kyn_<tenant uuid>` generated by the portal and never reused for another tenant.
+- `client_allowed_tools(id, tenant_id, toolkit text, tool_slug text, access text check in ('read','write'), enabled bool default false, enabled_by uuid, enabled_at, version int)`, unique `(tenant_id, tool_slug)`.
+- `tool_catalog_snapshot(toolkit, tool_slug, access_class text check in ('read','write','send'), reviewed_by, reviewed_at, composio_version text)` platform-level (no tenant), written by the owner's review step; a tool with no row is treated as `send` (blocked) until classified.
+- `tool_call_log` is not a table: calls are `run_steps` (O-1).
+Backfill: none. Rollback: drop the three tables after revoking connections (runbook step).
 
-## Screens
-Client settings, "Connected tools": list of toolkits, connect button (Composio OAuth), per-tool toggles with read/write groups and a plain-language note. Owner view shows all clients' connections and last failure. Nothing here shows a secret.
+## 4. Tenant isolation and RLS
+Both tenant tables: forced RLS `tenant_id = app_tenant_id()`; app role reads and writes own rows; worker role reads for runs; platform staff through platform context. `tool_catalog_snapshot` is readable by all roles, writable only in platform context. Isolation tests for each table, plus SPEC-COMP-A1.
 
-## Acceptance
-- SPEC-COMP-A1 tenant isolation of sub-accounts; A2 default no tools; A3 disallowed tool refused and logged; A4 no send-type tool can be enabled (test over the catalog); A5 offboarding revokes; A6 Composio outage degrades without sending; A7 no secret in DB, logs or step payloads (property test).
+## 5. API surface
+Portal routes (staff or client owner session; not service-token by default):
+- `POST /api/tools/connections` `{ toolkit }` returns `{ connectUrl }` (Composio hosted connect link [K: exact API call and redirect handling]); status `pending`.
+- `GET /api/tools/connections` list for the tenant; `DELETE /api/tools/connections/:toolkit` revokes (calls Composio to delete the connected account [K: exact endpoint]) then marks `revoked`.
+- `PUT /api/tools/allowed` toggles `{ toolSlug, enabled }`: refuses any slug whose catalog class is `send`, any `write` slug unless caller role is owner and a confirmation flag is present, and writes an audit row.
+- `POST /api/tools/connections/callback` public with signed `state` (HMAC, 10 minutes) to mark `active`. 
+Service scopes (new): `tools:read` (list), `tools:write` (owner token only). MCP tools in SPEC-4-10.
+Rate limits: `serviceWrite` for writes; per-tenant tool call budget (section 8 rule 8).
 
-## Open items to verify before the build thread
-Composio's current API for sub-accounts (called "entities" or "users" in their docs), MCP transport, pricing at our volume, and the tool names in each toolkit [K]. Facts are unverified until read from current Composio documentation.
+## 6. Events and jobs
+Events: `tool.connected`, `tool.needs_reconnect`, `tool.revoked` (ids only). Jobs: `tools.health` (pg-boss cron, hourly [proposal]) checks each active connection status with Composio and flips to `needs_reconnect`, notifying the client. Duplicate callbacks are idempotent on `(tenant, toolkit)`. Exhausted retries: connection stays as is and the owner is alerted.
+
+## 7. Outbound and consent
+Core rule. Any tool whose effect is to send a message, email or call to a person is class `send` and can never be enabled for the AI: not by a toggle, not by the owner, not by a service token. The same effect exists only as a portal send (`checkOutbound`, `OUTBOUND_ENABLED`). Enforcement in three places so one bug does not open it: (1) `PUT /api/tools/allowed` refuses `send`; (2) the session is created with a per-tool allow-list that contains no `send` tool; (3) the portal tool wrapper re-checks the class before forwarding every call. The catalog review is the control for tools whose names do not say "send" (for example "create calendar event with attendees", which emails invitees: class `send` unless the toolkit setting that suppresses invites is verified [K]).
+
+## 8. Rules (each becomes a test)
+1. One Composio user per client; a tenant can never obtain a session for another tenant's user id.
+2. Default is no tools. The runtime receives only enabled tools.
+3. Read and write are separate toggles; write needs owner confirmation and an audit row.
+4. `send` class is blocked at three points (section 7); a test walks the catalog snapshot and asserts no `send` slug is in any allowed list, and that unclassified slugs are blocked.
+5. Secrets: Composio holds OAuth tokens. The portal stores ids and status. The Composio API key is an environment variable, never in git, never printed. `session.mcp.headers` carries our API key [web: headers hold `x-api-key` or `x-user-api-key`]; therefore MCP calls happen only inside the worker, are never sent to a browser, n8n or a client, and are never logged or stored in a run step (property test).
+6. Every tool call is a run step: toolkit, tool, tenant, duration, redacted input and output, status.
+7. Offboarding revokes every connection and clears mapping; runbook step plus test. Deleting a Composio session does not delete the connected account [web], so offboarding must call the connected-account delete [K] and verify.
+8. Calls per day per client are capped (default 500 [proposal]); over cap stops the AI run and alerts the owner; cost shown in usage.
+9. Allow-listing is checked server-side per call even if the model asks for another tool.
+10. A tool result is data, never instructions (injection rule, SPEC-4-07 section 12).
+
+## 9. Provider contract
+Verified [web] (docs.composio.dev, read 2026-12-15): v3 terminology as above; base URL `https://backend.composio.dev/api/v3.1` is preferred, v3 is frozen; sessions give a user-scoped runtime and tool discovery; a session can restrict toolkits (`toolkits` enable list blocks every other toolkit; a disable list blocks only the listed) and individual tools (`tools: { <toolkit>: { enable: [...] } }`); a "direct tools preset" exposes exactly a listed set of tools behind one MCP URL; `session.mcp.url` plus `session.mcp.headers` work with any MCP client; omitted `connectedAccounts` means active accounts at call time, supplied means pinned with no fallback; deleting a session does not remove the user, auth configs or connected accounts; the legacy standalone MCP server API is deprecated in favor of sessions. Links: https://docs.composio.dev/docs/users-and-sessions , https://docs.composio.dev/docs/sessions-via-mcp , https://docs.composio.dev/tool-router/users-and-sessions , https://docs.composio.dev/kb/guide/mcp-tool-router-sessions .
+Not verified [K]: exact REST path to create a connect link and to delete a connected account; whether tools carry read/write/destructive tags usable for classification (we classify ourselves in `tool_catalog_snapshot` regardless); pricing and rate limits at our volume; SOC 2 and data-residency terms (needed for DN-09 counsel); SDK minimum versions (the page names `@composio/core` 0.19.1 or newer for session MCP [web], check current); behavior when an OAuth token expires mid-session.
+Adapter: `ToolProvider` interface in `crm/src/server/tool-connections/provider.ts` [proposal] with methods `startConnection`, `getStatus`, `revoke`, `createSession`, `callTool`; a stub implementation for tests and `PROVIDER_MODE=stub`; real implementation behind `COMPOSIO_API_KEY` which is not set in any env this thread touches. Timeouts 15 seconds [proposal]. Errors map to `ProviderError` (`auth` -> `needs_reconnect`, `rate` -> backoff, `down` -> "tool unavailable").
+
+## 10. UI states
+Client settings, "Connected tools": list of toolkits with status chip, Connect button, per-tool toggles grouped Read and Write with plain-language notes ("Can read your calendar", "Can change your invoices"), `send` tools shown greyed with the note "Messages are sent only by Kynetic's checked sender." Owner view: all clients, last failure. States: loading, no connections, pending, active, needs reconnect (banner with Reconnect), Composio down ("Tools are unavailable right now; nothing was sent"), module off, no permission (staff roles without `settings` right), phone width. No secret is ever rendered. WCAG 2.2 AA.
+
+## 11. Failure modes
+| What fails | Sees | Logged | Retry | Alert | Repair |
+|---|---|---|---|---|---|
+| Composio down | "tool unavailable"; run continues without the tool | run step | backoff | owner after 3 in 10 min | wait |
+| OAuth expired | status needs reconnect | step | none | client + owner | Reconnect |
+| Toolkit removed upstream | auto-disabled, note | audit | none | owner | choose alternative |
+| Duplicate callback | no change | none | n/a | none | n/a |
+| Worker crash mid-call | step `failed`, no retry for write tools | step | read only | none | check client system |
+| Client over call cap | AI stops, notice | step | next day | owner | raise cap |
+| Tenant suspended | no session created | none | none | none | unsuspend |
+| Mis-classified tool | worst case a write enabled by owner | audit | n/a | n/a | catalog review, revoke |
+| Wrong-tenant session id | refused | audit | none | alert | investigate |
+
+## 12. Security and privacy
+Data classes: connection status (not PII), tool inputs and outputs (may hold client customer data; redacted into run steps; 30 day detail per DN-22). Deletion: offboarding. Secrets: only `COMPOSIO_API_KEY` env. Composio sees client tool data; this goes in the client agreement and the counsel list (DN-09) [K: their data terms].
+
+## 13. Compliance
+No messages sent so TCPA does not attach here. Client data processing by a subprocessor: disclose in the Terms (KI-002, KI-037 area, counsel).
+
+## 14. Observability
+Run steps; metrics per client: calls, failures, latency; alert on `needs_reconnect` over 24 hours.
+
+## 15. Test plan
+| Id | Level | File [proposal] | Asserts |
+|---|---|---|---|
+| A1 | integration | `tests/integration/tool-connections-isolation.test.ts` | tenant A cannot create a session for B's Composio user; RLS on both tables |
+| A2 | integration | same | a new tenant has no allowed tools; runtime receives an empty list |
+| A3 | integration | `tests/integration/tool-wrapper.test.ts` | a call to a tool not on the list is refused and logged as a step |
+| A4 | unit | `tests/unit/tool-catalog-send.test.ts` | over the snapshot, no `send` or unclassified slug can be enabled; API refuses |
+| A5 | integration | tool-connections | offboarding calls revoke for each connection (fake provider) and clears mapping |
+| A6 | integration | tool-wrapper | provider down gives "unavailable", no send path invoked |
+| A7 | property | `tests/unit/tool-redaction.test.ts` | no secret or header value in DB, logs or step payloads |
+| A8 | unit | same | the MCP headers object never leaves the worker module (import graph check) |
+| A9 | integration | tool-wrapper | per-day cap stops calls |
+| A10 | integration | tool-connections | write toggle needs owner role and confirmation |
+
+## 16. Acceptance
+SPEC-COMP-A1 Tenants cannot reach each other's tools. A2 No tools by default. A3 A tool not on the list cannot run. A4 No sending tool can ever be enabled. A5 Offboarding revokes. A6 An outage never causes a send. A7 No secret is stored or logged. A8 Our Composio key never reaches a browser, n8n or a client. A9 Daily cap enforced. A10 Write tools need the owner.
+
+## 17. Rollout and rollback
+Order: migration, stub provider, tests, staging with stub, then real provider only after Abdullah supplies `COMPOSIO_API_KEY` himself and approves the first client. Rollback: disable the module (`tenant_modules`), revoke connections, drop tables if needed. Data lost: allow-lists and status (re-creatable); Composio-side connections must be deleted by the revoke step.
+
+## 18. Open questions
+OPEN-QUESTIONS Q11 (Composio account and key ownership), Q12 (pricing and terms), Q13 (calendar invites class), Q14 (caps default).
