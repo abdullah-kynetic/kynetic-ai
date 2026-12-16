@@ -71,6 +71,17 @@ const EXTRA_TABLES = [
   'reactivation_batches',
   // Service API idempotency records (migration 1091).
   'service_idempotency',
+  // Phase 3 money (migrations 1160, 1162, 1163).
+  'webhook_replays',
+  'ledger_transactions',
+  'ledger_entries',
+  'processor_balance_txns',
+  'reconciliation_runs',
+  'reconciliation_lines',
+  'billing_plans',
+  'billing_subscriptions',
+  'billing_invoices',
+  'billing_actions',
   // M12 contact-decision ledger and call-result receipts.
   'contact_decisions',
   'call_result_receipts',

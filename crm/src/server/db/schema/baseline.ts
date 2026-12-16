@@ -1954,6 +1954,12 @@ export const webhookEvents = pgTable(
     attempts: integer().default(0).notNull(),
     nextAttemptAt: timestamp('next_attempt_at', { withTimezone: true, mode: 'string' }),
     lastError: text('last_error'),
+    eventType: text('event_type'),
+    providerAccount: text('provider_account'),
+    livemode: boolean().default(false).notNull(),
+    providerCreatedAt: timestamp('provider_created_at', { withTimezone: true, mode: 'string' }),
+    status: text().default('received').notNull(),
+    deadAt: timestamp('dead_at', { withTimezone: true, mode: 'string' }),
     correlationId: uuid('correlation_id')
   },
   (table) => [
