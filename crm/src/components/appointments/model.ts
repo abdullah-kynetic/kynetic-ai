@@ -1,11 +1,16 @@
 import type { BusinessHours, Weekday } from '@/server/settings/hours';
 
-export type CalendarView = 'month' | 'week' | 'day';
+export type CalendarView = 'month' | 'week' | 'day' | 'agenda';
+
+/** Days an agenda list covers from its anchor date. */
+export const AGENDA_DAYS = 14;
 
 const WEEKDAYS: Weekday[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 
 export function parseCalendarView(value: string | undefined): CalendarView {
-  return value === 'day' || value === 'month' || value === 'week' ? value : 'week';
+  return value === 'day' || value === 'month' || value === 'week' || value === 'agenda'
+    ? value
+    : 'week';
 }
 
 export function addCalendarDays(isoDate: string, days: number): string {
@@ -39,12 +44,14 @@ export function startOfWeek(isoDate: string): string {
 export function shiftAnchor(view: CalendarView, isoDate: string, direction: -1 | 1): string {
   if (view === 'month') return addCalendarMonths(isoDate, direction);
   if (view === 'week') return addCalendarDays(isoDate, direction * 7);
+  if (view === 'agenda') return addCalendarDays(isoDate, direction * AGENDA_DAYS);
   return addCalendarDays(isoDate, direction);
 }
 
 /** Inclusive start and exclusive end dates for the visible calendar. */
 export function visibleRange(view: CalendarView, isoDate: string): { start: string; end: string } {
   if (view === 'day') return { start: isoDate, end: addCalendarDays(isoDate, 1) };
+  if (view === 'agenda') return { start: isoDate, end: addCalendarDays(isoDate, AGENDA_DAYS) };
   if (view === 'week') {
     const start = startOfWeek(isoDate);
     return { start, end: addCalendarDays(start, 7) };
