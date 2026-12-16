@@ -15,7 +15,6 @@ import {
 import { getEnv } from '../env';
 import { zonedMonthStart } from '../schedules/calendar';
 import { withTenant, type TenantContextInput } from '../tenancy';
-import { shopAwayBlocks } from '../shop/away';
 import {
   CONTACT_CALL_CAPS,
   type GateDecision,
@@ -73,8 +72,6 @@ async function configDecision(
   opts: OutboundGateOpts
 ): Promise<GateDecision | null> {
   if (!outboundEnabled) return deny('outbound_disabled');
-  // Extra deny. The kill switch above still wins, so a stub or outbound-off portal never gets here.
-  if (await shopAwayBlocks(tx, now)) return deny('shop_away');
 
   const [settings] = await tx
     .select({ outboundPaused: platformSettings.outboundPaused })
@@ -115,7 +112,7 @@ async function configDecision(
     (await monthCallCostCents(tx, ctx.tenantId, now, tenant.timezone ?? 'UTC')) >=
       tenant.monthlySpendCapCents
   ) {
-    await rememberSpendCap(tx, ctx.tenantId);
+    await rememberSpendCap(tx, ctx.tenantId, now);
     return deny('spend_cap');
   }
 
@@ -172,10 +169,12 @@ async function monthCallCostCents(
 }
 
 /** One in-app notice and one audit row per tenant per month. A failure still blocks the call. */
-async function rememberSpendCap(tx: Tx, tenantId: string): Promise<void> {
+async function rememberSpendCap(tx: Tx, tenantId: string, now: Date): Promise<void> {
   if (typeof tx.execute !== 'function') return;
   try {
-    await tx.execute(sql`select note_spend_cap_reached(${tenantId}::uuid)`);
+    await tx.execute(
+      sql`select note_spend_cap_reached(${tenantId}::uuid, ${now.toISOString()}::timestamptz)`
+    );
   } catch (error) {
     console.error(
       JSON.stringify({
