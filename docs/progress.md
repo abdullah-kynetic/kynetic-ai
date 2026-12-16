@@ -502,3 +502,7 @@ Repo only, on `chore/ponytail-cleanup`. Built a Graphify code graph (13,091 node
 - Flow registry and conformance suite added (`crm/tests/flow/`): 51 client rows plus L1 to L14 each PROVEN, BROKEN with KI or OFF with flag; map statuses updated. New KI-048 (not built) and KI-049 (no test).
 - Isolation test now proves every `tenant_id` table (87) is checked (P0-A3). PHASE-0-PLAN count corrected from 109 to 87.
 - Remodeler path gap list: `docs/saas/REMODELER-PATH-GAPS.md`.
+
+## 2026-12-16 T1-F
+- Agency Today scoreboard on `/admin`: signed this week, calls to audit booked, audit to proposal, proposal to signed, MRR, cash collected this month, clients at risk (DN-17). No migration. Definitions and open points: `docs/saas/specs/phase-1/BUILD-NOTES-T1-F.md`.
+- Flow row L6 now PROVEN (`tests/integration/agency-today-kpis.test.ts`); KI-049 list updated.

@@ -296,7 +296,7 @@ BRANCH: claude/t1-f
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: not started
+Status: done 2026-12-16, PR open (agency Today scoreboard, L6 proven, notes in specs/phase-1/BUILD-NOTES-T1-F.md)
 
 ### S2: Phase 2 module specs
 
