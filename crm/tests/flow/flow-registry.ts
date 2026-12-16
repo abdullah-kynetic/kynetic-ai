@@ -131,7 +131,7 @@ export const FLOW_ROWS: FlowRow[] = [
   P('L3', 'agency-dialer', 'dial'),
   NT('L4', 'audit call notes have no flow test; no recording'),
   P('L5', 'proposals-m17', 'proposal'),
-  NT('L6', 'close call stage move has no flow test'),
+  P('L6', 'agency-today-kpis', 'L6'),
   P('L7', 'batch-4', 'contract'),
   NB('L8', 'setup payment collection not built (Phase 3)'),
   P('L9', 'build-stages', 'stage'),

@@ -43,7 +43,9 @@ export function AppointmentsCalendar({
   hours,
   items,
   cancelAction,
-  rescheduleAction
+  rescheduleAction,
+  statusAction,
+  conflict
 }: {
   view: CalendarView;
   date: string;
@@ -52,6 +54,9 @@ export function AppointmentsCalendar({
   items: CalendarItem[];
   cancelAction: (id: string) => void | Promise<void>;
   rescheduleAction: (id: string, form: FormData) => void | Promise<void>;
+  statusAction?: (id: string, status: 'completed' | 'no_show') => void | Promise<void>;
+  /** Set after a move was refused because it overlaps another appointment. */
+  conflict?: boolean;
 }) {
   const range = visibleRange(view, date);
   const previous = shiftAnchor(view, date, -1);
@@ -59,7 +64,10 @@ export function AppointmentsCalendar({
   const hoursConfigured = (['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const).some(
     (day) => (hours[day] ?? []).length > 0
   );
-  const placed = items.map((item) => ({ item, when: zonedDateTime(item.startsAt, timeZone) }));
+  const placed = items.map((item) => ({
+    item,
+    when: zonedDateTime(item.startsAt, timeZone)
+  }));
 
   return (
     <div className='grid gap-4'>
@@ -76,7 +84,7 @@ export function AppointmentsCalendar({
         >
           Next
         </a>
-        {(['day', 'week', 'month'] as const).map((name) => (
+        {(['agenda', 'day', 'week', 'month'] as const).map((name) => (
           <a
             key={name}
             aria-current={name === view ? 'page' : undefined}
@@ -88,6 +96,11 @@ export function AppointmentsCalendar({
         ))}
         <p className='text-muted-foreground text-sm'>Times are {timeZone}.</p>
       </div>
+      {conflict ? (
+        <p role='alert' className='rounded border border-destructive p-3 text-sm'>
+          That time overlaps another appointment. Nothing was changed. Pick another time.
+        </p>
+      ) : null}
       <p className='text-sm'>
         {hoursConfigured
           ? 'Shaded hours are outside business hours.'
@@ -95,9 +108,17 @@ export function AppointmentsCalendar({
       </p>
       {view === 'month' ? (
         <MonthGrid date={date} placed={placed} />
+      ) : view === 'agenda' ? (
+        <AgendaList
+          placed={placed}
+          timeZone={timeZone}
+          cancelAction={cancelAction}
+          rescheduleAction={rescheduleAction}
+          statusAction={statusAction}
+        />
       ) : (
         <HourGrid
-          view={view}
+          view={view as 'day' | 'week'}
           date={date}
           rangeStart={range.start}
           hours={hours}
@@ -111,6 +132,72 @@ export function AppointmentsCalendar({
       ) : null}
     </div>
   );
+}
+
+function AgendaList({
+  placed,
+  timeZone,
+  cancelAction,
+  rescheduleAction,
+  statusAction
+}: {
+  placed: { item: CalendarItem; when: { date: string; label: string } }[];
+  timeZone: string;
+  cancelAction: (id: string) => void | Promise<void>;
+  rescheduleAction: (id: string, form: FormData) => void | Promise<void>;
+  statusAction?: (id: string, status: 'completed' | 'no_show') => void | Promise<void>;
+}) {
+  const sorted = placed.toSorted((a, b) => a.item.startsAt.localeCompare(b.item.startsAt));
+  const days = [...new Set(sorted.map((row) => row.when.date))];
+  return (
+    <div className='grid gap-4'>
+      {days.map((day) => (
+        <section key={day} aria-labelledby={`agenda-${day}`}>
+          <h2 id={`agenda-${day}`} className='font-medium'>
+            {new Intl.DateTimeFormat('en-US', {
+              timeZone: 'UTC',
+              weekday: 'long',
+              month: 'long',
+              day: 'numeric'
+            }).format(new Date(`${day}T12:00:00Z`))}
+          </h2>
+          <ul className='mt-2 grid gap-3'>
+            {sorted
+              .filter((row) => row.when.date === day)
+              .map(({ item, when }) => (
+                <li key={item.id} className='rounded border p-3' data-status={item.status}>
+                  <p>
+                    <span className='font-medium'>{when.label}</span> ·{' '}
+                    {item.contactName ?? 'Appointment'} · <StatusLabel status={item.status} />
+                  </p>
+                  {item.notes ? (
+                    <p className='text-muted-foreground text-sm'>{item.notes}</p>
+                  ) : null}
+                  <ItemActions
+                    item={item}
+                    cancelAction={cancelAction}
+                    rescheduleAction={rescheduleAction}
+                    statusAction={statusAction}
+                  />
+                </li>
+              ))}
+          </ul>
+        </section>
+      ))}
+      <p className='text-muted-foreground text-sm'>Times are {timeZone}.</p>
+    </div>
+  );
+}
+
+const STATUS_TEXT: Record<string, string> = {
+  scheduled: 'Scheduled',
+  completed: '✓ Completed',
+  no_show: '⚠ No show',
+  cancelled: '✕ Cancelled'
+};
+
+function StatusLabel({ status }: { status: string }) {
+  return <span>{STATUS_TEXT[status] ?? status}</span>;
 }
 
 function MonthGrid({
@@ -171,7 +258,10 @@ function HourGrid({
   date: string;
   rangeStart: string;
   hours: BusinessHours;
-  placed: { item: CalendarItem; when: { date: string; minutes: number; label: string } }[];
+  placed: {
+    item: CalendarItem;
+    when: { date: string; minutes: number; label: string };
+  }[];
   cancelAction: (id: string) => void | Promise<void>;
   rescheduleAction: (id: string, form: FormData) => void | Promise<void>;
 }) {
@@ -271,15 +361,26 @@ function HourGrid({
 function ItemActions({
   item,
   cancelAction,
-  rescheduleAction
+  rescheduleAction,
+  statusAction
 }: {
   item: CalendarItem;
   cancelAction: (id: string) => void | Promise<void>;
   rescheduleAction: (id: string, form: FormData) => void | Promise<void>;
+  statusAction?: (id: string, status: 'completed' | 'no_show') => void | Promise<void>;
 }) {
   if (item.status === 'cancelled') return null;
   return (
     <div className='mt-2 flex flex-wrap gap-2'>
+      {statusAction && item.status === 'scheduled'
+        ? (['completed', 'no_show'] as const).map((status) => (
+            <form key={status} action={statusAction.bind(null, item.id, status)}>
+              <Button type='submit' variant='outline'>
+                {status === 'completed' ? 'Mark completed' : 'Mark no show'}
+              </Button>
+            </form>
+          ))
+        : null}
       <form action={cancelAction.bind(null, item.id)}>
         <Button type='submit' variant='outline'>
           Cancel
