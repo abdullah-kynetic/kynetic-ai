@@ -1207,9 +1207,18 @@ export const messages = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
       .defaultNow()
       .notNull(),
+    // SPEC-1-04, 1-05, 1-11 (migration 1118)
+    numMedia: integer('num_media').default(0).notNull(),
+    media: jsonb(),
+    matchState: text('match_state'),
     readAt: timestamp('read_at', { withTimezone: true, mode: 'string' }),
-    clientKey: text('client_key'),
-    media: jsonb()
+    segments: integer(),
+    priceMicros: bigint('price_micros', { mode: 'number' }),
+    priceUnit: text('price_unit'),
+    errorClass: text('error_class'),
+    estCostMicros: bigint('est_cost_micros', { mode: 'number' }),
+    priceEstimated: boolean('price_estimated').default(false).notNull(),
+    clientKey: text('client_key')
   },
   (table) => [
     index('messages_contact_idx').using(
@@ -1336,7 +1345,15 @@ export const phoneNumbers = pgTable(
     providerSid: text('provider_sid').notNull(),
     purpose: text().notNull(),
     a2PStatus: text('a2p_status').default('not_registered').notNull(),
-    releasedAt: timestamp('released_at', { withTimezone: true, mode: 'string' })
+    releasedAt: timestamp('released_at', { withTimezone: true, mode: 'string' }),
+    // SPEC-1-02 (migration 1116)
+    subaccountId: uuid('subaccount_id'),
+    capabilities: jsonb().default({ sms: true, mms: false, voice: false }).notNull(),
+    status: text().default('active').notNull(),
+    purchasedAt: timestamp('purchased_at', { withTimezone: true, mode: 'string' }),
+    monthlyCostCents: integer('monthly_cost_cents'),
+    purchaseCostCents: integer('purchase_cost_cents'),
+    lastError: text('last_error')
   },
   (table) => [
     foreignKey({

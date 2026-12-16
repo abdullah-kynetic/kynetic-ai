@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { ProviderError } from '../errors';
 import type { WebhookHeaders } from '../voice/types';
-import { isHelpKeyword, isStopKeyword } from './keywords';
+import { isHelpKeyword, isStartKeyword, isStopKeyword } from './keywords';
 import type { SendSmsInput, SmsProvider, VerifiedInboundSms, VerifiedSmsStatus } from './types';
 
 // ARCHITECTURE section 7 and 3 (Twilio row), SECURITY 3.6 and 3.7. Only the gate's SMS dispatch
@@ -128,7 +128,8 @@ export class TwilioSmsProvider implements SmsProvider {
       status,
       errorCode: p.get('ErrorCode') ?? undefined,
       fromE164: p.get('From') ?? undefined,
-      toE164: p.get('To') ?? undefined
+      toE164: p.get('To') ?? undefined,
+      segments: p.get('NumSegments') ? Number(p.get('NumSegments')) : undefined
     };
   }
 
@@ -147,7 +148,12 @@ export class TwilioSmsProvider implements SmsProvider {
       toE164,
       body,
       isStop: isStopKeyword(body),
-      isHelp: isHelpKeyword(body)
+      isHelp: isHelpKeyword(body),
+      isStart: isStartKeyword(body),
+      numMedia: Number(p.get('NumMedia') ?? 0) || 0,
+      mediaUrls: Array.from({ length: Number(p.get('NumMedia') ?? 0) || 0 }, (_, i) =>
+        p.get(`MediaUrl${i}`)
+      ).filter((u): u is string => Boolean(u))
     };
   }
 }

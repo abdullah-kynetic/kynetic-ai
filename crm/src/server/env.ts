@@ -32,6 +32,8 @@ export const envSchema = z.object({
   RETELL_API_KEY: z.string().min(1).optional(),
   RETELL_FROM_NUMBER: z.string().min(1).optional(),
   OUTBOUND_ENABLED: booleanString.default(false),
+  // SPEC-1-01. Per-tenant Twilio subaccounts. Off: provisioning refuses and nothing calls Twilio.
+  TWILIO_SUBACCOUNTS_ENABLED: booleanString.default(false),
   // Staff failure alerts and the daily admin digest. In-app notices still appear when this is off.
   ADMIN_ALERT_EMAIL_ENABLED: booleanString.default(false),
   // Weekly client email and the monthly report link. Both also need the per-client toggle.
