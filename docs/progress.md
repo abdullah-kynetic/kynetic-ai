@@ -530,3 +530,7 @@ Branch `claude/t2-a2-booking-settings`, repo only, no migration. Settings functi
 
 ## 2026-12-16 T4-B Composio per-client connections
 - Added `crm/src/server/tool-connections/` (stub provider, allow-list, send-class block, daily cap with injectable clock, redaction), migration 1205, routes under `/api/tools`, settings page `/dashboard/settings/tools`. Tests SPEC-COMP-A1..A10. Real Composio adapter waits for Abdullah's key.
+
+### 2026-12-16 — T3-C quotes, invoices, deposits and milestones backend (Phase 3)
+
+Branch `claude/t3-c`, migrations 1175 to 1177, repo only. Quotes (versioned, accepted with evidence, terms hash), invoices (gapless numbers, append-only ledger postings, manual and verified payments, owner-only refund and void), deposits and milestone schedules (stage, date or acceptance triggered; a due milestone only drafts an invoice, never sends). Every customer send goes through the outbound gate; flags `QUOTES_SEND_ENABLED`, `INVOICES_SEND_ENABLED`, `REFUNDS_ENABLED` default off. Hourly `money.sweep` job. Deviations and questions: `docs/saas/specs/phase-3/BUILD-NOTES-T3-C.md`. No deploy, no provider call, no secret.
