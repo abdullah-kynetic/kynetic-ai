@@ -45,6 +45,8 @@ No new provider calls; rates come from our own webhook counts. If webhooks stop 
 ## 10. UI states
 Client: Settings > Email > Health card: "Healthy", "Needs attention", "Paused". Copy: Warning "Some emails are bouncing or being reported as spam. Check your list and keep emails relevant."; Paused "Marketing email is paused to protect your sending reputation. Kynetic has been told and will help you restart."; Empty "Not enough sends yet to measure."; Loading skeleton; Error "Could not load email health."; No permission/module off/flag off like 6-02; phone: single-column meter cards. Rates shown as numbers and words, not color alone. Admin: table of all tenants sorted by risk with Resume action (note required).
 
+Plan budget view (added 2026-12-16): the same Health screen for platform admin shows today's and this month's platform email use against `EMAIL_PLATFORM_DAILY_LIMIT` and `EMAIL_PLATFORM_MONTHLY_LIMIT` (Free tier 100/day, 3,000/month) and any open `email.upgrade_recommended` alert, so Abdullah can see when the free tier is the constraint. Acceptance SPEC-6-06-A9: the admin view shows use against both limits and the alert reason. (The upgrade-trigger rules live in SPEC-6-02.)
+
 ## 11. Failure modes
 | Fails | Result | Repair |
 |---|---|---|
@@ -74,6 +76,7 @@ Metrics are the module itself; alert rules `email.stream_paused` (admin), `no de
 | SPEC-6-06-A5 | With autopause false the monitor warns and does not pause | unit |
 | SPEC-6-06-A6 | Client A cannot read or write B's stats or state | isolation |
 | SPEC-6-06-A7 | Re-running the check twice creates one event | unit |
+| SPEC-6-06-A9 | The platform admin view shows daily and monthly use against the limits and the open upgrade alert reason | integration |
 | SPEC-6-06-A8 | Health card renders every state at 1280 and 390 px with no axe violations | e2e |
 
 ## 17. Rollout and rollback

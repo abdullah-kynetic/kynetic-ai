@@ -79,7 +79,7 @@ This module sends nothing itself. It adds a pre-check inside the existing send p
 `EMAIL_DOMAINS_ENABLED` (env, default false); per-tenant module `email_marketing` (new key in `modules/keys.ts`, default off) for the marketing stream; system stream domain needs only `platform`. Turned on by staff after a test domain passes. `OUTBOUND_ENABLED=false` still blocks every send even with a verified domain.
 
 ## 9. Provider contract
-Resend plan limit (confirmed 2026-12-16): Free 3 domains, Pro 10 domains, Scale 1,000 domains. Two streams per tenant means two domains per tenant, so Pro covers about 5 tenants including Kynetic's own; Scale ($90 and up) is needed from about the sixth client (OPEN Q-1b). Resend also recommends sending from subdomains and separate subdomains for marketing and transactional [confirmed].
+Resend plan limit (confirmed 2026-12-16): Free 3 domains, Pro 10 domains, Scale 1,000 domains. Decision 2026-12-16: spec against the Free tier; nothing is purchased. Two streams per tenant means two domains per tenant, so the Free tier's 3 domains cover Kynetic's own system domain plus one test client's two streams (or Kynetic's two plus one). `createSendingDomain` therefore checks `EMAIL_PLATFORM_DOMAIN_LIMIT` (default 3) against the count of non-suspended rows and refuses with `PLAN_LIMIT` (message "The email plan has no room for another domain. Kynetic has been told.") and raises the `email.upgrade_recommended` alert (SPEC-6-02 upgrade trigger). Pro (10 domains) and Scale (1,000) are Abdullah's choice later. Resend also recommends sending from subdomains and separate subdomains for marketing and transactional [confirmed].
 
 Extend `EmailProvider` interface (`adapters/email/types.ts`) with `createDomain(domain) -> {id, records[]}`, `getDomain(id) -> {status, records[]}`, `verifyDomain(id)`, `deleteDomain(id)` (create is confirmed; the exact verify/get/delete paths and the full status value list were not on the pages read and stay [K]); stub (`fake.ts`) returns deterministic records and flips to verified after N polls. Real: timeout 10 s; 401/403 -> `config`; 429 and 5xx -> `transient`; 409/422 -> `permanent` mapped to `DOMAIN_TAKEN` or `INVALID_DOMAIN`. Domain-level webhook events (`domain.created`, `domain.updated`, `domain.deleted`, confirmed) accepted through the existing signed Resend webhook; unknown types stay `ignored_event`. Replay rule: provider status wins, writes are last-write-by-checked-time.
 
@@ -130,6 +130,7 @@ Log events `email.domain.*`; metric: domains by status per tenant; alert rule vi
 | SPEC-6-01-A5 | Client A cannot read or write client B's domains or senders | isolation, `isolation.test.ts` |
 | SPEC-6-01-A6 | A verified domain whose recheck finds missing records becomes `failed` and marketing sends are blocked | flow, `crm/tests/flow/email-domain-recheck.test.ts` |
 | SPEC-6-01-A7 | A marketing sender cannot be saved without a business address | unit |
+| SPEC-6-01-A9 | A 4th domain is refused with PLAN_LIMIT when the limit is 3, and an upgrade alert is raised | integration |
 | SPEC-6-01-A8 | The domains page renders every state in section 10 with no axe violations at 1280 and 390 px | e2e, `crm/tests/e2e/email-domains.spec.ts` |
 
 ## 17. Rollout and rollback
