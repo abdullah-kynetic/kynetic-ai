@@ -48,6 +48,13 @@ Migration `1102_email_broadcasts.sql` (provisional).
 | created_at / updated_at | timestamptz | no | now() | |
 `email_broadcast_recipients`: id, tenant_id, broadcast_id, contact_id, address (lower), status check in ('queued','sent','delivered','bounced','complained','skipped','failed'), skip_reason (text, a gate or suppression reason), message_id (FK messages, nullable), sent_at; unique (broadcast_id, contact_id); index (broadcast_id, status). Merge fields allowed: first_name, business_name, unsubscribe_url only (whitelist).
 `messages` gets nullable `broadcast_id` (migration 1242) so `email_message_tenant()` attribution and webhooks work unchanged.
+Platform plan limits (decided by Abdullah 2026-12-16): the spec is written against the Resend FREE tier: 3,000 emails per month, 100 per day, 3 domains, one Resend account shared by every tenant and both streams [confirmed from resend.com/pricing]. Nothing is purchased now; choosing Pro or Scale is Abdullah's call. So there is a platform-wide send budget, enforced before any tenant cap:
+- Env `EMAIL_PLATFORM_DAILY_LIMIT` (default 100) and `EMAIL_PLATFORM_MONTHLY_LIMIT` (default 3000), counted in UTC days and calendar months from `email_platform_usage` (new table in migration 1242: `day date primary key, system_sent int, marketing_sent int`; platform table, no tenant_id, readable by platform admin only, written by the worker role).
+- `EMAIL_SYSTEM_RESERVE_DAILY` (default 40): marketing never uses the last 40 of the day's 100, so sign-in links and confirmations always go out. System email is never blocked by marketing use.
+- A marketing recipient that would exceed the remaining marketing budget waits (`queued`) and sends the next day; the broadcast report says "Sending over several days because of the plan limit". At 100/day a 1,000-person broadcast takes more than 16 days, so the review step shows the estimated finish date and requires the owner to accept it, or staff to raise the limits after an upgrade.
+- Per-tenant daily caps and warm-up (below) apply on top; the effective cap is the smallest of tenant cap, warm-up cap and remaining platform budget.
+- Upgrade trigger (alert, not an action): raise an admin alert `email.upgrade_recommended` with the reason when ANY of: platform daily use >= 80 for 3 of the last 7 days; monthly use >= 80% of the limit; a scheduled broadcast would finish more than 3 days after its schedule; a 4th sending domain is requested; the system reserve was used up on any day. The alert names the reason and the next tier's facts; it never buys anything. After Abdullah upgrades he sets the two limit env values (an env change he approves).
+
 Warm-up: table `email_warmup_steps` is NOT created; the schedule is a constant in code (OPEN Q-8): domain age day 1-3: 50/day, 4-7: 150, 8-14: 500, 15-30: 1,500, then tenant daily cap [proposed; Resend's docs pages read give no warm-up numbers, so these are ours, Q-8]. Per-tenant daily cap column `tenants`-level setting stored in `tenant_modules.config` for `email_marketing` (`daily_cap`, default 500).
 Backfill: none. Rollback: drop both tables and `messages.broadcast_id`; sent messages remain as plain messages after column drop only if column is dropped last (spec order: null out then drop).
 
@@ -129,6 +136,8 @@ Counts per broadcast, per tenant per day; alert on failed broadcast; run recorde
 | SPEC-6-02-A10 | Each sent email has a `messages` row with `broadcast_id`, and a bounce webhook updates the recipient row | flow |
 | SPEC-6-02-A11 | Daily cap and warm-up limit hold across two jobs in one day | unit |
 | SPEC-6-02-A12 | Builder renders all states at 1280 and 390 px with no axe violations | e2e |
+| SPEC-6-02-A14 | With the daily platform limit 100 and reserve 40, a broadcast to 200 contacts sends at most 60 in one UTC day and the rest the next day; system email still sends after marketing stops | unit with fake clock, `crm/tests/unit/email-platform-budget.test.ts` |
+| SPEC-6-02-A15 | Each upgrade-trigger condition raises exactly one `email.upgrade_recommended` alert per day and nothing is purchased or changed | unit |
 | SPEC-6-02-A13 | Grep test: no `provider.send` call outside the gate-wrapped sender | guard |
 
 ## 17. Rollout and rollback
