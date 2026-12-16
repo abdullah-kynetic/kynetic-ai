@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import {
+  boolean,
   check,
   foreignKey,
   index,
@@ -36,7 +37,14 @@ export const reviewRequests = pgTable(
       .defaultNow()
       .notNull(),
     completedAt: timestamp('completed_at', { withTimezone: true, mode: 'string' }),
-    createdBy: uuid('created_by').references(() => users.id)
+    createdBy: uuid('created_by').references(() => users.id),
+    source: text().default('manual').notNull(),
+    sourceRef: uuid('source_ref'),
+    sendAfter: timestamp('send_after', { withTimezone: true, mode: 'string' }),
+    sentAt: timestamp('sent_at', { withTimezone: true, mode: 'string' }),
+    clickedAt: timestamp('clicked_at', { withTimezone: true, mode: 'string' }),
+    cancelReason: text('cancel_reason'),
+    linkTokenHash: text('link_token_hash')
   },
   (table) => [
     unique('review_requests_tenant_id_id_key').on(table.tenantId, table.id),
@@ -104,3 +112,16 @@ export const clientReferrals = pgTable(
 
 export type ReviewRequest = typeof reviewRequests.$inferSelect;
 export type ClientReferral = typeof clientReferrals.$inferSelect;
+
+/** SPEC-2-07: per-tenant settings for automatic review requests. */
+export const reviewSettings = pgTable('review_settings', {
+  tenantId: uuid('tenant_id')
+    .primaryKey()
+    .references(() => tenants.id, { onDelete: 'restrict' }),
+  autoRequestEnabled: boolean('auto_request_enabled').default(false).notNull(),
+  delayMinutes: integer('delay_minutes').default(1440).notNull(),
+  windowDays: integer('window_days').default(90).notNull(),
+  channelPreference: text('channel_preference').default('sms_then_email').notNull(),
+  messageTemplate: text('message_template'),
+  updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull()
+});
