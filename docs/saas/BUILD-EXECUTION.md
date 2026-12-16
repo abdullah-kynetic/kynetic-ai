@@ -114,7 +114,7 @@ BRANCH: claude/t0-a
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: not started
+Status: done 2026-12-16, PR pending merge. P0-03 (guards: gate bypass, unregistered queue, flag default, PII in payload, secret scan, missing RLS; isolation-coverage function with fixture, run against main by T0-B under P0-05), P0-04 (spec-trace plus TRACE-PENDING.txt), P0-11 (FLAG-REGISTRY.md generator and test), P0-12 (gate-matrix.test.ts, 16 reasons plus order). P0-A2 and P0-A4 have tests.
 
 ### T0-B: Flow map ground truth and flow conformance suite, isolation completeness, agency and remodeler path proof
 

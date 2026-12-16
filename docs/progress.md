@@ -2,6 +2,9 @@
 
 > **Canonical plan (2026-11-08, precedence restated 2026-11-08 PST; portal line 2026-11-09 PST):** the business roadmap, progress baseline and scorecard live in Twenty: roadmap note `7bfdcb7e`, baseline v1 note `603fe300`, scorecard note `5c44b12e`. GitHub owns technical tracking only (code, PRs, CI, deploy evidence: `docs/audit/2026-11-08-code-evidence.md`). The operating summary, offer, pricing precedence, and the docs-reconciliation journal are in `docs/STATUS.md`. `docs/codex/COMPLETION-PLAN.md` is historical evidence, not a competing roadmap. Do not keep a second editable acceptance list in this repo.
 
+## Phase 0 guards, spec trace, flag registry, gate matrix (2026-12-16)
+
+T0-A on `claude/t0-a`. Added `crm/tests/guards/` (gate bypass, unregistered queue, flag default, PII in payload, secret scan, missing RLS, isolation-coverage function, each with a planted fixture that must fail), `crm/scripts/spec-trace.ts` with `docs/saas/TRACE-PENDING.txt` (wired into `verify.sh`), `crm/scripts/flag-registry.ts` generating `docs/saas/FLAG-REGISTRY.md`, and `crm/tests/integration/gate-matrix.test.ts` (one test per refusal reason plus the order). No production code or schema changed. The isolation-coverage guard runs against main in T0-B (P0-05).
 ## Shop: Away mode removed, Connections under Settings (2026-11-30)
 
 On `release/aa-sidebar-pricing-followups` (PR #280, not merged, not deployed). Away mode is gone from the shop sidebar, `/dashboard/shop/away`, the send-summary action, and the `shop_away` deny in `checkOutbound`. No migration. An existing `presence_items` row titled `Away mode (shop setting)` is left in place and still hidden from Get found. Connections is no longer its own sidebar item. It is a tab on the shop Settings area (`/dashboard/settings/connections`). `/dashboard/shop/connections` redirects there. Flags were not changed. Nothing was deployed.

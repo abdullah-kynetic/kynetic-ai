@@ -7,7 +7,7 @@ export default defineConfig({
   resolve: { alias: { '@': src } },
   test: {
     environment: 'node',
-    include: ['tests/unit/**/*.test.ts'],
+    include: ['tests/unit/**/*.test.ts', 'tests/guards/*.test.ts'],
     coverage: { provider: 'v8', include: ['src/server/**'] }
   }
 });
