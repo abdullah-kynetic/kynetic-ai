@@ -113,6 +113,7 @@ async function seedTenant(
   await admin`insert into messages (tenant_id, contact_id, channel, direction, actor_type, from_address, to_address, status)
     values (${t}, ${contact.id}, 'sms', 'outbound', 'alex', '+15555550100', ${`+1555555010${n}`}, 'sent')`;
   await admin`insert into email_suppressions (tenant_id, address, reason) values (${t}, ${`bounced-${key}@example.test`}, 'bounced')`;
+  await admin`insert into email_soft_bounces (tenant_id, address, code) values (${t}, ${`soft-${key}@example.test`}, 'Temporary')`;
   await admin`insert into consents (tenant_id, contact_id, channel, kind, source) values (${t}, ${contact.id}, 'sms', 'express_written', 'form')`;
   await admin`insert into dnc_entries (tenant_id, e164, source) values (${t}, ${`+1555555019${n}`}, 'staff')`;
   await admin`insert into webhook_events (source, external_id, tenant_id, payload) values ('fake', ${`evt-${key}`}, ${t}, '{}')`;

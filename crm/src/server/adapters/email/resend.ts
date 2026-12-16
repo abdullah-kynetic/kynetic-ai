@@ -69,7 +69,10 @@ export class ResendEmailProvider implements EmailProvider {
   /** Verifies the Svix signature, then maps the event. Types we do not act on throw `ignored_event`. */
   parseWebhook(headers: WebhookHeaders, rawBody: string): VerifiedEmailEvent {
     this.verify(headers, rawBody);
-    let evt: { type?: string; data?: { email_id?: string; to?: string[] } };
+    let evt: {
+      type?: string;
+      data?: { email_id?: string; to?: string[]; bounce?: { type?: string } };
+    };
     try {
       evt = JSON.parse(rawBody);
     } catch {
@@ -82,7 +85,13 @@ export class ResendEmailProvider implements EmailProvider {
     if (!providerId || !address) {
       throw new ProviderError('permanent', 'bad_payload', 'Event lacks email id or recipient');
     }
-    return { providerId, kind, address: address.trim().toLowerCase() };
+    const bounceType = kind === 'bounced' ? evt.data?.bounce?.type : undefined;
+    return {
+      providerId,
+      kind,
+      address: address.trim().toLowerCase(),
+      ...(bounceType ? { bounceType } : {})
+    };
   }
 
   private verify(headers: WebhookHeaders, rawBody: string): void {
