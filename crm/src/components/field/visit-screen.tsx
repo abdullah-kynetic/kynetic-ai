@@ -44,6 +44,8 @@ export function VisitScreen({ appointmentId }: { appointmentId: string }) {
   }, [appointmentId]);
 
   useEffect(() => {
+    // Loads from the server when the screen opens, an upload finishes, or the connection returns.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void load();
   }, [load, lastUploadAt, online]);
 

@@ -48,7 +48,7 @@ const jpeg = (extra = 0) =>
     2,
     0xff,
     0xd9,
-    ...new Array(extra).fill(0)
+    ...Array.from({ length: extra }, () => 0)
   ]);
 const gif = new Uint8Array([0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 1, 2, 3, 4, 5, 6, 7, 8]);
 

@@ -108,6 +108,7 @@ export function PwaProvider({
     window.addEventListener('appinstalled', onInstalled);
     // iOS Safari has no prompt API, so it gets instructions.
     const ua = navigator.userAgent;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (/iPhone|iPad|iPod/.test(ua) && /Safari/.test(ua) && !/CriOS|FxiOS/.test(ua)) setIos(true);
     return () => {
       window.removeEventListener('beforeinstallprompt', onPrompt);

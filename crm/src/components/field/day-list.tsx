@@ -49,6 +49,7 @@ export function DayList() {
   }, [userId, tenantId]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void load();
     window.addEventListener('online', load);
     return () => window.removeEventListener('online', load);

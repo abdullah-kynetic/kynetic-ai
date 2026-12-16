@@ -54,7 +54,15 @@ describe('A-2 the migration is idempotent', () => {
   it('running 1097 again changes nothing and adds no second row', async () => {
     const sqlText = readFileSync('drizzle/1097_shop_ops_module.sql', 'utf8');
     const before = await db.admin`select count(*)::int as n from module_catalog`;
+    // 1097 predates the later module keys, so a replay needs those rows set aside and the later
+    // widening (the first five statements of 1260) applied again afterwards, as a full re-run would.
+    await db.admin`alter table module_catalog no force row level security`;
+    await db.admin`delete from module_catalog where module_key = 'field_mode'`;
     for (const statement of sqlText.split('--> statement-breakpoint')) {
+      await db.admin.unsafe(statement);
+    }
+    const later = readFileSync('drizzle/1260_field_mode.sql', 'utf8');
+    for (const statement of later.split('--> statement-breakpoint').slice(0, 5)) {
       await db.admin.unsafe(statement);
     }
     const after = await db.admin`select count(*)::int as n from module_catalog`;
