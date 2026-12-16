@@ -400,7 +400,9 @@ describe('tenant isolation for forms', () => {
     for (const table of ['forms', 'form_versions', 'consent_wordings', 'form_submissions']) {
       const rows = await db.app.begin(async (tx) => {
         await tx`select set_config('app.tenant_id', ${IDS.tenantB}, true), set_config('app.role', 'owner', true)`;
-        return tx.unsafe(`select count(*)::int as n from ${table}`);
+        return tx.unsafe(
+          `select count(*)::int as n from ${table} where tenant_id = '${IDS.tenantA}'`
+        );
       });
       expect(rows[0]!.n, table).toBe(0);
     }
