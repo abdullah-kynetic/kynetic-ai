@@ -138,6 +138,22 @@ async function seedTenant(
     values (${t}, ${svcToken.id}, ${`fixture-key-${key}`}, 'POST', '/api/service/fixture', ${'0'.repeat(64)}, 201, '{}')`;
   await admin`insert into appointments (tenant_id, contact_id, deal_id, starts_at, ends_at, booked_by)
     values (${t}, ${contact.id}, ${deal.id}, now() + interval '1 day', now() + interval '1 day 1 hour', 'alex')`;
+  // Booking tables (SPEC-2-01, 2-03, 2-06, 2-10). The appointment trigger created the default resource.
+  const [fxAppt] =
+    await admin`select id, resource_id from appointments where tenant_id = ${t} limit 1`;
+  const [fxSvc] =
+    await admin`insert into services (tenant_id, slug, name, duration_minutes) values (${t}, 'estimate', 'Estimate visit', 60) returning id`;
+  await admin`insert into service_resources (tenant_id, service_id, resource_id) values (${t}, ${fxSvc.id}, ${fxAppt.resource_id})`;
+  await admin`insert into availability_rules (tenant_id, resource_id, weekday, start_time, end_time)
+    values (${t}, ${fxAppt.resource_id}, 1, '09:00', '17:00')`;
+  await admin`insert into availability_exceptions (tenant_id, resource_id, on_date, kind) values (${t}, null, date '2030-12-25', 'closed')`;
+  await admin`insert into booking_reminder_settings (tenant_id) values (${t})`;
+  await admin`insert into appointment_reminders (tenant_id, appointment_id, kind, due_at)
+    values (${t}, ${fxAppt.id}, 'reminder', now() + interval '12 hours')`;
+  await admin`insert into booking_links (tenant_id, appointment_id, token_hash, expires_at)
+    values (${t}, ${fxAppt.id}, ${`hash-${key}`}, now() + interval '1 day')`;
+  await admin`insert into booking_followup_settings (tenant_id) values (${t})`;
+  await admin`insert into tenant_hosts (tenant_id, hostname) values (${t}, ${`book-${key.toLowerCase()}.example.com`})`;
   await admin`insert into metrics_daily (tenant_id, day) values (${t}, current_date)`;
   await admin`insert into reports (tenant_id, kind, period_start, status) values (${t}, 'monthly_roi', date '2026-09-01', 'ready')`;
   await admin`insert into reactivation_batches (tenant_id, audience_filter, status) values (${t}, '{}', 'completed')`;

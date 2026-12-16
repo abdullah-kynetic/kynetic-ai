@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { FakeSmsAccountProvider, FakeSmsProvider } from '@/server/adapters/sms/fake';
-import { canContact, recordConsent } from '@/server/consent';
+import { canContact, recordConsent, revokeConsent } from '@/server/consent';
+import { mergeContacts } from '@/server/contacts';
 import { createDb, type Db } from '@/server/db/client';
 import { stopJobs } from '@/server/jobs';
 import {
@@ -12,6 +13,7 @@ import {
   maybeWarnCap80,
   NumberUnavailableError,
   provisionTenantSms,
+  reconcileStuckSent,
   releaseTenantNumber,
   sendSms,
   smsCapDecision,
@@ -671,5 +673,46 @@ describe('SPEC-1-11 cost and caps', () => {
     expect(m.segments).toBe(2);
     expect(Number(m.est_cost_micros)).toBe(2 * (8300 + 3000));
     expect(m.price_estimated).toBe(true);
+  });
+});
+
+describe('SPEC-1-05-A6 reconcile and SPEC-1-06-A8 merge', () => {
+  it('SPEC-1-05-A6 a message stuck in sent is resolved by the reconcile job', async () => {
+    await tdb.admin`insert into phone_numbers (tenant_id, e164, provider, provider_sid, purpose, a2p_status) values (${IDS.tenantA}, '+15555550333', 'twilio', 'PNrec', 'sms', 'approved')`;
+    const lead = await newLead();
+    const r = await sendSms(
+      sysA,
+      { contactId: lead.id, module: 'alex_core', body: 'hi', idempotencyKey: `rec${n}` },
+      { provider: sms, now: NOON, gate }
+    );
+    if (r.status !== 'sent') throw new Error('setup');
+    const fresh = await reconcileStuckSent(sysA, { provider: sms, db: workerDb });
+    expect(fresh.resolved).toBe(0); // sent just now: not stuck yet
+    sms.statuses.set(r.providerId, { status: 'delivered' });
+    await tdb.admin`update messages set sent_at = now() - interval '45 minutes' where id = ${r.messageId}`;
+    const out = await reconcileStuckSent(sysA, { provider: sms, db: workerDb });
+    expect(out.resolved).toBeGreaterThanOrEqual(1);
+    const [m] = await tdb.admin`select status from messages where id = ${r.messageId}`;
+    expect(m.status).toBe('delivered');
+  });
+
+  it('SPEC-1-06-A8 a contact merge keeps opt-outs and carries no consent', async () => {
+    const survivor = await newLead(false);
+    const loser = await newLead(true);
+    await revokeConsent(
+      ctx.ownerA(),
+      { contactId: loser.id, channel: 'sms', source: 'sms_keyword' },
+      { db: appDb }
+    );
+    await mergeContacts(ctx.ownerA(), survivor.id, loser.id, { db: appDb });
+    expect(await canContact(ctx.ownerA(), survivor.id, 'sms', NOON, { db: appDb })).toMatchObject({
+      allowed: false
+    });
+    const grants =
+      await tdb.admin`select 1 from consents where contact_id = ${survivor.id} and kind = 'express_written'`;
+    expect(grants).toHaveLength(0);
+    const optouts =
+      await tdb.admin`select 1 from consents where contact_id = ${survivor.id} and kind = 'opt_out'`;
+    expect(optouts.length).toBeGreaterThanOrEqual(1);
   });
 });

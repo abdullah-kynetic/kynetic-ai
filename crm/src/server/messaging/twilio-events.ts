@@ -54,7 +54,7 @@ export function registerTwilioProcessor(deps: TwilioProcessorDeps): void {
   registerWebhookProcessor(TWILIO_SOURCE, createTwilioProcessor(deps));
 }
 
-async function applyStatus(ctx: TenantContextInput, ev: VerifiedSmsStatus, db: Db) {
+export async function applyStatus(ctx: TenantContextInput, ev: VerifiedSmsStatus, db: Db) {
   await withTenant(
     ctx,
     async (tx) => {

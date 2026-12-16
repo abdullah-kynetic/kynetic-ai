@@ -19,6 +19,11 @@ export class FakeSmsProvider implements SmsProvider {
   readonly id = 'twilio' as const;
   readonly sent: SendSmsInput[] = [];
   a2p: A2pStatus = 'none';
+  /** Test control: provider-side status by message id, read by getMessageStatus. */
+  readonly statuses = new Map<
+    string,
+    { status: VerifiedSmsStatus['status']; errorCode?: string }
+  >();
   private readonly byKey = new Map<string, string>();
 
   async send(i: SendSmsInput) {
@@ -48,6 +53,10 @@ export class FakeSmsProvider implements SmsProvider {
       isStart: isStartKeyword(raw.body),
       numMedia: raw.numMedia ?? 0
     };
+  }
+
+  async getMessageStatus(providerId: string) {
+    return this.statuses.get(providerId) ?? null;
   }
 
   async getA2pStatus() {

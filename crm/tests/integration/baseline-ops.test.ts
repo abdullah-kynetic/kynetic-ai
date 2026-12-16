@@ -10,6 +10,17 @@ const B = '22222222-2222-2222-2222-222222222222';
 const EXTRA_TABLES = [
   'thread_assignments',
   'message_templates',
+  // Phase 2 booking (SPEC-2-01, 2-03, 2-06, 2-10), migrations 1140 to 1143.
+  'resources',
+  'services',
+  'service_resources',
+  'availability_rules',
+  'availability_exceptions',
+  'booking_reminder_settings',
+  'appointment_reminders',
+  'booking_links',
+  'booking_followup_settings',
+  'tenant_hosts',
   'runs',
   'run_steps',
   'run_links',
