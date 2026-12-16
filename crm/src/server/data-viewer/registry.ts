@@ -228,6 +228,34 @@ export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
   }),
   availability_exceptions: hidden(NO_KEY_DATE),
   booking_links: hidden(SECRET),
+  // ---- T1-D: messaging autonomy, held sends, missed-call text-back, recording policy ----
+  tenant_autonomy_settings: hidden(
+    'One row per client, keyed by tenant; edited on its settings screen.'
+  ),
+  tenant_quiet_hours: hidden('One row per client, keyed by tenant; edited on its settings screen.'),
+  tenant_missed_call_settings: hidden(
+    'One row per client, keyed by tenant; edited on its settings screen.'
+  ),
+  tenant_recording_policy: hidden(
+    'One row per client, keyed by tenant; edited on its settings screen.'
+  ),
+  tenant_recording_policy_history: allow('Recording policy history', {
+    clientSafe: false,
+    defaultSort: 'changed_at',
+    sortable: ['changed_at', 'disclosure_version']
+  }),
+  held_sends: redact('Held texts', {
+    clientSafe: true,
+    defaultSort: 'created_at',
+    sortable: ['created_at', 'release_at', 'status'],
+    redact: ['body']
+  }),
+  missed_call_textbacks: allow('Missed-call texts', {
+    clientSafe: true,
+    defaultSort: 'created_at',
+    sortable: ['created_at', 'scheduled_for', 'status'],
+    pii: ['caller_e164']
+  }),
   tenant_hosts: hidden('Domain verification tokens; has its own screen.'),
   a2p_registrations: hidden('Carrier registration data; has its own screen.'),
   tenant_sms_accounts: hidden('Provider account ids; has its own screen.'),
