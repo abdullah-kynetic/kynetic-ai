@@ -31,6 +31,16 @@ export const FLAG_META: Record<string, { owner: string; turnsOn: string }> = {
     owner: 'Abdullah',
     turnsOn: 'Set true so a client is emailed when Kynetic replies to a support request.'
   },
+  CUSTOM_DOMAINS_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn:
+      'Set true after the Caddy on-demand TLS block and HOST_ASK_SECRET are in place (SPEC-2-10). Live change: needs a named yes.'
+  },
+  BOOKING_REMINDERS_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn:
+      'Set true (and OUTBOUND_ENABLED) to send appointment confirmations, reminders and no-show follow-ups (SPEC-2-03).'
+  },
   TERMS_GATE_ENABLED: {
     owner: 'Abdullah',
     turnsOn: 'Set true after counsel approves the Terms and Privacy wording.'

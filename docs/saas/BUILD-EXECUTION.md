@@ -332,7 +332,7 @@ BRANCH: claude/t2-a
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: built on branch claude/t2-a-booking-backend (2026-12-16), PR open; see docs/saas/specs/phase-2/BUILD-NOTES.md. Next unblocked: T2-B (public booking page, staff calendar UI) can use getLinkView, applyLinkAction, listServiceSlots, resolveHost.
+Status: code complete on branch claude/t2-a-booking-backend (2026-12-16), PR open; see docs/saas/specs/phase-2/BUILD-NOTES.md. Next unblocked: T2-B (public booking page, staff calendar UI) can use getLinkView, applyLinkAction, listServiceSlots, resolveHost.
 
 ### T2-B: Public booking page (also Kynetic's own audit-call page) and staff calendar UI
 
