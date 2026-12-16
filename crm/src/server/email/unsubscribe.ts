@@ -1,9 +1,9 @@
 import { and, eq, isNull, sql } from 'drizzle-orm';
 import type { Db } from '../db/client';
-import { contacts, emailSuppressions } from '../db/schema';
+import { contacts, emailSuppressions, tenants } from '../db/schema';
 import { revokeConsent } from '../consent';
 import { withTenant } from '../tenancy';
-import { mergeSuppression, type SuppressionRow } from './suppression-rules';
+import { maskAddress, mergeSuppression, type SuppressionRow } from './suppression-rules';
 import { normalizeAddress, verifyUnsubscribeToken } from './unsubscribe-token';
 
 /**
@@ -73,4 +73,24 @@ export async function recordUnsubscribe(
     { db: opts.db }
   );
   return { tenantId, created };
+}
+
+/** Tenant display name for the public pages. Null when the token is bad (one generic failure). */
+export async function unsubscribePageContext(
+  secret: string | undefined,
+  token: string,
+  opts: { db?: Db } = {}
+): Promise<{ businessName: string; maskedAddress: string } | null> {
+  const claims = verifyUnsubscribeToken(secret, token);
+  if (!claims) return null;
+  const name = await withTenant(
+    { tenantId: claims.tenantId, role: 'system' },
+    async (tx) => {
+      const [t] = await tx.select({ name: tenants.name }).from(tenants).limit(1);
+      return t?.name ?? null;
+    },
+    { db: opts.db }
+  );
+  if (!name) return null;
+  return { businessName: name, maskedAddress: maskAddress(claims.address) };
 }

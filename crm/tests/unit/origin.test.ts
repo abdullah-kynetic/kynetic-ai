@@ -33,6 +33,15 @@ describe('Origin check (SEC-T-32)', () => {
     expect(
       isOriginAllowed({ method: 'POST', pathname: '/api/service/leads', origin: null, appOrigin })
     ).toBe(true);
+    // SPEC-6-04: the RFC 8058 one-click POST from a mail client has no Origin
+    expect(
+      isOriginAllowed({
+        method: 'POST',
+        pathname: '/api/email/unsubscribe',
+        origin: null,
+        appOrigin
+      })
+    ).toBe(true);
     expect(
       isOriginAllowed({ method: 'POST', pathname: '/api/hooksy', origin: null, appOrigin })
     ).toBe(false);
