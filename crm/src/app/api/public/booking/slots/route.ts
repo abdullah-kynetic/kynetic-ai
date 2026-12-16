@@ -14,7 +14,11 @@ export async function GET(request: Request) {
     const url = new URL(request.url);
     const t = url.searchParams.get('t') ?? undefined;
     const host = t ? undefined : (request.headers.get('host') ?? undefined);
-    const page = await loadPublicPage({ slug: t, host });
+    const page = await loadPublicPage({
+      slug: t,
+      host,
+      closeToken: url.searchParams.get('l') ?? undefined
+    });
     if (!page) throw new AppError('NOT_FOUND');
     const hit = await consumeRateLimit(
       getDb(),

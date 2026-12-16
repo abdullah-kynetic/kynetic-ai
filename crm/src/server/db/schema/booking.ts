@@ -116,6 +116,7 @@ export const bookingLinks = pgTable('booking_links', {
   tenantId: uuid('tenant_id').notNull(),
   appointmentId: uuid('appointment_id').notNull(),
   purpose: text().notNull().default('manage'),
+  serviceId: uuid('service_id'),
   tokenHash: text('token_hash').notNull(),
   expiresAt: ts('expires_at').notNull(),
   lastUsedAt: ts('last_used_at'),

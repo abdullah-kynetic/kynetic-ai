@@ -19,6 +19,8 @@ export type FlowService = {
 };
 export type FlowProps = {
   tenantSlug: string;
+  /** SPEC-2-11 close-call link token, passed back to the API. */
+  closeToken?: string;
   businessName: string;
   businessPhone: string | null;
   timezone: string;
@@ -30,7 +32,6 @@ export type FlowProps = {
   /** Fill and label colors already checked for 4.5:1 on the server. */
   buttonBg: string;
   buttonFg: string;
-  copy?: { success?: (when: string, service: string) => string };
 };
 
 // A new heading mounts for each step; focusing it tells keyboard and screen reader users where they are.
@@ -63,7 +64,7 @@ export function BookingFlow(p: FlowProps) {
     const to = new Date(from.getTime() + HORIZON_DAYS * 86_400_000);
     try {
       const res = await fetch(
-        `/api/public/booking/slots?t=${encodeURIComponent(p.tenantSlug)}&service=${service.id}&from=${from.toISOString()}&to=${to.toISOString()}`
+        `/api/public/booking/slots?t=${encodeURIComponent(p.tenantSlug)}${p.closeToken ? `&l=${encodeURIComponent(p.closeToken)}` : ''}&service=${service.id}&from=${from.toISOString()}&to=${to.toISOString()}`
       );
       if (!res.ok) throw new Error('slots');
       setSlots(((await res.json()) as { slots: string[] }).slots);
@@ -99,6 +100,7 @@ export function BookingFlow(p: FlowProps) {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
           tenantSlug: p.tenantSlug,
+          closeToken: p.closeToken,
           serviceId: service.id,
           startsAt: picked,
           idempotencyKey: key.current,
@@ -142,7 +144,7 @@ export function BookingFlow(p: FlowProps) {
     return (
       <section aria-live='polite'>
         <h2 ref={heading} tabIndex={-1} className='text-xl font-semibold'>
-          {p.copy?.success?.(when, service.name) ?? `You're booked for ${when}.`}
+          {`You're booked for ${when}.`}
         </h2>
         <p className='mt-2'>{p.confirmationText ?? 'Details are saved with your booking.'}</p>
       </section>

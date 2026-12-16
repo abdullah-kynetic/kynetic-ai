@@ -8,6 +8,7 @@ import { getEnv } from '../env';
 import { AppError, RateLimitedError } from '../errors';
 import { emitEvent } from '../events';
 import { resolveHost } from '../hosts';
+import { resolveCloseService } from './close-link';
 import { consumeRateLimit, type RateLimitRule } from '../security/rate-limit';
 import { withSystem, withTenant } from '../tenancy';
 import {
@@ -77,7 +78,7 @@ type Row = {
 
 /** Resolves a page by slug, or by a mapped host. Null for anything unknown, off or suspended. */
 export async function loadPublicPage(
-  by: { slug?: string; host?: string },
+  by: { slug?: string; host?: string; closeToken?: string },
   opts: { db?: Db } = {}
 ): Promise<PublicPage | null> {
   if (!publicBookingEnabled()) return null;
@@ -95,6 +96,7 @@ export async function loadPublicPage(
   )) as unknown as Row[];
   const r = rows[0];
   if (!r) return null;
+  const close = await resolveCloseService(r.tenant_id, by.closeToken, opts);
   return {
     tenantId: r.tenant_id,
     slug,
@@ -109,10 +111,14 @@ export async function loadPublicPage(
     showPhone: r.show_phone,
     requirePhone: r.require_phone,
     smsConsentText: r.sms_consent_text,
-    services: r.services.map((s) => ({
-      ...s,
-      intakeQuestions: intakeQuestionsSchema.catch([]).parse(s.intakeQuestions)
-    }))
+    // A valid close link adds exactly one non-public service for this visitor.
+    services: [
+      ...r.services.map((s) => ({
+        ...s,
+        intakeQuestions: intakeQuestionsSchema.catch([]).parse(s.intakeQuestions)
+      })),
+      ...(close && !r.services.some((s) => s.id === close.id) ? [close] : [])
+    ]
   };
 }
 
@@ -179,7 +185,10 @@ export async function submitBooking(
   if (!parsed.success)
     return { ok: false, status: 'invalid', errors: { form: 'Check the form and try again.' } };
   const input: BookInput = parsed.data;
-  const page = await loadPublicPage({ slug: input.tenantSlug }, { db });
+  const page = await loadPublicPage(
+    { slug: input.tenantSlug, closeToken: input.closeToken },
+    { db }
+  );
   if (!page) throw new AppError('NOT_FOUND');
   const svc = page.services.find((s) => s.id === input.serviceId);
   if (!svc) throw new AppError('NOT_FOUND');
