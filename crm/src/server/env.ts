@@ -46,6 +46,10 @@ export const envSchema = z.object({
   ADMIN_ALERT_EMAIL_ENABLED: booleanString.default(false),
   // Weekly client email and the monthly report link. Both also need the per-client toggle.
   CLIENT_EMAIL_ENABLED: booleanString.default(false),
+  // SPEC-6-01. Sending-domain management. Off: createSendingDomain refuses and nothing calls Resend.
+  EMAIL_DOMAINS_ENABLED: booleanString.default(false),
+  // SPEC-6-01. Resend Free tier allows 3 domains across every tenant and stream.
+  EMAIL_PLATFORM_DOMAIN_LIMIT: z.coerce.number().int().positive().default(3),
   // Phase 6 (KI-027). Calendar sync with Cal.com. Off unless this is true and both Cal.com values are
   // set; nothing in the portal calls Cal.com otherwise. Turning it on is a live change.
   CALCOM_SYNC_ENABLED: booleanString.default(false),

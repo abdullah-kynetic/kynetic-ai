@@ -151,6 +151,17 @@ export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
     sortable: ['created_at', 'updated_at', 'reason'],
     pii: ['address']
   }),
+  email_sending_domains: allow('Email sending domains', {
+    clientSafe: true,
+    defaultSort: 'created_at',
+    sortable: ['created_at', 'status', 'domain'],
+    search: ['domain']
+  }),
+  email_senders: allow('Email senders', {
+    clientSafe: true,
+    defaultSort: 'from_name',
+    sortable: ['from_name']
+  }),
   email_soft_bounces: allow('Email soft bounces', {
     clientSafe: true,
     defaultSort: 'occurred_at',
