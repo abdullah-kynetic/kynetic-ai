@@ -1,8 +1,8 @@
 # Phase 0: Safety and truth (detailed plan, rewritten 2026-12-15)
 
-Status: PLAN ONLY. Nothing here starts until Abdullah gives a written yes. No code, no deploy, no live change before that.
+Status: APPROVED 2026-12-15 (Abdullah answered all eight blockers yes). Execution follows `BUILD-EXECUTION.md`. Deploys, real sends, real client data, secrets, Caddy, DNS, n8n, Honcho and the two outbound flags still need a named yes.
 
-Goal: before any new feature, prove what exists works and is safe, and install the machinery (specs, flow tests, guards) that stops new work from being vibe coded. No new tables, no new providers, no new screens. Estimate 2 to 3 engineer-weeks [proposal, to be re-estimated after P0-01].
+Goal: before any new feature, prove what exists works and is safe, and install the machinery (specs, flow tests, guards) that stops new work from being vibe coded. No new tables, no new providers, no new screens. 21 tasks (P0-01 to P0-07 and P0-09 to P0-22; P0-08 moved to after the Phase 1 design). Estimate 2 to 3 engineer-weeks [proposal, to be re-estimated after P0-01]. Executed through four threads, T0-A to T0-D, listed in `BUILD-EXECUTION.md`.
 
 Scope reminder (Abdullah 2026-12-11 and 12-15): two sides first, Kynetic's own agency use and residential remodelers. Other niches wait. Positioning: the portal is features of the growth consulting service, not a standalone SaaS.
 
@@ -54,10 +54,12 @@ Owner: C = Claude does it, A = Abdullah acts. "Yes" = a named yes is needed befo
 | P0-18 | Move `crm-ci` to the Oracle runner | After the repo is private: switch the `check` job to `[self-hosted, oracle]`, 35-minute timeout, guard or remove `sudo` steps, keep end-to-end and image jobs on GitHub-hosted until proven. Rollback: one line back to `ubuntu-latest`. Runbook `docs/saas/runbooks/ci-runner.md`. | CI green on Oracle | C | A must make the repo private first |
 | P0-19 | Residential remodeler path proof | In stub mode, walk the S1, S3, S5, S4, S20 path on a fixture tenant: web lead to first response, missed-call text, booking, quote follow-up cadence, review request to every customer. Record gaps against `REMODELERS-NICHE-SPEC.md`. | Gap list feeding Phase 1 and 2 specs | C | no |
 | P0-20 | Branch triage | Read-only proposal exists (`BRANCH-TRIAGE-PROPOSAL.md`, 248 branches). Nothing deleted. Cleanup only after a yes, with archive tags first. | Proposal; later cleanup log | C | yes for any deletion |
-| P0-21 | Secrets history scan (optional) | Read-only scan of git history for committed secrets, reported by file and commit only, never printing a value. Matters because the repo has been public. | Report | C | yes to run |
+| P0-21 | Secrets history scan | Read-only scan of git history for committed secrets, reported by file and commit only, never printing a value. Matters because the repo has been public. | Report | C | yes to run |
+
+| P0-22 | Spend-cap clock injection | `note_spend_cap_reached` takes an optional `p_now timestamptz` (default `now()`); the outbound gate passes its injected clock; tests freeze the clock and assert the exact month key. One small function migration, the only allowed schema change in Phase 0, applied only by a normal deploy with a named yes (Abdullah 2026-12-15). | Exact, frozen-clock test; the PR #281 workaround removed | C | deploy needs a yes |
 
 ## 3. Migrations
-None. Phase 0 must not change the schema, except possibly a test-only helper. A BROKEN row that needs a schema fix gets its own spec (Phase 1 or later).
+None. Phase 0 must not change the schema, except P0-22 (one function migration) and possibly a test-only helper. A BROKEN row that needs a schema fix gets its own spec (Phase 1 or later).
 
 ## 4. Acceptance
 | Id | Acceptance | Proof |
@@ -72,7 +74,7 @@ None. Phase 0 must not change the schema, except possibly a test-only helper. A 
 | P0-A8 | Counsel question list is ready; sending is deferred to after the Phase 1 design and recorded | Decisions log |
 | P0-A9 | One production line; live sha equals main head after an explicit deploy; health 200; 9 deploy checks pass | Deploy log |
 | P0-A10 | `crm-ci` runs green on the Oracle runner at least five times in a row, or the move is consciously deferred | Run list |
-| P0-A11 | The date-dependent tests pass on any month (run with the system date moved) | CI log |
+| P0-A11 | The date-dependent tests pass on any month, with the clock frozen through the injected clock (P0-22) | CI log |
 
 ## 5. Risks
 | Risk | Effect | Response |

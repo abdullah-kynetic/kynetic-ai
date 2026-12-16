@@ -1,0 +1,734 @@
+# BUILD-EXECUTION: every phase split into threads that only execute
+
+Status: approved by Abdullah 2026-12-15 (all decisions pre-approved). Written 2026-12-16. Companion to `SAAS-ROADMAP.md` (what and why) and `PROTOCOL.md` (how). This file is how the build is run.
+
+## 1. How the build runs
+- **Two kinds of thread.** *Spec threads* (`S1` to `S7`) turn the one-line specs in each phase doc into full module specs using `SPEC-TEMPLATE.md`. They need judgment, so they run at normal effort and are written by Claude in this planning thread before each phase starts. *Build threads* (`T...`) only execute a finished spec: Sonnet 5.5, low reasoning, minimal discussion. This split is the one change to the request: a low-effort thread cannot write good specs, so the specs are finished first. Abdullah's pre-approval covers the spec content; a spec that contradicts a recorded decision stops for him.
+- **At most two build threads run at once.** The "Runs with" column shows the allowed pair. Backend and frontend of the same feature are different threads and do not run together unless listed.
+- **Order.** Phase 0, then S1, then Phase 1 threads, and so on. Inside a phase follow the dependency column. A thread starts only when its dependencies are merged and green.
+- **Who starts threads.** Only the coordinator can start a thread. This planning thread executes Phase 0 itself and asks the coordinator to start each later thread with the kickoff prompt below. The coordinator needs no decision from Abdullah between threads.
+- **Stops.** Production deploys, any real outbound send, real client data, secrets or `.env` or Caddy or DNS or n8n or Honcho changes, any change to `PROVIDER_MODE` or `OUTBOUND_ENABLED`, and 3+3 failed fix attempts on the same check. Tests are never weakened or skipped.
+- **Merges.** Each thread opens a PR and merges it with a merge commit on green CI (pre-approved). Merging is not deploying. Deploys are separate and always need a named yes.
+- **State.** Each thread block ends with a status line that the thread updates (`not started`, `running`, `merged <PR>`, `blocked: <reason>`).
+
+## 2. Frontend items now in the plan
+
+| Item | Plan |
+|---|---|
+| PR #275 (proposal pricing from saved deal terms, client Alex tab 404) | Its change already exists on `release/aa-sidebar-pricing-followups` (commit `6e4c1933`), so it arrives in `main` with the P0-17 merge. After that merge T0-D diffs #275 against main: if nothing is left, close it as superseded; if something is left, rebase it onto main and merge on green. |
+| Deploy the merged restyle (Frappe-style sweep #272 and #273 are in `main`) | Part of P0-14 after the Phase 0 checks, with the release-branch merge. Needs a named yes at the time. Until then production stays on `9574f06a`. |
+| 44px buttons | New task FE-0 in T0-D. Shared button, icon button, input and select controls get a 44px minimum height and tap target on every screen, with a Playwright spec that measures them (SPEC-FE0-A1 buttons, A2 inputs, A3 no layout break at 390px). Note: WCAG 2.2 AA only requires 24px (2.5.8); 44px is the stricter AAA and Apple guideline, chosen deliberately. It reverses the earlier 32px desktop density, so the Clients board and tables need a visual check. |
+
+## 3. Phase 0 changes (task count fixed)
+
+Phase 0 now has **21 tasks**: P0-01 to P0-07 and P0-09 to P0-22 (P0-08, the counsel package, moved to after the Phase 1 design, so the gap in numbering is on purpose). New: **P0-22 spend-cap clock injection.** `note_spend_cap_reached` reads the database clock, so tests could not freeze it. Production code change with one small migration: the function takes an optional `p_now timestamptz` that defaults to `now()`, and the outbound gate passes its injected clock. Tests then freeze the clock and the month-key assertion is exact. This is the one allowed migration in Phase 0 (it changes a function, not data); it is applied only by a normal deploy with a named yes. The test change in PR #281 stays until P0-22 replaces it.
+
+## 4. Thread map
+
+| Thread | Phase | Kind | What it builds | Specs | Depends on | Runs with |
+|---|---|---|---|---|---|---|
+| T0-A | 0 | backend/tooling | Guards, spec trace, flag registry, gate matrix | P0-03, P0-04, P0-11, P0-12 | none | T0-B |
+| T0-B | 0 | backend/tests | Flow map ground truth and flow conformance suite, isolation completeness, agency and remodeler path proof | P0-01, P0-02, P0-05, P0-16, P0-19 | none | T0-A |
+| T0-C | 0 | ops | Staging on Oracle, observability drill, KI-006, uptime monitor, authenticator restore, secrets history scan, smoke harness | P0-06, P0-07, P0-09, P0-10, P0-13, P0-21 | T0-A, T0-B for the flow suite run on staging | T0-D |
+| T0-D | 0 | backend+frontend | Production line merge, spend-cap clock injection, 44px buttons, PR #275, CI move, deploy prep | P0-17, P0-18, P0-22, FE-0, P0-14 (prepare only) | P0-17 before P0-18; T0-A guards in place | T0-C |
+| S1 | 1 | specs | Phase 1 module specs (spec thread, normal effort) | SPEC-1-01..11, O-1, O-2 | Phase 0 exit | none |
+| T1-A | 1 | backend | Messaging core backend: Twilio subaccount per tenant, numbers, A2P registration state, inbound SMS, receipts, opt-out, quiet hours, caps | SPEC-1-01, 1-02, 1-03, 1-04, 1-05, 1-06, 1-09, 1-11 | S1, Phase 0 exit | T1-C |
+| T1-C | 1 | backend | Run recorder foundation: runs, run_steps, run_links tables, withRun wrapper, redact(), correlation id at webhook and job entry | O-1 (OBSERVABILITY spec), A-1, A-4, A-5, A-9 | S1 | T1-A |
+| T1-B | 1 | frontend | Two-way inbox UI and Runs list and detail screens | SPEC-1-07, O-1 screens | T1-A, T1-C | T1-D |
+| T1-D | 1 | backend | Missed-call text-back, call recording and disclosure, autonomy settings | SPEC-1-08, 1-10, DN-13 settings | T1-A | T1-B |
+| T1-E | 1 | backend+frontend | History tab on records and the safe data viewer (registry, row drawer, audited CSV) | O-2, O-3 | T1-C | none |
+| T1-F | 1 | frontend+backend | Agency Today screen KPIs and agency flow fixes | AGENCY-SIDE-SPEC items 1 to 8 | Phase 0 (P0-16) | T1-E |
+| S2 | 2 | specs | Phase 2 module specs | SPEC-2-01..09, host mapping (DN-10) | Phase 1 exit | none |
+| T2-A | 2 | backend | Availability engine, confirmations and reminders, no-show follow-up, hostname-to-tenant mapping and Caddy ask endpoint | SPEC-2-01, 2-03, 2-06, host mapping | S2 | T2-C |
+| T2-B | 2 | frontend | Public booking page (also Kynetic's own audit-call page) and staff calendar UI | SPEC-2-02, 2-04 | T2-A | T2-C |
+| T2-C | 2 | backend+frontend | Reviews: requests to every customer, Google Business Profile link, booking analytics, external calendar sync | SPEC-2-05, 2-07, 2-08, 2-09 | S2 | T2-A |
+| S3 | 3 | specs | Phase 3 module specs | SPEC-3-01..10 | Phase 2 exit | none |
+| T3-A | 3 | backend | Webhook ingest, ledger, Kynetic billing through Stripe (test mode only) | SPEC-3-01, 3-02, 3-07 | S3 | T3-B |
+| T3-B | 3 | backend | Payment adapters: Manual first, then the processor of the first two remodeler clients | SPEC-3-03 | S3, first-client processor answer | T3-A |
+| T3-C | 3 | backend | Quotes, invoices, payment links, deposits and milestones backend | SPEC-3-04, 3-05, 3-06 | T3-A, T3-B | T3-D |
+| T3-D | 3 | frontend | Quotes and invoices UI, customer status link | SPEC-3-04, 3-05, 3-06 screens | T3-C | T3-E |
+| T3-E | 3 | backend | Usage rebilling, collections, tax notes | SPEC-3-08, 3-09, 3-10 | T3-A | T3-D |
+| S4 | 4 | specs | Phase 4 module specs | SPEC-4-01..10, COMPOSIO-SPEC, Stage 1 n8n endpoints | Phase 3 exit | none |
+| T4-A | 4 | backend | Portal side of Stage 1: gated send endpoint with messages:send scope, signed event hook, recipe settings endpoint, run log-back | Stage 1 in PHASE-4, O-6 | S4 | T4-B |
+| T4-B | 4 | backend+frontend | Composio per-client connections | COMPOSIO-SPEC | S4 | T4-A |
+| T4-C | 4 | backend | Agent runtime, human checkpoints, evaluation, MCP and API parity | SPEC-4-07, 4-08, 4-09, 4-10 | T4-A | T4-D |
+| T4-D | 4 | docs | Recipe SOPs for remodelers (S1, S3, S4, S5, S12, S20) written as ICM stage folders; n8n workflow builds are Abdullah-gated | NICHE-SYSTEMS-SPEC, REMODELERS-NICHE-SPEC | S4 | T4-C |
+| S5 | 5 | specs | Phase 5 module specs | SPEC-5-01..07 | Phase 4 exit | none |
+| T5-A | 5 | backend+frontend | Form builder, consent capture, submission pipeline, file uploads | SPEC-5-01, 5-02, 5-03, 5-06 | S5 | T5-B |
+| T5-B | 5 | frontend | Surveys, landing pages, accessibility and performance | SPEC-5-04, 5-05, 5-07 | S5 | T5-A |
+| S6 | 6 | specs | Phase 6 module specs | SPEC-6-01..09 | Phase 5 exit | none |
+| T6-A | 6 | backend | Sending domains, broadcasts, unsubscribe and bounce handling, deliverability monitor (Resend) | SPEC-6-01, 6-02, 6-04, 6-06 | S6 | T6-B |
+| T6-B | 6 | frontend+backend | Email editor and sequences | SPEC-6-05, 6-03 | T6-A | T6-C |
+| T6-C | 6 | frontend | PWA and mobile field mode | SPEC-6-07, 6-08 | S6 | T6-B |
+| S7 | 7 | specs | Phase 7 specs (only the active ones) | SPEC-7-05 (custom domains), 7-08 (platform admin), 7-10 (scale and cost review) | Phase 6 exit | none |
+| T7-A | 7 | backend+frontend | Custom domains: DNS verification UI, Caddy on-demand TLS, failure states | SPEC-7-05 | S7 | T7-B |
+| T7-B | 7 | backend+frontend | Platform admin and scale and cost review | SPEC-7-08, 7-10 | S7 | T7-A |
+
+Parked by DN-25 (the portal is features of the consulting service, not a standalone SaaS): SPEC-7-01 snapshots v2, 7-02 self-serve signup, 7-03 plans and entitlements, 7-04 white-label, 7-06 agency sub-account switching, 7-07 help and onboarding, 7-09 public API for clients. Commercial core (SPEC-C-01..12) waits for the commercial remodeler segment. Social planner (SPEC-6-09) is the cut line.
+
+## 5. Kickoff prompts (copy and paste one per thread)
+
+Every prompt is the standing-rules block below plus a short thread block. Start a build thread with Sonnet 5.5 at low effort.
+
+```
+STANDING RULES (every build thread)
+- Model: Sonnet 5.5, effort low. You execute a written plan. You do not redesign, re-scope or debate. If the spec is unclear or missing, STOP and message the coordinator with the exact gap; do not guess.
+- Read first: docs/STATUS.md, CLAUDE.md, docs/saas/PROTOCOL.md, docs/saas/BUILD-EXECUTION.md (your thread block), then every spec file named in your block.
+- Branch: claude/<thread-id> from the latest main. Small commits. Author and committer abdullah-kynetic <abdullah@kyneticai.com>. No AI trailer, no Co-authored-by, no Generated-by footer.
+- Tests first for each acceptance line (ids SPEC-...-Ak). Never skip, disable, loosen or delete a test to get green. Re-run only the failing tests while fixing; run `bun run verify` in crm/ before the PR.
+- Open a PR to main. Merge with a merge commit when CI is green (gh api -X PUT repos/abdullah-kynetic/kynetic-ai/pulls/N/merge -f merge_method=merge). Never squash, rebase or rewrite main.
+- STOP and ask Abdullah (decision card) ONLY for: any deploy to production; any real outbound send; real client data; secrets, .env, Caddy, DNS, n8n or Honcho changes; changing PROVIDER_MODE or OUTBOUND_ENABLED; or after 3 failed fix attempts on the same check, then 3 more after a re-read (3+3).
+- Hard limits: no Nora, Emily, live Alex agent, Restoration Demo records, AA Auto Body changes. No Google Drive/Docs/Sheets. No secrets in git or output. Outbound stays off (PROVIDER_MODE=stub, OUTBOUND_ENABLED=false).
+- Finish: update docs/saas/BUILD-EXECUTION.md thread status line, append dated entries to docs/progress.md, and tell the coordinator the next thread that is now unblocked.
+```
+
+### T0-A: Guards, spec trace, flag registry, gate matrix
+
+```
+BUILD THREAD (Sonnet 5.5, effort low)
+THREAD: T0-A (Guards, spec trace, flag registry, gate matrix)
+PHASE: 0   KIND: backend/tooling
+SPECS TO IMPLEMENT: P0-03, P0-04, P0-11, P0-12
+SCOPE (files and places): crm/scripts/spec-trace.ts; guard scripts and fixtures under crm/tests/guards/; docs/saas/FLAG-REGISTRY.md generator; outbound gate refusal tests in crm/tests/integration/gate-matrix.test.ts
+ACCEPTANCE TESTS: P0-A2, P0-A4, flag registry equals env.ts, one test per gate refusal reason
+DEPENDS ON (must be merged and green): none
+MAY RUN WITH: T0-B
+BRANCH: claude/t0-a
+(Standing rules block above applies.)
+DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
+```
+
+Status: not started
+
+### T0-B: Flow map ground truth and flow conformance suite, isolation completeness, agency and remodeler path proof
+
+```
+BUILD THREAD (Sonnet 5.5, effort low)
+THREAD: T0-B (Flow map ground truth and flow conformance suite, isolation completeness, agency and remodeler path proof)
+PHASE: 0   KIND: backend/tests
+SPECS TO IMPLEMENT: P0-01, P0-02, P0-05, P0-16, P0-19
+SCOPE (files and places): docs/saas/INFORMATION-FLOW-MAP.md; crm/tests/flow/; extend crm/tests/integration/isolation.test.ts
+ACCEPTANCE TESTS: P0-A1, P0-A3; BROKEN rows get a KI id in docs/known-issues.md
+DEPENDS ON (must be merged and green): none
+MAY RUN WITH: T0-A
+BRANCH: claude/t0-b
+(Standing rules block above applies.)
+DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
+```
+
+Status: not started
+
+### T0-C: Staging on Oracle, observability drill, KI-006, uptime monitor, authenticator restore, secrets history scan, smoke harness
+
+```
+BUILD THREAD (Sonnet 5.5, effort low)
+THREAD: T0-C (Staging on Oracle, observability drill, KI-006, uptime monitor, authenticator restore, secrets history scan, smoke harness)
+PHASE: 0   KIND: ops
+SPECS TO IMPLEMENT: P0-06, P0-07, P0-09, P0-10, P0-13, P0-21
+SCOPE (files and places): docs/runbooks/staging.md; crm/scripts/smoke/; scan report (no secret values printed); authenticator step restored per SECURITY.md 2.1
+ACCEPTANCE TESTS: P0-A5, P0-A6, P0-A7
+DEPENDS ON (must be merged and green): T0-A, T0-B for the flow suite run on staging
+MAY RUN WITH: T0-D
+BRANCH: claude/t0-c
+(Standing rules block above applies.)
+DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
+```
+
+Status: not started
+
+### T0-D: Production line merge, spend-cap clock injection, 44px buttons, PR #275, CI move, deploy prep
+
+```
+BUILD THREAD (Sonnet 5.5, effort low)
+THREAD: T0-D (Production line merge, spend-cap clock injection, 44px buttons, PR #275, CI move, deploy prep)
+PHASE: 0   KIND: backend+frontend
+SPECS TO IMPLEMENT: P0-17, P0-18, P0-22, FE-0, P0-14 (prepare only)
+SCOPE (files and places): merge release/aa-sidebar-pricing-followups into main (merge commit); function note_spend_cap_reached(p_tenant, p_now) migration with default now(); gate passes the injected clock; shared Button/input min height 44px with an accessibility spec; .github/workflows/crm-ci.yml runner switch after the repo is private
+ACCEPTANCE TESTS: P0-A9 prepared, P0-A10, P0-A11, SPEC-FE0-A1..A3
+DEPENDS ON (must be merged and green): P0-17 before P0-18; T0-A guards in place
+MAY RUN WITH: T0-C
+BRANCH: claude/t0-d
+(Standing rules block above applies.)
+DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
+```
+
+Status: not started
+
+### S1: Phase 1 module specs (spec thread, normal effort)
+
+```
+SPEC THREAD (normal effort)
+THREAD: S1 (Phase 1 module specs (spec thread, normal effort))
+PHASE: 1   KIND: specs
+SPECS TO IMPLEMENT: SPEC-1-01..11, O-1, O-2
+SCOPE (files and places): docs/saas/specs/phase-1/*.md from SPEC-TEMPLATE.md
+ACCEPTANCE TESTS: spec self-check list in SPEC-TEMPLATE
+DEPENDS ON (must be merged and green): Phase 0 exit
+MAY RUN WITH: none
+BRANCH: claude/s1
+(Standing rules block above applies.)
+DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
+```
+
+Status: not started
+
+### T1-A: Messaging core backend: Twilio subaccount per tenant, numbers, A2P registration state, inbound SMS, receipts, opt-out, quiet hours, caps
+
+```
+BUILD THREAD (Sonnet 5.5, effort low)
+THREAD: T1-A (Messaging core backend: Twilio subaccount per tenant, numbers, A2P registration state, inbound SMS, receipts, opt-out, quiet hours, caps)
+PHASE: 1   KIND: backend
+SPECS TO IMPLEMENT: SPEC-1-01, 1-02, 1-03, 1-04, 1-05, 1-06, 1-09, 1-11
+SCOPE (files and places): crm/src/server/messaging/, adapters/sms/ (stub mode only), migrations
+ACCEPTANCE TESTS: SPEC-1-0x-A* in specs/phase-1
+DEPENDS ON (must be merged and green): S1, Phase 0 exit
+MAY RUN WITH: T1-C
+BRANCH: claude/t1-a
+(Standing rules block above applies.)
+DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
+```
+
+Status: not started
+
+### T1-C: Run recorder foundation: runs, run_steps, run_links tables, withRun wrapper, redact(), correlation id at webhook and job entry
+
+```
+BUILD THREAD (Sonnet 5.5, effort low)
+THREAD: T1-C (Run recorder foundation: runs, run_steps, run_links tables, withRun wrapper, redact(), correlation id at webhook and job entry)
+PHASE: 1   KIND: backend
+SPECS TO IMPLEMENT: O-1 (OBSERVABILITY spec), A-1, A-4, A-5, A-9
+SCOPE (files and places): crm/src/server/runs/, migration, instrument webhooks, jobs, gate
+ACCEPTANCE TESTS: A-1, A-2, A-4, A-5
+DEPENDS ON (must be merged and green): S1
+MAY RUN WITH: T1-A
+BRANCH: claude/t1-c
+(Standing rules block above applies.)
+DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
+```
+
+Status: not started
+
+### T1-B: Two-way inbox UI and Runs list and detail screens
+
+```
+BUILD THREAD (Sonnet 5.5, effort low)
+THREAD: T1-B (Two-way inbox UI and Runs list and detail screens)
+PHASE: 1   KIND: frontend
+SPECS TO IMPLEMENT: SPEC-1-07, O-1 screens
+SCOPE (files and places): crm/src/app/(client)/inbox, crm/src/app/admin/runs, shared components
+ACCEPTANCE TESTS: SPEC-1-07-A*, a11y spec, 44px targets
+DEPENDS ON (must be merged and green): T1-A, T1-C
+MAY RUN WITH: T1-D
+BRANCH: claude/t1-b
+(Standing rules block above applies.)
+DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
+```
+
+Status: not started
+
+### T1-D: Missed-call text-back, call recording and disclosure, autonomy settings
+
+```
+BUILD THREAD (Sonnet 5.5, effort low)
+THREAD: T1-D (Missed-call text-back, call recording and disclosure, autonomy settings)
+PHASE: 1   KIND: backend
+SPECS TO IMPLEMENT: SPEC-1-08, 1-10, DN-13 settings
+SCOPE (files and places): crm/src/server/messaging/, settings tables, gate checks
+ACCEPTANCE TESTS: DN-13 acceptance A1..A5
+DEPENDS ON (must be merged and green): T1-A
+MAY RUN WITH: T1-B
+BRANCH: claude/t1-d
+(Standing rules block above applies.)
+DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
+```
+
+Status: not started
+
+### T1-E: History tab on records and the safe data viewer (registry, row drawer, audited CSV)
+
+```
+BUILD THREAD (Sonnet 5.5, effort low)
+THREAD: T1-E (History tab on records and the safe data viewer (registry, row drawer, audited CSV))
+PHASE: 1   KIND: backend+frontend
+SPECS TO IMPLEMENT: O-2, O-3
+SCOPE (files and places): crm/src/server/data-viewer/, registry guard test, /admin/data
+ACCEPTANCE TESTS: A-6, A-8, A-10
+DEPENDS ON (must be merged and green): T1-C
+MAY RUN WITH: none
+BRANCH: claude/t1-e
+(Standing rules block above applies.)
+DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
+```
+
+Status: not started
+
+### T1-F: Agency Today screen KPIs and agency flow fixes
+
+```
+BUILD THREAD (Sonnet 5.5, effort low)
+THREAD: T1-F (Agency Today screen KPIs and agency flow fixes)
+PHASE: 1   KIND: frontend+backend
+SPECS TO IMPLEMENT: AGENCY-SIDE-SPEC items 1 to 8
+SCOPE (files and places): crm/src/app/admin/today*, agency metrics
+ACCEPTANCE TESTS: fixtures for the seven numbers
+DEPENDS ON (must be merged and green): Phase 0 (P0-16)
+MAY RUN WITH: T1-E
+BRANCH: claude/t1-f
+(Standing rules block above applies.)
+DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
+```
+
+Status: not started
+
+### S2: Phase 2 module specs
+
+```
+SPEC THREAD (normal effort)
+THREAD: S2 (Phase 2 module specs)
+PHASE: 2   KIND: specs
+SPECS TO IMPLEMENT: SPEC-2-01..09, host mapping (DN-10)
+SCOPE (files and places): docs/saas/specs/phase-2/*.md
+ACCEPTANCE TESTS: SPEC-TEMPLATE
+DEPENDS ON (must be merged and green): Phase 1 exit
+MAY RUN WITH: none
+BRANCH: claude/s2
+(Standing rules block above applies.)
+DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
+```
+
+Status: not started
+
+### T2-A: Availability engine, confirmations and reminders, no-show follow-up, hostname-to-tenant mapping and Caddy ask endpoint
+
+```
+BUILD THREAD (Sonnet 5.5, effort low)
+THREAD: T2-A (Availability engine, confirmations and reminders, no-show follow-up, hostname-to-tenant mapping and Caddy ask endpoint)
+PHASE: 2   KIND: backend
+SPECS TO IMPLEMENT: SPEC-2-01, 2-03, 2-06, host mapping
+SCOPE (files and places): crm/src/server/appointments/, hosts table and endpoint
+ACCEPTANCE TESTS: SPEC-2-0x-A*
+DEPENDS ON (must be merged and green): S2
+MAY RUN WITH: T2-C
+BRANCH: claude/t2-a
+(Standing rules block above applies.)
+DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
+```
+
+Status: not started
+
+### T2-B: Public booking page (also Kynetic's own audit-call page) and staff calendar UI
+
+```
+BUILD THREAD (Sonnet 5.5, effort low)
+THREAD: T2-B (Public booking page (also Kynetic's own audit-call page) and staff calendar UI)
+PHASE: 2   KIND: frontend
+SPECS TO IMPLEMENT: SPEC-2-02, 2-04
+SCOPE (files and places): crm/src/app/book, calendar screens
+ACCEPTANCE TESTS: SPEC-2-02-A*, a11y
+DEPENDS ON (must be merged and green): T2-A
+MAY RUN WITH: T2-C
+BRANCH: claude/t2-b
+(Standing rules block above applies.)
+DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
+```
+
+Status: not started
+
+### T2-C: Reviews: requests to every customer, Google Business Profile link, booking analytics, external calendar sync
+
+```
+BUILD THREAD (Sonnet 5.5, effort low)
+THREAD: T2-C (Reviews: requests to every customer, Google Business Profile link, booking analytics, external calendar sync)
+PHASE: 2   KIND: backend+frontend
+SPECS TO IMPLEMENT: SPEC-2-05, 2-07, 2-08, 2-09
+SCOPE (files and places): crm/src/server/reviews/, calendar sync adapter
+ACCEPTANCE TESTS: no star filtering test
+DEPENDS ON (must be merged and green): S2
+MAY RUN WITH: T2-A
+BRANCH: claude/t2-c
+(Standing rules block above applies.)
+DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
+```
+
+Status: not started
+
+### S3: Phase 3 module specs
+
+```
+SPEC THREAD (normal effort)
+THREAD: S3 (Phase 3 module specs)
+PHASE: 3   KIND: specs
+SPECS TO IMPLEMENT: SPEC-3-01..10
+SCOPE (files and places): docs/saas/specs/phase-3/*.md
+ACCEPTANCE TESTS: SPEC-TEMPLATE
+DEPENDS ON (must be merged and green): Phase 2 exit
+MAY RUN WITH: none
+BRANCH: claude/s3
+(Standing rules block above applies.)
+DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
+```
+
+Status: not started
+
+### T3-A: Webhook ingest, ledger, Kynetic billing through Stripe (test mode only)
+
+```
+BUILD THREAD (Sonnet 5.5, effort low)
+THREAD: T3-A (Webhook ingest, ledger, Kynetic billing through Stripe (test mode only))
+PHASE: 3   KIND: backend
+SPECS TO IMPLEMENT: SPEC-3-01, 3-02, 3-07
+SCOPE (files and places): crm/src/server/billing/, ledger tables
+ACCEPTANCE TESTS: 3-07-A1 ledger equals Stripe test balance
+DEPENDS ON (must be merged and green): S3
+MAY RUN WITH: T3-B
+BRANCH: claude/t3-a
+(Standing rules block above applies.)
+DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
+```
+
+Status: not started
+
+### T3-B: Payment adapters: Manual first, then the processor of the first two remodeler clients
+
+```
+BUILD THREAD (Sonnet 5.5, effort low)
+THREAD: T3-B (Payment adapters: Manual first, then the processor of the first two remodeler clients)
+PHASE: 3   KIND: backend
+SPECS TO IMPLEMENT: SPEC-3-03
+SCOPE (files and places): crm/src/server/payments/adapters/
+ACCEPTANCE TESTS: adapter contract tests
+DEPENDS ON (must be merged and green): S3, first-client processor answer
+MAY RUN WITH: T3-A
+BRANCH: claude/t3-b
+(Standing rules block above applies.)
+DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
+```
+
+Status: not started
+
+### T3-C: Quotes, invoices, payment links, deposits and milestones backend
+
+```
+BUILD THREAD (Sonnet 5.5, effort low)
+THREAD: T3-C (Quotes, invoices, payment links, deposits and milestones backend)
+PHASE: 3   KIND: backend
+SPECS TO IMPLEMENT: SPEC-3-04, 3-05, 3-06
+SCOPE (files and places): crm/src/server/quotes/, invoices/
+ACCEPTANCE TESTS: versioned quote and signature tests
+DEPENDS ON (must be merged and green): T3-A, T3-B
+MAY RUN WITH: T3-D
+BRANCH: claude/t3-c
+(Standing rules block above applies.)
+DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
+```
+
+Status: not started
+
+### T3-D: Quotes and invoices UI, customer status link
+
+```
+BUILD THREAD (Sonnet 5.5, effort low)
+THREAD: T3-D (Quotes and invoices UI, customer status link)
+PHASE: 3   KIND: frontend
+SPECS TO IMPLEMENT: SPEC-3-04, 3-05, 3-06 screens
+SCOPE (files and places): crm/src/app screens, customer link page
+ACCEPTANCE TESTS: a11y, 44px
+DEPENDS ON (must be merged and green): T3-C
+MAY RUN WITH: T3-E
+BRANCH: claude/t3-d
+(Standing rules block above applies.)
+DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
+```
+
+Status: not started
+
+### T3-E: Usage rebilling, collections, tax notes
+
+```
+BUILD THREAD (Sonnet 5.5, effort low)
+THREAD: T3-E (Usage rebilling, collections, tax notes)
+PHASE: 3   KIND: backend
+SPECS TO IMPLEMENT: SPEC-3-08, 3-09, 3-10
+SCOPE (files and places): crm/src/server/billing/
+ACCEPTANCE TESTS: SPEC-3-09-A*
+DEPENDS ON (must be merged and green): T3-A
+MAY RUN WITH: T3-D
+BRANCH: claude/t3-e
+(Standing rules block above applies.)
+DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
+```
+
+Status: not started
+
+### S4: Phase 4 module specs
+
+```
+SPEC THREAD (normal effort)
+THREAD: S4 (Phase 4 module specs)
+PHASE: 4   KIND: specs
+SPECS TO IMPLEMENT: SPEC-4-01..10, COMPOSIO-SPEC, Stage 1 n8n endpoints
+SCOPE (files and places): docs/saas/specs/phase-4/*.md
+ACCEPTANCE TESTS: SPEC-TEMPLATE
+DEPENDS ON (must be merged and green): Phase 3 exit
+MAY RUN WITH: none
+BRANCH: claude/s4
+(Standing rules block above applies.)
+DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
+```
+
+Status: not started
+
+### T4-A: Portal side of Stage 1: gated send endpoint with messages:send scope, signed event hook, recipe settings endpoint, run log-back
+
+```
+BUILD THREAD (Sonnet 5.5, effort low)
+THREAD: T4-A (Portal side of Stage 1: gated send endpoint with messages:send scope, signed event hook, recipe settings endpoint, run log-back)
+PHASE: 4   KIND: backend
+SPECS TO IMPLEMENT: Stage 1 in PHASE-4, O-6
+SCOPE (files and places): crm/src/server/service-api/, outbound/
+ACCEPTANCE TESTS: n8n-cannot-bypass-gate flow test
+DEPENDS ON (must be merged and green): S4
+MAY RUN WITH: T4-B
+BRANCH: claude/t4-a
+(Standing rules block above applies.)
+DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
+```
+
+Status: not started
+
+### T4-B: Composio per-client connections
+
+```
+BUILD THREAD (Sonnet 5.5, effort low)
+THREAD: T4-B (Composio per-client connections)
+PHASE: 4   KIND: backend+frontend
+SPECS TO IMPLEMENT: COMPOSIO-SPEC
+SCOPE (files and places): crm/src/server/tool-connections/, settings screen
+ACCEPTANCE TESTS: SPEC-COMP-A1..A7
+DEPENDS ON (must be merged and green): S4
+MAY RUN WITH: T4-A
+BRANCH: claude/t4-b
+(Standing rules block above applies.)
+DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
+```
+
+Status: not started
+
+### T4-C: Agent runtime, human checkpoints, evaluation, MCP and API parity
+
+```
+BUILD THREAD (Sonnet 5.5, effort low)
+THREAD: T4-C (Agent runtime, human checkpoints, evaluation, MCP and API parity)
+PHASE: 4   KIND: backend
+SPECS TO IMPLEMENT: SPEC-4-07, 4-08, 4-09, 4-10
+SCOPE (files and places): crm/src/server/agents/
+ACCEPTANCE TESTS: SPEC-4-07-A1, 4-08-A1, 4-09-A1
+DEPENDS ON (must be merged and green): T4-A
+MAY RUN WITH: T4-D
+BRANCH: claude/t4-c
+(Standing rules block above applies.)
+DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
+```
+
+Status: not started
+
+### T4-D: Recipe SOPs for remodelers (S1, S3, S4, S5, S12, S20) written as ICM stage folders; n8n workflow builds are Abdullah-gated
+
+```
+BUILD THREAD (Sonnet 5.5, effort low)
+THREAD: T4-D (Recipe SOPs for remodelers (S1, S3, S4, S5, S12, S20) written as ICM stage folders; n8n workflow builds are Abdullah-gated)
+PHASE: 4   KIND: docs
+SPECS TO IMPLEMENT: NICHE-SYSTEMS-SPEC, REMODELERS-NICHE-SPEC
+SCOPE (files and places): ops/ workspaces, SOP files; n8n edits STOP for Abdullah
+ACCEPTANCE TESTS: SOP walk test
+DEPENDS ON (must be merged and green): S4
+MAY RUN WITH: T4-C
+BRANCH: claude/t4-d
+(Standing rules block above applies.)
+DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
+```
+
+Status: not started
+
+### S5: Phase 5 module specs
+
+```
+SPEC THREAD (normal effort)
+THREAD: S5 (Phase 5 module specs)
+PHASE: 5   KIND: specs
+SPECS TO IMPLEMENT: SPEC-5-01..07
+SCOPE (files and places): docs/saas/specs/phase-5/*.md
+ACCEPTANCE TESTS: SPEC-TEMPLATE
+DEPENDS ON (must be merged and green): Phase 4 exit
+MAY RUN WITH: none
+BRANCH: claude/s5
+(Standing rules block above applies.)
+DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
+```
+
+Status: not started
+
+### T5-A: Form builder, consent capture, submission pipeline, file uploads
+
+```
+BUILD THREAD (Sonnet 5.5, effort low)
+THREAD: T5-A (Form builder, consent capture, submission pipeline, file uploads)
+PHASE: 5   KIND: backend+frontend
+SPECS TO IMPLEMENT: SPEC-5-01, 5-02, 5-03, 5-06
+SCOPE (files and places): crm/src/server/forms/
+ACCEPTANCE TESTS: consent record per submission
+DEPENDS ON (must be merged and green): S5
+MAY RUN WITH: T5-B
+BRANCH: claude/t5-a
+(Standing rules block above applies.)
+DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
+```
+
+Status: not started
+
+### T5-B: Surveys, landing pages, accessibility and performance
+
+```
+BUILD THREAD (Sonnet 5.5, effort low)
+THREAD: T5-B (Surveys, landing pages, accessibility and performance)
+PHASE: 5   KIND: frontend
+SPECS TO IMPLEMENT: SPEC-5-04, 5-05, 5-07
+SCOPE (files and places): crm/src/app/(public)
+ACCEPTANCE TESTS: Lighthouse and a11y budget
+DEPENDS ON (must be merged and green): S5
+MAY RUN WITH: T5-A
+BRANCH: claude/t5-b
+(Standing rules block above applies.)
+DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
+```
+
+Status: not started
+
+### S6: Phase 6 module specs
+
+```
+SPEC THREAD (normal effort)
+THREAD: S6 (Phase 6 module specs)
+PHASE: 6   KIND: specs
+SPECS TO IMPLEMENT: SPEC-6-01..09
+SCOPE (files and places): docs/saas/specs/phase-6/*.md
+ACCEPTANCE TESTS: SPEC-TEMPLATE
+DEPENDS ON (must be merged and green): Phase 5 exit
+MAY RUN WITH: none
+BRANCH: claude/s6
+(Standing rules block above applies.)
+DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
+```
+
+Status: not started
+
+### T6-A: Sending domains, broadcasts, unsubscribe and bounce handling, deliverability monitor (Resend)
+
+```
+BUILD THREAD (Sonnet 5.5, effort low)
+THREAD: T6-A (Sending domains, broadcasts, unsubscribe and bounce handling, deliverability monitor (Resend))
+PHASE: 6   KIND: backend
+SPECS TO IMPLEMENT: SPEC-6-01, 6-02, 6-04, 6-06
+SCOPE (files and places): crm/src/server/email/
+ACCEPTANCE TESTS: suppression and unsubscribe tests
+DEPENDS ON (must be merged and green): S6
+MAY RUN WITH: T6-B
+BRANCH: claude/t6-a
+(Standing rules block above applies.)
+DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
+```
+
+Status: not started
+
+### T6-B: Email editor and sequences
+
+```
+BUILD THREAD (Sonnet 5.5, effort low)
+THREAD: T6-B (Email editor and sequences)
+PHASE: 6   KIND: frontend+backend
+SPECS TO IMPLEMENT: SPEC-6-05, 6-03
+SCOPE (files and places): crm/src/app email editor
+ACCEPTANCE TESTS: sequence uses the Phase 4 engine rules
+DEPENDS ON (must be merged and green): T6-A
+MAY RUN WITH: T6-C
+BRANCH: claude/t6-b
+(Standing rules block above applies.)
+DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
+```
+
+Status: not started
+
+### T6-C: PWA and mobile field mode
+
+```
+BUILD THREAD (Sonnet 5.5, effort low)
+THREAD: T6-C (PWA and mobile field mode)
+PHASE: 6   KIND: frontend
+SPECS TO IMPLEMENT: SPEC-6-07, 6-08
+SCOPE (files and places): crm/public manifest, service worker, field screens
+ACCEPTANCE TESTS: install and offline checks
+DEPENDS ON (must be merged and green): S6
+MAY RUN WITH: T6-B
+BRANCH: claude/t6-c
+(Standing rules block above applies.)
+DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
+```
+
+Status: not started
+
+### S7: Phase 7 specs (only the active ones)
+
+```
+SPEC THREAD (normal effort)
+THREAD: S7 (Phase 7 specs (only the active ones))
+PHASE: 7   KIND: specs
+SPECS TO IMPLEMENT: SPEC-7-05 (custom domains), 7-08 (platform admin), 7-10 (scale and cost review)
+SCOPE (files and places): docs/saas/specs/phase-7/*.md
+ACCEPTANCE TESTS: SPEC-TEMPLATE
+DEPENDS ON (must be merged and green): Phase 6 exit
+MAY RUN WITH: none
+BRANCH: claude/s7
+(Standing rules block above applies.)
+DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
+```
+
+Status: not started
+
+### T7-A: Custom domains: DNS verification UI, Caddy on-demand TLS, failure states
+
+```
+BUILD THREAD (Sonnet 5.5, effort low)
+THREAD: T7-A (Custom domains: DNS verification UI, Caddy on-demand TLS, failure states)
+PHASE: 7   KIND: backend+frontend
+SPECS TO IMPLEMENT: SPEC-7-05
+SCOPE (files and places): crm/src/server/hosts/, deploy/prod Caddy change (Caddy changes STOP for Abdullah)
+ACCEPTANCE TESTS: SPEC-7-05-A*
+DEPENDS ON (must be merged and green): S7
+MAY RUN WITH: T7-B
+BRANCH: claude/t7-a
+(Standing rules block above applies.)
+DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
+```
+
+Status: not started
+
+### T7-B: Platform admin and scale and cost review
+
+```
+BUILD THREAD (Sonnet 5.5, effort low)
+THREAD: T7-B (Platform admin and scale and cost review)
+PHASE: 7   KIND: backend+frontend
+SPECS TO IMPLEMENT: SPEC-7-08, 7-10
+SCOPE (files and places): crm/src/app/admin/platform
+ACCEPTANCE TESTS: SPEC-7-08-A*
+DEPENDS ON (must be merged and green): S7
+MAY RUN WITH: T7-A
+BRANCH: claude/t7-b
+(Standing rules block above applies.)
+DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
+```
+
+Status: not started
+
+## 6. Reading order for a build thread
+`docs/STATUS.md`, `CLAUDE.md`, `docs/saas/PROTOCOL.md`, this file (its block), the phase doc, the module spec in `docs/saas/specs/`, `docs/saas/INFORMATION-FLOW-MAP.md` rows it touches, `docs/saas/OBSERVABILITY-AND-DATA-VIEWER-SPEC.md` if it creates runs or data views.

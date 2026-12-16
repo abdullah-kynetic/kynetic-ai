@@ -24,6 +24,8 @@ Goal: turn the Kynetic portal (`crm/`) into a multi-tenant agency backend where 
 | 9 | [NICHE-SYSTEMS-SPEC.md](NICHE-SYSTEMS-SPEC.md) | Which sellable system (S1 to S22) needs which modules, per niche |
 | 9b | [AGENCY-SIDE-SPEC.md](AGENCY-SIDE-SPEC.md) | How Kynetic runs on its own portal (tenant zero): what exists, the agency loop, dogfood matrix, what helps scale, agency front end |
 | 9c | [OBSERVABILITY-AND-DATA-VIEWER-SPEC.md](OBSERVABILITY-AND-DATA-VIEWER-SPEC.md) | Run viewer (every run with input and output), history tab on every record, safe data viewer, files viewer, health board, redaction and retention |
+| 9e | [BUILD-EXECUTION.md](BUILD-EXECUTION.md) | Every phase split into build threads with order, specs, acceptance tests and copy-paste kickoff prompts |
+| 9f | [COMPOSIO-SPEC.md](COMPOSIO-SPEC.md) | One Composio sub-account per client, allowed-tools list, sends only through the portal gate |
 | 9d | [REMODELERS-NICHE-SPEC.md](REMODELERS-NICHE-SPEC.md) | Remodelers niche, residential and commercial together (DN-08): leaks, systems, stages, documents, guardrails, first-client done |
 | 10 | [PROVIDER-SPECS.md](PROVIDER-SPECS.md) | Twilio, Stripe, Cal.com or own scheduler, Resend, Google Business Profile: what we call, what can fail |
 
