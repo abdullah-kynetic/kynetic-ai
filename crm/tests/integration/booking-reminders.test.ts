@@ -345,7 +345,8 @@ describe('no-show follow-up (SPEC-2-06)', () => {
     const id = await appt(await contact(), PAST);
     const closed = await autoCloseAppointments(IDS.tenantA, NOW, appDb);
     expect(closed).toBeGreaterThan(0);
-    const ev = await tdb.admin`select 1 from pgboss.job where name = 'event.dispatch' and data->>'name' = 'appointment.updated' and data->'payload'->>'appointmentId' = ${id} and data->'payload'->>'status' = 'completed'`;
+    const ev =
+      await tdb.admin`select 1 from pgboss.job where name = 'event.dispatch' and data->>'name' = 'appointment.updated' and data->'payload'->>'appointmentId' = ${id} and data->'payload'->>'status' = 'completed'`;
     expect(ev.length).toBe(1);
     expect((await tdb.admin`select status from appointments where id = ${id}`)[0].status).toBe(
       'completed'
