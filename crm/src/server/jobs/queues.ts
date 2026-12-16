@@ -19,6 +19,8 @@ export const QUEUES = {
   /** SPEC-1-01: create, suspend or close a tenant's texting account. One job per tenant and action. */
   'messaging.provision': { ...retrying, policy: 'short' },
   /** SPEC-1-05: fetch final price and segments for one message after a delay. */
+  /** SPEC-1-05 A6: resolves messages stuck in `sent` by asking the provider. */
+  'messaging.reconcile': { ...retrying, policy: 'short' },
   'messaging.price_fetch': { ...retrying, policy: 'short' },
   /** One job per emitted event; the dispatcher fans it out to subscribers. */
   'event.dispatch': retrying,
@@ -65,6 +67,8 @@ export const QUEUES = {
   'runs.retention': { ...retrying, policy: 'short' },
   /** Deletes expired rate-limit counters. */
   'security.rate_limit_purge': { ...retrying, policy: 'short' },
+  /** SPEC-2-03. Sends due appointment confirmations and reminders; the handler no-ops unless BOOKING_REMINDERS_ENABLED. */
+  'booking.reminders': { ...retrying, policy: 'short' },
   /** One zip export for an offboarded client. */
   'tenant.export': { ...retrying, policy: 'short' },
   /** SPEC-1-08. One delayed job per missed-call text-back row; the handler re-checks the gate. */

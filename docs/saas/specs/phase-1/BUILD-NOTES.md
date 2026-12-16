@@ -15,8 +15,8 @@ Branch `claude/t1-a-messaging-core`. Stub mode only: no Twilio calls, no secrets
 ## Not built, and why (questions for the coordinator)
 1. SPEC-1-04-A5 (per-tenant webhook token verification): blocked on OQ-1-04-1 (Abdullah decides where verification runs).
 2. SPEC-1-11-A1 gate refusal: `outbound/gate.ts` is owned by P0-22. `smsCapDecision(tx, tenantId, now, {replyToInbound})` in `messaging/cost.ts` is ready and tested; P0-22 (or the next gate thread) must call it for `channel='sms'` and deny `spend_cap`, and call `maybeWarnCap80` from `monitor.check`. A6 (opt-out confirmation allowed at the cap) is tested at decision level only.
-3. SPEC-1-05-A6 (reconcile job for messages stuck in `sent`): needs a provider fetch-status method not in the spec's interface. Not built. `getMessageCost` exists on the fake only.
-4. SPEC-1-06-A8 (contact merge keeps opt-outs, no consent): lives in `contacts/`, outside this scope. Not built.
+3. SPEC-1-05-A6: built in the follow-up PR (`messaging/reconcile.ts`, queue `messaging.reconcile` declared; worker wiring and schedule still to do in `worker.ts`).
+4. SPEC-1-06-A8: existing merge code already carries opt-outs and no consent; test added in the follow-up PR.
 5. Real Twilio `SmsAccountProvider` (HTTP): deliberately not written (stub only, counsel and a named yes first). Only `FakeSmsAccountProvider` exists.
 6. Worker handlers for the two new queues, the staff screen row, the `messaging.provision` permission and the admin server actions: not wired (`worker.ts`, nav and admin files are outside scope).
 7. SPEC-1-09 quiet hours: deferred by the coordinator (edits the gate).

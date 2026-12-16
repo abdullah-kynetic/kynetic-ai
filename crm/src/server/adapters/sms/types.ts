@@ -41,6 +41,11 @@ export interface SmsProvider {
   parseStatusCallback(headers: WebhookHeaders, rawBody: string): VerifiedSmsStatus;
   parseInbound(headers: WebhookHeaders, rawBody: string): VerifiedInboundSms;
   getA2pStatus?(tenantId: string): Promise<A2pStatus>;
+  /** SPEC-1-05 A6: current provider status of one message, for the reconcile job. Null = unknown. */
+  getMessageStatus?(providerId: string): Promise<{
+    status: VerifiedSmsStatus['status'];
+    errorCode?: string;
+  } | null>;
 }
 
 // SPEC-1-01..1-03, 1-11. Account administration is not a contact message and does not pass the gate.

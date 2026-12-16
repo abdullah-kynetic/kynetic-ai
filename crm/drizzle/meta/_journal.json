@@ -600,28 +600,56 @@
     {
       "idx": 85,
       "version": "7",
-      "when": 1796737200000,
-      "tag": "1130_autonomy_settings",
+      "when": 1796820000000,
+      "tag": "1140_services_resources_availability",
       "breakpoints": true
     },
     {
       "idx": 86,
       "version": "7",
-      "when": 1796740800000,
-      "tag": "1131_quiet_hours_held_sends",
+      "when": 1796906400000,
+      "tag": "1141_appointments_resource_exclusion",
       "breakpoints": true
     },
     {
       "idx": 87,
       "version": "7",
-      "when": 1796744400000,
-      "tag": "1132_missed_call_textback",
+      "when": 1796992800000,
+      "tag": "1142_booking_reminders_links",
       "breakpoints": true
     },
     {
       "idx": 88,
       "version": "7",
-      "when": 1796748000000,
+      "when": 1797079200000,
+      "tag": "1143_tenant_hosts",
+      "breakpoints": true
+    },
+    {
+      "idx": 89,
+      "version": "7",
+      "when": 1797082800000,
+      "tag": "1130_autonomy_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 90,
+      "version": "7",
+      "when": 1797086400000,
+      "tag": "1131_quiet_hours_held_sends",
+      "breakpoints": true
+    },
+    {
+      "idx": 91,
+      "version": "7",
+      "when": 1797090000000,
+      "tag": "1132_missed_call_textback",
+      "breakpoints": true
+    },
+    {
+      "idx": 92,
+      "version": "7",
+      "when": 1797093600000,
       "tag": "1133_recording_policy",
       "breakpoints": true
     }
