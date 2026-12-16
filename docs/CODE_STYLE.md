@@ -1,12 +1,14 @@
 # Code Style
 
 > **Technical style for the portal codebase (scope banner, 2026-11-08 PST).** Not the business roadmap. Current direction: `docs/STATUS.md`. The "app repo does not exist yet" line below is the Oct 25 draft. The app is `crm/`. Commit trailers stay empty (no AI co-author line).
+>
+> **Reconciled 2026-12-16 (Phase 0 task P0-15).** The app is `crm/` (Next.js 16.4, React 19, TypeScript 7, Bun, Drizzle, Better Auth, pg-boss 12, Zod 4, Postgres 16); the old `portal/` is deleted. `main` is the single production line (PR #283 merged the release line). The live portal runs with `PROVIDER_MODE=stub` and `OUTBOUND_ENABLED=false`. Current plan: `docs/saas/README.md` and `docs/saas/PHASE-0-PLAN.md`; decisions awaiting an answer: `docs/saas/DECISIONS-NEEDED.md`. `bun run verify` in `crm/` is the check command.
 
 Kynetic Client CRM & Portal. Applies to every coding session and every milestone (M0-M10). Layout and contracts are owned by `ARCHITECTURE.md`; where this file and ARCHITECTURE.md differ, ARCHITECTURE.md wins and this file is corrected.
 
 **Sources and precedence.** `DECISIONS_locked.md` (Oct 25, 2026) wins over `SPEC_client_crm_portal.md`. Feature IDs and module keys come from `docs/PRD.md` (F-01 to F-106). Anything in none of these is marked `Decided 2026-10-25 (recommended option: ...)` or, if it needs outside information, `UNRESOLVED`. Commands not yet verified in the repo are `Not configured`.
 
-**Status of the repo.** The app repo does not exist yet. M0 creates it from the Kiranism `next-shadcn-dashboard-starter`. Until M0 merges, no format, lint or typecheck command in this document has been verified.
+**Status of the repo.** The app is `crm/` in this repo, created in M0 from the Kiranism starter. The format, lint, typecheck and test commands below are verified and run in CI. Agent rules for the folder are in `crm/AGENTS.md`.
 
 ---
 
@@ -182,8 +184,9 @@ Run from `crm/` with bun. Verified 2026-10-26 (M0-02).
 - Lint: `bun run lint` (oxlint)
 - Type check: `bun run typecheck`
 - All quick checks: `bun run check`
-- Migrations: Not configured (M0-04 onward)
+- Migrations: SQL files in `crm/drizzle/` (numbered `NNNN_name.sql`, forward only, newest `1099`), applied by `bun run db:migrate`; custom ones are generated with `bun run db:generate-custom`. A rollback restores images, never the database (`docs/runbooks/rollback.md`).
+- Everything in one go: `bun run verify`
 
-Test commands (Vitest, Playwright, load test, restore drill) are owned by `TESTING.md`, not this file. M0 replaces each line above with the real command after running it, and records the date it was verified.
+Test commands (Vitest, Playwright, load test, restore drill) are owned by `TESTING.md`, not this file.
 
 Never invent commands or claim checks passed without running them.
