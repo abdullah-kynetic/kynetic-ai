@@ -2,11 +2,11 @@
 
 ```
 Module: Custom domains                Spec id: SPEC-7-05
-Phase: 7                              Status: draft
+Phase: 7                              Status: draft (decisions recorded, see section 18)
 PRD ids: F-xx (white-label domains, to map at approval)   Known issues touched: none yet
 Depends on: SPEC-2-02 (public booking page), the Phase 2 host mapping and Caddy ask endpoint (T2-A)
 Amends: PHASE-7-PRODUCTIZE.md "Custom domains (decided 2026-12-11, DN-10)"
-Approved by / date: not approved
+Approved by / date: Abdullah, 2026-12-15 (PT) on OQ-7-01, 08, 10, 13 as written below; remaining blockers listed in section 18
 ```
 
 Tags used: [code] read in the repo, [K] outside knowledge that must be re-checked at build time, [proposal] my recommendation.
@@ -20,7 +20,7 @@ Non-goals:
 - No wildcard certificates and no wildcard hostnames.
 - No email-domain verification (that is DN-05 and Resend, separate).
 - No domain purchase or registrar integration.
-- No Cloudflare for SaaS (DN-10 option B) in this spec, unless OQ-7-01 is answered that way.
+- No Cloudflare for SaaS (DN-10 option B). Decided 2026-12-15 (OQ-7-01): option A, Caddy on-demand TLS, with a separate client-host Caddy block that is reachable directly on 443.
 - No self-serve for clients unless Abdullah says so (OQ-7-04). Default: staff adds a hostname for a client, the client creates the DNS records.
 
 ## 2. Information flow
@@ -252,8 +252,8 @@ Runbook: `docs/runbooks/deploy.md`; a new `docs/runbooks/custom-domains.md` is w
 
 Rollback: set the flag false; remove the Caddy block (Abdullah); keep the table. Loses: nothing except that custom-domain pages stop serving; clients fall back to the Kynetic address. Certificates already in Caddy storage can stay.
 
-**Caddy, DNS, and firewall changes in this rollout are all Abdullah's named yes. This spec makes none of them.**
+**EXECUTION-TIME GATE (decided 2026-12-15, OQ-7-01).** Abdullah approved option A as a spec item only: a separate Caddy site block (or second public address) for client hostnames, with port 443 reachable from the internet for that block only, and the main portal host staying behind Cloudflare with 443 limited to Cloudflare ranges. Applying any part of it in production (Caddy config, firewall rule, DNS record such as `hosts.kyneticai.com`) needs his separate named yes at execution time, stating the exact change. Staging first. The build thread stops at that step. This spec and the build up to that step make none of these changes.
 
 ## 18. Open questions
 
-All in `OPEN-QUESTIONS.md`. Blocking approval: OQ-7-01 (Cloudflare conflict), OQ-7-02 (reconcile with Phase 2 table), OQ-7-03 (public address and hostname target). Not blocking: OQ-7-04, OQ-7-05, OQ-7-06, OQ-7-07.
+All in `OPEN-QUESTIONS.md`. Answered: OQ-7-01 (option A, execution-time gate above). Still open and blocking the build start, not the design: OQ-7-02 (reconcile with the Phase 2 table names, coordinator with S2) and OQ-7-03 (hostname target and public address, a DNS change that needs his yes at execution). Not blocking: OQ-7-04, OQ-7-05, OQ-7-06, OQ-7-07.

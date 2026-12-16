@@ -2,11 +2,11 @@
 
 ```
 Module: Scale and cost review         Spec id: SPEC-7-10
-Phase: 7                              Status: draft
+Phase: 7                              Status: draft (decisions recorded, see section 18)
 PRD ids: F-xx (to map at approval)    Known issues touched: KI-034 (backups), none new
 Depends on: SPEC-7-08 (size snapshots), Phase 0 staging on the Oracle host (P0 staging task), Phase 3 per-client cost report
 Amends: none (adds docs/saas/runbooks/load-test.md at build)
-Approved by / date: not approved
+Approved by / date: Abdullah, 2026-12-15 (PT) on OQ-7-01, 08, 10, 13 as written below; remaining blockers listed in section 18
 ```
 
 Tags: [code] read in the repo, [proposal] my recommendation, [unknown] a fact I could not read from the repo and that the build thread must measure.
@@ -140,8 +140,8 @@ Metrics captured per run: request latency p50, p95, p99 per scenario; error rate
 
 **Trigger memo** (a Markdown report written after each run, `docs/saas/specs/phase-7/` is not its home; it goes to `/mnt/project-files/saas/scale/` with the run id). It lists, as yes or no, each condition below. Moving to managed Postgres is recommended to Abdullah (a decision card, DN needed) when **any one** holds, and the first two together are enough on their own. All numbers are [proposal] and are his to change:
 
-1. Real client data is on the portal AND the restore drill (`docs/runbooks/restore.md`) fails or takes longer than the recovery time he is willing to accept (his number; OQ-7-13).
-2. Real client data is on the portal AND the host has had an unplanned outage that lost more than the nightly backup interval of data or lasted over his accepted downtime.
+1. Real client data is on the portal AND the restore drill (`docs/runbooks/restore.md`) fails or takes longer than 4 hours (working value from OQ-7-13).
+2. Real client data is on the portal AND the host has had an unplanned outage that lost more than 24 hours of data (the nightly backup interval) or lasted over 4 hours (working values from OQ-7-13).
 3. p95 of the dashboard read scenario exceeds 800 ms at the target tenant count after index fixes.
 4. DB connection waits above 5% of requests at the target tenant count after pool tuning.
 5. Disk use above 70% with a growth rate that fills it within 90 days.
@@ -204,4 +204,4 @@ Any production measurement (for example the read-only `show max_connections` or 
 
 ## 18. Open questions
 
-In `OPEN-QUESTIONS.md`. Blocking approval: OQ-7-13 (his accepted downtime and recovery time, needed to make trigger 1 and 2 testable). Not blocking: OQ-7-11 (cache the cost report), OQ-7-12 (platform table exception to the tenant id rule), and the numbers marked [proposal].
+In `OPEN-QUESTIONS.md`. Answered 2026-12-15 (OQ-7-13): Abdullah accepted my recommendation, which was a plain-words answer such as "a few hours of downtime, at most one day of data". I recorded that example as the working values: accepted downtime up to 4 hours, accepted data loss up to 24 hours (the nightly backup interval). They are written into section 14 triggers 1 and 2 and he can change them at any time. Nothing blocks approval. Not blocking: OQ-7-11 (cache the cost report), OQ-7-12 (platform table exception to the tenant id rule), and the numbers marked [proposal].
