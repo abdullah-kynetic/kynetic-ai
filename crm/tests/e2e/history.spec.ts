@@ -35,10 +35,10 @@ for (const [name, viewport] of sizes) {
   }) => {
     await page.setViewportSize(viewport);
     await page.goto('/dashboard/contacts');
-    const href = await page.locator('a[href^="/dashboard/contacts/"]').first().getAttribute('href');
+    const href = await page.locator('a[href^="/dashboard/contacts/"]:not([href*="import"]):not([href*="new"]):not([href*="merge"])').first().getAttribute('href');
     await page.goto(href!);
     const card = page.locator('#history');
-    await expect(card.getByRole('heading', { name: 'History' })).toBeVisible();
+    await expect(card.getByText('Why things happened')).toBeVisible();
     await expect(card.getByRole('link', { name: 'Blocked sends' })).toBeVisible();
     await card.getByRole('link', { name: 'Blocked sends' }).click();
     await expect(page).toHaveURL(/history=blocked/);
