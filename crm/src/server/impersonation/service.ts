@@ -107,7 +107,7 @@ function decide(row: Row, user: ViewAsUser, now: Date) {
 }
 
 /**
- * Starts a session. Needs a verified staff session (an emailed code while STAFF_EMAIL_LOGIN is on), a reason (optional for the admin role, DC-125), and no session already open in this browser
+ * Starts a session. Needs a verified staff session (Google plus authenticator), a reason (optional for the admin role, DC-125), and no session already open in this browser
  * (impersonation does not nest). Starts are limited per user (SECURITY 5.4); a refused start is
  * audited so repeated attempts are visible.
  */
