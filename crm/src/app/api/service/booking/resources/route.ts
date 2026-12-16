@@ -44,7 +44,7 @@ export const POST = withServiceAuth(
     try {
       const { raw, json } = await readJsonBody(request);
       const result = await runIdempotent(svc, request, raw, async (tx) => {
-        const data = await await createResource(tx, sys(svc), json);
+        const data = await createResource(tx, sys(svc), json);
         await auditService(tx, svc, {
           action: 'service.booking_resource_create',
           entity: 'resource',

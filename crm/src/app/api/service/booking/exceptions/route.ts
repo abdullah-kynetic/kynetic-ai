@@ -45,7 +45,7 @@ export const POST = withServiceAuth(
     try {
       const { raw, json } = await readJsonBody(request);
       const result = await runIdempotent(svc, request, raw, async (tx) => {
-        const data = await await createException(tx, sys(svc), json);
+        const data = await createException(tx, sys(svc), json);
         await auditService(tx, svc, {
           action: 'service.booking_exception_add',
           entity: 'availability_exception',

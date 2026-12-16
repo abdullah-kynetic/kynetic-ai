@@ -4,10 +4,8 @@ import {
   auditService,
   idempotentResponse,
   runIdempotent,
-  withServiceAuth,
-  withServiceTenant
+  withServiceAuth
 } from '@/server/service-auth';
-import { readJsonBody } from '@/server/service-api';
 import { deleteException } from '@/server/appointments';
 import { parseInput, uuidSchema } from '@/server/validation';
 
@@ -22,7 +20,7 @@ export const DELETE = withServiceAuth(
       const id = parseInput(uuidSchema, (await context.params).id);
       const raw = '';
       const result = await runIdempotent(svc, request, raw, async (tx) => {
-        const data = await await deleteException(tx, sys(svc), id);
+        const data = await deleteException(tx, sys(svc), id);
         await auditService(tx, svc, {
           action: 'service.booking_exception_remove',
           entity: 'availability_exception',

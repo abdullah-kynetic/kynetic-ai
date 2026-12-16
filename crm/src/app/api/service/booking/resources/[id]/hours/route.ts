@@ -4,8 +4,7 @@ import {
   auditService,
   idempotentResponse,
   runIdempotent,
-  withServiceAuth,
-  withServiceTenant
+  withServiceAuth
 } from '@/server/service-auth';
 import { readJsonBody } from '@/server/service-api';
 import { setResourceRules } from '@/server/appointments';
@@ -22,7 +21,7 @@ export const PUT = withServiceAuth(
       const id = parseInput(uuidSchema, (await context.params).id);
       const { raw, json } = await readJsonBody(request);
       const result = await runIdempotent(svc, request, raw, async (tx) => {
-        const data = await await setResourceRules(tx, sys(svc), id, json);
+        const data = await setResourceRules(tx, sys(svc), id, json);
         await auditService(tx, svc, {
           action: 'service.booking_hours_set',
           entity: 'resource',
