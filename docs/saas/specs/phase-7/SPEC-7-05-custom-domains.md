@@ -44,7 +44,7 @@ No outbound send happens in this flow. Emails to the client about status are in-
 
 Phase 2 (T2-A) creates the base hostname mapping. This spec defines the whole table so the two cannot drift; T2-A builds the columns marked "P2", this spec adds the rest in a later migration. [proposal] If T2-A already shipped different names, the reviewer reconciles at the start of T7-A (OQ-7-02).
 
-Table `tenant_hosts` (migration: next free number after the last one on main, `1100` at the time of writing; file `NNNN_tenant_hosts.sql`).
+Table `tenant_hosts` (migration `1270_tenant_hosts.sql`, from the Phase 7 range 1270 to 1289 in `BUILD-EXECUTION.md` section 1b; if Phase 2 already created the base table, the Phase 7 columns go in `1271_tenant_hosts_phase7.sql`).
 
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|

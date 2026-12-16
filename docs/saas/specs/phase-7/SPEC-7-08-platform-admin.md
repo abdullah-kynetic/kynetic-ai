@@ -39,7 +39,7 @@ Reads only, except for the actions in the last four rows. Rows of `INFORMATION-F
 
 ## 3. Data model
 
-Migration: next free number after the last on main (`1100` at the time of writing, or later if SPEC-7-05 lands first), file `NNNN_platform_admin.sql`. Both tables carry `tenant_id` as the tenant they describe.
+Migration `1272_platform_admin.sql` (Phase 7 range 1270 to 1289, `BUILD-EXECUTION.md` section 1b). Both tables carry `tenant_id` as the tenant they describe.
 
 `tenant_size_snapshots`
 
