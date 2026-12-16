@@ -9,7 +9,7 @@ export default defineConfig({
   resolve: { alias: { '@': src } },
   test: {
     environment: 'node',
-    include: ['tests/integration/**/*.test.ts'],
+    include: ['tests/integration/**/*.test.ts', 'tests/flow/**/*.test.ts'],
     passWithNoTests: true,
     fileParallelism: false
   }

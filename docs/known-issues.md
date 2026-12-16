@@ -236,3 +236,9 @@ Found 2026-11-13. n8n drafts in `n8n/drafts/alex-lead-to-booking/` were never im
 
 ### KI-043: deploy needs the full sha; retention test fails (low)
 Found 2026-11-20. `portal-new-deploy deploy` accepts only a full 40-character sha; short shas exit 2 with `bad sha` before changing anything, so do not roll back on that error. Separately, `tests/integration/portal-ops.test.ts` "retention purge" expects `importFilesDeleted` 1 and gets 0 on `1d02d4d`; no `src/server` change caused it and the cause is not found.
+
+### KI-045: Flow rows for features that are not built yet (medium)
+Found 2026-12-16 by P0-01. Flow map rows C5, C6, D4, D5, E4, F4, G2, G3, L8 describe features with no code (number purchase and registration, missed-call text-back, public booking page, reminders, review feed, non-SMS automation actions, client payments, tenant quotes and invoices, setup payment). Planned in Phases 1 to 4; each row flips when its phase spec ships with a test. Do not fix ahead of the spec.
+
+### KI-046: Flow rows built but without a conformance test (medium)
+Found 2026-12-16 by P0-01. Flow map rows D2, D6, G1, G4, H2, H4, I3, I6, J3, J4, L1, L4, L6, L10 have code but no test that walks the row. Each needs a test in `crm/tests/flow/` or the owning integration file; the registry in `crm/tests/flow/flow-registry.ts` lists them and must shrink as tests are added. J3 also overlaps KI-043 (retention test fails).
