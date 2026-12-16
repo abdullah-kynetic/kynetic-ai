@@ -103,6 +103,11 @@ const EXTRA_TABLES = [
   'system_requests',
   // Systems being built for a client (Building, Testing, Live stages).
   'client_build_systems',
+  // Per-client tool connections (migration 1205, SPEC-COMP).
+  'client_tool_connections',
+  'client_allowed_tools',
+  'tool_catalog_snapshot',
+  'tool_call_usage',
   // Batch 3 admin operations. platform_settings and staff_notifications are global.
   'platform_settings',
   'usage_daily',
