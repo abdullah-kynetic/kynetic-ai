@@ -107,9 +107,11 @@ describe('SPEC-4-S1-02 event hook', () => {
   it('A6: delivery rows of tenant A are invisible to tenant B', async () => {
     const rows = await tdb.worker.begin(async (tx) => {
       await tx`select set_config('app.tenant_id', ${IDS.tenantB}, true), set_config('app.role', 'system', true)`;
-      return tx`select id from event_hook_deliveries`;
+      return tx`select tenant_id from event_hook_deliveries`;
     });
-    expect(rows).toHaveLength(0);
+    // The fixture seeds one row per tenant; B sees only its own, never A's delivery rows.
+    expect(rows.length).toBeGreaterThan(0);
+    for (const r of rows) expect(r.tenant_id).toBe(IDS.tenantB);
   });
 
   it('A7: a suspended tenant gets no delivery and a skipped row', async () => {
