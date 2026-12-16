@@ -482,3 +482,6 @@ Branch `t3/design-finish`, deployed to production at `1d02d4d23f835ff1ae21cf82d6
 ### 2026-11-20 — codebase map and cleanup
 
 Repo only, on `chore/ponytail-cleanup`. Built a Graphify code graph (13,091 nodes, 714 communities; AST only, no LLM); the report is `docs/map/graphify-report.md`, the graph itself stays local (`graphify-out/` is ignored, rebuild with `graphify update .`). Behavior-preserving cleanup in `crm/`: removed unused helpers, types and the data-table filter code behind them, the unused infobar and info button (about 800 lines), unused imports, and four copies of `pgCode` (now `server/db/pg-error.ts`). Verify: unit, typecheck, lint, format, build pass; integration fails only the known retention purge test (KI-043); e2e fails only the Cmd+K phone search spec, which also fails on main. Left alone on purpose: three `normalizePhone` copies that differ in what they accept, unused `signedTenantExportUrl` and `ModuleGate`.
+
+## 2026-12-16: T1-C run recorder foundation
+Migrations 1110 to 1112, `crm/src/server/runs/` (withRun, redact, kind registry), job and webhook instrumentation, correlation id on enqueue and webhook_events. Tests SPEC-O1-A1, A2, A4, A5, A6, A7, A8, A9, A10, A11, A12. Gate instrumentation and screens are later threads.

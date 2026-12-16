@@ -222,7 +222,7 @@ BRANCH: claude/t1-c
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: not started
+Status: PR open 2026-12-16 (branch claude/t1-c-run-recorder); see specs/phase-1/BUILD-NOTES-T1-C.md for deferred items
 
 ### T1-B: Two-way inbox UI and Runs list and detail screens
 
