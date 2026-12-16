@@ -1206,7 +1206,10 @@ export const messages = pgTable(
     deliveredAt: timestamp('delivered_at', { withTimezone: true, mode: 'string' }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
       .defaultNow()
-      .notNull()
+      .notNull(),
+    readAt: timestamp('read_at', { withTimezone: true, mode: 'string' }),
+    clientKey: text('client_key'),
+    media: jsonb()
   },
   (table) => [
     index('messages_contact_idx').using(

@@ -90,6 +90,9 @@ async function seedTenant(
   await admin`insert into run_links (run_id, tenant_id, entity_type, entity_id, relation)
     values (${fixtureRun!.id}, ${t}, 'tenant', ${t}, 'caused')`;
 
+  await admin`insert into thread_assignments (tenant_id, counterpart_e164) values (${t}, '+15555550199')`;
+  await admin`insert into message_templates (tenant_id, name, body) values (${t}, 'Fixture template', 'Hello')`;
+
   const [company] =
     await admin`insert into companies (tenant_id, name) values (${t}, ${`Company ${key}`}) returning id`;
   await admin`insert into custom_field_defs (tenant_id, entity, key, label, type) values (${t}, 'contact', 'roof_age', 'Roof age', 'number')`;

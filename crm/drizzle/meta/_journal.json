@@ -540,6 +540,20 @@
       "when": 1796042400000,
       "tag": "1112_correlation_and_retention",
       "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "7",
+      "when": 1796128800000,
+      "tag": "1125_inbox",
+      "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1796215200000,
+      "tag": "1126_admin_runs_functions",
+      "breakpoints": true
     }
   ]
 }

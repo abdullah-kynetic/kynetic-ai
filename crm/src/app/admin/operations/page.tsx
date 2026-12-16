@@ -44,6 +44,11 @@ export default async function OperationsPage() {
       pageTitle='Jobs and integrations'
       pageDescription='Integration health and staff review controls'
     >
+      <p className='mb-4'>
+        <Link href='/admin/runs' className='underline'>
+          Open runs
+        </Link>
+      </p>
       {pause && (
         <PauseControls
           envEnabled={pause.envEnabled}
