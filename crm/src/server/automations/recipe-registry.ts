@@ -1,0 +1,111 @@
+import { createHash } from 'node:crypto';
+import { z } from 'zod';
+import type { ModuleKey } from '../modules/keys';
+
+// SPEC-4-S1-03. One typed, defaulted settings schema per recipe. The registry keys must equal the
+// `automation_templates` rows (tests/unit/recipe-registry.test.ts). A recipe's on/off and settings live
+// in one `automations` row; this registry says what the settings may contain.
+
+/** Merge fields a message template may use. Anything else is refused. */
+export const MERGE_FIELDS = ['firstName', 'businessName', 'serviceName'] as const;
+
+const LINK_RE = /(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|io|co|us|ai|app|link|ly|me)\b)/i;
+
+/** Plain text with allow-listed merge fields only, and no link of any kind. */
+export function templateProblem(text: string): string | null {
+  if (LINK_RE.test(text)) return 'links_not_allowed';
+  for (const m of text.matchAll(/\{\{\s*([^}]*?)\s*\}\}/g)) {
+    if (!(MERGE_FIELDS as readonly string[]).includes(m[1]!)) return 'unknown_merge_field';
+  }
+  if (/\{\{|\}\}/.test(text.replace(/\{\{\s*[^}]*?\s*\}\}/g, ''))) return 'bad_merge_syntax';
+  return null;
+}
+
+const template = z
+  .string()
+  .max(600)
+  .default('')
+  .superRefine((v, ctx) => {
+    const problem = templateProblem(v);
+    if (problem) ctx.addIssue({ code: 'custom', message: problem });
+  });
+
+const common = {
+  delayMinutes: z.number().int().min(0).max(1440).default(5),
+  maxAttempts: z.number().int().min(1).max(5).default(3),
+  messageTemplate: template
+};
+
+export type RecipeDef = {
+  moduleKey: ModuleKey | null;
+  shape: z.ZodRawShape;
+  /** Counsel must review the wording before this can run (KI-002). */
+  needsCounsel: boolean;
+  /** True for recipes that need an approved agent (SPEC-4-09). */
+  agent: boolean;
+};
+
+export const RECIPES = {
+  speed_to_lead: { moduleKey: 'alex_core', shape: { ...common }, needsCounsel: false, agent: false },
+  reactivation: {
+    moduleKey: 'reactivation',
+    shape: { ...common, maxContactsPerDay: z.number().int().min(1).max(50).default(10) },
+    needsCounsel: true,
+    agent: false
+  },
+  quote_followup: {
+    moduleKey: 'quote_followup',
+    shape: { ...common, followUpDays: z.number().int().min(1).max(30).default(2) },
+    needsCounsel: false,
+    agent: false
+  },
+  appointment_reminders: {
+    moduleKey: 'alex_core',
+    shape: { ...common, hoursBefore: z.number().int().min(1).max(72).default(24) },
+    needsCounsel: false,
+    agent: false
+  },
+  no_show_recovery: {
+    moduleKey: 'alex_core',
+    shape: { ...common, delayMinutes: z.number().int().min(0).max(1440).default(60) },
+    needsCounsel: false,
+    agent: false
+  },
+  missed_call_textback: {
+    moduleKey: 'missed_call_textback',
+    shape: { ...common, delayMinutes: z.number().int().min(0).max(60).default(1) },
+    needsCounsel: false,
+    agent: false
+  }
+} as unknown as Record<RecipeKey, RecipeDef>;
+
+export type RecipeKey =
+  | 'speed_to_lead'
+  | 'reactivation'
+  | 'quote_followup'
+  | 'appointment_reminders'
+  | 'no_show_recovery'
+  | 'missed_call_textback';
+
+export const RECIPE_KEYS = Object.keys(RECIPES) as RecipeKey[];
+
+export function isRecipeKey(k: string): k is RecipeKey {
+  return Object.prototype.hasOwnProperty.call(RECIPES, k);
+}
+
+/** Settings a client may write: no unknown keys. */
+export const writeSchema = (key: RecipeKey) => z.strictObject(RECIPES[key].shape);
+/** Settings as read: unknown stored keys are dropped, every default applied. */
+export const readSchema = (key: RecipeKey) => z.object(RECIPES[key].shape);
+
+export function defaultsFor(key: RecipeKey): Record<string, unknown> {
+  return readSchema(key).parse({});
+}
+
+/** Stable hash of a settings object (keys sorted), for quick compare. */
+export function configHash(settings: Record<string, unknown>): string {
+  const sorted = JSON.stringify(
+    Object.fromEntries(Object.entries(settings).sort(([a], [b]) => a.localeCompare(b)))
+  );
+  return createHash('sha256').update(sorted).digest('hex').slice(0, 16);
+}

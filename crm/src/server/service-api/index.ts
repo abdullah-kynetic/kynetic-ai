@@ -35,3 +35,4 @@ export * from './platform-billing';
 export * from './platform-controls';
 export * from './platform-people';
 export * from './messages-send';
+export * from './recipes';
