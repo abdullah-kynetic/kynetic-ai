@@ -86,6 +86,12 @@ async function seedTenant(
   await admin`insert into onboarding_steps (tenant_id, step_key, title) values (${t}, 'kickoff', 'Kickoff')`;
   await admin`insert into tenant_documents (tenant_id, kind, title, file_key) values (${t}, 'agreement', 'Agreement', ${`${t}/agreement.pdf`})`;
   await admin`insert into audit_log (tenant_id, action, entity) values (${t}, 'fixture.seed', 'tenant')`;
+  const [fixtureRun] =
+    await admin`insert into runs (tenant_id, kind, source, correlation_id, status)
+    values (${t}, 'runs.test', 'user', gen_random_uuid(), 'ok') returning id`;
+  await admin`insert into run_steps (run_id, tenant_id, seq, name, status) values (${fixtureRun!.id}, ${t}, 1, 'fixture', 'ok')`;
+  await admin`insert into run_links (run_id, tenant_id, entity_type, entity_id, relation)
+    values (${fixtureRun!.id}, ${t}, 'tenant', ${t}, 'caused')`;
 
   const [company] =
     await admin`insert into companies (tenant_id, name) values (${t}, ${`Company ${key}`}) returning id`;
