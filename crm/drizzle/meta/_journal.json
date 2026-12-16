@@ -596,6 +596,34 @@
       "when": 1796733600000,
       "tag": "1120_messaging_rates",
       "breakpoints": true
+    },
+    {
+      "idx": 85,
+      "version": "7",
+      "when": 1796820000000,
+      "tag": "1140_services_resources_availability",
+      "breakpoints": true
+    },
+    {
+      "idx": 86,
+      "version": "7",
+      "when": 1796906400000,
+      "tag": "1141_appointments_resource_exclusion",
+      "breakpoints": true
+    },
+    {
+      "idx": 87,
+      "version": "7",
+      "when": 1796992800000,
+      "tag": "1142_booking_reminders_links",
+      "breakpoints": true
+    },
+    {
+      "idx": 88,
+      "version": "7",
+      "when": 1797079200000,
+      "tag": "1143_tenant_hosts",
+      "breakpoints": true
     }
   ]
 }
