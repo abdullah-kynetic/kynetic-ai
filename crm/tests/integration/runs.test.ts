@@ -195,3 +195,51 @@ describe('SPEC-O1 run recorder', () => {
     expect(r).toMatchObject({ status: 'failed', error: 'abandoned' });
   });
 });
+
+describe('SPEC-O1 follow-up: schedules and event correlation', () => {
+  it('SPEC-O1-A7 purgeRuns keeps 30 days of detail for failed runs too and 13 months of headers', async () => {
+    const { purgeRuns } = await import('@/server/runs/schedules');
+    const [run] =
+      await db.admin`insert into runs (kind, source, correlation_id, status, started_at) values ('runs.test','job', gen_random_uuid(), 'failed', now() - interval '40 days') returning id`;
+    await db.admin`insert into run_steps (run_id, seq, name, status, input, started_at) values (${run!.id}, 1, 's', 'failed', '{"a":1}', now() - interval '40 days')`;
+    const [old] =
+      await db.admin`insert into runs (kind, source, correlation_id, started_at) values ('runs.test','job', gen_random_uuid(), now() - interval '14 months') returning id`;
+    await purgeRuns({ db: workerDb });
+    const [s] = await db.admin`select input from run_steps where run_id = ${run!.id}`;
+    expect(s!.input).toBeNull();
+    expect(await db.admin`select 1 from runs where id = ${run!.id}`).toHaveLength(1);
+    expect(await db.admin`select 1 from runs where id = ${old!.id}`).toHaveLength(0);
+  });
+
+  it('SPEC-O1-A10 reapRuns closes stale runs', async () => {
+    const { reapRuns } = await import('@/server/runs/schedules');
+    const [row] =
+      await db.admin`insert into runs (kind, source, correlation_id, started_at) values ('runs.test','job', gen_random_uuid(), now() - interval '30 minutes') returning id`;
+    expect(await reapRuns({ db: workerDb })).toBeGreaterThan(0);
+    const [r] = await db.admin`select status, error from runs where id = ${row!.id}`;
+    expect(r).toMatchObject({ status: 'failed', error: 'abandoned' });
+  });
+
+  it('SPEC-O1-A2 an emitted event carries the correlation id to its subscriber', async () => {
+    const { emitEvent, deliver, subscribe, clearSubscribers } = await import('@/server/events');
+    clearSubscribers();
+    let seen: string | undefined;
+    subscribe('o1.evt', 'sub1', async () => void (seen = currentCorrelationId()));
+    let corr = '';
+    let env: Awaited<ReturnType<typeof emitEvent>> | undefined;
+    await withRun({ kind: 'runs.test', source: 'user', db: workerDb }, async (run) => {
+      corr = run.correlationId;
+      await appDb.transaction(async (tx) => {
+        env = await emitEvent(tx, {
+          name: 'o1.evt',
+          tenantId: IDS.tenantA,
+          actor: { type: 'system' },
+          payload: {}
+        });
+      });
+    });
+    expect(env!.correlationId).toBe(corr);
+    await deliver(env!, 'sub1');
+    expect(seen).toBe(corr);
+  });
+});
