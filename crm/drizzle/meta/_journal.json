@@ -799,6 +799,20 @@
       "when": 1798069200000,
       "tag": "1194_approvals",
       "breakpoints": true
+    },
+    {
+      "idx": 114,
+      "version": "7",
+      "when": 1798155600000,
+      "tag": "1242_email_platform_usage",
+      "breakpoints": true
+    },
+    {
+      "idx": 115,
+      "version": "7",
+      "when": 1798242000000,
+      "tag": "1244_email_deliverability",
+      "breakpoints": true
     }
   ]
 }

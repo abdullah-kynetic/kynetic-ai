@@ -18,3 +18,19 @@ export {
 } from './unsubscribe-token';
 export { buildMarketingEnvelope } from './marketing-headers';
 export { recordUnsubscribe, unsubscribePageContext } from './unsubscribe';
+export {
+  effectiveCap,
+  FREE_TIER,
+  marketingRemaining,
+  systemRemaining,
+  upgradeReasons,
+  warmupCap
+} from './budget';
+export { evaluateCounts, nextState } from './deliverability';
+export { platformUsageView, recordPlatformSend } from './platform-usage';
+export {
+  checkStreamAllowed,
+  evaluateStream,
+  recordStreamCounts,
+  resumeStream
+} from './stream-health';

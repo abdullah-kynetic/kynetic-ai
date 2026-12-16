@@ -46,6 +46,13 @@ export const envSchema = z.object({
   ADMIN_ALERT_EMAIL_ENABLED: booleanString.default(false),
   // Weekly client email and the monthly report link. Both also need the per-client toggle.
   CLIENT_EMAIL_ENABLED: booleanString.default(false),
+  // SPEC-6-02. Platform send budget (Resend Free tier: 100 a day, 3,000 a month). Raise after an upgrade.
+  EMAIL_PLATFORM_DAILY_LIMIT: z.coerce.number().int().positive().default(100),
+  EMAIL_PLATFORM_MONTHLY_LIMIT: z.coerce.number().int().positive().default(3000),
+  EMAIL_SYSTEM_RESERVE_DAILY: z.coerce.number().int().nonnegative().default(40),
+  // SPEC-6-06. A safety switch, not a send flag, so it is 'on'/'off' and defaults on: a stream over the
+  // bounce or complaint line is paused. 'off' warns only.
+  EMAIL_DELIVERABILITY_AUTOPAUSE: z.enum(['on', 'off']).default('on'),
   // Phase 6 (KI-027). Calendar sync with Cal.com. Off unless this is true and both Cal.com values are
   // set; nothing in the portal calls Cal.com otherwise. Turning it on is a live change.
   CALCOM_SYNC_ENABLED: booleanString.default(false),

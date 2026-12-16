@@ -68,6 +68,8 @@ Retention and classification are per table. Retention values are the PRD decisio
 | integrations | Health per tenant and provider | System | Latest state only | Internal | M4 | platform (F-62) |
 | email_suppressions | Addresses that bounced or complained, per tenant (M4-09, DC-077) | System | Until an admin lifts it (tool not built) | Personal | M4 | platform (F-30, F-35) |
 | email_soft_bounces | Soft bounce log; three in 30 days suppress the address (SPEC-6-04, migration 1241) | System | 30 days | Personal | M6 | platform (F-30) |
+| email_stream_stats | Send, bounce and complaint counts per tenant, stream and UTC day (SPEC-6-06, migration 1244) | System | 13 months | Business | M6 | platform (F-30) |
+| email_stream_state | Marketing or system stream health: ok, warning, paused, with the staff resume note (SPEC-6-06, migration 1244) | System, staff | Life of the tenant | Business | M6 | platform (F-30) |
 | phone_numbers | Provider numbers and routing; global uniqueness of E.164 | Kynetic | Until released | Internal | M4 | alex_core, after_hours, missed_call_textback |
 | alex_configs | Alex settings per tenant | Kynetic and owner (limited fields) | Current version; history in audit_log | Internal | M4 | alex_core (F-58) |
 | alex_prompts | Raw prompt bodies, versioned | Kynetic admin only | Permanent (F-59 Later: rollback) | Internal | M4 | alex_core |
