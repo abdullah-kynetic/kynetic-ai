@@ -63,6 +63,8 @@ export const envSchema = z.object({
   HOST_ASK_SECRET: z.string().min(16).optional(),
   // SPEC-2-03. Appointment confirmations and reminders. Off writes skipped rows and calls no provider.
   BOOKING_REMINDERS_ENABLED: booleanString.default(false),
+  // SPEC-2-02. Public booking pages and their API. Off answers 404 on every public booking route.
+  BOOKING_PUBLIC_ENABLED: booleanString.default(false),
   // AU-28. Off until counsel approves the Terms and Privacy wording.
   TERMS_GATE_ENABLED: booleanString.default(false),
   // `stub` is an explicit deployment/test setting; default live mode keeps production fail-closed.
