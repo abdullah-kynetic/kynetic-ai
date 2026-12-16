@@ -370,6 +370,34 @@ export const TOOLS: ToolDefinition[] = [
     required: []
   }),
   read({
+    name: 'list_approvals',
+    title: 'List approvals',
+    summary:
+      'Lists human approvals (money, legal, licensed, first message) with kind, status and expiry. Read only: a person decides in the portal, this tool cannot approve or reject.',
+    scope: 'approvals:read',
+    route: { method: 'GET', path: '/api/service/approvals' },
+    pathParams: [],
+    queryParams: ['status'],
+    bodyParams: [],
+    freeText: ['summary'],
+    inputs: { status: { type: 'string', enum: ['pending', 'approved', 'rejected', 'expired', 'cancelled'] } },
+    required: []
+  }),
+  read({
+    name: 'get_approval',
+    title: 'Get one approval',
+    summary:
+      'Returns the status and decision of one approval. Read only: it cannot approve or reject.',
+    scope: 'approvals:read',
+    route: { method: 'GET', path: '/api/service/approvals/{id}' },
+    pathParams: ['id'],
+    queryParams: [],
+    bodyParams: [],
+    freeText: ['decisionNote'],
+    inputs: { id: uuid('Approval id.') },
+    required: ['id']
+  }),
+  read({
     name: 'list_pipelines',
     title: 'List pipelines and stages',
     summary:
@@ -3605,6 +3633,8 @@ export const ROUTES_WITHOUT_TOOLS = [
   { method: 'POST', path: '/api/service/messages/send', scope: 'messages:send' },
   { method: 'GET', path: '/api/service/recipes/{key}/settings', scope: 'settings:read' },
   { method: 'PUT', path: '/api/service/recipes/{key}/settings', scope: 'automation:write' },
+  // T4-C (SPEC-4-08). Asking a person to approve is done by n8n and agents, never by the owner's assistant.
+  { method: 'POST', path: '/api/service/approvals', scope: 'approvals:write' },
   { method: 'POST', path: '/api/service/runs', scope: 'runs:write' },
   { method: 'POST', path: '/api/service/runs/{runId}/report', scope: 'runs:write' },
 ] as const;

@@ -46,6 +46,7 @@ import { registerN8nEventSubscribers } from './integrations/n8n';
 import { registerWorker, scheduleRecurring } from './jobs';
 import { getSmsProvider, reconcileAllTenants } from './messaging';
 import { registerRunsWorkers, scheduleRunsJobs } from './runs/schedules';
+import { registerApprovalWorkers, scheduleApprovalJobs } from './approvals/schedules';
 import { handleBackupJob, type BackupJob } from './admin/backups';
 import { startWorkerHeartbeat } from './worker-heartbeat';
 import { processMissedCall } from './missed-call/service';
@@ -121,6 +122,8 @@ await scheduleTenantJobs();
 await scheduleRetentionPurge();
 await registerRunsWorkers();
 await scheduleRunsJobs();
+await registerApprovalWorkers();
+await scheduleApprovalJobs();
 await scheduleRecurring(
   'worker',
   'admin.digest',

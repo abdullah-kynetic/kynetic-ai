@@ -289,6 +289,7 @@ describe('MCP tool definitions: safety rules', () => {
       '/api/service/messages/send',
       '/api/service/recipes/{key}/settings',
       '/api/service/recipes/{key}/settings',
+      '/api/service/approvals',
       '/api/service/runs',
       '/api/service/runs/{runId}/report'
     ]);
