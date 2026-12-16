@@ -32,6 +32,12 @@ export const envSchema = z.object({
   RETELL_API_KEY: z.string().min(1).optional(),
   RETELL_FROM_NUMBER: z.string().min(1).optional(),
   OUTBOUND_ENABLED: booleanString.default(false),
+  // SPEC-1-09. A text blocked only by quiet hours is held and sent at the next open time. Off = blocked and dropped.
+  HELD_SENDS_ENABLED: booleanString.default(false),
+  // SPEC-1-10. Call recording needs counsel sign-off (KI-002) before any production value of true.
+  RECORDING_ENABLED: booleanString.default(false),
+  // SPEC-1-AUTO. Blocks goLiveAutonomy until counsel has answered on AI outreach (DN-09).
+  COUNSEL_CLEARED_AI_OUTREACH: booleanString.default(false),
   // SPEC-1-01. Per-tenant Twilio subaccounts. Off: provisioning refuses and nothing calls Twilio.
   TWILIO_SUBACCOUNTS_ENABLED: booleanString.default(false),
   // Staff failure alerts and the daily admin digest. In-app notices still appear when this is off.

@@ -21,7 +21,16 @@ export type DenyReason =
   | 'tenant_kill'
   | 'spend_cap'
   | 'sms_not_approved'
-  | 'rate_cap';
+  | 'rate_cap'
+  // SPEC-1-AUTO (autonomy limits, decided in the gate for initiator 'ai'):
+  | 'ai_text_off'
+  | 'ai_call_off'
+  | 'lead_not_eligible'
+  | 'ai_paused'
+  | 'ai_contact_stopped'
+  | 'ai_attempt_cap'
+  | 'ai_daily_cap'
+  | 'ai_handoff_required';
 
 export type ContactDecision =
   | { allowed: true }

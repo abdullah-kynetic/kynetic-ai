@@ -93,6 +93,9 @@ async function seedTenant(
   await admin`insert into run_links (run_id, tenant_id, entity_type, entity_id, relation)
     values (${fixtureRun!.id}, ${t}, 'tenant', ${t}, 'caused')`;
 
+  await admin`insert into data_viewer_views (tenant_id, user_id, table_name, name, config)
+    values (${t}, ${owner}, 'contacts', 'Fixture view', '{}'::jsonb)`;
+
   const [company] =
     await admin`insert into companies (tenant_id, name) values (${t}, ${`Company ${key}`}) returning id`;
   await admin`insert into custom_field_defs (tenant_id, entity, key, label, type) values (${t}, 'contact', 'roof_age', 'Roof age', 'number')`;
@@ -197,6 +200,15 @@ async function seedTenant(
 
   await admin`insert into automation_versions (tenant_id, automation_id, version, steps, status, decided_at)
     values (${t}, ${auto.id}, 1, '[{"kind":"sms"}]'::jsonb, 'approved', now())`;
+
+  // T1-D (migrations 1130-1133): one row per new tenant table so the isolation tests cover them.
+  await admin`insert into tenant_autonomy_settings (tenant_id) values (${t})`;
+  await admin`insert into tenant_quiet_hours (tenant_id, quiet_start_minute, quiet_end_minute) values (${t}, 480, 1260)`;
+  await admin`insert into held_sends (tenant_id, contact_id, module, body, idempotency_key, release_at, expires_at)
+    values (${t}, ${contact.id}, 'missed_call_textback', 'Fixture held text', 'fixture-held', now() + interval '1 hour', now() + interval '1 day')`;
+  await admin`insert into tenant_missed_call_settings (tenant_id) values (${t})`;
+  await admin`insert into missed_call_textbacks (tenant_id, call_id, caller_e164, window_start, status, scheduled_for)
+    values (${t}, gen_random_uuid(), '+15555550100', now(), 'scheduled', now())`;
 
   return {
     tenantId: t,

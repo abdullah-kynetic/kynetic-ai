@@ -1,5 +1,6 @@
 import { and, eq, isNull, sql } from 'drizzle-orm';
 import { z } from 'zod';
+import type { Tx } from '../db/client';
 import { consents, contacts, dncEntries } from '../db/schema';
 import type { TenantContextInput } from '../tenancy';
 import { run } from './run';
@@ -83,8 +84,18 @@ export async function revokeConsent(
         capturedAt: v.capturedAt?.toISOString()
       })
       .returning();
+    // SPEC-1-AUTO: a phone or text opt-out ends AI contact at once, in the same transaction.
+    if (v.channel !== 'email') await stopAiContact(tx, v.contactId, v.capturedAt);
     return row;
   });
+}
+
+/** Sets the AI-contact stop on a contact. Keeps the first stop time. Never cleared by code here. */
+export async function stopAiContact(tx: Tx, contactId: string, at: Date = new Date()) {
+  await tx
+    .update(contacts)
+    .set({ aiContactStoppedAt: at.toISOString() })
+    .where(and(eq(contacts.id, contactId), isNull(contacts.aiContactStoppedAt)));
 }
 
 const dncInput = z.object({
@@ -137,6 +148,7 @@ export async function addDncEntry(
         .update(contacts)
         .set({ doNotCallAt: at, updatedAt: sql`now()` })
         .where(and(eq(contacts.id, v.contactId), isNull(contacts.doNotCallAt)));
+      await stopAiContact(tx, v.contactId, v.capturedAt);
     }
   });
 }

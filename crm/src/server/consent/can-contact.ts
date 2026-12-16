@@ -17,6 +17,10 @@ export type CanContactOpts = ConsentRunOpts & {
   purpose?: string;
   /** Per-state windows layered on the default (SECURITY 3.4), keyed by two-letter state. Content needs counsel. */
   stateWindows?: Record<string, QuietWindow>;
+  /** The tenant's own narrower window (SPEC-1-09). Never wider than the default; the stricter of all windows wins. */
+  tenantWindow?: QuietWindow;
+  /** Version of the rule table that decided, written to the activity row (SPEC-1-09-A7). */
+  ruleVersion?: string;
   /** Skip the activities row, e.g. for an audience preview that sends nothing. */
   audit?: boolean;
 };
@@ -57,6 +61,7 @@ export async function canContact(
           check: 'can_contact',
           channel,
           purpose: opts.purpose ?? null,
+          ruleVersion: opts.ruleVersion ?? null,
           allowed: decision.allowed,
           reason: decision.allowed ? null : decision.reason,
           retryAt: !decision.allowed && decision.retryAt ? decision.retryAt.toISOString() : null
@@ -147,7 +152,8 @@ async function decideFor(
 
     const state = contactState(contact.address);
     const stateWindow = state ? opts.stateWindows?.[state] : undefined;
-    const window = stateWindow ? intersect(DEFAULT_WINDOW, stateWindow) : DEFAULT_WINDOW;
+    const base = stateWindow ? intersect(DEFAULT_WINDOW, stateWindow) : DEFAULT_WINDOW;
+    const window = opts.tenantWindow ? intersect(base, opts.tenantWindow) : base;
     const check = checkWindow(now, tz, window);
     if (!check.open) return deny('quiet_hours', check.nextOpen);
   }
