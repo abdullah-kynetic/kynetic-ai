@@ -1,11 +1,11 @@
 # Portal hand-off status (2026-12-17)
 
-Written for the coordinator that picks up the portal build from main. Facts only, read on 2026-12-17 at about 22:00 UTC.
+Written for the coordinator that picks up the portal build from main. Facts only, read on 2026-12-17 at about 22:10 UTC.
 
 ## Main
 
-- Main is at `84f35e1b (merge of #373)`. Latest crm-ci run on main: success on 84f35e1b, every job (check: typecheck, lint, format, unit, integration, build, image and deploy script rehearsal; e2e: 320 browser tests).
-- Production still runs `9574f06a`. Main is 58 merged PRs and 67 new migration files ahead of it. A deploy needs Abdullah's explicit yes (CLAUDE.md).
+- Main is at `fa3d3d91` (merge of #375), plus this file. The last fully checked commit is `84f35e1b` (merge of #373): crm-ci passed every job there (check: typecheck, lint, format, unit, integration, build, image and deploy script rehearsal; e2e: 320 browser tests). The crm-ci run for `fa3d3d91` was still going when this file was written; check it first.
+- Production still runs `9574f06a`. Main is 59 merged PRs and 68 new migration files ahead of it. A deploy needs Abdullah's explicit yes (CLAUDE.md).
 - Spec-trace passes on main (`cd crm && bun scripts/spec-trace.ts`).
 
 ## Merged since production (by PR number)
@@ -68,11 +68,11 @@ Written for the coordinator that picks up the portal build from main. Facts only
 - #371: Phase 6 email follow-ups: template list scope and MCP tool, 13-month click retention
 - #373: T5-C part 3: Forms tab screens and hosted form browser checks
 - #374: T7-B part 2: guarded client deletion (SPEC-7-08 A7-A12, A17)
+- #375: T7-B part 3: load test guard and per-client cost report (SPEC-7-10)
 
 ## Open PRs and why they are open
 
-- #367 Phase 4 to 6 leftovers (page images, weekly audit, waivers, Email sending settings, AI runs and Recipe quality screens). Its own thread is still working it: it was fully green twice, then each merge to main gave it new conflicts, which the thread cleared. CI was rerunning when this file was written. Merge it once the latest commit is fully green with no conflicts.
-- #375 T7-B part 3: load test guard and per-client cost report (SPEC-7-10). Opened by the T7-B thread at 21:23 UTC; unit and integration green, browser tests running when this file was written. Its thread merges it when green.
+- #367 Phase 4 to 6 leftovers (page images, weekly audit, waivers, Email sending settings, AI runs and Recipe quality screens). Its own thread is still working it: it was fully green twice, then each merge to main gave it new conflicts, which the thread cleared. After #375 merged at about 22:00 UTC it had conflicts with main again. Merge it once the latest commit is fully green with no conflicts.
 - #113, #265, #276, #277: older PRs that wait on Abdullah (see the last section). Leave them alone.
 - Closed: #372, a duplicate booking test fix, because #354 already carried it.
 
@@ -87,7 +87,7 @@ Written for the coordinator that picks up the portal build from main. Facts only
 | 4 | 76 | 73 | 3 | `docs/saas/specs/phase-4/TRACE-PENDING.txt` |
 | 5 | 88 | 83 | 5 | `docs/saas/specs/phase-5/TRACE-PENDING.txt` |
 | 6 | 83 | 78 | 5 | `docs/saas/specs/phase-6/TRACE-PENDING.txt` |
-| 7 | 49 | 32 | 17 | `docs/saas/specs/phase-7/TRACE-PENDING.txt` |
+| 7 | 49 | 41 | 8 | `docs/saas/specs/phase-7/TRACE-PENDING.txt` |
 
 ## Flags still off (each needs Abdullah's yes to turn on)
 
@@ -96,7 +96,7 @@ Written for the coordinator that picks up the portal build from main. Facts only
 - `COLLECTIONS_SEND_ENABLED`: waits on collections wording (OQ-3-05, lawyer).
 - `AGENTS_ENABLED`: waits on model choice, a passing eval and a recipe approval (T4-C2 questions).
 - `CUSTOM_DOMAINS_ENABLED`: waits on the Caddy on-demand TLS block, `HOST_ASK_SECRET` and DNS steps (T7-A).
-- `FORM_UPLOADS_ENABLED` (new in #354) and `PLATFORM_SIZE_SNAPSHOT_ENABLED` (new in #368) also ship off.
+- `FORM_UPLOADS_ENABLED` (new in #354) `PLATFORM_SIZE_SNAPSHOT_ENABLED` (new in #368) and `TENANT_DELETE_ENABLED` (new in #374; turn on only while one approved deletion runs) also ship off.
 - Full list with owners: `docs/saas/FLAG-REGISTRY.md`.
 
 ## Where Abdullah's open questions are
@@ -109,7 +109,7 @@ Each file below has a "Questions" or "Open questions" section unless noted.
 - Phase 4: `docs/saas/specs/phase-4/BUILD-NOTES-T4-A2.md` (consent.changed, test push to client n8n, 30-day delivery cleanup), `BUILD-NOTES-T4-C2.md` (model and paid eval, AI disclosure wording, one-press send, MCP send tool, staff-only writes, quality bar).
 - Phase 5: `docs/saas/specs/phase-5/BUILD-NOTES.md` (questions under T5-A, T5-C part 1 and T5-C part 3; part 3 asks whether Forms belongs under Leads or in its own sidebar area).
 - Phase 6: `docs/saas/specs/phase-6/BUILD-NOTES-T6-B.md` (Q-13 marketing sequence switch, template delete notice, text opt-out stopping email, staff editing templates, agent writes to templates), `BUILD-NOTES-T6-C.md` ("Not done (needs Abdullah or later work)"), `BUILD-NOTES-T6-D.md`.
-- Phase 7: `docs/saas/specs/phase-7/BUILD-NOTES-T7-A.md` (Caddy, firewall and DNS steps plus questions), `BUILD-NOTES-T7-B.md`.
+- Phase 7: `docs/saas/specs/phase-7/BUILD-NOTES-T7-A.md` (Caddy, firewall and DNS steps plus questions), `BUILD-NOTES-T7-B.md` (13 questions; SPEC-7-10 A4, A5, A11 and A12 wait for staging load runs).
 - Cross-phase: `docs/saas/DECISIONS-NEEDED.md` (DN list), Composio callback secret (`docs/STATUS.md` item 12).
 
 ## Other things the next coordinator should know
