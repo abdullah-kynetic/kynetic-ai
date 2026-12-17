@@ -50,6 +50,7 @@ import { registerWorker, scheduleRecurring } from './jobs';
 import { getSmsProvider, reconcileAllTenants } from './messaging';
 import { registerRunsWorkers, scheduleRunsJobs } from './runs/schedules';
 import { registerApprovalWorkers, scheduleApprovalJobs } from './approvals/schedules';
+import { registerToolsHealthWorker, scheduleToolsHealth } from './tool-connections/health';
 import { handleBackupJob, type BackupJob } from './admin/backups';
 import { startWorkerHeartbeat } from './worker-heartbeat';
 import { processMissedCall } from './missed-call/service';
@@ -133,6 +134,9 @@ await registerRunsWorkers();
 await scheduleRunsJobs();
 await registerApprovalWorkers();
 await scheduleApprovalJobs();
+// SPEC-COMP section 6 (T4-B2): hourly provider check of active tool connections.
+await registerToolsHealthWorker();
+await scheduleToolsHealth();
 await scheduleRecurring(
   'worker',
   'admin.digest',

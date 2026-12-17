@@ -1,8 +1,10 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { stageScope } from '@/server/deals';
+import { getEnv } from '@/server/env';
 import { withApi } from '@/server/security/with-api';
 import {
+  connectCallbackUrl,
   getToolProvider,
   listConnections,
   listToolCatalog,
@@ -27,7 +29,11 @@ export const GET = withApi(async (request) => {
 export const POST = withApi(async (request) => {
   const { ctx } = await stageScope(request.headers);
   const { toolkit } = await parseJsonBody(request, body);
-  const callbackUrl = new URL('/dashboard/settings/tools', request.url).toString();
+  const env = getEnv();
+  const callbackUrl = connectCallbackUrl(request.url, ctx.tenantId, toolkit, {
+    enabled: env.COMPOSIO_CALLBACK_ENABLED,
+    secret: env.COMPOSIO_CALLBACK_SECRET
+  });
   const out = await startConnection(ctx, toolkit, { provider: getToolProvider(), callbackUrl });
   return NextResponse.json({ ok: true, ...out });
 });
