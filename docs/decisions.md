@@ -303,3 +303,6 @@ Admin > Settings (SPEC-4-09 section 10). Departures: the run page shows the chec
 because the approve or decline screen and the send-approved-draft screen wait on Abdullah (T4-C2
 question 5); Approve and Revoke are for Kynetic admins only, a VA can look. Details in
 docs/saas/specs/phase-4/BUILD-NOTES-T4-C2.md.
+
+## 2026-12-17: Phase 6 email follow-ups (build thread, inside SPEC-6-05; disagree and it changes)
+(1) SPEC-6-05 section 5 names scopes `email:templates:read|write`; only the read scope is built, with one read-only route and the MCP tool `list_email_templates`. The write scope waits for the same answer as broadcasts (Q-9). (2) The list returns no template blocks, only names, subjects, preview text, version and block count, so a token cannot read a template's full copy. (3) Click retention (13 months) runs inside the existing daily retention purge, measured from `clicked_at` in UTC calendar months.

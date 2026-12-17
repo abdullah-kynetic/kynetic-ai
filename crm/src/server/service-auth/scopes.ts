@@ -49,6 +49,8 @@ export const SERVICE_TOKEN_SCOPES = [
   'forms:read',
   'forms:write',
   'email:broadcasts:read',
+  // SPEC-6-05 section 5: saved email templates, read only (no write tools in v1).
+  'email:templates:read',
   // SPEC-4-10 (T4-C2): run log reads, agent runs, connected tools.
   'runs:read',
   'agents:read',

@@ -99,3 +99,9 @@ export {
   type DomainRecordView,
   type SendingDomainView
 } from './settings-views';
+export {
+  listTemplatesIn,
+  templateListSchema,
+  type TemplateListInput,
+  type TemplateSummary
+} from './template-views';
