@@ -102,6 +102,11 @@ export const FLAG_META: Record<string, { owner: string; turnsOn: string }> = {
     turnsOn:
       'Set true after the Caddy on-demand TLS block and HOST_ASK_SECRET are in place (SPEC-2-10). Live change: needs a named yes.'
   },
+  PLATFORM_SIZE_SNAPSHOT_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn:
+      'Set true to run the nightly per-client DB size snapshot at 03:15 UTC (SPEC-7-08). Server env change: needs a named yes.'
+  },
   PWA_ENABLED: {
     owner: 'Abdullah',
     turnsOn:

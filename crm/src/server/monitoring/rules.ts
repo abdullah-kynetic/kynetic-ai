@@ -11,7 +11,8 @@ export type RuleName =
   | 'backup_failed'
   | 'backup_stale'
   | 'disk'
-  | 'n8n_hook_failures';
+  | 'n8n_hook_failures'
+  | 'size_snapshot_stale';
 
 export type MonitoringFacts = {
   /** Seconds since the worker's last beat by the database clock. Null: no heartbeat row. */
@@ -30,6 +31,11 @@ export type MonitoringFacts = {
    * Null or missing: not readable.
    */
   hookFailuresLastHour?: { tenantId: string; failures: number }[] | null;
+  /**
+   * SPEC-7-08: hours since the newest size snapshot row was written, only read while
+   * PLATFORM_SIZE_SNAPSHOT_ENABLED is on. Missing: the flag is off. Null: no snapshot yet or unreadable.
+   */
+  sizeSnapshotAgeHours?: number | null;
 };
 
 export type Thresholds = {
@@ -40,6 +46,8 @@ export type Thresholds = {
   diskPercent: number;
   /** More failed n8n pushes than this for one client in an hour fires the alert. */
   hookFailuresPerHour: number;
+  /** No good size snapshot in this many hours fires size_snapshot_stale (SPEC-7-08 section 10). */
+  sizeSnapshotMaxAgeHours: number;
 };
 
 export const DEFAULT_THRESHOLDS: Thresholds = {
@@ -48,7 +56,8 @@ export const DEFAULT_THRESHOLDS: Thresholds = {
   queueAgeSeconds: 600,
   backupMaxAgeHours: 26,
   diskPercent: 80,
-  hookFailuresPerHour: 3
+  hookFailuresPerHour: 3,
+  sizeSnapshotMaxAgeHours: 36
 };
 
 export type Alert = {
@@ -141,6 +150,20 @@ export function evaluateRules(
           ? 'n8n event push is failing for a client'
           : `n8n event push is failing for ${failing.length} clients`,
       detail: `More than ${t.hookFailuresPerHour} pushes failed in the last hour for: ${list}. Open the client's Lead webhooks page to see the failures and replay them.`
+    });
+  }
+
+  if (
+    facts.sizeSnapshotAgeHours !== undefined &&
+    (facts.sizeSnapshotAgeHours === null || facts.sizeSnapshotAgeHours > t.sizeSnapshotMaxAgeHours)
+  ) {
+    alerts.push({
+      rule: 'size_snapshot_stale',
+      title: 'Client size snapshot is stale',
+      detail:
+        facts.sizeSnapshotAgeHours === null
+          ? 'Size snapshots are on but none has been recorded. See /admin/platform/storage.'
+          : `The newest client size snapshot is ${Math.floor(facts.sizeSnapshotAgeHours)} hours old (limit ${t.sizeSnapshotMaxAgeHours}). See /admin/platform/storage.`
     });
   }
 

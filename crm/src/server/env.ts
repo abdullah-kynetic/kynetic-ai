@@ -89,6 +89,9 @@ export const envSchema = z.object({
   // SPEC-2-10. Caddy asks the portal before requesting a certificate for a client's own domain. Off
   // answers 404 for every name. The secret is set by Abdullah; unset means the ask endpoint refuses all.
   CUSTOM_DOMAINS_ENABLED: booleanString.default(false),
+  // SPEC-7-08. The nightly per-client DB size snapshot (03:15 UTC). Off: the job no-ops and the storage
+  // report says snapshots are off. Turned on by Abdullah.
+  PLATFORM_SIZE_SNAPSHOT_ENABLED: booleanString.default(false),
   HOST_ASK_SECRET: z.string().min(16).optional(),
   // SPEC-7-05. The name a client's CNAME must point at, and our public addresses for an apex A/AAAA
   // record (comma separated). Both are set by Abdullah with the Caddy change (OQ-7-03); not secrets.

@@ -64,6 +64,7 @@ import { processMissedCall } from './missed-call/service';
 import { releaseHeldSend } from './held-sends/service';
 import { registerProviderProcessors } from './worker-boot';
 import { registerHostWorkers, scheduleHostsSweep } from './hosts/verify';
+import { registerSizeSnapshotWorker, scheduleSizeSnapshot } from './platform/size';
 
 // Worker entry (kynetic_worker). Feature milestones register their subscribers and webhook
 // processors before this point; the fan-out workers below deliver to them.
@@ -156,6 +157,9 @@ await scheduleToolsHealth();
 // SPEC-7-05 (T7-A): custom domain DNS checks and certificate probes. No-op while the flag is off.
 await registerHostWorkers();
 await scheduleHostsSweep();
+// SPEC-7-08 (T7-B): nightly DB size per client snapshot. No-op while the flag is off.
+await registerSizeSnapshotWorker();
+await scheduleSizeSnapshot();
 await scheduleRecurring(
   'worker',
   'admin.digest',

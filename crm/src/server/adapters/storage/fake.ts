@@ -20,9 +20,9 @@ export class FakeStorage implements StorageAdapter {
   }
 
   async list(prefix: string) {
-    return [...this.objects.keys()]
-      .filter((key) => key.startsWith(prefix))
-      .map((key) => ({ key, lastModified: this.now() }));
+    return [...this.objects.entries()]
+      .filter(([key]) => key.startsWith(prefix))
+      .map(([key, value]) => ({ key, lastModified: this.now(), size: value.body.length }));
   }
 
   async signedGetUrl(key: string) {
