@@ -9,7 +9,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          'bg-primary text-primary-foreground hover:bg-[color-mix(in_oklch,var(--primary),white_8%)] active:inset-ring-1 active:inset-ring-foreground/20',
+          'bg-primary text-primary-foreground hover:bg-[var(--primary-hover,color-mix(in_oklch,var(--primary),white_8%))] active:inset-ring-1 active:inset-ring-foreground/20',
         outline: 'border-input bg-card text-foreground hover:bg-muted aria-expanded:bg-muted',
         secondary: 'border-input bg-card text-foreground hover:bg-muted aria-expanded:bg-muted',
         ghost: 'text-primary-text hover:underline hover:underline-offset-4 aria-expanded:bg-muted',
