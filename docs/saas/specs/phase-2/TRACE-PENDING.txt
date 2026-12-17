@@ -6,10 +6,6 @@
 # SPEC-2-01: Availability engine
 
 # SPEC-2-04: Staff calendar UI
-SPEC-2-04-A2 T2-E
-SPEC-2-04-A4 T2-E
-SPEC-2-04-A6 T2-E
-SPEC-2-04-A7 T2-E
 
 # SPEC-2-05: External calendar sync
 SPEC-2-05-A1 T2-D
