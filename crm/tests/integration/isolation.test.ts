@@ -343,3 +343,51 @@ describe('P2-5 staff-only archive tables', () => {
     await db.admin`delete from archive_notes where twenty_id = 'iso-test'`;
   });
 });
+
+// T3-C. The app role under tenant B's context sees none of tenant A's money rows, and cannot write one
+// that names tenant A. These read the tables the fixture seeded for both tenants (fixtures.ts, T3-C block).
+describe('T3-C money tables stay inside the tenant', () => {
+  const inTenantB = async <T>(fn: (tx: postgres.TransactionSql) => Promise<T>) =>
+    db.app.begin(async (tx) => {
+      await tx`select set_config('app.tenant_id', ${IDS.tenantB}, true), set_config('app.role', 'owner', true)`;
+      return fn(tx);
+    });
+  const idsOf = async (table: string) =>
+    (await inTenantB((tx) => tx.unsafe(`select tenant_id from ${table}`))) as {
+      tenant_id: string;
+    }[];
+
+  it('SPEC-3-04-A8: tenant B cannot read tenant A quotes, lines, links or acceptances', async () => {
+    for (const t of ['quotes', 'quote_lines', 'quote_links', 'quote_acceptances', 'quote_views']) {
+      const rows = await idsOf(t);
+      expect(rows.every((r) => r.tenant_id === IDS.tenantB)).toBe(true);
+    }
+  });
+
+  it('SPEC-3-05-A8: tenant B cannot read tenant A invoices, payments or refunds', async () => {
+    for (const t of [
+      'invoices',
+      'invoice_lines',
+      'payments',
+      'refunds',
+      'invoice_links',
+      'invoice_deliveries'
+    ]) {
+      const rows = await idsOf(t);
+      expect(rows.every((r) => r.tenant_id === IDS.tenantB)).toBe(true);
+    }
+  });
+
+  it('SPEC-3-06-A7: tenant B cannot read tenant A schedules or milestones, nor write a row for tenant A', async () => {
+    for (const t of ['payment_schedules', 'schedule_milestones', 'doc_counters']) {
+      const rows = await idsOf(t);
+      expect(rows.every((r) => r.tenant_id === IDS.tenantB)).toBe(true);
+    }
+    await expect(
+      inTenantB(
+        (tx) =>
+          tx`insert into payment_schedules (tenant_id, quote_id, total_minor) values (${IDS.tenantA}, gen_random_uuid(), 100)`
+      )
+    ).rejects.toThrow();
+  });
+});

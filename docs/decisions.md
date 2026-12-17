@@ -247,3 +247,7 @@ Replaced: nothing.
 
 ## D-028: Restore the authenticator for staff (2026-12-16 PST, P0-07)
 Decided: Abdullah approved restoring the authenticator step for owner and partners (Phase 0 blocker 4, 12-16 02:50Z). Done: the `STAFF_EMAIL_LOGIN` bypass is removed from code; staff sign in with Google plus TOTP only (SECURITY 2.1 unchanged). Why: a mailbox takeover must not equal admin access. Effect starts at the next deploy; see KI-033.
+
+## 2026-12-16: T3-C money backend choices (build thread, pending Abdullah's confirmation)
+
+Public quote and invoice pages use a token resolver plus a system-role tenant context (the booking-link pattern). Module keys `quotes` and `invoices` were added to `module_catalog` so the outbound gate can check them per tenant. A milestone coming due only drafts an invoice and notifies the owner; issuing and sending stay a human action. Full list in `docs/saas/specs/phase-3/BUILD-NOTES-T3-C.md`.

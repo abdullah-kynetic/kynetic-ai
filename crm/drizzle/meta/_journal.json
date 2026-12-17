@@ -855,6 +855,27 @@
       "when": 1798501200000,
       "tag": "1300_run_ids_recording_deleted",
       "breakpoints": true
+    },
+    {
+      "idx": 119,
+      "version": "7",
+      "when": 1798504800000,
+      "tag": "1175_quotes",
+      "breakpoints": true
+    },
+    {
+      "idx": 120,
+      "version": "7",
+      "when": 1798508400000,
+      "tag": "1176_invoices",
+      "breakpoints": true
+    },
+    {
+      "idx": 121,
+      "version": "7",
+      "when": 1798512000000,
+      "tag": "1177_payment_schedules",
+      "breakpoints": true
     }
   ]
 }

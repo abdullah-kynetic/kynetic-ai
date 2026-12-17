@@ -4,18 +4,37 @@ import { can, MATRIX, type Action, type Actor } from '@/server/auth/permissions'
 const T = '11111111-1111-4111-8111-111111111111';
 const OTHER = '22222222-2222-4222-8222-222222222222';
 
-const base = { userId: 'u', kyneticRole: null, membership: null, viewAs: null } satisfies Actor;
+const base = {
+  userId: 'u',
+  kyneticRole: null,
+  membership: null,
+  viewAs: null
+} satisfies Actor;
 const owner: Actor = {
   ...base,
-  membership: { tenantId: T, role: 'owner', canExport: false, canBulkDelete: false }
+  membership: {
+    tenantId: T,
+    role: 'owner',
+    canExport: false,
+    canBulkDelete: false
+  }
 };
 const staff = (flags: { canExport?: boolean; canBulkDelete?: boolean } = {}): Actor => ({
   ...base,
-  membership: { tenantId: T, role: 'staff', canExport: false, canBulkDelete: false, ...flags }
+  membership: {
+    tenantId: T,
+    role: 'staff',
+    canExport: false,
+    canBulkDelete: false,
+    ...flags
+  }
 });
 const admin: Actor = { ...base, kyneticRole: 'admin' };
 const va: Actor = { ...base, kyneticRole: 'va' };
-const adminViewAs = (write = false): Actor => ({ ...admin, viewAs: { tenantId: T, write } });
+const adminViewAs = (write = false): Actor => ({
+  ...admin,
+  viewAs: { tenantId: T, write }
+});
 const vaViewAs: Actor = { ...va, viewAs: { tenantId: T, write: false } };
 
 type Expect = { admin: boolean; va: boolean; owner: boolean; staff: boolean };
@@ -44,18 +63,35 @@ const EXPECTED: Record<Action, Expect> = {
   'automations.edit': { admin: true, va: false, owner: true, staff: false },
   'automations.approve': { admin: true, va: false, owner: false, staff: false },
   'modules.manage': { admin: true, va: false, owner: false, staff: false },
+  'payments.refund': { admin: false, va: false, owner: true, staff: false },
+  'invoices.void': { admin: false, va: false, owner: true, staff: false },
   'notifications.own': { admin: true, va: true, owner: true, staff: true },
   'admin.clients.read': { admin: true, va: true, owner: false, staff: false },
   'admin.onboard': { admin: true, va: false, owner: false, staff: false },
   'viewas.start': { admin: true, va: true, owner: false, staff: false },
-  'users.cross_tenant.manage': { admin: true, va: false, owner: false, staff: false },
-  'users.client.invite_reset': { admin: true, va: true, owner: false, staff: false },
+  'users.cross_tenant.manage': {
+    admin: true,
+    va: false,
+    owner: false,
+    staff: false
+  },
+  'users.client.invite_reset': {
+    admin: true,
+    va: true,
+    owner: false,
+    staff: false
+  },
   'audit.read': { admin: true, va: true, owner: false, staff: false },
   'backups.read': { admin: true, va: true, owner: false, staff: false },
   'backups.run': { admin: true, va: false, owner: false, staff: false },
   'billing.manage': { admin: true, va: false, owner: false, staff: false },
   'tenant.delete': { admin: true, va: false, owner: false, staff: false },
-  'admin_accounts.manage': { admin: true, va: false, owner: false, staff: false },
+  'admin_accounts.manage': {
+    admin: true,
+    va: false,
+    owner: false,
+    staff: false
+  },
   'support.manage': { admin: true, va: true, owner: false, staff: false }
 };
 
