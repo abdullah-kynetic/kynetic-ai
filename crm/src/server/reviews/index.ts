@@ -10,17 +10,38 @@ import { requireModule } from '../modules';
 import { calendarDateInTimeZone } from '../metrics';
 import { addCalendarDays } from '../metrics/formulas';
 import { withTenant, type TenantContextInput } from '../tenancy';
+import { listReviewItems, type ReviewItemRow } from './feed';
+import { getReviewProfile, type ReviewProfileView } from './profile';
 import { enqueueReviewSend } from './send';
 
 export * from './auto';
 export * from './profile';
 export {
+  NO_LINK_NOTICE_TITLE,
   registerReviewSendWorker,
   reviewMessage,
   sendReviewRequest,
   sweepQueuedReviewRequests,
   type ReviewSendOutcome
 } from './send';
+export {
+  FakeReviewFeedProvider,
+  GBP_SECRET_NAME,
+  GBP_SECRET_PROVIDER,
+  REVIEWS_PULL_CRON,
+  listReviewItems,
+  pullReviews,
+  registerReviewsPullWorker,
+  resolveReviewFeedProvider,
+  runReviewsPullSweep,
+  saveGbpConnection,
+  scheduleReviewsPull,
+  type FeedPage,
+  type FeedReview,
+  type ReviewFeedProvider,
+  type ReviewItemRow,
+  type ReviewPullResult
+} from './feed';
 import { parseInput, uuidSchema } from '../validation';
 
 /**
@@ -60,6 +81,10 @@ export type ReviewsData = {
   sources: string[];
   snapshots: ReviewSnapshotRow[];
   requests: ReviewRequestRow[];
+  /** Google reviews as received, newest first. No rating filter exists (SPEC-2-08-A6). */
+  reviews: ReviewItemRow[];
+  /** The Google review link and feed status for the settings card (SPEC-2-08 section 10). */
+  profile: ReviewProfileView;
   /** Live contacts the request form can pick, newest first. */
   contactOptions: {
     id: string;
@@ -201,6 +226,8 @@ export async function reviewSummary(
       .innerJoin(contacts, eq(contacts.id, reviewRequests.contactId))
       .orderBy(desc(reviewRequests.requestedAt))
       .limit(20);
+    const reviewRows = await listReviewItems(tx, { limit: 50 });
+    const profile = await getReviewProfile(tx);
     const [requestCount] = await tx.select({ n: sql<number>`count(*)::int` }).from(reviewRequests);
     const contactRows = await tx
       .select({
@@ -263,6 +290,8 @@ export async function reviewSummary(
         averageRating: r.averageRating == null ? null : Number(r.averageRating),
         demo: demoIds.has(r.id)
       })),
+      reviews: reviewRows,
+      profile,
       requests: requestRows.map((r) => ({
         id: r.id,
         contactId: r.contactId,

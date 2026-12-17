@@ -132,3 +132,33 @@ export function zonedMidnight(isoDate: string, timeZone: string): Date {
 
 export const CALENDAR_START_HOUR = 6;
 export const CALENDAR_END_HOUR = 20;
+
+/** UTC instant of a local wall-clock time (minutes after midnight) on a date in a time zone. */
+export function zonedLocalTime(isoDate: string, minutes: number, timeZone: string): Date {
+  const [year, month, day] = isoDate.split('-').map(Number);
+  const target = Date.UTC(year!, (month ?? 1) - 1, day ?? 1, 0, minutes);
+  const read = (ms: number) => {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      hourCycle: 'h23',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit'
+    }).formatToParts(new Date(ms));
+    const get = (type: string) => Number(parts.find((part) => part.type === type)?.value ?? '0');
+    return Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'));
+  };
+  let utc = target;
+  utc += target - read(utc);
+  utc += target - read(utc);
+  return new Date(utc);
+}
+
+/** "3:00 PM" in the zone, with plain spaces (some ICU versions use a narrow no-break space). */
+export function zonedTimeLabel(iso: string | Date, timeZone: string): string {
+  return new Intl.DateTimeFormat('en-US', { timeZone, hour: 'numeric', minute: '2-digit' })
+    .format(new Date(iso))
+    .replace(/[\u202f\u00a0]/g, ' ');
+}

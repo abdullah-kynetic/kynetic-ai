@@ -164,6 +164,8 @@ const EXTRA_TABLES = [
   'review_requests',
   'review_settings',
   'review_profiles',
+  // SPEC-2-08 Part B, migration 1330 (T2-E).
+  'review_items',
   'approvals',
   'event_hook_deliveries',
   'client_referrals',

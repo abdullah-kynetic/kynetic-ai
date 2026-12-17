@@ -49,7 +49,8 @@ export async function saveReviewProfile(
       target: reviewProfiles.tenantId,
       set: {
         googleReviewUrl: url,
-        connectionStatus: 'link_only',
+        // A new link never disconnects a Google feed that is already connected (or waiting on reauth).
+        connectionStatus: sql`case when ${reviewProfiles.connectionStatus} in ('connected', 'needs_reauth', 'denied') then ${reviewProfiles.connectionStatus} else 'link_only' end`,
         updatedAt: new Date().toISOString(),
         updatedBy: userId
       }
@@ -61,6 +62,20 @@ export async function saveReviewProfile(
     after: { host: new URL(url).hostname }
   });
   return { ok: true, url };
+}
+
+export type ReviewProfileView = { googleReviewUrl: string | null; connectionStatus: string };
+
+/** The settings card's view of the profile. No row reads as no link and no feed. */
+export async function getReviewProfile(tx: Tx): Promise<ReviewProfileView> {
+  const [row] = await tx
+    .select({
+      googleReviewUrl: reviewProfiles.googleReviewUrl,
+      connectionStatus: reviewProfiles.connectionStatus
+    })
+    .from(reviewProfiles)
+    .limit(1);
+  return row ?? { googleReviewUrl: null, connectionStatus: 'none' };
 }
 
 /** review_profile first, then the legacy opm.config.review_url. */

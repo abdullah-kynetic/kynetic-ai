@@ -41,6 +41,8 @@ export {
   applyLinkAction,
   createBookingLink,
   getLinkView,
+  linkSlots,
+  rescheduleByLink,
   revokeBookingLinks,
   type LinkView
 } from './booking-links';

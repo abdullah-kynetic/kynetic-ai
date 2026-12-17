@@ -69,6 +69,8 @@ export const QUEUES = {
   'admin.digest': { ...retrying, policy: 'short' },
   /** One client review request to send. Only enqueued, and only acted on, when REVIEW_REQUESTS_ENABLED is on. */
   'review.send': { ...retrying, policy: 'short' },
+  /** SPEC-2-08: daily Google review pull. The handler no-ops in stub mode or with the flag off. */
+  'reviews.pull': { ...retrying, policy: 'short' },
   /** Evaluates the alert rules (dead worker, backups, disk, queue). One notice per rule per six hours. */
   'monitor.check': { ...retrying, policy: 'short' },
   /** SPEC-O1: closes runs stuck in running for over 15 minutes as failed (abandoned). */

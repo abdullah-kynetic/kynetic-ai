@@ -1,5 +1,13 @@
 # Progress
 
+## T2-E part 2: calendar, manage link, booking settings and review link screens (2026-12-17)
+
+Same branch, no migration, nothing deployed, `PROVIDER_MODE` and `OUTBOUND_ENABLED` untouched. Staff can drag appointments on the calendar with an overlap check, Undo and a stale-version reload; phones get the day view and agenda; view-as is read only (SPEC-2-04 A2, A4, A6, A7). Customers can reschedule or cancel from their `/b/<token>` link (SPEC-2-03 A6, A7). Owners get Settings > Booking (SPEC-2-01-A8) and a Google review link card on Reviews (SPEC-2-08 A1, A3); saving the link no longer disconnects a connected Google feed. Phase 2 now has only the Google calendar ids pending (KI-051). Details: `docs/saas/specs/phase-2/BUILD-NOTES.md`.
+
+## T2-E part 1: review gaps and Google review feed backend (2026-12-17)
+
+Branch `claude/project-thread-r8h0zv`, migration 1330, nothing deployed, `PROVIDER_MODE` and `OUTBOUND_ENABLED` untouched. A calendar move with an old version is refused (SPEC-2-04-A5). Review requests with no link wait and tell staff once; quiet hours re-queue them; a static test keeps review sends on the outbound gate (SPEC-2-07 A6, A8, A11). Google reviews can be read into `review_items` and shown unfiltered on the Reviews page, behind a fake provider only; the adapter waits on OQ-4 and `GBP_FEED_ENABLED` is off (SPEC-2-08 A2 to A6). Screens are part 2. Details: `docs/saas/specs/phase-2/BUILD-NOTES.md`.
+
 ## T3-F: Kynetic billing start, grace job, money replay route (2026-12-17)
 
 Branch `claude/t3-f`, migration 1301, nothing deployed, `PROVIDER_MODE` and `OUTBOUND_ENABLED` untouched, no Stripe key set. Admin-session billing routes (draft plan, start, client state, decide a proposed suspension), a Stripe test-mode start saga that resumes after a failure and refuses live keys (stub provider under `PROVIDER_MODE=stub`), `runBillingDaily` (past_due to grace to suspension_proposed, never suspended without an admin decision), service routes and MCP tools `create_billing_plan_draft` and `replay_money_webhook`. Every SPEC-3-01 and SPEC-3-02 test title now names its id. Still open: `billing.daily` queue and worker registration (OQ-T3A-1), go-live installments, billing events, admin screen, Abdullah's manual A10 run. Details: `docs/saas/specs/phase-3/BUILD-NOTES.md`.

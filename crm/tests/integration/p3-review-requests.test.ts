@@ -4,7 +4,7 @@ import { FakeSmsProvider } from '@/server/adapters/sms/fake';
 import { recordConsent, revokeConsent } from '@/server/consent';
 import { createDb, type Db } from '@/server/db/client';
 import { stopJobs } from '@/server/jobs';
-import { requestReview, sendReviewRequest } from '@/server/reviews';
+import { NO_LINK_NOTICE_TITLE, requestReview, sendReviewRequest } from '@/server/reviews';
 import { ctx, IDS, seedTwoTenants } from '../helpers/fixtures';
 import { createTestDatabase, type TestDatabase } from '../helpers/db';
 
@@ -135,15 +135,76 @@ describe('P3-4 review requests', () => {
     expect(acts.some((x) => String(x.summary).startsWith('Review request cancelled'))).toBe(true);
   });
 
-  it('leaves a request queued when there is no review link', async () => {
+  it('SPEC-2-07-A6 a missing link holds the request and tells staff once', async () => {
     const a = await queued('sms');
+    const b = await queued('sms');
+    await tdb.admin`delete from notifications where title = ${NO_LINK_NOTICE_TITLE}`;
     await tdb.admin`update tenant_modules set config = '{}'::jsonb where tenant_id = ${IDS.tenantA} and module_key = 'opm'`;
+    const profile =
+      await tdb.admin`select google_review_url from review_profiles where tenant_id = ${IDS.tenantA}`;
+    await tdb.admin`update review_profiles set google_review_url = null where tenant_id = ${IDS.tenantA}`;
+    sms.sent.length = 0;
     try {
+      expect(await sendReviewRequest(job(a.requestId), deps())).toBe('no_link');
+      expect(await sendReviewRequest(job(b.requestId), deps())).toBe('no_link');
       expect(await sendReviewRequest(job(a.requestId), deps())).toBe('no_link');
     } finally {
       await tdb.admin`update tenant_modules set config = '{"review_url":"https://g.page/r/example/review"}'::jsonb where tenant_id = ${IDS.tenantA} and module_key = 'opm'`;
+      if (profile.length)
+        await tdb.admin`update review_profiles set google_review_url = ${profile[0].google_review_url} where tenant_id = ${IDS.tenantA}`;
     }
+    // Held, not lost: both stay queued and nothing was sent.
     expect(await statusOf(a.requestId)).toBe('queued');
+    expect(await statusOf(b.requestId)).toBe('queued');
+    expect(sms.sent).toHaveLength(0);
+    // One staff notice, not one per request or per try.
+    const notes =
+      await tdb.admin`select tenant_id, kind, user_id, link from notifications where title = ${NO_LINK_NOTICE_TITLE}`;
+    expect(notes).toHaveLength(1);
+    expect(notes[0]).toMatchObject({
+      tenant_id: IDS.tenantA,
+      kind: 'action_needed',
+      user_id: null,
+      link: '/dashboard/reviews'
+    });
+    // With the link back, the held request sends.
+    expect(await sendReviewRequest(job(a.requestId), deps())).toBe('sent');
+  });
+
+  it('SPEC-2-07-A8 quiet hours hold the request; the next window sends it', async () => {
+    const a = await queued('sms');
+    sms.sent.length = 0;
+    const requeued: { requestId: string; at: Date }[] = [];
+    const requeue = async (j: { requestId: string }, at: Date) => {
+      requeued.push({ requestId: j.requestId, at });
+    };
+    // 11 PM Pacific: inside quiet hours. Held, still queued, nothing sent, next try scheduled.
+    expect(await sendReviewRequest(job(a.requestId), deps({ now: NIGHT, requeue }))).toBe('held');
+    expect(await statusOf(a.requestId)).toBe('queued');
+    expect(sms.sent).toHaveLength(0);
+    expect(requeued).toHaveLength(1);
+    expect(requeued[0]!.requestId).toBe(a.requestId);
+    expect(requeued[0]!.at.getTime()).toBeGreaterThan(NIGHT.getTime());
+    // The scheduled try runs when the window opens and sends exactly once.
+    const next = requeued[0]!.at;
+    expect(await sendReviewRequest(job(a.requestId), deps({ now: next, requeue }))).toBe('sent');
+    expect(sms.sent).toHaveLength(1);
+    expect(await statusOf(a.requestId)).toBe('sent');
+    expect(requeued).toHaveLength(1);
+  });
+
+  it('SPEC-2-07-A11 with the outbound gate closed no review request reaches a provider', async () => {
+    const t = await queued('sms');
+    const e = await queued('email');
+    sms.sent.length = 0;
+    email.sent.length = 0;
+    const closed = deps({ gate: { outboundEnabled: false }, requeue: async () => {} });
+    expect(await sendReviewRequest(job(t.requestId), closed)).toBe('held');
+    expect(await sendReviewRequest(job(e.requestId), closed)).toBe('held');
+    expect(sms.sent).toHaveLength(0);
+    expect(email.sent).toHaveLength(0);
+    expect(await statusOf(t.requestId)).toBe('queued');
+    expect(await statusOf(e.requestId)).toBe('queued');
   });
 
   it('a request with no consent is refused at queue time', async () => {
