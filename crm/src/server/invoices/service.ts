@@ -1,3 +1,4 @@
+import { assertTaxAcknowledged } from '../tax/settings';
 import { and, asc, desc, eq, isNull, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { audit } from '../audit';
@@ -297,6 +298,7 @@ export async function issueInvoice(ctx: TenantContextInput, id: string, opts: Is
         .for('update')
         .limit(1);
       if (!locked || locked.status !== 'draft') throw new AppError('CONFLICT');
+      await assertTaxAcknowledged(tx, locked.taxMinor);
       const number = await nextDocNumber(tx, 'invoice');
       const [row] = await tx
         .update(invoices)

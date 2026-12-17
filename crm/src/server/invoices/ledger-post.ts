@@ -1,6 +1,7 @@
 import { and, eq } from 'drizzle-orm';
 import { postTransaction, type LedgerLeg } from '../billing/ledger';
 import type { Tx } from '../db/client';
+import { refundTaxShareMinor, taxRefundedMinor } from '../quotes/totals';
 import { ledgerTransactions, type invoices, type payments, type refunds } from '../db/schema';
 
 // SPEC-3-07 posting rules for invoices. Every call is idempotent by key, and nothing here edits a row:
@@ -60,7 +61,27 @@ export function postPaymentEntries(tx: Tx, inv: Invoice, pay: Payment) {
   });
 }
 
+/**
+ * A refund returns the cash and, pro rata, the tax that came with it (SPEC-3-10 section 11). `inv` is
+ * the invoice as updated by this refund, so `amountRefundedMinor` already includes it.
+ */
 export function postRefundEntries(tx: Tx, inv: Invoice, pay: Payment, ref: Refund, at: string) {
+  const before = Math.max(0, inv.amountRefundedMinor - ref.amountMinor);
+  const tax = refundTaxShareMinor(before, ref.amountMinor, inv.totalMinor, inv.taxMinor);
+  const entries: LedgerLeg[] = [];
+  if (ref.amountMinor - tax > 0) {
+    entries.push({
+      account: inv.kind === 'deposit' ? 'customer_deposits' : 'refunds',
+      side: 'debit',
+      amountMinor: ref.amountMinor - tax
+    });
+  }
+  if (tax > 0) entries.push({ account: 'tax_collected', side: 'debit', amountMinor: tax });
+  entries.push({
+    account: pay.verified ? 'processor_cash' : 'manual_cash',
+    side: 'credit',
+    amountMinor: ref.amountMinor
+  });
   return postTransaction(tx, {
     tenantId: inv.tenantId,
     kind: 'refund',
@@ -69,18 +90,7 @@ export function postRefundEntries(tx: Tx, inv: Invoice, pay: Payment, ref: Refun
     idempotencyKey: `refund:${ref.id}`,
     occurredAt: at,
     verified: pay.verified,
-    entries: [
-      {
-        account: inv.kind === 'deposit' ? 'customer_deposits' : 'refunds',
-        side: 'debit',
-        amountMinor: ref.amountMinor
-      },
-      {
-        account: pay.verified ? 'processor_cash' : 'manual_cash',
-        side: 'credit',
-        amountMinor: ref.amountMinor
-      }
-    ]
+    entries
   });
 }
 
@@ -101,19 +111,22 @@ export async function postVoid(tx: Tx, inv: Invoice, paidMinor: number, at: stri
     )
     .limit(1);
   if (!issued) return null;
+  // Tax already reversed by the refunds is not reversed again (SPEC-3-10).
+  const taxBack = taxRefundedMinor(paidMinor, inv.totalMinor, inv.taxMinor);
   const legs: LedgerLeg[] = [];
   for (const l of issuedLegs(inv)) {
     if (l.account === 'receivable') continue;
-    legs.push({ ...l, side: 'debit' });
+    const amountMinor = l.account === 'tax_collected' ? l.amountMinor - taxBack : l.amountMinor;
+    if (amountMinor > 0) legs.push({ ...l, amountMinor, side: 'debit' });
   }
   const receivable = inv.totalMinor - paidMinor;
   if (receivable > 0) legs.push({ account: 'receivable', side: 'credit', amountMinor: receivable });
   if (receivable < 0) legs.push({ account: 'receivable', side: 'debit', amountMinor: -receivable });
-  if (paidMinor > 0) {
+  if (paidMinor - taxBack > 0) {
     legs.push({
       account: inv.kind === 'deposit' ? 'customer_deposits' : 'refunds',
       side: 'credit',
-      amountMinor: paidMinor
+      amountMinor: paidMinor - taxBack
     });
   }
   return postTransaction(tx, {

@@ -90,7 +90,11 @@ export const QUEUES = {
   /** SPEC-6-02. Sends up to one batch of a broadcast, then queues the next one after the throttle delay. */
   'email.broadcast.send_batch': { ...retrying, policy: 'short' },
   /** SPEC-3-04/05/06. Hourly: expires quotes, makes date milestones due, sends the opt-in first reminder (gated, flag-off by default). */
-  'money.sweep': { ...retrying, policy: 'short' }
+  'money.sweep': { ...retrying, policy: 'short' },
+  /** SPEC-3-08. Monthly on the 2nd: usage previews for clients with an active rule; no-ops unless USAGE_REBILL_ENABLED. */
+  'rebill.close': { ...retrying, policy: 'short' },
+  /** SPEC-3-09. Hourly: opens overdue cases, drafts reminders, sends approved ones through the gate (flag-off by default). */
+  'collections.daily': { ...retrying, policy: 'short' }
 } as const satisfies Record<string, QueueDef>;
 
 export type QueueName = keyof typeof QUEUES;

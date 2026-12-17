@@ -1,3 +1,4 @@
+import { assertTaxAcknowledged } from '../tax/settings';
 import { and, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import type { EmailProvider } from '../adapters/email';
@@ -60,6 +61,7 @@ export async function sendQuote(
       if (lines.filter((l) => !l.optional).length === 0 || !quote.contactId) {
         throw new AppError('CONFLICT', { message: 'Add a customer and at least one line first.' });
       }
+      await assertTaxAcknowledged(tx, quote.taxMinor);
       const [contact] = await tx
         .select({ firstName: contacts.firstName })
         .from(contacts)

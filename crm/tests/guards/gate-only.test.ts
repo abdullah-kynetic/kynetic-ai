@@ -10,7 +10,7 @@ import { walk, type Finding } from './lib';
 // first. The only files allowed to do that are the two send.ts files, and nothing in these folders may
 // call a provider directly.
 const server = fileURLToPath(new URL('../../src/server', import.meta.url));
-const SENDERS = ['quotes/send.ts', 'invoices/send.ts'];
+const SENDERS = ['quotes/send.ts', 'invoices/send.ts', 'collections/send.ts'];
 const DISPATCH = /\b(?:sendSms|sendEmailToContact)\s*\(/;
 const PROVIDER_SEND =
   /\b(?:provider|sms|email|voice|resend|twilio)\w*\.(?:send|startOutboundCall)\s*\(/i;
@@ -18,7 +18,7 @@ const MESSAGING_IMPORT = /from\s+['"]\.\.\/(?:messaging|adapters)/;
 
 export function moneySendFindings(root: string): Finding[] {
   const out: Finding[] = [];
-  for (const dir of ['quotes', 'invoices']) {
+  for (const dir of ['quotes', 'invoices', 'collections']) {
     let files: string[] = [];
     try {
       files = walk(join(root, dir));
@@ -66,6 +66,15 @@ describe('money send paths stay inside the gate', () => {
         'sendFirstReminder'
       ])
     ).toEqual([]);
+  });
+
+  it('SPEC-3-09-A10: the collections reminder path calls the gate-checked sender and nothing else sends', () => {
+    expect(
+      sendersWithoutGate(join(server, 'collections/send.ts'), ['sendCollectionAction'])
+    ).toEqual([]);
+    // Drafting, approving and case moves never send: only send.ts may import a sender.
+    for (const f of ['collections/service.ts', 'collections/jobs.ts', 'collections/templates.ts'])
+      expect(MESSAGING_IMPORT.test(readFileSync(join(server, f), 'utf8'))).toBe(false);
   });
 
   it('fails on a planted direct provider send in invoices', () => {

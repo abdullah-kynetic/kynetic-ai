@@ -16,6 +16,7 @@ import { notify } from '../notifications';
 import { withTenant, type TenantContextInput } from '../tenancy';
 import { loadInvoice } from './service';
 import { postPaymentEntries } from './ledger-post';
+import { onInvoicePaymentTx } from '../collections/service';
 
 // SPEC-3-05 sections 5, 6, 11. Two ways in: a person records a payment by hand (Manual, unverified), or
 // a verified processor event does (verified). The browser's return from the payment page is neither: it
@@ -108,6 +109,8 @@ export async function applyPaymentTx(tx: Tx, invoiceId: string, input: ApplyPaym
     .returning();
 
   await postPaymentEntries(tx, row!, payment!);
+  // SPEC-3-09: a payment cancels waiting reminders; a paid invoice closes its collections case.
+  await onInvoicePaymentTx(tx, invoiceId, status);
   await audit(tx, {
     action: input.verified ? 'invoice.payment_verified' : 'invoice.payment_recorded',
     entity: 'invoice',

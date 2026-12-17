@@ -10,7 +10,11 @@ export const GATE_OPEN = { outboundEnabled: true };
 
 export type MoneyEnv = { tdb: TestDatabase; appDb: Db };
 
-export async function setupMoney(): Promise<MoneyEnv> {
+/**
+ * `taxAcknowledged` (default true) records that tenant A's owner accepted the SPEC-3-10 tax note, which
+ * a quote or invoice with tax needs before it can go out. The tax settings test turns it off.
+ */
+export async function setupMoney(opts: { taxAcknowledged?: boolean } = {}): Promise<MoneyEnv> {
   const tdb = await createTestDatabase({ jobs: true });
   await seedTwoTenants(tdb.admin);
   Object.assign(process.env, {
@@ -27,6 +31,12 @@ export async function setupMoney(): Promise<MoneyEnv> {
   await tdb.admin`insert into tenant_modules (tenant_id, module_key, enabled) values
     (${IDS.tenantA}, 'quotes', true), (${IDS.tenantA}, 'invoices', true)
     on conflict (tenant_id, module_key) do update set enabled = true`;
+  if (opts.taxAcknowledged ?? true) {
+    await tdb.admin`insert into tenant_tax_settings (tenant_id, disclaimer_version, disclaimer_acknowledged_at, disclaimer_acknowledged_by)
+      values (${IDS.tenantA}, 1, now(), ${IDS.ownerA})
+      on conflict (tenant_id) do update set disclaimer_version = 1, disclaimer_acknowledged_at = now(),
+        disclaimer_acknowledged_by = ${IDS.ownerA}`;
+  }
   return { tdb, appDb: createDb(tdb.app) };
 }
 
