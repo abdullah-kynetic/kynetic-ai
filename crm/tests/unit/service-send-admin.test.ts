@@ -5,7 +5,7 @@ import type { Tx } from '@/server/db/client';
 // SPEC-4-S1-01-A10: the owner admin key cannot send (client tokens only). The refusal happens before
 // any database access, so no transaction is needed.
 describe('admin key cannot send', () => {
-  it('is FORBIDDEN for an admin-key context', async () => {
+  it('SPEC-4-S1-01-A10: is FORBIDDEN for an admin-key context', async () => {
     await expect(
       sendServiceMessage(
         {} as Tx,

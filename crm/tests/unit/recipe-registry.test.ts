@@ -10,7 +10,7 @@ import {
 
 // SPEC-4-S1-03-A1 and A7
 describe('recipe registry', () => {
-  it('keys equal the seeded automation_templates rows', () => {
+  it('SPEC-4-S1-03-A1: keys equal the seeded automation_templates rows', () => {
     const sql = readFileSync(
       fileURLToPath(new URL('../../drizzle/0012_seed_reference.sql', import.meta.url)),
       'utf8'
@@ -21,12 +21,12 @@ describe('recipe registry', () => {
     ].map((m) => m[1]);
     expect([...RECIPE_KEYS].sort()).toEqual([...seeded].sort());
   });
-  it('every schema has defaults that validate', () => {
+  it('SPEC-4-S1-03-A1: every schema has defaults that validate', () => {
     for (const key of RECIPE_KEYS) {
       expect(writeSchema(key).safeParse(defaultsFor(key)).success, key).toBe(true);
     }
   });
-  it('templates refuse links and unknown merge fields (A7)', () => {
+  it('SPEC-4-S1-03-A7: templates refuse links and unknown merge fields', () => {
     expect(templateProblem('Hi {{firstName}}, this is {{businessName}}.')).toBeNull();
     expect(templateProblem('See https://evil.test')).toBe('links_not_allowed');
     expect(templateProblem('Visit example.com now')).toBe('links_not_allowed');

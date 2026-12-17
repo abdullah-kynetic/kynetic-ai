@@ -46,7 +46,7 @@ afterAll(async () => {
 });
 
 describe('SPEC-4-S1-02 event hook', () => {
-  it('A2: a lead.created is delivered once with run and correlation headers and a delivery row', async () => {
+  it('SPEC-4-S1-02-A2: a lead.created is delivered once with run and correlation headers and a delivery row', async () => {
     clearSubscribers();
     const fetcher = vi.fn(async () => new Response(null, { status: 204 }));
     registerN8nEventSubscribers({ db: workerDb, fetcher: fetcher as typeof fetch, keyring });
@@ -63,7 +63,7 @@ describe('SPEC-4-S1-02 event hook', () => {
     expect(rows[0]!.run_id).toBe(h.get('x-kynetic-run-id'));
   });
 
-  it('A3: an event from the service API is not delivered', async () => {
+  it('SPEC-4-S1-02-A3: an event from the service API is not delivered', async () => {
     clearSubscribers();
     const fetcher = vi.fn(async () => new Response(null, { status: 204 }));
     registerN8nEventSubscribers({ db: workerDb, fetcher: fetcher as typeof fetch, keyring });
@@ -75,7 +75,7 @@ describe('SPEC-4-S1-02 event hook', () => {
     expect(await deliveries(e.id)).toHaveLength(0);
   });
 
-  it('A4: the same event delivered twice reuses one run and logs each attempt', async () => {
+  it('SPEC-4-S1-02-A4: the same event delivered twice reuses one run and logs each attempt', async () => {
     clearSubscribers();
     const fetcher = vi.fn(async () => new Response(null, { status: 204 }));
     registerN8nEventSubscribers({ db: workerDb, fetcher: fetcher as typeof fetch, keyring });
@@ -89,7 +89,7 @@ describe('SPEC-4-S1-02 event hook', () => {
     expect(await deliveries(e.id)).toHaveLength(2);
   });
 
-  it('a payload carrying a phone or email is skipped, never pushed', async () => {
+  it('SPEC-4-S1-02-A5: a payload carrying a phone or email is skipped, never pushed', async () => {
     clearSubscribers();
     const fetcher = vi.fn(async () => new Response(null, { status: 204 }));
     registerN8nEventSubscribers({ db: workerDb, fetcher: fetcher as typeof fetch, keyring });
@@ -104,7 +104,7 @@ describe('SPEC-4-S1-02 event hook', () => {
     });
   });
 
-  it('A6: delivery rows of tenant A are invisible to tenant B', async () => {
+  it('SPEC-4-S1-02-A6: delivery rows of tenant A are invisible to tenant B', async () => {
     const rows = await tdb.worker.begin(async (tx) => {
       await tx`select set_config('app.tenant_id', ${IDS.tenantB}, true), set_config('app.role', 'system', true)`;
       return tx`select tenant_id from event_hook_deliveries`;
@@ -114,7 +114,7 @@ describe('SPEC-4-S1-02 event hook', () => {
     for (const r of rows) expect(r.tenant_id).toBe(IDS.tenantB);
   });
 
-  it('A7: a suspended tenant gets no delivery and a skipped row', async () => {
+  it('SPEC-4-S1-02-A7: a suspended tenant gets no delivery and a skipped row', async () => {
     clearSubscribers();
     await tdb.admin`update tenants set status = 'suspended' where id = ${IDS.tenantA}`;
     const fetcher = vi.fn(async () => new Response(null, { status: 204 }));

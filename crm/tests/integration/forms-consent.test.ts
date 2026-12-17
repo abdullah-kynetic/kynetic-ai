@@ -217,7 +217,7 @@ describe('hosted form consent capture', () => {
     });
   });
 
-  it('SPEC-5-02-A4 wordings cannot be changed or deleted; new text makes version 2, same text none', async () => {
+  it('SPEC-5-02-A4 and A5 wordings cannot be changed or deleted; new text makes version 2, same text none', async () => {
     await expect(db.admin`update consent_wordings set text = repeat('x', 30)`).rejects.toThrow(
       /append only/
     );
@@ -262,7 +262,9 @@ describe('hosted form consent capture', () => {
 });
 
 describe('hosted form pipeline', () => {
-  it('SPEC-5-03-A1 a repeated submission key returns duplicate and stores one lead', async () => {
+  // SPEC-5-03-A2 also asks for one submission and one deal, and A1 is the flow
+  // conformance test, so both ids stay on the Phase 5 pending list.
+  it('a repeated submission key returns duplicate and stores one contact', async () => {
     const key = 'client-key-0001';
     const a = await submit({
       values: { name: 'Dee', phone: '(555) 010-0110', kind: 'roof' },
@@ -279,7 +281,7 @@ describe('hosted form pipeline', () => {
     expect(n!.n).toBe(1);
   });
 
-  it('SPEC-5-03-A2 the lead source and attribution are server derived', async () => {
+  it('the lead source and attribution are server derived', async () => {
     await submit({
       values: { name: 'Eli', phone: '(555) 010-0111', kind: 'roof' },
       attribution: { utm_source: 'google\u0000', utm_campaign: 'roofs', evil: 'x' }
