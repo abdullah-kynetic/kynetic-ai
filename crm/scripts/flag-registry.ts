@@ -102,6 +102,11 @@ export const FLAG_META: Record<string, { owner: string; turnsOn: string }> = {
     turnsOn:
       'Set true after the Caddy on-demand TLS block and HOST_ASK_SECRET are in place (SPEC-2-10). Live change: needs a named yes.'
   },
+  TENANT_DELETE_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn:
+      'Set true only while one approved client deletion runs, then set it back to false (SPEC-7-08). Turning it off stops a running deletion before its next step. Server env change: needs a named yes.'
+  },
   PLATFORM_SIZE_SNAPSHOT_ENABLED: {
     owner: 'Abdullah',
     turnsOn:

@@ -92,6 +92,8 @@ export const envSchema = z.object({
   // SPEC-7-08. The nightly per-client DB size snapshot (03:15 UTC). Off: the job no-ops and the storage
   // report says snapshots are off. Turned on by Abdullah.
   PLATFORM_SIZE_SNAPSHOT_ENABLED: booleanString.default(false),
+  /** SPEC-7-08 section 5: guarded client deletion. Off by default; turned on per deletion, then off again. */
+  TENANT_DELETE_ENABLED: booleanString.default(false),
   HOST_ASK_SECRET: z.string().min(16).optional(),
   // SPEC-7-05. The name a client's CNAME must point at, and our public addresses for an apex A/AAAA
   // record (comma separated). Both are set by Abdullah with the Caddy change (OQ-7-03); not secrets.

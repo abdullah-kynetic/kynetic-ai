@@ -162,8 +162,8 @@ export function evaluateRules(
       title: 'Client size snapshot is stale',
       detail:
         facts.sizeSnapshotAgeHours === null
-          ? 'Size snapshots are on but none has been recorded. See /admin/platform/storage.'
-          : `The newest client size snapshot is ${Math.floor(facts.sizeSnapshotAgeHours)} hours old (limit ${t.sizeSnapshotMaxAgeHours}). See /admin/platform/storage.`
+          ? 'Size snapshots are on but none has been recorded. See /admin/clients/db-size.'
+          : `The newest client size snapshot is ${Math.floor(facts.sizeSnapshotAgeHours)} hours old (limit ${t.sizeSnapshotMaxAgeHours}). See /admin/clients/db-size.`
     });
   }
 
