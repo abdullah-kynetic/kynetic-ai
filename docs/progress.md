@@ -1,5 +1,9 @@
 # Progress
 
+## Phase 4 to 6 leftovers (2026-12-17)
+
+#363 merged (Phase 5 tests: survey isolation and invitation gate, keyboard-only completion, reflow and target size; SPEC-5-04-A8, A11, 5-07-A3, A8, A12). #PR2, migrations 1390 and 1391, nothing deployed, `PROVIDER_MODE` and `OUTBOUND_ENABLED` untouched: landing page image upload (5-05-A5), weekly public page audit behind `PUBLIC_AUDIT_ENABLED` off (5-07-A9, A10), admin check waivers (5-07-A11), landing page browser checks (5-05-A11), a fix so the hero button can link to the form on the same page, the complaint test (6-04-A7), Settings > Email sending with domains and the health card (6-01-A8, 6-06-A8), the client AI runs screens and the admin Recipe quality page. Not done: 6-07-A9 and 6-08-A11 need a real phone; the approved-draft send screen waits on Abdullah. Notes: phase-5 BUILD-NOTES, phase-6 BUILD-NOTES-LEFTOVERS, phase-4 BUILD-NOTES-T4-C2.
+
 ## T6-B part 1: email templates, tracked links and sequence email steps (2026-12-17)
 
 Merged in #360, migration 1380, nothing deployed, `PROVIDER_MODE` and `OUTBOUND_ENABLED` untouched. Email templates are stored as typed blocks and rendered to HTML and plain text; links in sent mail go through signed `/l/` redirects that record clicks. Sequence email steps run from the worker and the send endpoint, and every step goes through the consent and send gate with unsubscribe honored; an unsubscribe or a consent revoke cancels the contact's running sequences. Fixed a bug where any duplicate-key error made a step report "sent". Also fixed the flaky broadcast screens browser test (it now waits for streamed content). Screens and SPEC-6-05-A10 are part 2. Open questions in `docs/saas/specs/phase-6/BUILD-NOTES-T6-B.md`.

@@ -552,7 +552,7 @@ BRANCH: claude/t4-c
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: part 1 merged #333 (2026-12-16): SPEC-4-08 human checkpoints, migration 1194. T4-C2 (2026-12-17): part 1 merged #355 (4-07 agent runtime, 4-09 evaluation, migration 1340, flag `AGENTS_ENABLED` off); part 2 #359 (4-10 MCP and API parity, scopes `runs:read`, `agents:read`, `agents:run`, `tools:read`, `tools:write`). Left: client Runs page and owner recipe-quality page (UI), Composio read tools inside the runtime, a screen to send an approved message draft, a model and paid eval run (Abdullah). Notes: specs/phase-4/BUILD-NOTES-T4-C2.md.
+Status: part 1 merged #333 (2026-12-16): SPEC-4-08 human checkpoints, migration 1194. T4-C2 (2026-12-17): part 1 merged #355 (4-07 agent runtime, 4-09 evaluation, migration 1340, flag `AGENTS_ENABLED` off); part 2 #359 (4-10 MCP and API parity, scopes `runs:read`, `agents:read`, `agents:run`, `tools:read`, `tools:write`). Client AI runs screens and the admin Recipe quality page in #PR2 (leftovers thread). Left: Composio read tools inside the runtime, a screen to send an approved message draft, a model and paid eval run (Abdullah). Notes: specs/phase-4/BUILD-NOTES-T4-C2.md.
 
 ### T4-D: Recipe SOPs for remodelers (S1, S3, S4, S5, S12, S20) written as ICM stage folders; n8n workflow builds are Abdullah-gated
 
@@ -624,7 +624,7 @@ BRANCH: claude/t5-b
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: PR 1 up 2026-12-16 (migrations 1230 to 1232): surveys, landing page render and publish gate, hosted form page, public-surface checks and the axe and budget tests. Builders, uploads, service API and weekly audit follow. See specs/phase-5/BUILD-NOTES.md.
+Status: PR 1 up 2026-12-16 (migrations 1230 to 1232): surveys, landing page render and publish gate, hosted form page, public-surface checks and the axe and budget tests. Builders, uploads, service API and weekly audit follow. Leftovers thread (2026-12-17): #363 merged (SPEC-5-04-A8, A11, 5-07-A3, A8, A12 tests); #PR2 (landing page image upload 5-05-A5, weekly audit 5-07-A9 and A10 behind `PUBLIC_AUDIT_ENABLED` off, check waivers 5-07-A11, landing page browser checks 5-05-A11, migrations 1390 and 1391). See specs/phase-5/BUILD-NOTES.md.
 
 ### S6: Phase 6 module specs
 
@@ -660,7 +660,7 @@ BRANCH: claude/t6-a
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: partly merged (2026-12-16): #304 suppression scope, unsubscribe and bounce (SPEC-6-04), #331 public unsubscribe routes, #336 sending domains and senders (SPEC-6-01, migrations 1240, 1241). #337 merged: email budget and deliverability monitor (6-02 budget, 6-06, migrations 1242, 1244). Broadcast backend (6-02, migration 1245, the `email_marketing` module, webhook feed into recipients and stream stats) merged in #344. Broadcast screens (A12), the `email.upgrade_recommended` alert (A15), the review-step finish estimate and the read-only MCP tools merged #361 (2026-12-17, landing thread), not deployed; notes in `docs/saas/specs/phase-6/BUILD-NOTES-T6-D.md`. Open: SPEC-6-01-A8.
+Status: partly merged (2026-12-16): #304 suppression scope, unsubscribe and bounce (SPEC-6-04), #331 public unsubscribe routes, #336 sending domains and senders (SPEC-6-01, migrations 1240, 1241). #337 merged: email budget and deliverability monitor (6-02 budget, 6-06, migrations 1242, 1244). Broadcast backend (6-02, migration 1245, the `email_marketing` module, webhook feed into recipients and stream stats) merged in #344. Broadcast screens (A12), the `email.upgrade_recommended` alert (A15), the review-step finish estimate and the read-only MCP tools merged #361 (2026-12-17, landing thread), not deployed; notes in `docs/saas/specs/phase-6/BUILD-NOTES-T6-D.md`. SPEC-6-01-A8 and SPEC-6-06-A8 (Settings > Email sending: domains and health card) and the 6-04-A7 complaint test in #PR2 (leftovers thread); notes in `docs/saas/specs/phase-6/BUILD-NOTES-LEFTOVERS.md`.
 
 ### T6-B: Email editor and sequences
 
@@ -696,7 +696,7 @@ BRANCH: claude/t6-c
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: merged to main in PR #332 on 2026-12-17 (migration 1260; flags `PWA_ENABLED`, `FIELD_MODE_ENABLED`, `FIELD_VOICE_ENABLED` all off, nothing deployed; voice recording screen, real-device tests A9 and A11 and the transcription provider are not done, see specs/phase-6/BUILD-NOTES-T6-C.md)
+Status: merged to main in PR #332 on 2026-12-17 (migration 1260; flags `PWA_ENABLED`, `FIELD_MODE_ENABLED`, `FIELD_VOICE_ENABLED` all off, nothing deployed; voice recording screen, real-device tests A9 and A11 and the transcription provider are not done, see specs/phase-6/BUILD-NOTES-T6-C.md; the leftovers thread left A9 and A11 for Abdullah, they need a real phone)
 
 ### S7: Phase 7 specs (only the active ones)
 
