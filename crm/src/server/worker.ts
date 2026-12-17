@@ -1,3 +1,4 @@
+import { registerMoneySubscribers, registerMoneyWorker, scheduleMoneySweep } from './invoices';
 import { registerAgencyAuditBookedSubscriber } from './agency/audit-booked';
 import { registerOutboundCallSubscriber, registerOutboundCallWorker } from './calls';
 import { getEnv } from './env';
@@ -72,7 +73,9 @@ registerAppointmentSubscriber();
 registerBookingReminderSubscribers();
 registerAgencyAuditBookedSubscriber();
 await registerBookingReminderWorker();
+await registerMoneyWorker();
 registerReviewAutoSubscriber();
+registerMoneySubscribers();
 registerCalendarSyncSubscribers();
 await registerCalendarReconcileWorker();
 await registerMetricsWorker();
@@ -100,6 +103,7 @@ await scheduleRecurring(
 );
 if (getEnv().CALCOM_SYNC_ENABLED) await scheduleCalendarReconcile();
 if (getEnv().BOOKING_REMINDERS_ENABLED) await scheduleBookingReminders();
+await scheduleMoneySweep();
 await registerAutomationWorker();
 await registerReportWorker();
 await registerScheduleWorkers();
