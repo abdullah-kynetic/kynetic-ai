@@ -165,6 +165,11 @@ const EXTRA_TABLES = [
   // SPEC-2-08 Part B, migration 1330 (T2-E).
   'review_items',
   'approvals',
+  // T4-C2 agent runtime and evaluation, migration 1340.
+  'agent_runs',
+  'agent_steps',
+  'eval_reports',
+  'recipe_approvals',
   'event_hook_deliveries',
   'client_referrals',
   // Phase 2 staff-only archive of the Twenty planning records.

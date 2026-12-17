@@ -458,6 +458,14 @@ export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
   approvals: hidden(
     'Pending approvals have their own inbox; payloads are not shown as table rows.'
   ),
+  agent_runs: hidden(
+    'Agent runs have their own run screens; inputs and outputs may hold anything.'
+  ),
+  agent_steps: hidden(
+    'Agent step transcripts hold model text and tool results; read on the run screen.'
+  ),
+  eval_reports: hidden(GLOBAL),
+  recipe_approvals: hidden(GLOBAL),
   event_hook_deliveries: hidden(
     'Delivery log of event pushes to n8n; read on the run screens, not as a table.'
   ),

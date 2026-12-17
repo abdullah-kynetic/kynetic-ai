@@ -1,5 +1,11 @@
 /** The model-backed jobs the portal runs. Each one has its own entry in the model map (config/llm-models.ts). */
-export const LLM_TASKS = ['call_summary', 'message_draft', 'lead_brief'] as const;
+export const LLM_TASKS = [
+  'call_summary',
+  'message_draft',
+  'lead_brief',
+  // SPEC-4-07: one task per agent recipe, so each recipe has its own model and eval.
+  'agent_quote_draft'
+] as const;
 export type LlmTask = (typeof LLM_TASKS)[number];
 
 /**

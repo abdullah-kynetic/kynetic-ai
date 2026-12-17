@@ -18,6 +18,9 @@ import {
 } from '../automations/recipe-registry';
 import { GATE_RULES_VERSION } from '../outbound/types';
 import type { ServiceContext } from '../service-auth/authenticate';
+import { currentModel, recipeApprovalState } from '../agents/evals';
+import { getAgentRecipe } from '../agents/recipes';
+import { getEnv } from '../env';
 
 // SPEC-4-S1-03. GET reads one recipe's validated settings for the calling client; PUT writes them with a
 // version check. A recipe starts off. If the stored config no longer validates the recipe is off and no
@@ -40,7 +43,29 @@ async function load(tx: Tx, key: RecipeKey) {
   return row ?? null;
 }
 
+/**
+ * SPEC-4-09-A4. An agent recipe has no automation row: it runs when agents are on, its module is on and
+ * its current version holds a live approval on a report for its current prompt hash. Read only.
+ */
+async function getAgentRecipeSettings(tx: Tx, svc: ServiceContext, rawKey: string) {
+  const recipe = getAgentRecipe(rawKey)!;
+  const modules = await loadEnabledModules({ tenantId: svc.tenantId, role: 'system' }, { tx });
+  const moduleOk = moduleSatisfied(modules, { module: recipe.moduleKey });
+  const state = await recipeApprovalState(tx, recipe, currentModel(recipe));
+  return {
+    key: recipe.key,
+    kind: 'agent' as const,
+    recipeVersion: recipe.version,
+    enabled: getEnv().AGENTS_ENABLED && moduleOk && state.approved,
+    gate: { ruleVersion: GATE_RULES_VERSION },
+    agent: { approved: state.approved, evalReportId: state.evalReportId }
+  };
+}
+
 export async function getRecipeSettings(tx: Tx, svc: ServiceContext, rawKey: string) {
+  if (!isRecipeKey(rawKey) && getAgentRecipe(rawKey)) {
+    return getAgentRecipeSettings(tx, svc, rawKey);
+  }
   const key = keyOrThrow(rawKey);
   const def = RECIPES[key];
   const row = await load(tx, key);

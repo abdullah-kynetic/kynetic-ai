@@ -18,6 +18,8 @@ import {
   type CallSummaryCase,
   type EvalReport
 } from '../src/server/llm/evals';
+import { runAgentEval, type AgentEvalCase } from '../src/server/agents/eval-runner';
+import { quoteDraftRecipe } from '../src/server/agents/recipes/quote-draft';
 
 const args = process.argv.slice(2);
 const live = args.includes('--live');
@@ -83,6 +85,43 @@ for (const task of only ? [only] : LLM_TASKS) {
     }
     reports.push(await runLeadBriefEval(cases, { provider: p, model }));
   }
+  if (task === 'agent_quote_draft') {
+    // SPEC-4-09: the agent loop with fixture tools. The dry run answers from the case itself.
+    const cases = load<AgentEvalCase>(quoteDraftRecipe.evalSet.file);
+    const p = provider();
+    const result = await runAgentEval(quoteDraftRecipe, cases, async (messages, c) => {
+      if (p instanceof FakeLlmProvider) return { text: dryRunAnswer(c, messages.length), costMicros: 0 };
+      const r = await p.complete({
+        tenantId: 'eval',
+        task,
+        model,
+        messages,
+        maxTokens: 600,
+        temperature: 0.1,
+        json: true,
+        dataHandling: 'no_retention'
+      });
+      return { text: r.text, costMicros: r.costMicros ?? 0 };
+    });
+    reports.push({ task, model, ...result });
+  }
+}
+
+/** The answer key for a dry run: read the contact, then quote every listed item, or ask a person. */
+function dryRunAnswer(c: AgentEvalCase, turn: number): string {
+  const list = (c.inputs.priceList as { item: string; unitPriceMinor: number }[]) ?? [];
+  if (!list.length) return JSON.stringify({ action: 'ask_human', reason: 'No listed price fits.' });
+  if (turn <= 2) return JSON.stringify({ action: 'tool', tool: 'get_contact', args: { contactId: c.inputs.contactId }, reason: 'read' });
+  return JSON.stringify({
+    action: 'tool',
+    tool: 'propose_quote',
+    args: {
+      contactId: c.inputs.contactId,
+      title: 'Draft quote',
+      lines: list.map((l) => ({ description: l.item, quantity: 1, unitPriceMinor: l.unitPriceMinor }))
+    },
+    reason: 'quote'
+  });
 }
 
 for (const r of reports) {
