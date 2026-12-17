@@ -82,6 +82,11 @@ export const SYSTEM_CATALOG: Record<ModuleKey, { label: string; outcome: string 
     label: 'Email marketing',
     outcome:
       'Send one email to a group of customers who agreed to hear from you, with unsubscribe and bounce handling built in.'
+  },
+  collections: {
+    label: 'Collections',
+    outcome:
+      'Polite reminders for overdue invoices. You approve every reminder after the first, and a payment stops them.'
   }
 };
 
