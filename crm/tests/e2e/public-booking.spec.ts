@@ -52,8 +52,11 @@ test('SPEC-2-02-A10 required fields show errors tied to their inputs', async ({ 
 
 test('SPEC-2-02-A11 axe finds no serious or critical violations on any step', async ({ page }) => {
   await page.goto(PAGE);
+  // The second open day always has a full set of times; the first can be today, which runs out of
+  // times late in the day, so the fourth time is not always there.
+  await page.getByRole('group', { name: 'Day' }).getByRole('button').nth(1).click();
   const times = page.getByRole('group', { name: /^Times on/ }).getByRole('button');
-  await expect(times.first()).toBeVisible();
+  await expect(times.nth(3)).toBeVisible();
   const scan = async () =>
     (await new AxeBuilder({ page }).analyze()).violations.filter(
       (v) => v.impact === 'serious' || v.impact === 'critical'
