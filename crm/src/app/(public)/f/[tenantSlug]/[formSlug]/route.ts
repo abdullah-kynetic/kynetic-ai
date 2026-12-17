@@ -1,6 +1,11 @@
 import { shell } from '@/lib/public-surface/html';
 import { getDb } from '@/server/db/client';
-import { formsPublicEnabled, issueRenderToken, loadPublicForm } from '@/server/forms';
+import {
+  formsPublicEnabled,
+  frameAncestorsFor,
+  issueRenderToken,
+  loadPublicForm
+} from '@/server/forms';
 import { renderForm } from '@/server/public-render/form';
 import { htmlResponse } from '@/server/public-render/respond';
 import { consumeRateLimit, RATE_LIMITS } from '@/server/security/rate-limit';
@@ -40,5 +45,8 @@ export async function GET(
       pageUrl: `${url.origin}${url.pathname}`
     }) +
     `</main>`;
-  return htmlResponse(shell({ title: form.name, noindex: true, body }), 'form');
+  // SPEC-5-01-A10: only the sites the owner listed may frame this page.
+  return htmlResponse(shell({ title: form.name, noindex: true, body }), 'form', {
+    frameAncestors: frameAncestorsFor(form.allowedEmbedOrigins)
+  });
 }

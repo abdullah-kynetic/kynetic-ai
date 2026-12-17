@@ -98,6 +98,9 @@ export const envSchema = z.object({
   FIELD_VOICE_ENABLED: booleanString.default(false),
   // SPEC-5-01. Public hosted forms and their submit API. Off answers 503 with a static message.
   FORMS_PUBLIC_ENABLED: booleanString.default(false),
+  // SPEC-5-03. Per-business daily submission cap (OQ-5-08) and how long a submission keeps its IP.
+  FORM_TENANT_DAILY_CAP: z.coerce.number().int().positive().default(500),
+  FORM_SUBMISSION_IP_RETENTION_DAYS: z.coerce.number().int().positive().default(395),
   // SPEC-COMP section 5 (T4-B2). The public Composio connect callback. Off answers 404 and the provider is
   // sent back to the settings page with no state. The secret signs that state; Abdullah sets its value.
   COMPOSIO_CALLBACK_ENABLED: booleanString.default(false),
@@ -201,6 +204,21 @@ export function parseEnv(source: Record<string, string | undefined>): Env {
     const problems = result.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`);
     throw new Error(`Invalid environment configuration: ${problems.join('; ')}`);
   }
+  return result.data;
+}
+
+/**
+ * SPEC-5-03 section 3. The retention job reads only this one setting, so it does not need the whole
+ * environment to be valid (scripts and tests run the purge without the web settings).
+ */
+export function readFormIpRetentionDays(
+  source: Record<string, string | undefined> = process.env
+): number {
+  const result = envSchema.shape.FORM_SUBMISSION_IP_RETENTION_DAYS.safeParse(
+    source.FORM_SUBMISSION_IP_RETENTION_DAYS
+  );
+  if (!result.success)
+    throw new Error('Invalid environment configuration: FORM_SUBMISSION_IP_RETENTION_DAYS');
   return result.data;
 }
 

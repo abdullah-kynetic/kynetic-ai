@@ -15,3 +15,9 @@ export {
   type DenyReason
 } from './types';
 export { DEFAULT_WINDOW, type QuietWindow } from './quiet-hours';
+export {
+  exportConsentEvidence,
+  loadConsentEvidence,
+  renderConsentEvidencePdf,
+  type ConsentEvidence
+} from './evidence';

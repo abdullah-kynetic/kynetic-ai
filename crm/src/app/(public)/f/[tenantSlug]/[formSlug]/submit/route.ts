@@ -1,6 +1,12 @@
 import { shell, esc, safeHref } from '@/lib/public-surface/html';
 import { AppError, RateLimitedError } from '@/server/errors';
-import { FormsPausedError, issueRenderToken, loadPublicForm, submitForm } from '@/server/forms';
+import {
+  FormsPausedError,
+  frameAncestorsFor,
+  issueRenderToken,
+  loadPublicForm,
+  submitForm
+} from '@/server/forms';
 import { postedToValues, renderForm } from '@/server/public-render/form';
 import { htmlResponse } from '@/server/public-render/respond';
 import { clientIp } from '@/server/security/with-api';
@@ -9,8 +15,11 @@ import { clientIp } from '@/server/security/with-api';
 // submitForm (the one place that checks spam, values and consent) and answers with a page.
 export const dynamic = 'force-dynamic';
 
-const page = (title: string, body: string, status = 200) =>
-  htmlResponse(shell({ title, noindex: true, body: `<main>${body}</main>` }), 'form', { status });
+const page = (title: string, body: string, status = 200, frameAncestors?: string) =>
+  htmlResponse(shell({ title, noindex: true, body: `<main>${body}</main>` }), 'form', {
+    status,
+    frameAncestors
+  });
 
 export async function POST(
   request: Request,
@@ -20,12 +29,14 @@ export async function POST(
   const form = await loadPublicForm({ tenantSlug, formSlug });
   if (!form)
     return page('Form not found', '<h1>Form not found</h1><p>This form is not available.</p>', 404);
+  const frame = frameAncestorsFor(form.allowedEmbedOrigins);
   const data = await request.formData().catch(() => null);
   if (!data)
     return page(
       'Check your answers',
       '<h1>Check your answers</h1><p>We could not read that. Please go back and try again.</p>',
-      400
+      400,
+      frame
     );
   const { values, consent } = postedToValues(form.definition, data);
   const pageUrl = typeof data.get('pageUrl') === 'string' ? String(data.get('pageUrl')) : undefined;
@@ -44,19 +55,26 @@ export async function POST(
     const next = r.redirectUrl
       ? `<p><a class="btn" href="${esc(safeHref(r.redirectUrl))}">Continue</a></p>`
       : '';
-    return page('Thank you', `<h1>Thank you</h1><p>${esc(r.successMessage)}</p>${next}`);
+    return page(
+      'Thank you',
+      `<h1>Thank you</h1><p>${esc(r.successMessage)}</p>${next}`,
+      200,
+      frame
+    );
   } catch (e) {
     if (e instanceof FormsPausedError)
       return page(
         'Form paused',
         '<h1>This form is paused</h1><p>Please try again later or call us.</p>',
-        503
+        503,
+        frame
       );
     if (e instanceof RateLimitedError)
       return page(
         'Slow down',
         '<h1>Too many tries</h1><p>Please wait a minute and try again.</p>',
-        429
+        429,
+        frame
       );
     if (e instanceof AppError && e.code === 'VALIDATION_FAILED') {
       const errors = (e.fieldErrors ?? {}) as Record<string, string[]>;
@@ -74,7 +92,10 @@ export async function POST(
           }) +
           `</main>`
       });
-      return htmlResponse(shown, 'form', { status: 422 });
+      return htmlResponse(shown, 'form', {
+        status: 422,
+        frameAncestors: frame
+      });
     }
     throw e;
   }

@@ -1,4 +1,10 @@
-export { publishForm, saveFormDraft } from './builder';
+export {
+  frameAncestorsFor,
+  MAX_EMBED_ORIGINS,
+  normalizeEmbedOrigin,
+  publishForm,
+  saveFormDraft
+} from './builder';
 export {
   formDefinitionSchema,
   isVisible,
@@ -20,3 +26,10 @@ export {
   listConsentWordings,
   missingElements
 } from './wording';
+export {
+  listFormSubmissions,
+  listSubmissionsSchema,
+  replayFormSubmission,
+  SUBMISSION_STATUSES
+} from './submissions';
+export { parseSubmitBody, submitBodySchema, SUBMIT_BODY_MAX_BYTES, type SubmitBody } from './body';

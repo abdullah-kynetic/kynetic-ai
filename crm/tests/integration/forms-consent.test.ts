@@ -157,8 +157,10 @@ describe('hosted form consent capture', () => {
     expect(c.page_url).not.toContain('frag');
     expect(c.user_agent).toBe('vitest-agent');
     expect(new Date(c.captured_at).getTime()).toBe(NOW.getTime());
+    // Every submission in this file shares the fixed clock, so pick this one by its contact.
     const [sub] =
-      await db.admin`select * from form_submissions where status = 'processed' and contact_id is not null order by created_at desc limit 1`;
+      await db.admin`select s.* from form_submissions s join contacts k on k.id = s.contact_id
+        where s.status = 'processed' and k.primary_phone_e164 = '+15550100102'`;
     expect(sub!.consent_snapshot[0].ticked).toBe(true);
   });
 
