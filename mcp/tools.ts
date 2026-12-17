@@ -3213,6 +3213,75 @@ export const TOOLS: ToolDefinition[] = [
     required: ['id'],
     repeat: 'A repeat on a webhook that already succeeded does nothing.'
   }),
+  write({
+    name: 'replay_money_webhook',
+    title: 'Replay a money webhook',
+    summary:
+      'Replays one stored payment webhook (dead, failed or unrouted) once and records who asked and why. A processed one is replayed only with force, which posts nothing twice. Starts no charge.',
+    auth: 'platform',
+    scope: 'settings:write',
+    route: { method: 'POST', path: '/api/service/platform/money-webhooks/{id}/replay' },
+    pathParams: ['id'],
+    queryParams: [],
+    bodyParams: ['reason', 'force'],
+    freeText: [],
+    inputs: {
+      id: uuid('Webhook event id.'),
+      reason: { type: 'string', minLength: 3, maxLength: 500, description: 'Why it is replayed.' },
+      force: { type: 'boolean', description: 'Replay an event that was already processed.' }
+    },
+    required: ['id', 'reason'],
+    repeat: 'A repeat on an event that is already queued or processed does nothing without force.'
+  }),
+  write({
+    name: 'create_billing_plan_draft',
+    title: 'Draft a Kynetic billing plan',
+    summary:
+      'Drafts how Kynetic bills one client: a typed setup amount split into installments, a monthly amount and grace days, all in cents. A draft only: it cannot start billing, change a started plan or suspend; an admin starts billing in the portal. Stripe test mode only.',
+    auth: 'platform',
+    scope: 'settings:write',
+    route: { method: 'POST', path: '/api/service/platform/billing/plans' },
+    pathParams: [],
+    queryParams: [],
+    bodyParams: [
+      'tenantId',
+      'dealId',
+      'name',
+      'setupMinor',
+      'setupSchedule',
+      'monthlyMinor',
+      'graceDays',
+      'billingStartDate'
+    ],
+    freeText: [],
+    inputs: {
+      tenantId: uuid('Client (tenant) id.'),
+      dealId: { type: ['string', 'null'], format: 'uuid', description: 'Signed deal id, if any.' },
+      name: { type: 'string', minLength: 1, maxLength: 200 },
+      setupMinor: { type: 'integer', minimum: 0, description: 'Setup total in cents. No default.' },
+      setupSchedule: {
+        type: 'array',
+        maxItems: 24,
+        description: 'Installments; their amounts must add up to setupMinor.',
+        items: {
+          type: 'object',
+          properties: {
+            label: { type: 'string', minLength: 1, maxLength: 120 },
+            amountMinor: { type: 'integer', minimum: 0 },
+            trigger: { type: 'string', enum: ['on_start', 'on_go_live', 'date'] },
+            dueOn: { type: 'string', format: 'date', description: 'YYYY-MM-DD, for a date trigger.' }
+          },
+          required: ['label', 'amountMinor', 'trigger'],
+          additionalProperties: false
+        }
+      },
+      monthlyMinor: { type: 'integer', minimum: 0, description: 'Monthly amount in cents. No default.' },
+      graceDays: { type: 'integer', minimum: 0, maximum: 365, description: 'Days after a failed payment before a suspension is proposed.' },
+      billingStartDate: { type: ['string', 'null'], format: 'date', description: 'YYYY-MM-DD, or null.' }
+    },
+    required: ['tenantId', 'name', 'setupMinor', 'setupSchedule', 'monthlyMinor', 'graceDays'],
+    repeat: 'A repeat for the same client and deal returns the open draft instead of a new one.'
+  }),
   read({
     name: 'list_platform_jobs',
     title: 'List background jobs',

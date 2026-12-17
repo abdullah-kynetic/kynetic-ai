@@ -3,22 +3,7 @@
 # when an id here gains a test (delete the line in the same PR) and when an untested Phase 3 id
 # is missing from this list. Only list an id here while no real test checks it.
 
-# SPEC-3-01: Money webhook ingest
-SPEC-3-01-A1 T3-F
-SPEC-3-01-A3 T3-F
-SPEC-3-01-A4 T3-F
-SPEC-3-01-A5 T3-F
-SPEC-3-01-A6 T3-F
-SPEC-3-01-A7 T3-F
-SPEC-3-01-A8 T3-F
-SPEC-3-01-A10 T3-F
-
 # SPEC-3-02: Kynetic billing its clients (Stripe, test mode)
-SPEC-3-02-A2 T3-F
-SPEC-3-02-A3 T3-F
-SPEC-3-02-A4 T3-F
-SPEC-3-02-A7 T3-F
-SPEC-3-02-A9 T3-F
 SPEC-3-02-A10 T3-F
 
 # SPEC-3-03: Payment adapters (processor-agnostic)
