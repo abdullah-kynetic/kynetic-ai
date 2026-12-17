@@ -77,6 +77,14 @@ export const FLAG_META: Record<string, { owner: string; turnsOn: string }> = {
     owner: 'Abdullah',
     turnsOn: 'Set true (and OUTBOUND_ENABLED) to send invoice links, receipts and the first reminder (SPEC-3-05).'
   },
+  USAGE_REBILL_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn: 'Set true to build monthly usage previews for clients with an active usage rule. An admin still approves each month (SPEC-3-08).'
+  },
+  COLLECTIONS_SEND_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn: 'Set true (and OUTBOUND_ENABLED, and the collections module per client) to send approved overdue reminders (SPEC-3-09).'
+  },
   REFUNDS_ENABLED: {
     owner: 'Abdullah',
     turnsOn: 'Set true to let an owner issue a refund. Needs PAYMENTS_ENABLED for online refunds (SPEC-3-05).'

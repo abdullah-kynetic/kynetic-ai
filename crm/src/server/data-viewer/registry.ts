@@ -367,6 +367,20 @@ export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
   payment_schedules: hidden('Deposit and milestone schedules; shown on the Money screens.'),
   schedule_milestones: hidden('Schedule milestones; shown on the Money screens.'),
   webhook_replays: hidden('Admin replay audit rows; Operations screen only.'),
+  // ---- T3-E: usage rebilling, collections, tax settings ----
+  rebill_rules: hidden("Kynetic's own billing of a client; admin rebill screens only."),
+  rebill_runs: hidden("Kynetic's own billing of a client; admin rebill screens only."),
+  rebill_lines: hidden("Kynetic's own billing of a client; admin rebill screens only."),
+  collection_policies: hidden(
+    'One row per client, keyed by tenant; edited on its settings screen.'
+  ),
+  collection_cases: hidden('Overdue invoice cases; shown on the collections screen.'),
+  collection_actions: hidden(
+    'Reminder drafts with customer message text; shown on the collections screen.'
+  ),
+  tenant_tax_settings: hidden(
+    'One row per client, keyed by tenant; may hold a tax id; edited on Settings, Tax.'
+  ),
   // ---- T1-D: messaging autonomy, held sends, missed-call text-back, recording policy ----
   tenant_autonomy_settings: hidden(
     'One row per client, keyed by tenant; edited on its settings screen.'

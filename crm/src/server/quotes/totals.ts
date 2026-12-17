@@ -29,6 +29,32 @@ export function taxMinor(taxableMinor: number, rateBps: number): number {
   return Number((BigInt(taxableMinor) * BigInt(rateBps) + BigInt(5000)) / BigInt(10000));
 }
 
+/**
+ * SPEC-3-10 section 11: the tax share of everything refunded so far on one invoice. Pro rata to the
+ * invoice total, half up; once the whole total is refunded it is exactly the invoice's tax, so any
+ * rounding remainder lands on the last refund. A refund's own share is the difference between the
+ * share after it and the share before it, which is why repeated partial refunds never drift.
+ */
+export function taxRefundedMinor(refundedMinor: number, totalMinor: number, invTaxMinor: number) {
+  if (invTaxMinor <= 0 || totalMinor <= 0 || refundedMinor <= 0) return 0;
+  if (refundedMinor >= totalMinor) return invTaxMinor;
+  const num = BigInt(refundedMinor) * BigInt(invTaxMinor);
+  return Number((num * BigInt(2) + BigInt(totalMinor)) / (BigInt(totalMinor) * BigInt(2)));
+}
+
+/** The tax share of one refund, given what was refunded on the invoice before it. */
+export function refundTaxShareMinor(
+  refundedBeforeMinor: number,
+  amountMinor: number,
+  totalMinor: number,
+  invTaxMinor: number
+) {
+  return (
+    taxRefundedMinor(refundedBeforeMinor + amountMinor, totalMinor, invTaxMinor) -
+    taxRefundedMinor(refundedBeforeMinor, totalMinor, invTaxMinor)
+  );
+}
+
 export type ComputedLine = LineParsed & { position: number; lineTotalMinor: number };
 export type ComputedTotals = {
   lines: ComputedLine[];

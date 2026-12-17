@@ -13,7 +13,8 @@ export type OutboundModule =
   | 'followup_bundle'
   | 'quotes'
   | 'invoices'
-  | 'email_marketing';
+  | 'email_marketing'
+  | 'collections';
 
 /** Who started the send. Existing callers are 'user' by default; the AI's own sends say 'ai' (SPEC-1-AUTO). */
 export type OutboundInitiator = 'user' | 'ai' | 'system';

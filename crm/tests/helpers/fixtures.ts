@@ -348,6 +348,24 @@ async function seedTenant(
     values (${t}, ${fxQuote.id}, ${contact.id}, 10000) returning id`;
   await admin`insert into schedule_milestones (tenant_id, schedule_id, position, label, amount_minor, trigger_kind, trigger_stage_id)
     values (${t}, ${fxSched.id}, 0, 'Fixture milestone', 10000, 'on_stage', ${stage.id})`;
+  // T3-E (migrations 1360 to 1362): one row per new tenant table, all inert. The rule is inactive, the
+  // run is an old skipped month, the case is closed and its reminder cancelled, and the tax note is not
+  // accepted, so no test of those features sees a live row it did not make.
+  const [fxRule] =
+    await admin`insert into rebill_rules (tenant_id, meter, mode, effective_from, effective_to)
+    values (${t}, 'llm', 'pass_through', '2000-01-01', '2000-02-01') returning id`;
+  const [fxRun] = await admin`insert into rebill_runs (tenant_id, period)
+    values (${t}, '2000-01') returning id`;
+  await admin`insert into rebill_lines (tenant_id, run_id, meter, units, cost_micros, billed_minor, rule_id, explanation)
+    values (${t}, ${fxRun.id}, 'llm', 0, 0, 0, ${fxRule.id}, 'Fixture line')`;
+  await admin`update rebill_runs set status = 'skipped' where id = ${fxRun.id}`;
+  await admin`insert into collection_policies (tenant_id) values (${t})`;
+  const [fxCase] =
+    await admin`insert into collection_cases (tenant_id, invoice_id, contact_id, status, closed_at)
+    values (${t}, ${fxInv.id}, ${contact.id}, 'closed', now()) returning id`;
+  await admin`insert into collection_actions (tenant_id, case_id, step, channel, body, status)
+    values (${t}, ${fxCase.id}, 1, 'email', 'Fixture reminder', 'cancelled')`;
+  await admin`insert into tenant_tax_settings (tenant_id) values (${t})`;
 
   return {
     tenantId: t,
