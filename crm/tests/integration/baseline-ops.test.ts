@@ -25,6 +25,9 @@ const EXTRA_TABLES = [
   // SPEC-2-02, migration 1145.
   'booking_page_settings',
   'booking_submissions',
+  // SPEC-2-05 staff calendar busy time, migration 1310 (T2-D).
+  'external_calendar_connections',
+  'external_busy_blocks',
   // T5-A (migrations 1220-1222)
   'forms',
   'form_versions',

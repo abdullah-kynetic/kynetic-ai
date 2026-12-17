@@ -184,6 +184,13 @@ async function seedTenant(
   await admin`insert into booking_page_settings (tenant_id) values (${t})`;
   await admin`insert into booking_submissions (tenant_id, idempotency_key, outcome) values (${t}, ${`seed-key-${key}`}, 'booked')`;
   await admin`insert into tenant_hosts (tenant_id, hostname) values (${t}, ${`book-${key.toLowerCase()}.example.com`})`;
+  // SPEC-2-05 busy time (migration 1310). Paused and dated 2001, so it never blocks a test's slots.
+  const [fxCal] = await admin`insert into external_calendar_connections
+      (tenant_id, user_id, resource_id, provider, account_email, calendar_id, status)
+    values (${t}, ${owner}, ${fxAppt.resource_id}, 'google', ${`cal-${key}@example.test`}, ${`cal-${key}@example.test`}, 'paused')
+    returning id`;
+  await admin`insert into external_busy_blocks (tenant_id, connection_id, external_event_id, starts_at, ends_at)
+    values (${t}, ${fxCal.id}, 'fixture-busy', '2001-01-01T10:00:00Z', '2001-01-01T11:00:00Z')`;
   const [fxForm] =
     await admin`insert into forms (tenant_id, slug, name) values (${t}, 'fixture-form', 'Fixture form') returning id`;
   const [fxVer] =
