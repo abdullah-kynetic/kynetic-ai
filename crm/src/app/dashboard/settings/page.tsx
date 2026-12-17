@@ -1,9 +1,8 @@
 import Link from 'next/link';
-import { clientSettingsArea } from '@/config/area-nav';
-import { shopOpsEnabled } from '../shop/_lib/context';
+import { settingsArea } from './_lib/tabs';
 
 export default async function SettingsIndexPage() {
-  const tabs = clientSettingsArea(await shopOpsEnabled()).tabs;
+  const tabs = (await settingsArea()).tabs;
   return (
     <div className='grid gap-4 sm:grid-cols-2'>
       <Link
