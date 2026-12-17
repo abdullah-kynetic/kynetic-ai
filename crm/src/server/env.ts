@@ -205,6 +205,21 @@ export function parseEnv(source: Record<string, string | undefined>): Env {
   return result.data;
 }
 
+/**
+ * SPEC-5-03 section 3. The retention job reads only this one setting, so it does not need the whole
+ * environment to be valid (scripts and tests run the purge without the web settings).
+ */
+export function readFormIpRetentionDays(
+  source: Record<string, string | undefined> = process.env
+): number {
+  const result = envSchema.shape.FORM_SUBMISSION_IP_RETENTION_DAYS.safeParse(
+    source.FORM_SUBMISSION_IP_RETENTION_DAYS
+  );
+  if (!result.success)
+    throw new Error('Invalid environment configuration: FORM_SUBMISSION_IP_RETENTION_DAYS');
+  return result.data;
+}
+
 export function getEnv(): Env {
   cached ??= parseEnv(process.env);
   return cached;

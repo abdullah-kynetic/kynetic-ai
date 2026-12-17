@@ -2,7 +2,7 @@ import { and, isNotNull, lt, or, sql } from 'drizzle-orm';
 import { getStorage, keyBelongsToTenant, type StorageAdapter } from '../adapters/storage';
 import { audit } from '../audit';
 import { getWorkerDb, type Db, type Tx } from '../db/client';
-import { getEnv } from '../env';
+import { readFormIpRetentionDays } from '../env';
 import { calls, importBatches, messages, tenantRecordingPolicy } from '../db/schema';
 import { registerWorker, scheduleRecurring } from '../jobs';
 import { listRetentionTenants } from '../schedules';
@@ -182,7 +182,7 @@ async function purgeTenant(
  * own retention (OQ-5-05), so the IP stays as long as that row does.
  */
 export async function purgeSubmissionIps(tx: Tx, now: Date): Promise<number> {
-  const before = new Date(now.getTime() - getEnv().FORM_SUBMISSION_IP_RETENTION_DAYS * DAY_MS);
+  const before = new Date(now.getTime() - readFormIpRetentionDays() * DAY_MS);
   const rows = await tx.execute<{ n: number }>(sql`
     with cleared as (
       update form_submissions s set ip = null
