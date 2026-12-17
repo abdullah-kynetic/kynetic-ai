@@ -31,6 +31,11 @@ export const FLAG_META: Record<string, { owner: string; turnsOn: string }> = {
     owner: 'Abdullah',
     turnsOn: 'Set true with CAL_API_KEY and CAL_EVENT_TYPE_ID. Live change.'
   },
+  GOOGLE_CALENDAR_SYNC_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn:
+      'Set true after the Google OAuth app exists (OQ-3) so Google busy time blocks booking slots (SPEC-2-05). Live change.'
+  },
   HELD_SENDS_ENABLED: {
     owner: 'Abdullah',
     turnsOn: 'Set true to hold a text blocked only by quiet hours and send it at the next open time.'
