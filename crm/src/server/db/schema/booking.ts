@@ -143,6 +143,10 @@ export const tenantHosts = pgTable('tenant_hosts', {
   verifyToken: text('verify_token').notNull(),
   purpose: text().notNull().default('public_pages'),
   isCanonical: boolean('is_canonical').notNull().default(false),
+  // SPEC-7-05 (migration 1381)
+  redirectToCanonical: boolean('redirect_to_canonical').notNull().default(false),
+  activatedAt: ts('activated_at'),
+  statusChangedAt: ts('status_changed_at').notNull().defaultNow(),
   verifiedAt: ts('verified_at'),
   lastCheckedAt: ts('last_checked_at'),
   lastErrorCode: text('last_error_code'),

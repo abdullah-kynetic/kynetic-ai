@@ -64,6 +64,7 @@ import { processMissedCall } from './missed-call/service';
 import { releaseHeldSend } from './held-sends/service';
 import { registerProviderProcessors } from './worker-boot';
 import { scanFormFile } from './forms/files';
+import { registerHostWorkers, scheduleHostsSweep } from './hosts/verify';
 
 // Worker entry (kynetic_worker). Feature milestones register their subscribers and webhook
 // processors before this point; the fan-out workers below deliver to them.
@@ -157,6 +158,9 @@ await registerAgentWorkers();
 // SPEC-COMP section 6 (T4-B2): hourly provider check of active tool connections.
 await registerToolsHealthWorker();
 await scheduleToolsHealth();
+// SPEC-7-05 (T7-A): custom domain DNS checks and certificate probes. No-op while the flag is off.
+await registerHostWorkers();
+await scheduleHostsSweep();
 await scheduleRecurring(
   'worker',
   'admin.digest',
