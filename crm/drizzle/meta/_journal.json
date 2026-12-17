@@ -810,21 +810,35 @@
     {
       "idx": 115,
       "version": "7",
-      "when": 1798159200000,
-      "tag": "1175_quotes",
+      "when": 1798242000000,
+      "tag": "1242_email_platform_usage",
       "breakpoints": true
     },
     {
       "idx": 116,
       "version": "7",
-      "when": 1798162800000,
-      "tag": "1176_invoices",
+      "when": 1798328400000,
+      "tag": "1244_email_deliverability",
       "breakpoints": true
     },
     {
       "idx": 117,
       "version": "7",
-      "when": 1798166400000,
+      "when": 1798332000000,
+      "tag": "1175_quotes",
+      "breakpoints": true
+    },
+    {
+      "idx": 118,
+      "version": "7",
+      "when": 1798335600000,
+      "tag": "1176_invoices",
+      "breakpoints": true
+    },
+    {
+      "idx": 119,
+      "version": "7",
+      "when": 1798339200000,
       "tag": "1177_payment_schedules",
       "breakpoints": true
     }
