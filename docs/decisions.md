@@ -292,3 +292,11 @@ Built the client domains page and health card (SPEC-6-01 section 10, SPEC-6-06 s
 EMAIL_DOMAINS_ENABLED off the page lists domains read-only under the spec's flag-off notice; (3) no
 Remove button, because removing calls Resend's delete; (4) the admin read view and the admin health
 table with Resume are not built yet. Details in docs/saas/specs/phase-6/BUILD-NOTES-LEFTOVERS.md.
+
+## 2026-12-17: Phase 4 leftovers, AI runs and Recipe quality screens
+
+Built the client AI runs screens under Settings (SPEC-4-07 section 10) and Recipe quality under
+Admin > Settings (SPEC-4-09 section 10). Departures: the run page shows the checkpoint read-only,
+because the approve or decline screen and the send-approved-draft screen wait on Abdullah (T4-C2
+question 5); Approve and Revoke are for Kynetic admins only, a VA can look. Details in
+docs/saas/specs/phase-4/BUILD-NOTES-T4-C2.md.

@@ -5,7 +5,7 @@ import { expect, test } from './fixtures';
 // SPEC-6-01 section 10 and SPEC-6-06 section 10: Settings > Email sending. Every state is drawn on the
 // test-only /dev/email-states page (COMPONENT_GALLERY=1) from the same components the real page uses;
 // the real page is scanned too, for the owner (tenant A: email marketing on, verified domains) and
-// for a VA (no permission). Nothing is submitted, so no domain changes and nothing reaches a provider.
+// for staff (no permission). Nothing is submitted, so no domain changes and nothing reaches a provider.
 
 const axeTags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'];
 const calm = '*, *::before, *::after { transition: none !important; animation: none !important; }';
@@ -111,9 +111,9 @@ test('SPEC-6-06-A8 the email health card renders every state with no axe violati
   expect(found, found.join('\n')).toEqual([]);
 });
 
-test('SPEC-6-01-A8 SPEC-6-06-A8 Settings > Email sending renders for the owner and stops a VA', async ({
+test('SPEC-6-01-A8 SPEC-6-06-A8 Settings > Email sending renders for the owner and stops staff', async ({
   authenticatedPage,
-  vaPage
+  browser
 }) => {
   test.setTimeout(120_000);
   const found: string[] = [];
@@ -127,8 +127,16 @@ test('SPEC-6-01-A8 SPEC-6-06-A8 Settings > Email sending renders for the owner a
   await expect(authenticatedPage.getByRole('region', { name: 'Email health' })).toBeVisible();
   found.push(...(await scan(authenticatedPage, 'owner page')));
 
-  await vaPage.goto('/dashboard/settings/email');
-  await expect(vaPage.getByText('Only the account owner can change email domains.')).toBeVisible();
-  found.push(...(await scan(vaPage, 'va page')));
+  const staff = await browser.newContext({ storageState: '/tmp/kynetic-crm-e2e-staff.json' });
+  try {
+    const staffPage = await staff.newPage();
+    await staffPage.goto('/dashboard/settings/email');
+    await expect(
+      staffPage.getByText('Only the account owner can change email domains.')
+    ).toBeVisible();
+    found.push(...(await scan(staffPage, 'staff page')));
+  } finally {
+    await staff.close();
+  }
   expect(found, found.join('\n')).toEqual([]);
 });

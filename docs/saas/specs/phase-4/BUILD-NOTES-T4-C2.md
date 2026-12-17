@@ -30,3 +30,22 @@
 5. Should an approved message draft send from the approvals inbox with one press, or open the conversation for a last edit first?
 6. Spec section 7 left a `send_message` MCP tool open. It is not built: every MCP write says "Sends nothing" today and `POST /api/service/messages/send` stays without a tool. Should Claude ever send through MCP, and if so only with a person's yes in the portal?
 7. Turning on a write tool (for example a calendar create) is staff-only in the portal and refused through the API. Confirm, or say which write tools a client token may turn on.
+
+## Leftovers thread (2026-12-17): the two screens part 1 left unbuilt
+
+- Client "AI runs" (SPEC-4-07 section 10): Settings > AI runs (`/dashboard/settings/ai-runs`) and one
+  run (`/dashboard/settings/ai-runs/{id}`). Steps in plain words, cost in dollars, status, the
+  checkpoint card while a run waits, the capped and failed messages, live reload while a run works.
+  Anyone who may read the business's data sees it. Read-only: nothing on it approves, sends or
+  changes anything.
+- Owner "Recipe quality" (SPEC-4-09 section 10): Admin > Settings > Recipe quality
+  (`/admin/settings/recipe-quality`). Each recipe version with its model, reports (pass rate, failed
+  cases with reasons, model, date, out-of-date marker) and approval. Approve and Revoke call the
+  existing `approveRecipeVersion` and `revokeRecipeApproval`; only a Kynetic admin sees the buttons,
+  a VA can look. Approve shows only for a passing report run on the current prompt and model, so
+  with no model chosen (Q15) nothing can be approved yet.
+- Not built, still waiting on Abdullah (question 5 above): the screen that approves or declines a
+  checkpoint and the screen that sends an approved message draft. The run page says a person has to
+  approve and that nothing has been sent, without a button.
+- Tests: `tests/integration/agent-views.test.ts`, `tests/e2e/agent-pages.spec.ts`. Neither spec has an
+  acceptance id for these screens, so the titles carry none.
