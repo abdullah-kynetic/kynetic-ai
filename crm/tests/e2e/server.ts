@@ -6,6 +6,8 @@ import { createTestDatabase, type TestDatabase } from '../helpers/db';
 import { IDS, seedTwoTenants } from '../helpers/fixtures';
 import { importArchive } from '../../src/server/archive';
 import { seedPhase3 } from './phase3-seed';
+import { hashLinkToken } from '../../src/server/quotes/links';
+import { E2E_INVOICE_TOKEN, E2E_QUOTE_TOKEN } from './money-links';
 import { seedShopDemo } from '../../src/server/db/seed/shop-demo';
 import { seedShopPipeline } from '../helpers/shop';
 
@@ -131,6 +133,27 @@ async function main(): Promise<void> {
     on conflict (tenant_id, module_key) do update set enabled = true`;
   await db.admin`insert into presence_items (tenant_id, kind, title, status)
     values (${IDS.tenantA}, 'profile', 'Google Business Profile', 'in_progress')`;
+  // T3-D: quotes and invoices on for tenant A, with one open quote and one issued invoice that have
+  // known link tokens, so the public pages can be opened and scanned (tokens are in tests/e2e/money-links.ts).
+  await db.admin`insert into tenant_modules (tenant_id, module_key, enabled) values
+    (${IDS.tenantA}, 'quotes', true), (${IDS.tenantA}, 'invoices', true)
+    on conflict (tenant_id, module_key) do update set enabled = true`;
+  const [e2eQuote] =
+    await db.admin`insert into quotes (tenant_id, number, contact_id, title, subtotal_minor, total_minor, valid_until)
+    values (${IDS.tenantA}, 'Q-0900', ${seeded.a.contactId}, 'Kitchen remodel', 250000, 250000, '2099-01-01') returning id`;
+  await db.admin`insert into quote_lines (tenant_id, quote_id, position, description, quantity, unit_price_minor, line_total_minor)
+    values (${IDS.tenantA}, ${e2eQuote!.id}, 0, 'Cabinets', 1, 250000, 250000)`;
+  await db.admin`update quotes set status = 'sent', terms_hash = ${'1'.repeat(64)}, sent_at = now() where id = ${e2eQuote!.id}`;
+  await db.admin`insert into quote_links (tenant_id, quote_id, token_hash, expires_at)
+    values (${IDS.tenantA}, ${e2eQuote!.id}, ${hashLinkToken(E2E_QUOTE_TOKEN)}, now() + interval '30 days')`;
+  const [e2eInv] =
+    await db.admin`insert into invoices (tenant_id, contact_id, subtotal_minor, total_minor, due_on)
+    values (${IDS.tenantA}, ${seeded.a.contactId}, 100000, 100000, '2099-01-01') returning id`;
+  await db.admin`insert into invoice_lines (tenant_id, invoice_id, position, description, quantity, unit_price_minor, line_total_minor)
+    values (${IDS.tenantA}, ${e2eInv!.id}, 0, 'Deposit', 1, 100000, 100000)`;
+  await db.admin`update invoices set status = 'sent', number = 'INV-0900', issued_at = now(), payment_url = 'https://pay.example.test/e2e' where id = ${e2eInv!.id}`;
+  await db.admin`insert into invoice_links (tenant_id, invoice_id, token_hash, expires_at)
+    values (${IDS.tenantA}, ${e2eInv!.id}, ${hashLinkToken(E2E_INVOICE_TOKEN)}, now() + interval '30 days')`;
   // T6-C: field mode on for tenant A with one visit today (noon in the tenant's timezone).
   await db.admin`insert into tenant_modules (tenant_id, module_key, enabled)
     values (${IDS.tenantA}, 'field_mode', true)

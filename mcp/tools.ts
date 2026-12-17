@@ -736,6 +736,28 @@ export const TOOLS: ToolDefinition[] = [
     required: []
   }),
   read({
+    name: 'get_booking_report',
+    title: 'Get booking report',
+    summary:
+      'Booking numbers for a range of local dates (at most 366 days, both ends included, in the client time zone): leads, booked within 30 days, booked rate, completed and no-show visits, no-show rate, and median and p90 time to first contact, grouped by source, week, service or resource. Groups under 5 leads show counts but no rate.',
+    scope: 'reports:read',
+    route: { method: 'GET', path: '/api/service/reports/booking' },
+    pathParams: [],
+    queryParams: ['from', 'to', 'groupBy'],
+    bodyParams: [],
+    freeText: ['key'],
+    inputs: {
+      from: { type: 'string', pattern: '^\\d{4}-\\d{2}-\\d{2}$', description: 'First day, YYYY-MM-DD.' },
+      to: { type: 'string', pattern: '^\\d{4}-\\d{2}-\\d{2}$', description: 'Last day, YYYY-MM-DD.' },
+      groupBy: {
+        type: 'string',
+        enum: ['source', 'week', 'service', 'resource'],
+        description: 'How to group the rows. Default source.'
+      }
+    },
+    required: ['from', 'to']
+  }),
+  read({
     name: 'get_business_profile',
     title: 'Get business profile',
     summary: 'Returns this client business profile: trading name, phone, address and service area.',

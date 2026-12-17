@@ -14,6 +14,7 @@ import { AppError, ValidationError } from '../errors';
 import { businessHoursSchema } from '../settings/hours';
 import { withTenant, type TenantContextInput } from '../tenancy';
 import { parseInput, uuidSchema } from '../validation';
+import { busyBlocksForResource } from '../external-calendar/busy';
 import { computeSlots, slotFits, type EngineInput } from './availability-engine';
 
 // SPEC-2-01: database side of the availability engine.
@@ -103,7 +104,11 @@ export async function engineInputFor(
 ): Promise<EngineInput> {
   const tenant = await tenantBasics(tx);
   const pad = 86_400_000;
-  const [rules, exceptions, existing] = await Promise.all([
+  const padded = {
+    from: new Date(win.from.getTime() - pad),
+    to: new Date(win.to.getTime() + pad)
+  };
+  const [rules, exceptions, existing, busy] = await Promise.all([
     tx.select().from(availabilityRules).where(eq(availabilityRules.resourceId, resource.id)),
     tx
       .select()
@@ -121,7 +126,9 @@ export async function engineInputFor(
           lt(appointments.blocksFrom, new Date(win.to.getTime() + pad).toISOString()),
           gt(appointments.blocksUntil, new Date(win.from.getTime() - pad).toISOString())
         )
-      )
+      ),
+    // SPEC-2-05: busy time from a connected staff calendar blocks slots but is never an appointment.
+    busyBlocksForResource(tx, resource.id, padded)
   ]);
   return {
     now: win.now,
@@ -152,7 +159,10 @@ export async function engineInputFor(
       startTime: e.startTime,
       endTime: e.endTime
     })),
-    existing: existing.map((e) => ({ blocksFrom: new Date(e.f), blocksUntil: new Date(e.u) }))
+    existing: [
+      ...existing.map((e) => ({ blocksFrom: new Date(e.f), blocksUntil: new Date(e.u) })),
+      ...busy
+    ]
   };
 }
 
