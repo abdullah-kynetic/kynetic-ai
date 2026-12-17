@@ -12,7 +12,8 @@ export const MODULE_KEYS = [
   'shop_ops',
   'forms',
   'surveys',
-  'sites'
+  'sites',
+  'field_mode'
 ] as const;
 export type ModuleKey = (typeof MODULE_KEYS)[number];
 

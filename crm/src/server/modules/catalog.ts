@@ -64,6 +64,11 @@ export const SYSTEM_CATALOG: Record<ModuleKey, { label: string; outcome: string 
     label: 'Landing pages',
     outcome:
       'Fast, template-based landing pages that turn visitors into leads or booked appointments.'
+  },
+  field_mode: {
+    label: 'Mobile field mode',
+    outcome:
+      'Technicians see their visits on a phone and add notes, photos, and a customer sign-off, even with a weak signal.'
   }
 };
 

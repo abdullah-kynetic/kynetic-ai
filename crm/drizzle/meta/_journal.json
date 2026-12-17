@@ -841,6 +841,13 @@
       "when": 1798328400000,
       "tag": "1244_email_deliverability",
       "breakpoints": true
+    },
+    {
+      "idx": 117,
+      "version": "7",
+      "when": 1798414800000,
+      "tag": "1260_field_mode",
+      "breakpoints": true
     }
   ]
 }

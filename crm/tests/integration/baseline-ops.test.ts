@@ -131,6 +131,10 @@ const EXTRA_TABLES = [
   'client_allowed_tools',
   'tool_catalog_snapshot',
   'tool_call_usage',
+  // Phase 6 field mode (migration 1260, SPEC-6-08).
+  'field_notes',
+  'field_photos',
+  'field_signoffs',
   // Batch 3 admin operations. platform_settings and staff_notifications are global.
   'platform_settings',
   'usage_daily',

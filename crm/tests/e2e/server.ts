@@ -12,6 +12,9 @@ import { seedShopPipeline } from '../helpers/shop';
 const port = Number(process.env.E2E_PORT ?? 3100);
 const baseUrl = `http://localhost:${port}`;
 const storagePath = join('/tmp', 'kynetic-crm-e2e-owner.json');
+// Own sessions for the field specs that sign out or go offline, so they cannot end the shared owner session.
+const fieldStoragePath = join('/tmp', 'kynetic-crm-e2e-field.json');
+const fieldSignoutStoragePath = join('/tmp', 'kynetic-crm-e2e-field-signout.json');
 const staffStoragePath = join('/tmp', 'kynetic-crm-e2e-staff.json');
 const adminStoragePath = join('/tmp', 'kynetic-crm-e2e-admin.json');
 const vaStoragePath = join('/tmp', 'kynetic-crm-e2e-va.json');
@@ -128,6 +131,16 @@ async function main(): Promise<void> {
     on conflict (tenant_id, module_key) do update set enabled = true`;
   await db.admin`insert into presence_items (tenant_id, kind, title, status)
     values (${IDS.tenantA}, 'profile', 'Google Business Profile', 'in_progress')`;
+  // T6-C: field mode on for tenant A with one visit today (noon in the tenant's timezone).
+  await db.admin`insert into tenant_modules (tenant_id, module_key, enabled)
+    values (${IDS.tenantA}, 'field_mode', true)
+    on conflict (tenant_id, module_key) do update set enabled = true`;
+  await db.admin`insert into appointments (tenant_id, contact_id, starts_at, ends_at, booked_by)
+    select t.id, ${seeded.a.contactId},
+      ((now() at time zone t.timezone)::date::timestamp + interval '12 hours') at time zone t.timezone,
+      ((now() at time zone t.timezone)::date::timestamp + interval '13 hours') at time zone t.timezone,
+      'user'
+    from tenants t where t.id = ${IDS.tenantA}`;
   // --- lane-a A1 fixtures ---
   await db.admin`insert into review_requests (tenant_id, contact_id, channel, status)
     values (${IDS.tenantA}, ${seeded.a.contactId}, 'sms', 'queued')`;
@@ -213,6 +226,8 @@ async function main(): Promise<void> {
     values (${ENROL_USER}, ${enrolToken}, now() + interval '1 hour')`;
   const enrolSignature = createHmac('sha256', secret).update(enrolToken).digest('base64');
   await writeFile(storagePath, await sessionState('owner'));
+  await writeFile(fieldStoragePath, await sessionState('owner'));
+  await writeFile(fieldSignoutStoragePath, await sessionState('owner'));
   await writeFile(staffStoragePath, await sessionState('staff'));
   await writeFile(adminStoragePath, await sessionState('admin'));
   await writeFile(vaStoragePath, await sessionState('va'));
@@ -250,7 +265,9 @@ async function main(): Promise<void> {
     OUTBOUND_ENABLED: 'false',
     ELEVENLABS_LIVE_ENABLED: 'false',
     COMPONENT_GALLERY: '1',
-    BOOKING_PUBLIC_ENABLED: 'true'
+    BOOKING_PUBLIC_ENABLED: 'true',
+    PWA_ENABLED: 'true',
+    FIELD_MODE_ENABLED: 'true'
   };
   // E2E_DEV=1 serves with `next dev` so page changes show without a build (screenshot review only).
   child = spawn('bun', ['run', process.env.E2E_DEV ? 'dev' : 'start', '-p', String(port)], {
