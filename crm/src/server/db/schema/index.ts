@@ -36,4 +36,5 @@ export * from './data-viewer';
 export * from './tool-connections';
 export * from './field';
 export * from './forms';
+export * from './public-surfaces';
 export * from './approvals';

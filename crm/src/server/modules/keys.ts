@@ -11,6 +11,8 @@ export const MODULE_KEYS = [
   'crm',
   'shop_ops',
   'forms',
+  'surveys',
+  'sites',
   'field_mode',
   'email_marketing'
 ] as const;
