@@ -1,5 +1,9 @@
 # Progress
 
+## T0-T: spec trace covers every phase (2026-12-17)
+
+`crm/scripts/spec-trace.ts` now checks Phases 1 to 7 as well as Phase 0. Each phase has a pending list, `docs/saas/specs/phase-<n>/TRACE-PENDING.txt`, one section per spec, one line per untested id with its owner thread. CI fails when an id has no test and is not listed, and when a listed id gains a test. It reads Playwright `*.spec.ts` titles, the `A<k>` shorthand in a title, and bare `| A1 |` spec rows; skipped tests don't count. Back-filled ids into 44 existing Phase 4 test titles (SPEC-4-S1-01 to 04, 4-08, 4-10). Took ids off 9 titles that did not check what their acceptance line says (SPEC-6-02-A10 to A13, 2-09-A1, 2-09-A2, 2-08-A2, 5-03-A1, 5-03-A2); those ids are pending again. Pending on 2026-12-17: Phase 1: 7, 2: 34, 3: 78, 4: 26, 5: 68, 6: 57, 7: 49.
+
 ## Coordinator plan and docs truth pass (2026-12-17)
 
 A single coordinator now owns the portal build (Abdullah, 2026-12-16). Added `docs/saas/COORDINATOR-PLAN.md` (audit of 2026-12-17 02:45 UTC, per-phase percent done, the remaining threads and their order). Corrected every status line in `docs/saas/BUILD-EXECUTION.md` against main `d88a10a`: T0-A to T0-D, S1 to S7, T1-A to T1-F, T2-A, T2-C, T3-A, T3-B, T4-A to T4-C, T5-A and T6-A were stale. Rewrote `docs/STATUS.md`, which still said planning only. New rule: every new migration takes a number from 1300 upward. Docs only; nothing deployed.

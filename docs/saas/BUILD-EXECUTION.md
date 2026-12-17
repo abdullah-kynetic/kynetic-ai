@@ -119,7 +119,7 @@ BRANCH: claude/t0-a
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: merged #301 (2026-12-16). P0-03 guards, P0-04 spec trace plus TRACE-PENDING.txt (Phase 0 ids only), P0-11 flag registry, P0-12 gate matrix.
+Status: merged #301 (2026-12-16). P0-03 guards, P0-04 spec trace plus TRACE-PENDING.txt (Phase 0 ids only; T0-T extended it to Phases 1 to 7 on 2026-12-17), P0-11 flag registry, P0-12 gate matrix.
 
 ### T0-B: Flow map ground truth and flow conformance suite, isolation completeness, agency and remodeler path proof
 
