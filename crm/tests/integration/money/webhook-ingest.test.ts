@@ -67,10 +67,11 @@ const send = (event: object, opts: { secret?: string; ts?: number } = {}) => {
   });
 };
 const deps = { db: workerDb, booksTenantId: BOOKS };
+let deadId = '';
 const count = async (sql: string) => Number((await db.admin.unsafe(sql))[0]!.n);
 
 describe('SPEC-3-01 money webhook ingest', () => {
-  it('A1 a forged signature is rejected and stores nothing', async () => {
+  it('SPEC-3-01-A1 a forged signature is rejected and stores nothing', async () => {
     const before = await count('select count(*) n from webhook_events');
     const r = await send(evt('invoice.paid', { id: 'in_x', customer: 'cus_B' }), {
       secret: 'wrong'
@@ -79,12 +80,12 @@ describe('SPEC-3-01 money webhook ingest', () => {
     expect(await count('select count(*) n from webhook_events')).toBe(before);
   });
 
-  it('A2 a stale timestamp is rejected', async () => {
+  it('SPEC-3-01-A2 a stale timestamp is rejected', async () => {
     const r = await send(evt('invoice.paid', { id: 'in_x', customer: 'cus_B' }), { ts: NOW - 301 });
     expect(r).toMatchObject({ status: 'rejected', reason: 'stale' });
   });
 
-  it('A3 a duplicate event id gives one row and one queued job', async () => {
+  it('SPEC-3-01-A3 a duplicate event id gives one row and one queued job', async () => {
     const e = evt('invoice.created', {
       id: 'in_dup',
       customer: 'cus_B',
@@ -104,7 +105,7 @@ describe('SPEC-3-01 money webhook ingest', () => {
     ).toBe(1);
   });
 
-  it('A7 a live-mode event is stored ignored, never queued and never applied', async () => {
+  it('SPEC-3-01-A7 a live-mode event is stored ignored, never queued and never applied', async () => {
     const e = evt(
       'invoice.paid',
       { id: 'in_live', customer: 'cus_B', amount_due: 900, amount_paid: 900 },
@@ -125,7 +126,7 @@ describe('SPEC-3-01 money webhook ingest', () => {
     ).toBe(0);
   });
 
-  it('A4 any delivery order of three events leaves the same invoice and ledger rows', async () => {
+  it('SPEC-3-01-A4 any delivery order of three events leaves the same invoice and ledger rows', async () => {
     const perms = [
       [0, 1, 2],
       [2, 1, 0],
@@ -181,7 +182,7 @@ describe('SPEC-3-01 money webhook ingest', () => {
     });
   });
 
-  it('A5 an unknown account writes no money rows, retries, then goes dead with a status', async () => {
+  it('SPEC-3-01-A5 an unknown account writes no money rows, retries, then goes dead with a status', async () => {
     const e = evt('invoice.paid', {
       id: 'in_unk',
       customer: 'cus_NOBODY',
@@ -202,8 +203,11 @@ describe('SPEC-3-01 money webhook ingest', () => {
     expect(row.status).toBe('dead');
     expect(row.dead_at).not.toBeNull();
     expect(await count('select count(*) n from ledger_transactions')).toBe(ledgerBefore);
+    deadId = id;
+  });
 
-    // A6 once the connection exists, an admin replay applies it exactly once.
+  it('SPEC-3-01-A6 replaying a dead event after the connection exists applies it once; a second replay without force is refused', async () => {
+    const id = deadId;
     const [plan] = await db.admin`select id from billing_plans where tenant_id = ${CLIENT} limit 1`;
     await db.admin`insert into billing_subscriptions (tenant_id, plan_id, stripe_customer_id, state)
       values (${CLIENT}, ${plan!.id}, 'cus_NOBODY', 'active')`;
@@ -234,7 +238,7 @@ describe('SPEC-3-01 money webhook ingest', () => {
     ).toBe(1);
   });
 
-  it('A10 redelivery after the ledger write adds zero ledger rows', async () => {
+  it('SPEC-3-01-A10 redelivery after the ledger write adds zero ledger rows', async () => {
     const e = evt('invoice.paid', {
       id: 'in_crash',
       customer: 'cus_B',
@@ -270,7 +274,7 @@ describe('SPEC-3-01 money webhook ingest', () => {
     expect(await count('select count(*) n from ledger_entries')).toBe(before + 2);
   });
 
-  it('a failed payment moves the subscription to past_due and never suspends it', async () => {
+  it('SPEC-3-02-A5 a failed payment moves the subscription to past_due and never suspends it', async () => {
     const e = evt('invoice.payment_failed', {
       id: 'in_fail',
       customer: 'cus_B',
@@ -285,7 +289,7 @@ describe('SPEC-3-01 money webhook ingest', () => {
     expect(s.past_due_since).not.toBeNull();
   });
 
-  it('a refund posts offsetting entries, a repeat adds nothing, a second partial refund adds only the difference', async () => {
+  it('SPEC-3-07-A5 a refund posts offsetting entries, a repeat adds nothing, a second partial refund adds only the difference', async () => {
     const mk = (total: number) =>
       evt('charge.refunded', {
         id: 'ch_ref',
@@ -301,7 +305,7 @@ describe('SPEC-3-01 money webhook ingest', () => {
     expect(n[0]!.n).toBe(250);
   });
 
-  it('A8 client roles cannot read webhook_events or webhook_replays', async () => {
+  it('SPEC-3-01-A8 client roles cannot read webhook_events or webhook_replays', async () => {
     for (const table of ['webhook_events', 'webhook_replays']) {
       await expect(
         db.app.begin(async (t) => {
