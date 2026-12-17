@@ -64,7 +64,7 @@ Written from the coordinator's audit of 2026-12-17 02:45 UTC (main `7f9ade7d`, p
 
 | Id | Job | Branch | Done when | Depends on |
 |---|---|---|---|---|
-| T4-C2 | Agent runtime (4-07), evaluation (4-09), MCP and API parity (4-10), including Composio MCP tools and `tools:read`/`tools:write` scopes | `claude/t4-c2` | ids tested; merged | check first that the other coordinator has no live agent-runtime branch |
+| T4-C2 | Agent runtime (4-07), evaluation (4-09), MCP and API parity (4-10), including Composio MCP tools and `tools:read`/`tools:write` scopes | `claude/project-thread-sicnv8` (PRs #355, #359) | ids tested; merged | check first that the other coordinator has no live agent-runtime branch |
 | T4-B2 | Composio follow-ups: `tools.health` cron, nav link, callback route code with its secret name added to `env.ts` and the feature flag off. Setting the secret value is Abdullah's | `claude/project-thread-fvi6qf` (PR #348) | code merged; secret noted as an Abdullah item | nothing |
 | T4-A2 | T4-A follow-ups: owner replay button and hook failure alert, recipe settings screen, emit points for `call.missed`, `appointment.cancelled`, `appointment.no_show`, `quote.sent` | `claude/t4-a2` | merged | T3-D for `quote.sent` |
 | T4-D | Recipe SOPs for remodelers (S1, S3, S4, S5, S12, S20) as ICM stage folders. Docs only; no n8n writes | `claude/t4-d` | docs merged | nothing |
