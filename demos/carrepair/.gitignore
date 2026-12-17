@@ -1,4 +1,7 @@
-node_modules
-.next
+out/
+.next/
+public/opt/
+public/icon-192.png
+public/icon-512.png
+public/apple-touch-icon.png
 next-env.d.ts
-*.tsbuildinfo

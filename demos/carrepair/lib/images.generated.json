@@ -1,0 +1,210 @@
+{
+  "about1": {
+    "width": 1000,
+    "height": 1000,
+    "avif": [
+      [
+        "/opt/about1-480.avif",
+        480
+      ],
+      [
+        "/opt/about1-800.avif",
+        800
+      ],
+      [
+        "/opt/about1-1000.avif",
+        1000
+      ]
+    ],
+    "webp": [
+      [
+        "/opt/about1-480.webp",
+        480
+      ],
+      [
+        "/opt/about1-800.webp",
+        800
+      ],
+      [
+        "/opt/about1-1000.webp",
+        1000
+      ]
+    ]
+  },
+  "about2": {
+    "width": 1000,
+    "height": 1000,
+    "avif": [
+      [
+        "/opt/about2-480.avif",
+        480
+      ],
+      [
+        "/opt/about2-800.avif",
+        800
+      ],
+      [
+        "/opt/about2-1000.avif",
+        1000
+      ]
+    ],
+    "webp": [
+      [
+        "/opt/about2-480.webp",
+        480
+      ],
+      [
+        "/opt/about2-800.webp",
+        800
+      ],
+      [
+        "/opt/about2-1000.webp",
+        1000
+      ]
+    ]
+  },
+  "about4": {
+    "width": 1000,
+    "height": 1000,
+    "avif": [
+      [
+        "/opt/about4-480.avif",
+        480
+      ],
+      [
+        "/opt/about4-800.avif",
+        800
+      ],
+      [
+        "/opt/about4-1000.avif",
+        1000
+      ]
+    ],
+    "webp": [
+      [
+        "/opt/about4-480.webp",
+        480
+      ],
+      [
+        "/opt/about4-800.webp",
+        800
+      ],
+      [
+        "/opt/about4-1000.webp",
+        1000
+      ]
+    ]
+  },
+  "precision": {
+    "width": 1000,
+    "height": 1000,
+    "avif": [
+      [
+        "/opt/precision-480.avif",
+        480
+      ],
+      [
+        "/opt/precision-800.avif",
+        800
+      ],
+      [
+        "/opt/precision-1000.avif",
+        1000
+      ]
+    ],
+    "webp": [
+      [
+        "/opt/precision-480.webp",
+        480
+      ],
+      [
+        "/opt/precision-800.webp",
+        800
+      ],
+      [
+        "/opt/precision-1000.webp",
+        1000
+      ]
+    ]
+  },
+  "tacomaBefore": {
+    "width": 2048,
+    "height": 1536,
+    "avif": [
+      [
+        "/opt/tacomaBefore-480.avif",
+        480
+      ],
+      [
+        "/opt/tacomaBefore-800.avif",
+        800
+      ],
+      [
+        "/opt/tacomaBefore-1200.avif",
+        1200
+      ],
+      [
+        "/opt/tacomaBefore-1600.avif",
+        1600
+      ]
+    ],
+    "webp": [
+      [
+        "/opt/tacomaBefore-480.webp",
+        480
+      ],
+      [
+        "/opt/tacomaBefore-800.webp",
+        800
+      ],
+      [
+        "/opt/tacomaBefore-1200.webp",
+        1200
+      ],
+      [
+        "/opt/tacomaBefore-1600.webp",
+        1600
+      ]
+    ]
+  },
+  "tacomaAfter": {
+    "width": 2048,
+    "height": 1536,
+    "avif": [
+      [
+        "/opt/tacomaAfter-480.avif",
+        480
+      ],
+      [
+        "/opt/tacomaAfter-800.avif",
+        800
+      ],
+      [
+        "/opt/tacomaAfter-1200.avif",
+        1200
+      ],
+      [
+        "/opt/tacomaAfter-1600.avif",
+        1600
+      ]
+    ],
+    "webp": [
+      [
+        "/opt/tacomaAfter-480.webp",
+        480
+      ],
+      [
+        "/opt/tacomaAfter-800.webp",
+        800
+      ],
+      [
+        "/opt/tacomaAfter-1200.webp",
+        1200
+      ],
+      [
+        "/opt/tacomaAfter-1600.webp",
+        1600
+      ]
+    ]
+  }
+}

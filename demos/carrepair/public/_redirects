@@ -1,0 +1,12 @@
+# Old WordPress addresses on aaautobodytx.com, sent to the new pages so links and Google history carry over.
+/about-us        /about/        301
+/about-us/       /about/        301
+/contact-us      /contact/      301
+/contact-us/     /contact/      301
+/home            /              301
+/home/           /              301
+/index.php       /              301
+/feed            /              301
+/feed/           /              301
+/wp-admin/*      /              301
+/wp-login.php    /              301

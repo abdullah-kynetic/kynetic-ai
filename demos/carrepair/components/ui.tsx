@@ -1,51 +1,30 @@
-"use client";
-import { motion, useInView, useMotionValue, useTransform, animate, type HTMLMotionProps } from "motion/react";
-import { useEffect, useRef } from "react";
+import type { ReactNode } from "react";
 
-export const ease = [0.22, 1, 0.36, 1] as const;
+export const wrap = "mx-auto w-full max-w-[1440px] px-5 sm:px-[30px]";
+export const head = "font-[family-name:var(--font-head)]";
 
-export function Reveal({ children, delay = 0, y = 24, className = "", ...rest }:
-  { children: React.ReactNode; delay?: number; y?: number; className?: string } & Omit<HTMLMotionProps<"div">, "children">) {
-  return (
-    <motion.div className={className} initial={{ opacity: 0, y }} whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }} transition={{ duration: 0.7, ease, delay }} {...rest}>
-      {children}
-    </motion.div>
-  );
-}
-
-export function Stagger({ children, className = "", gap = 0.09 }: { children: React.ReactNode; className?: string; gap?: number }) {
-  return (
-    <motion.div className={className} initial="hidden" whileInView="show" viewport={{ once: true, margin: "-60px" }}
-      variants={{ hidden: {}, show: { transition: { staggerChildren: gap } } }}>
-      {children}
-    </motion.div>
-  );
-}
-export const item = { hidden: { opacity: 0, y: 28 }, show: { opacity: 1, y: 0, transition: { duration: 0.7, ease } } };
-
-export function Counter({ to, suffix = "", decimals = 0 }: { to: number; suffix?: string; decimals?: number }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true });
-  const mv = useMotionValue(0);
-  const text = useTransform(mv, (v) => v.toFixed(decimals) + suffix);
-  useEffect(() => { if (inView) { const c = animate(mv, to, { duration: 1.6, ease }); return () => c.stop(); } }, [inView, to, mv]);
-  return <motion.span ref={ref}>{text}</motion.span>;
-}
-
-export function Button({ href, children, variant = "sun", className = "" }:
-  { href: string; children: React.ReactNode; variant?: "sun" | "white" | "glass" | "outline"; className?: string }) {
+export function Button({ href, children, variant = "sun", className = "", ...rest }:
+  { href: string; children: ReactNode; variant?: "sun" | "white" | "glass" | "outline" | "dark"; className?: string } & React.AnchorHTMLAttributes<HTMLAnchorElement>) {
   const styles = {
     sun: "bg-sun text-black",
     white: "bg-white text-black",
-    glass: "bg-white/10 text-white ring-1 ring-white/20 backdrop-blur",
-    outline: "border border-line text-black",
+    dark: "bg-dark text-white",
+    glass: "bg-white/10 text-white ring-1 ring-white/25 backdrop-blur",
+    outline: "border border-black/25 text-black bg-white/40",
   }[variant];
   return (
-    <motion.a href={href} whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} transition={{ duration: 0.2 }}
-      className={`inline-flex h-[43px] items-center gap-2 rounded-full px-[26px] text-[15px] font-medium tracking-[-0.02em] ${styles} ${className}`}>
+    <a href={href} {...rest}
+      className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-[24px] text-[15px] font-medium tracking-[-0.02em] transition-transform duration-200 hover:-translate-y-0.5 active:scale-[.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black ${styles} ${className}`}>
       {children}
-    </motion.a>
+    </a>
   );
 }
 
+export function Eyebrow({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <p className={`eyebrow ${className}`}>{children}</p>;
+}
+
+export function JsonLd({ data }: { data: unknown }) {
+  // Escape "<" so no value can close the script tag.
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
+}
