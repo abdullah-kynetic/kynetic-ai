@@ -8,6 +8,10 @@ Same branch, no migration, nothing deployed, `PROVIDER_MODE` and `OUTBOUND_ENABL
 
 Branch `claude/project-thread-r8h0zv`, migration 1330, nothing deployed, `PROVIDER_MODE` and `OUTBOUND_ENABLED` untouched. A calendar move with an old version is refused (SPEC-2-04-A5). Review requests with no link wait and tell staff once; quiet hours re-queue them; a static test keeps review sends on the outbound gate (SPEC-2-07 A6, A8, A11). Google reviews can be read into `review_items` and shown unfiltered on the Reviews page, behind a fake provider only; the adapter waits on OQ-4 and `GBP_FEED_ENABLED` is off (SPEC-2-08 A2 to A6). Screens are part 2. Details: `docs/saas/specs/phase-2/BUILD-NOTES.md`.
 
+## T3-F: Kynetic billing start, grace job, money replay route (2026-12-17)
+
+Branch `claude/t3-f`, migration 1301, nothing deployed, `PROVIDER_MODE` and `OUTBOUND_ENABLED` untouched, no Stripe key set. Admin-session billing routes (draft plan, start, client state, decide a proposed suspension), a Stripe test-mode start saga that resumes after a failure and refuses live keys (stub provider under `PROVIDER_MODE=stub`), `runBillingDaily` (past_due to grace to suspension_proposed, never suspended without an admin decision), service routes and MCP tools `create_billing_plan_draft` and `replay_money_webhook`. Every SPEC-3-01 and SPEC-3-02 test title now names its id. Still open: `billing.daily` queue and worker registration (OQ-T3A-1), go-live installments, billing events, admin screen, Abdullah's manual A10 run. Details: `docs/saas/specs/phase-3/BUILD-NOTES.md`.
+
 ## T4-B2 Composio follow-ups (2026-12-17)
 
 The Composio connect callback (`/api/tools/connections/callback`) is built and off behind `COMPOSIO_CALLBACK_ENABLED`; its secret name `COMPOSIO_CALLBACK_SECRET` is in `env.ts` and the value is Abdullah's to set. An hourly `tools.health` job (migration 1320) flips broken connections to needs reconnect and tells the client. Client Settings has a Connected tools tab. SPEC-COMP-A11 to A13 tested. Stub provider only; nothing deployed.
