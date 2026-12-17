@@ -1,5 +1,9 @@
 # Progress
 
+## Coordinator plan and docs truth pass (2026-12-17)
+
+A single coordinator now owns the portal build (Abdullah, 2026-12-16). Added `docs/saas/COORDINATOR-PLAN.md` (audit of 2026-12-17 02:45 UTC, per-phase percent done, the remaining threads and their order). Corrected every status line in `docs/saas/BUILD-EXECUTION.md` against main `d88a10a`: T0-A to T0-D, S1 to S7, T1-A to T1-F, T2-A, T2-C, T3-A, T3-B, T4-A to T4-C, T5-A and T6-A were stale. Rewrote `docs/STATUS.md`, which still said planning only. New rule: every new migration takes a number from 1300 upward. Docs only; nothing deployed.
+
 ## T5-A forms backend, consent capture, submissions (2026-12-16)
 
 Hosted lead forms now store one consent record per ticked wording: exact wording text from the pinned version, server time, IP, page URL and form version. Migrations 1220 to 1223, `crm/src/server/forms/`, `POST /api/public/forms/:formId/submit` (off behind `FORMS_PUBLIC_ENABLED`), and `ingestLead` shared with the signed webhook. Uploads, evidence export and screens are next. Details and deviations: `docs/saas/specs/phase-5/BUILD-NOTES.md`.
