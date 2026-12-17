@@ -617,3 +617,8 @@ Branch `claude/project-thread-mupdvh`, migration 1400, repo only, not deployed, 
 ### 2026-12-17: T7-B client deletion, part 2 (Phase 7, SPEC-7-08)
 
 Branch `claude/project-thread-mupdvh`, migration 1401, repo only, not deployed, flag `TENANT_DELETE_ENABLED` off. Guarded client deletion: every check (protected clients, legal hold, offboarded and past the date, recordings note, good backup after offboarding, export downloaded, no open request, no queued jobs), typed `DELETE <slug>`, a resumable job that removes the file prefix then each client table in schema order, and the request row kept as the deletion certificate. Tests SPEC-7-08 A7 to A12 and A17 on the test database only. Questions 6 to 8: `docs/saas/specs/phase-7/BUILD-NOTES-T7-B.md`.
+
+### 2026-12-17: T7-B scale and cost review, part 3 (Phase 7, SPEC-7-10)
+
+Branch `claude/project-thread-mupdvh`, migration 1402, repo only, not deployed, nothing run against staging or production. Load-test CLI `bun run scale:test` with a guard (allow-listed hosts, stub providers, outbound off), deterministic synthetic clients, `dashboard_read` and `lead_intake` scenarios, a provider audit, a run log and cleanup through the deletion job. Per-client cost report (API, CSV, `bun run cost:report`, Cost tab). Tests SPEC-7-10 A1 to A3, A6 to A10, A13, I1; A4, A5, A11, A12 deferred to staging. Runbook `docs/runbooks/load-test.md`; questions 9 to 13 in `docs/saas/specs/phase-7/BUILD-NOTES-T7-B.md`.
+
