@@ -242,7 +242,7 @@ describe('survey rules', () => {
   });
 });
 
-describe('survey isolation', () => {
+describe('survey isolation (SPEC-5-04-A8)', () => {
   const asApp = async <T>(tenant: string, fn: (sql: typeof db.app) => Promise<T>): Promise<T> => {
     return db.app.begin(async (tx) => {
       await tx`select set_config('app.tenant_id', ${tenant}, true), set_config('app.role', 'owner', true)`;

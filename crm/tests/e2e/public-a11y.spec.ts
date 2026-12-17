@@ -51,7 +51,7 @@ test.describe('no third party, no script (A2, A4)', () => {
   }
 });
 
-test.describe('keyboard (A3)', () => {
+test.describe('SPEC-5-07-A3 keyboard', () => {
   for (const name of ['form', 'survey', 'page-remodeler-lead']) {
     test(`${name}: tab order follows the page and focus is visible and not hidden by the bar`, async ({
       page
@@ -98,7 +98,101 @@ test.describe('keyboard (A3)', () => {
   }
 });
 
-test.describe('reflow, zoom, motion, targets (A8, A12)', () => {
+// SPEC-5-07-A3, completion half: a person with only a keyboard can fill in and send the form and the
+// survey, and the page CTA takes them to the form. The page is served from a routed origin so the
+// native POST can be caught; nothing leaves the browser.
+const ORIGIN = 'https://public.test';
+
+async function serve(page: Page, path: string, html: string) {
+  const posts: string[] = [];
+  await page.route(`${ORIGIN}/**`, async (route) => {
+    const req = route.request();
+    if (req.method() === 'POST') {
+      posts.push(req.postData() ?? '');
+      return route.fulfill({ contentType: 'text/html', body: '<h1>Thank you</h1>' });
+    }
+    return route.fulfill({ contentType: 'text/html', body: html });
+  });
+  await page.goto(`${ORIGIN}${path}`);
+  return posts;
+}
+
+/** Tabs through the page, filling each stop by keyboard, and presses Enter on the send button. */
+async function completeByKeyboard(page: Page, values: Record<string, string>) {
+  for (let i = 0; i < 40; i++) {
+    await page.keyboard.press('Tab');
+    const el = await page.evaluate(() => {
+      const e = document.activeElement as HTMLInputElement;
+      return {
+        tag: e.tagName.toLowerCase(),
+        type: (e.getAttribute('type') ?? '').toLowerCase(),
+        name: e.getAttribute('name') ?? ''
+      };
+    });
+    if (el.tag === 'button') {
+      await Promise.all([
+        page.waitForRequest((r) => r.method() === 'POST'),
+        page.keyboard.press('Enter')
+      ]);
+      return;
+    }
+    if (el.tag === 'select') await page.keyboard.press('ArrowDown');
+    else if (el.type === 'checkbox' || el.type === 'radio') await page.keyboard.press('Space');
+    else if (el.tag === 'input' || el.tag === 'textarea')
+      await page.keyboard.type(values[el.name] ?? 'Fine');
+  }
+  throw new Error('the send button was never reached by Tab');
+}
+
+test.describe('SPEC-5-07-A3 keyboard-only completion', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('the form is filled in and sent with the keyboard alone', async ({ page }) => {
+    const html = SURFACES.find((s) => s.name === 'form')!.html;
+    const posts = await serve(page, '/f/example/quote', html);
+    await completeByKeyboard(page, {
+      name: 'Dana',
+      phone: '5555550123',
+      email: 'dana@example.test',
+      notes: 'New roof'
+    });
+    expect(posts).toHaveLength(1);
+    const body = new URLSearchParams(posts[0]);
+    expect(body.get('name')).toBe('Dana');
+    expect(body.get('phone')).toBe('5555550123');
+    expect(body.get('email')).toBe('dana@example.test');
+    expect(body.get('kind')).toBeTruthy();
+    expect(body.get('notes')).toBe('New roof');
+    expect(body.get('consent_sms_marketing')).toBe('1');
+  });
+
+  test('the survey is answered and sent with the keyboard alone', async ({ page }) => {
+    const html = SURFACES.find((s) => s.name === 'survey')!.html;
+    const posts = await serve(page, '/s/token', html);
+    await completeByKeyboard(page, {});
+    expect(posts).toHaveLength(1);
+    expect(new URLSearchParams(posts[0]).get('experience')).toBeTruthy();
+  });
+
+  test('the page CTA is reached by Tab and Enter moves focus to the form', async ({ page }) => {
+    const html = SURFACES.find((s) => s.name === 'page-remodeler-lead')!.html;
+    await serve(page, '/p/example/remodeler-lead', html);
+    let found = false;
+    for (let i = 0; i < 20 && !found; i++) {
+      await page.keyboard.press('Tab');
+      found = await page.evaluate(
+        () => (document.activeElement as HTMLElement).getAttribute('href') === '#quote'
+      );
+    }
+    expect(found).toBe(true);
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/#quote$/);
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => !!document.activeElement?.closest('#quote'))).toBe(true);
+  });
+});
+
+test.describe('SPEC-5-07-A8/A12 reflow, zoom, motion, targets', () => {
   for (const s of SURFACES) {
     test(`${s.name} has no horizontal scroll at 320 px and at 200 percent text`, async ({
       page
@@ -112,6 +206,23 @@ test.describe('reflow, zoom, motion, targets (A8, A12)', () => {
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
       ).toBe(true);
+      // Nothing is cut off: no box that hides its overflow holds more than it shows. Boxes of one
+      // pixel or less are the visually hidden helpers, which hide on purpose.
+      const clipped = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>('body *')]
+          .filter((el) => !el.closest('.hp'))
+          .filter((el) => el.clientWidth > 1 && el.clientHeight > 1)
+          .filter((el) => {
+            const cs = getComputedStyle(el);
+            const hides = (v: string) => v === 'hidden' || v === 'clip';
+            return (
+              (hides(cs.overflowX) && el.scrollWidth > el.clientWidth + 1) ||
+              (hides(cs.overflowY) && el.scrollHeight > el.clientHeight + 1)
+            );
+          })
+          .map((el) => el.outerHTML.slice(0, 80))
+      );
+      expect(clipped).toEqual([]);
     });
 
     test(`${s.name} controls are at least 44 px and links at least 24 px`, async ({ page }) => {
@@ -134,7 +245,8 @@ test.describe('reflow, zoom, motion, targets (A8, A12)', () => {
         }
         for (const el of document.querySelectorAll('a:not(.btn)')) {
           const r = el.getBoundingClientRect();
-          if (r.height < 24) out.push(`link ${el.textContent} ${r.height}`);
+          if (r.height < 24 || r.width < 24)
+            out.push(`link ${el.textContent} ${r.width}x${r.height}`);
         }
         return out;
       });
