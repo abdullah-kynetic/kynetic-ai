@@ -17,9 +17,9 @@ export function esc(value: unknown): string {
 }
 
 const SAFE_HREF =
-  /^(https:\/\/[^\s"'<>]+|tel:\+?[0-9()\-.\s]{3,30}|mailto:[^\s"'<>]+|\/[^\s"'<>]*)$/;
+  /^(https:\/\/[^\s"'<>]+|tel:\+?[0-9()\-.\s]{3,30}|mailto:[^\s"'<>]+|\/[^\s"'<>]*|#[A-Za-z][\w-]{0,40})$/;
 
-/** Only https, tel, mailto and same-site paths. Anything else (javascript:, data:, http:) becomes '#'. */
+/** Only https, tel, mailto, same-site paths and same-page anchors (`#quote`). Anything else (javascript:, data:, http:) becomes '#'. */
 export function safeHref(href: string): string {
   return SAFE_HREF.test(href.trim()) && !href.startsWith('//') ? href.trim() : '#';
 }
