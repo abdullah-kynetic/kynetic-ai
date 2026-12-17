@@ -5,7 +5,7 @@ const body = '{"id":"evt_1"}';
 const now = 1_800_000_000;
 
 describe('SPEC-3-01-A9 signature verify', () => {
-  it('accepts a good signature and a rotated secret (two v1)', () => {
+  it('SPEC-3-01-A9 accepts a good signature and a rotated secret (two v1)', () => {
     const old = signStripePayload(body, 'old_secret', now);
     const fresh = signStripePayload(body, 'new_secret', now).split(',')[1];
     expect(verifyStripeSignature(body, old, ['old_secret'], { nowSec: now }).ok).toBe(true);
@@ -15,7 +15,7 @@ describe('SPEC-3-01-A9 signature verify', () => {
       }).ok
     ).toBe(true);
   });
-  it('rejects a wrong secret, a changed body, a missing header and a malformed header', () => {
+  it('SPEC-3-01-A9 rejects a wrong secret, a changed body, a missing header and a malformed header', () => {
     const h = signStripePayload(body, 's', now);
     expect(verifyStripeSignature(body, h, ['other'], { nowSec: now })).toMatchObject({
       reason: 'mismatch'

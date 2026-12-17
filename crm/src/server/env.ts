@@ -120,6 +120,8 @@ export const envSchema = z.object({
   INVOICES_SEND_ENABLED: booleanString.default(false),
   REFUNDS_ENABLED: booleanString.default(false),
   STRIPE_WEBHOOK_SECRET: z.string().min(1).optional(),
+  // SPEC-3-02. Kynetic's own Stripe test key, set by Abdullah by script. A live key is refused at use.
+  STRIPE_SECRET_KEY: z.string().min(1).optional(),
   // Verified sending address for app email (ARCHITECTURE: Domain, DNS and email domain).
   EMAIL_FROM_ADDRESS: z.string().min(3).default('notifications@mail.kyneticai.com'),
   // Phase 5. All model calls go through OpenRouter. Off until Abdullah says so; the key is added

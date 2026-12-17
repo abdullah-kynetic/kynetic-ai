@@ -407,7 +407,8 @@ BRANCH: claude/t3-a
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: merged #305 (2026-12-16): SPEC-3-01 ingest, 3-07 ledger and reconciliation, 3-02 tables and rules. Left: money replay route and MCP tool, Stripe billing flows in test mode (thread T3-F). Notes: docs/saas/specs/phase-3/BUILD-NOTES.md.
+Status: merged #305 (2026-12-16): SPEC-3-01 ingest, 3-07 ledger and reconciliation, 3-02 tables and rules. Notes: docs/saas/specs/phase-3/BUILD-NOTES.md.
+T3-F follow-ups 2026-12-17 (branch claude/t3-f): Stripe test-mode start saga, daily grace job function, admin and service billing routes, money replay route and MCP tool, MCP tool create_billing_plan_draft, SPEC-3-01 and SPEC-3-02 ids in every test title. Still open: billing.daily queue and worker registration (OQ-T3A-1), go-live installments, billing events, admin screen, Abdullah's manual A10 run.
 
 ### T3-B: Payment adapters: Manual first, then the processor of the first two remodeler clients
 
