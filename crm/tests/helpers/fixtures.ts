@@ -232,6 +232,7 @@ async function seedTenant(
   await admin`insert into review_requests (tenant_id, contact_id, channel) values (${t}, ${contact.id}, 'sms')`;
   await admin`insert into review_settings (tenant_id) values (${t})`;
   await admin`insert into review_profiles (tenant_id) values (${t})`;
+  await admin`insert into review_items (tenant_id, external_id, rating, published_at) values (${t}, ${`fixture-${key}`}, 4, timestamptz '2001-01-01 00:00:00+00')`;
   await admin`insert into event_hook_deliveries (tenant_id, event_id, event_name, subscriber, status)
     values (${t}, gen_random_uuid(), 'lead.created', 'n8n-lead-created', 'delivered')`;
   await admin`insert into approvals (tenant_id, kind, subject_type, subject_id, summary, required_role)

@@ -67,6 +67,9 @@ export const envSchema = z.object({
   // SPEC-2-05. Staff Google Calendar busy time blocks booking slots. Off: no pull job is scheduled and
   // nothing calls Google. Stub mode never calls Google either. Turning it on is a live change.
   GOOGLE_CALENDAR_SYNC_ENABLED: booleanString.default(false),
+  // SPEC-2-08 Part B. Reads each connected client's Google reviews daily. Off: no pull job is
+  // scheduled and nothing calls Google; stub mode never calls Google either. Turning it on is live.
+  GBP_FEED_ENABLED: booleanString.default(false),
   // Phase 3. Review requests a client queued are sent only when this is on (and OUTBOUND_ENABLED).
   REVIEW_REQUESTS_ENABLED: booleanString.default(false),
   // Phase 3. Emails a client when Kynetic replies to a support request. Also needs the person's own

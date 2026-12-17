@@ -2,7 +2,13 @@
 
 import { AppError, errorBody, toErrorResult, type ErrorBody } from '@/server/errors';
 import { ModuleDisabledError } from '@/server/modules';
-import { requestReview, type RequestReviewInput } from '@/server/reviews';
+import {
+  requestReview,
+  saveReviewProfile,
+  sweepQueuedReviewRequests,
+  type RequestReviewInput
+} from '@/server/reviews';
+import { withTenant } from '@/server/tenancy';
 import { loadShellContext } from '@/server/shell';
 import { revalidatePath } from 'next/cache';
 import { cookies, headers } from 'next/headers';
@@ -26,5 +32,28 @@ export async function requestReviewAction(input: RequestReviewInput): Promise<Re
   } catch (err) {
     if (err instanceof ModuleDisabledError) return errorBody('MODULE_DISABLED');
     return toErrorResult(err).body;
+  }
+}
+
+export type ReviewLinkResult = { ok: true; url: string } | { ok: false; message: string };
+
+/**
+ * SPEC-2-08 section 10 "Your Google review link". Owners only. Once a link is saved, review requests
+ * that were waiting for one are queued again (they still pass the outbound gate when they send).
+ */
+export async function saveReviewLinkAction(googleReviewUrl: string): Promise<ReviewLinkResult> {
+  try {
+    const ctx = await context();
+    if (ctx.role !== 'owner')
+      return { ok: false, message: 'Ask an owner to change the review link.' };
+    const saved = await withTenant(ctx, (tx) =>
+      saveReviewProfile(tx, { googleReviewUrl: googleReviewUrl.trim() }, ctx.userId)
+    );
+    if (!saved.ok) return { ok: false, message: saved.error };
+    await sweepQueuedReviewRequests(ctx.tenantId);
+    revalidatePath('/dashboard/reviews');
+    return { ok: true, url: saved.url };
+  } catch (err) {
+    return { ok: false, message: toErrorResult(err).body.error.message };
   }
 }

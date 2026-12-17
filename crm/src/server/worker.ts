@@ -36,7 +36,11 @@ import { registerReportReadyEmail, registerReportWorker } from './reports';
 import { registerRetentionWorker, scheduleRetentionPurge } from './retention/purge';
 import { registerScheduleWorkers, scheduleTenantJobs } from './schedules';
 import { registerUsageWorker } from './usage';
-import { registerReviewSendWorker } from './reviews';
+import {
+  registerReviewSendWorker,
+  registerReviewsPullWorker,
+  scheduleReviewsPull
+} from './reviews';
 import { registerBroadcastWorkers } from './email/broadcast-jobs';
 import { registerWeeklyEmailWorker } from './reports/weekly-email';
 import { publishAdminDigest } from './admin/alerts';
@@ -83,6 +87,7 @@ registerMoneySubscribers();
 registerCalendarSyncSubscribers();
 await registerCalendarReconcileWorker();
 await registerCalendarPullWorker();
+await registerReviewsPullWorker();
 await registerMetricsWorker();
 await registerAgencyMaintenanceWorker();
 await registerAgencyDigestWorker();
@@ -108,6 +113,7 @@ await scheduleRecurring(
 );
 if (getEnv().CALCOM_SYNC_ENABLED) await scheduleCalendarReconcile();
 if (getEnv().GOOGLE_CALENDAR_SYNC_ENABLED) await scheduleCalendarPull();
+if (getEnv().GBP_FEED_ENABLED) await scheduleReviewsPull();
 if (getEnv().BOOKING_REMINDERS_ENABLED) await scheduleBookingReminders();
 await scheduleMoneySweep();
 await registerAutomationWorker();

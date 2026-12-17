@@ -6,6 +6,7 @@ import {
   index,
   integer,
   pgTable,
+  smallint,
   text,
   timestamp,
   unique,
@@ -134,5 +135,25 @@ export const reviewProfiles = pgTable('review_profiles', {
   googleReviewUrl: text('google_review_url'),
   connectionStatus: text('connection_status').default('none').notNull(),
   updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
-  updatedBy: uuid('updated_by').references(() => users.id)
+  updatedBy: uuid('updated_by').references(() => users.id),
+  // Migration 1330 (SPEC-2-08 Part B). The Google authorization itself lives in tenant_secrets.
+  googlePlaceId: text('google_place_id'),
+  gbpLocationId: text('gbp_location_id'),
+  lastSyncedAt: timestamp('last_synced_at', { withTimezone: true, mode: 'string' }),
+  lastError: text('last_error')
+});
+
+/** Migration 1330. Reviews read from Google, shown as received; never used to decide whom to ask. */
+export const reviewItems = pgTable('review_items', {
+  id: uuid().defaultRandom().primaryKey(),
+  tenantId: uuid('tenant_id')
+    .notNull()
+    .references(() => tenants.id, { onDelete: 'restrict' }),
+  source: text().default('google').notNull(),
+  externalId: text('external_id').notNull(),
+  rating: smallint(),
+  reviewerDisplayName: text('reviewer_display_name'),
+  comment: text(),
+  publishedAt: timestamp('published_at', { withTimezone: true, mode: 'string' }).notNull(),
+  fetchedAt: timestamp('fetched_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull()
 });

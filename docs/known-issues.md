@@ -5,6 +5,9 @@
 > The portal in `crm/` is the source of truth for lead, client and call data. `CLAUDE.md` says Twenty is a frozen read-only safety copy; project memory says it was removed on 2026-11-15 and `crm.kyneticai.com` returns 502. Both values are recorded here and the mismatch is not resolved. The old `COMPLETION-PLAN.md` is historical evidence, not a plan.
 
 ## Open
+### KI-052: Google review feed has no Google adapter or connect screen (medium)
+Found 2026-12-17 by T2-E. Reading Google reviews into `review_items` is built and tested with a fake provider only. There is no Business Profile API adapter or OAuth connect flow; both need API access (OQ-4, Abdullah). `GBP_FEED_ENABLED` stays off until then.
+
 ### KI-051: Google calendar sync has no Google adapter or connect screen (medium)
 Found 2026-12-17 by T2-D. Busy-time blocking is built and tested with a fake provider only. There is no Google Calendar adapter, OAuth connect flow, settings screen or push of portal appointments to Google (SPEC-2-05 A1, A2, A4, A6, A7, A10, A13 still pending). It needs the Google OAuth app (OQ-3, Abdullah). `GOOGLE_CALENDAR_SYNC_ENABLED` stays off until then.
 

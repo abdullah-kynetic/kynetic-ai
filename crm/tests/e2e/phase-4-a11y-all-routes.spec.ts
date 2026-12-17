@@ -81,6 +81,7 @@ test('P4-1 every client page passes the scan', async ({ authenticatedPage: page 
     '/dashboard/settings',
     '/dashboard/settings/alex',
     '/dashboard/settings/automations',
+    '/dashboard/settings/booking',
     '/dashboard/settings/branding',
     '/dashboard/settings/business',
     '/dashboard/settings/custom-fields',

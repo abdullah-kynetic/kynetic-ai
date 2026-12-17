@@ -205,6 +205,12 @@ export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
     defaultSort: 'captured_on',
     sortable: ['captured_on', 'created_at']
   }),
+  // SPEC-2-08 Part B, migration 1330 (T2-E). Public Google reviews as received.
+  review_items: allow('Google reviews', {
+    clientSafe: true,
+    defaultSort: 'published_at',
+    sortable: ['published_at', 'fetched_at']
+  }),
   automations: allow('Automations', {
     clientSafe: true,
     hide: ['config_hash'],

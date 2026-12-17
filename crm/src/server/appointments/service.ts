@@ -285,9 +285,19 @@ export async function updateAppointment(
     status?: z.input<typeof appointmentStatusSchema>;
     notes?: string | null;
   },
-  opts: AppointmentOpts & { now?: Date } = {}
+  opts: AppointmentOpts & {
+    now?: Date;
+    /**
+     * SPEC-2-04 optimistic concurrency: the `updatedAt` the caller last saw. When the row has changed
+     * since, the update is refused with CONFLICT `stale_version` so two staff never overwrite each
+     * other silently. Compared in Postgres so microseconds survive the round trip.
+     */
+    expectedUpdatedAt?: string;
+  } = {}
 ): Promise<Appointment> {
   parseInput(uuidSchema, id);
+  if (opts.expectedUpdatedAt !== undefined && Number.isNaN(Date.parse(opts.expectedUpdatedAt)))
+    throw new ValidationError({ expectedUpdatedAt: ['invalid'] });
   const v = parseInput(
     z
       .object({
@@ -308,6 +318,19 @@ export async function updateAppointment(
       .for('update')
       .limit(1);
     if (!before) throw new AppError('NOT_FOUND');
+    if (opts.expectedUpdatedAt !== undefined) {
+      const [same] = await tx
+        .select({ id: appointments.id })
+        .from(appointments)
+        .where(
+          and(
+            eq(appointments.id, id),
+            sql`${appointments.updatedAt} = ${opts.expectedUpdatedAt}::timestamptz`
+          )
+        )
+        .limit(1);
+      if (!same) throw new AppError('CONFLICT', { message: 'stale_version' });
+    }
     const startsAt = v.startsAt ?? new Date(before.startsAt);
     const endsAt = v.endsAt ?? new Date(before.endsAt);
     if (endsAt <= startsAt) throw new ValidationError({ endsAt: ['after_starts_at'] });

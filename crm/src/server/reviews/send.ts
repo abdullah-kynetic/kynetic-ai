@@ -1,11 +1,12 @@
-import { and, eq } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import type { EmailProvider } from '../adapters/email';
 import type { SmsProvider } from '../adapters/sms/types';
 import { recordActivity } from '../activity';
 import { audit } from '../audit';
-import { contacts, reviewRequests, tenants } from '../db/schema';
+import { contacts, notifications, reviewRequests, tenants } from '../db/schema';
 import { getEnv } from '../env';
 import { enqueue, registerWorker } from '../jobs';
+import { notify } from '../notifications';
 import { getReviewLink } from './profile';
 import { getSmsProvider, sendEmailToContact, sendSms } from '../messaging';
 import type { OutboundGateOpts } from '../outbound';
@@ -48,6 +49,44 @@ export type ReviewSendDeps = {
   gate?: OutboundGateOpts;
   smsProvider?: SmsProvider;
   emailProvider?: EmailProvider;
+  /** Schedules the next try of a held request. Defaults to a delayed `review.send` job. */
+  requeue?: (job: ReviewSendJob, at: Date) => Promise<void>;
+};
+
+/** Title of the staff notice for requests held by a missing link. One unread notice at a time. */
+export const NO_LINK_NOTICE_TITLE = 'Add your Google review link to send review requests';
+
+/**
+ * SPEC-2-07-A6: a request with no review link is never lost. It stays queued and staff are told,
+ * once: while an unread notice exists no second one is written. Saving the link re-queues the sends.
+ */
+async function noticeMissingLink(tx: Tx): Promise<void> {
+  const [open] = await tx
+    .select({ id: notifications.id })
+    .from(notifications)
+    .where(
+      and(
+        eq(notifications.kind, 'action_needed'),
+        eq(notifications.title, NO_LINK_NOTICE_TITLE),
+        isNull(notifications.readAt)
+      )
+    )
+    .limit(1);
+  if (open) return;
+  await notify(tx, {
+    type: 'action_needed',
+    userId: null,
+    title: NO_LINK_NOTICE_TITLE,
+    body: 'Review requests are waiting. They go out once your Google review link is saved.',
+    link: '/dashboard/reviews'
+  });
+}
+
+const defaultRequeue = async (job: ReviewSendJob, at: Date) => {
+  await enqueue('review.send', job, {
+    singletonKey: `${job.requestId}:${at.toISOString()}`,
+    startAfter: at
+  });
 };
 
 export async function sendReviewRequest(
@@ -85,7 +124,10 @@ export async function sendReviewRequest(
     };
   });
   if (!found || found.row.status !== 'queued') return 'not_queued';
-  if (!found.url) return 'no_link';
+  if (!found.url) {
+    await withTenant(ctx, noticeMissingLink);
+    return 'no_link';
+  }
 
   const text = reviewMessage(found.row.firstName, found.business, found.url);
   const base = {
@@ -152,7 +194,10 @@ export async function sendReviewRequest(
       await finish('cancelled', `Review request cancelled: ${result.reason}`);
       return 'cancelled';
     }
-    // Quiet hours, a switch that is off, a pause: it stays queued and can be tried again.
+    // Quiet hours, a switch that is off, a pause: it stays queued and can be tried again. When the
+    // gate says when the window opens (quiet hours), the next try is scheduled for then (SPEC-2-07-A8).
+    if (result.retryAt && result.retryAt > now)
+      await (deps.requeue ?? defaultRequeue)(job, result.retryAt);
     return 'held';
   }
   await finish('cancelled', `Review request cancelled: ${result.errorCode}`);
