@@ -36,7 +36,7 @@ Detail and the remaining threads: `docs/saas/COORDINATOR-PLAN.md`.
 - `spec-trace` checks only Phase 0 acceptance ids so far. Extending it to every phase is thread T0-T.
 
 ## CI
-- Docker Hub rate limits broke CI on Dec 16. #338 (merged 2026-12-17) pulls postgres and node images from the ECR Public mirror. The `# syntax=docker/dockerfile:1` line in `crm/deploy/Dockerfile` still pulls from Docker Hub (thread C-1).
+- Docker Hub rate limits broke CI on Dec 16. #338 (merged 2026-12-17) pulls postgres and node images from the ECR Public mirror. Thread C-1 then dropped the `# syntax=docker/dockerfile:1` line from `crm/deploy/Dockerfile` and pointed the Oracle runner trial builds at the same mirror, so CI pulls nothing from Docker Hub. The VPS compose files still name Docker Hub images; they run on the server, not in CI.
 - Main's e2e fails on the SPEC-2-02-A11 booking page accessibility test and has one flaky pipeline drag test (thread C-2).
 - The repo is public, so hosted Actions minutes are free. Making it private moves CI onto metered minutes (about 1,800 of 2,000 used in 30 days when last counted), so P0-18 (CI on the Oracle runner, `docs/saas/runbooks/ci-runner.md`) follows right after.
 

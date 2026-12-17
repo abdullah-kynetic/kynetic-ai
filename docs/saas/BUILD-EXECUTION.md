@@ -569,7 +569,7 @@ BRANCH: claude/t4-d
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: not started (thread T4-D in COORDINATOR-PLAN.md).
+Status: SOPs written 2026-12-17 (branch claude/t4-d). Workspace `docs/saas/recipes/` (ICM: shared guardrails and portal contract, a template, one folder per recipe with five stage folders and test cases) instead of a new `ops/` folder, so it sits where `NICHE-SYSTEMS-SPEC.md` asks for recipe files. S1, S3, S4, S5 and S20 describe what the portal already runs; S12 is SOP only, to run in n8n, and sends nothing until a send module exists. SOP walk test: `crm/tests/unit/recipe-sops.test.ts` (ten recipe fields, stage contracts, cases, and recipe keys, modules and events checked against the code). No n8n, Retell or production change. Open questions are listed in `docs/saas/recipes/CONTEXT.md`.
 
 ### S5: Phase 5 module specs
 

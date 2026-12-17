@@ -27,6 +27,7 @@ Goal: turn the Kynetic portal (`crm/`) into a multi-tenant agency backend where 
 | 9e | [BUILD-EXECUTION.md](BUILD-EXECUTION.md) | Every phase split into build threads with order, specs, acceptance tests and copy-paste kickoff prompts |
 | 9f | [COMPOSIO-SPEC.md](COMPOSIO-SPEC.md) | One Composio sub-account per client, allowed-tools list, sends only through the portal gate |
 | 9d | [REMODELERS-NICHE-SPEC.md](REMODELERS-NICHE-SPEC.md) | Remodelers niche, residential and commercial together (DN-08): leaks, systems, stages, documents, guardrails, first-client done |
+| 9g | [recipes/CONTEXT.md](recipes/CONTEXT.md) | Written SOP per sellable system (S1, S3, S4, S5, S12, S20 so far), each as ICM stage folders with test cases |
 | 10 | [PROVIDER-SPECS.md](PROVIDER-SPECS.md) | Twilio, Stripe, Cal.com or own scheduler, Resend, Google Business Profile: what we call, what can fail |
 
 Evidence behind these: `/mnt/project-files/saas/ghl-vs-portal-audit-2026-12-09.md`, `niche-ai-systems-research-2026-12-09.md`, `niche-pain-points-pass2-2026-12-09.md`.
