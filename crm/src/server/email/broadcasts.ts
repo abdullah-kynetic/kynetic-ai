@@ -22,7 +22,14 @@ import { requireModule } from '../modules';
 import { checkOutbound, type OutboundGateOpts } from '../outbound';
 import { resolveEmailProvider } from '../messaging/email';
 import { withTenant, type TenantContextInput } from '../tenancy';
-import { effectiveCap, marketingRemaining, warmupCap, type BudgetLimits } from './budget';
+import {
+  broadcastDailyCapacity,
+  effectiveCap,
+  finishDelayDays,
+  marketingRemaining,
+  warmupCap,
+  type BudgetLimits
+} from './budget';
 import { checkSendingDomain } from './domains';
 import { isEmailSuppressed } from './events';
 import { buildMarketingEnvelope } from './marketing-headers';
@@ -37,6 +44,7 @@ import {
 } from './render';
 import { previewSegmentIn, resolveSegment, segmentSchema, type Segment } from './segment';
 import { checkStreamAllowed, recordStreamCounts } from './stream-health';
+import { raiseUpgradeAlerts } from './upgrade-alerts';
 
 // SPEC-6-02: broadcasts. A tenant sends one email to a segment of its own consenting contacts, on a
 // schedule, throttled. Every recipient passes `checkOutbound`, the marketing suppression check and the
@@ -248,6 +256,44 @@ async function senderInfo(tx: Tx, senderId: string): Promise<SenderInfo | null> 
   };
 }
 
+async function tenantDailyCap(tx: Tx): Promise<number> {
+  const [mod] = await tx
+    .select({ config: tenantModules.config })
+    .from(tenantModules)
+    .where(eq(tenantModules.moduleKey, 'email_marketing'))
+    .limit(1);
+  return Number((mod?.config as { daily_cap?: unknown } | undefined)?.daily_cap) || 500;
+}
+
+export type BroadcastEstimate = {
+  /** Most this broadcast can send in one day (throttle, warm-up, tenant cap, platform share). */
+  perDay: number;
+  /** Whole days after the start day that the last email goes out; 0 means the same day. */
+  finishDelayDays: number;
+  /** UTC date the last email is expected to go out, or null when nothing can go out a day. */
+  finishesOn: string | null;
+};
+
+/** SPEC-6-02 section 3: the review step's estimate. A steady-rate upper bound; warm-up only grows. */
+export function estimateFinish(
+  count: number,
+  i: { throttlePerHour: number; domainAgeDays: number; tenantDailyCap: number; start: Date },
+  limits: BudgetLimits
+): BroadcastEstimate {
+  const perDay = broadcastDailyCapacity(i, limits);
+  const delay = finishDelayDays(count, perDay);
+  return {
+    perDay,
+    finishDelayDays: delay,
+    finishesOn: Number.isFinite(delay)
+      ? new Date(i.start.getTime() + delay * DAY_MS).toISOString().slice(0, 10)
+      : null
+  };
+}
+
+const domainAgeDays = (s: SenderInfo, now: Date) =>
+  Math.floor((now.getTime() - new Date(s.verifiedAt ?? s.domainCreatedAt).getTime()) / DAY_MS) + 1;
+
 function mergeValues(first: string, business: string, unsubscribeUrl: string) {
   return { first_name: first, business_name: business, unsubscribe_url: unsubscribeUrl };
 }
@@ -331,7 +377,8 @@ export async function scheduleBroadcast(
     throw new BroadcastError('VALIDATION_FAILED', 'Pick a time at least 5 minutes from now.');
   }
   const at = when === 'now' ? now : when;
-  return withTenant(
+  let lateBy = 0;
+  const scheduled = await withTenant(
     ctx,
     async (tx) => {
       const b = await load(tx, id);
@@ -365,6 +412,17 @@ export async function scheduleBroadcast(
           blockers
         );
       }
+      const estimate = estimateFinish(
+        count,
+        {
+          throttlePerHour: b.throttlePerHour,
+          domainAgeDays: domainAgeDays(s!, at),
+          tenantDailyCap: await tenantDailyCap(tx),
+          start: at
+        },
+        limitsFromEnv()
+      );
+      lateBy = estimate.finishDelayDays;
       const row = await setStatus(
         tx,
         id,
@@ -383,6 +441,15 @@ export async function scheduleBroadcast(
     },
     { db: deps.db }
   );
+  // SPEC-6-02-A15: a broadcast that would finish more than 3 days after it starts tells Kynetic once a day.
+  if (lateBy > 3) {
+    await raiseUpgradeAlerts(['broadcast_finishes_late'], {
+      now,
+      limits: limitsFromEnv(),
+      db: deps.db
+    });
+  }
+  return scheduled;
 }
 
 export async function pauseBroadcast(

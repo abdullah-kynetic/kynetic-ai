@@ -6,7 +6,8 @@ import {
   marketingRemaining,
   systemRemaining,
   upgradeReasons,
-  type BudgetLimits
+  type BudgetLimits,
+  type UpgradeReason
 } from './budget';
 import type { EmailStream } from './suppression-rules';
 
@@ -45,7 +46,7 @@ export type PlatformUsageView = {
   month: { total: number; limit: number };
   marketingRemainingToday: number;
   systemRemainingToday: number;
-  upgradeReasons: string[];
+  upgradeReasons: UpgradeReason[];
 };
 
 /** What the admin Health screen shows: use against both limits and why an upgrade alert is open. */

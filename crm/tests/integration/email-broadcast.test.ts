@@ -11,6 +11,7 @@ import {
   pauseBroadcast,
   previewSegment,
   resumeBroadcast,
+  runEmailUpgradeCheck,
   scheduleBroadcast,
   sendBatch,
   sendTestBroadcast
@@ -141,7 +142,7 @@ const dep = (
 });
 
 describe('SPEC-6-02 broadcasts', () => {
-  it('A7 scheduling is refused until every precondition holds', async () => {
+  it('SPEC-6-02-A7 scheduling is refused until every precondition holds', async () => {
     const b = await draft('none-here');
     const err = await scheduleBroadcast(ctxA(), b.id, 'now', { db: workerDb, now: NOW }).catch(
       (e) => e
@@ -155,7 +156,7 @@ describe('SPEC-6-02 broadcasts', () => {
     ).rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
   });
 
-  it('A1/A2 skips suppressed and no-consent contacts, sends the rest with a working unsubscribe', async () => {
+  it('SPEC-6-02-A1/A2 skips suppressed and no-consent contacts, sends the rest with a working unsubscribe', async () => {
     const ok = await person('vip');
     const sup = await person('vip');
     await person('vip', { consent: false });
@@ -177,7 +178,7 @@ describe('SPEC-6-02 broadcasts', () => {
     expect(b.counts.sent).toBe(1);
   });
 
-  it('A1 a contact suppressed after dispatch is skipped with email_suppressed', async () => {
+  it('SPEC-6-02-A1 a contact suppressed after dispatch is skipped with email_suppressed', async () => {
     const p = await person('vip');
     await person('vip');
     const id = await ready('vip');
@@ -192,7 +193,7 @@ describe('SPEC-6-02 broadcasts', () => {
     expect(provider.sent).toHaveLength(1);
   });
 
-  it('A2 revoked consent after dispatch is skipped with the gate reason', async () => {
+  it('SPEC-6-02-A2 revoked consent after dispatch is skipped with the gate reason', async () => {
     const p = await person('vip');
     const id = await ready('vip');
     await db.admin`insert into consents (tenant_id, contact_id, channel, kind, source, captured_at) values (${IDS.tenantA}, ${p.id}, 'email', 'opt_out', 'email_link', now() + interval '1 minute')`;
@@ -202,7 +203,7 @@ describe('SPEC-6-02 broadcasts', () => {
     expect(provider.sent).toHaveLength(0);
   });
 
-  it('A3 with OUTBOUND_ENABLED off no provider call is made and recipients are skipped', async () => {
+  it('SPEC-6-02-A3 with OUTBOUND_ENABLED off no provider call is made and recipients are skipped', async () => {
     await person('vip');
     const id = await ready('vip');
     const provider = await fresh();
@@ -231,7 +232,7 @@ describe('SPEC-6-02 broadcasts', () => {
     expect((await rows(b.id)).length).toBe(0);
   });
 
-  it('A4 the segment is resolved at dispatch: a later tag is included, a removed tag is excluded', async () => {
+  it('SPEC-6-02-A4 the segment is resolved at dispatch: a later tag is included, a removed tag is excluded', async () => {
     const early = await person('vip');
     const late = await person('other');
     const b = await draft('vip');
@@ -246,7 +247,7 @@ describe('SPEC-6-02 broadcasts', () => {
     expect(row.segment_count_preview).toBe(1);
   });
 
-  it('A5 running the same batch twice sends each recipient once', async () => {
+  it('SPEC-6-02-A5 running the same batch twice sends each recipient once', async () => {
     await person('vip');
     await person('vip');
     const id = await ready('vip');
@@ -261,7 +262,7 @@ describe('SPEC-6-02 broadcasts', () => {
     expect(provider.sent).toHaveLength(2);
   });
 
-  it('A6 the hourly throttle holds, and the next hour continues', async () => {
+  it('SPEC-6-02-A6 the hourly throttle holds, and the next hour continues', async () => {
     for (let i = 0; i < 5; i++) await person('vip');
     const id = await ready('vip', { throttlePerHour: 2 });
     const provider = await fresh();
@@ -275,7 +276,7 @@ describe('SPEC-6-02 broadcasts', () => {
     expect(provider.sent).toHaveLength(4);
   });
 
-  it('A9 pause stops further batches, resume continues without resending', async () => {
+  it('SPEC-6-02-A9 pause stops further batches, resume continues without resending', async () => {
     for (let i = 0; i < 3; i++) await person('vip');
     const id = await ready('vip', { throttlePerHour: 2 });
     const provider = await fresh();
@@ -301,7 +302,7 @@ describe('SPEC-6-02 broadcasts', () => {
     expect(await sendBatch(sysA(), id, dep(await fresh()))).toEqual({ outcome: 'inactive' });
   });
 
-  it('A11 the daily cap and warm-up hold across two jobs in one day', async () => {
+  it('SPEC-6-02-A11 the daily cap and warm-up hold across two jobs in one day', async () => {
     for (let i = 0; i < 4; i++) await person('vip');
     await db.admin`update tenant_modules set config = '{"daily_cap": 3}'::jsonb where tenant_id = ${IDS.tenantA} and module_key = 'email_marketing'`;
     const id = await ready('vip', { throttlePerHour: 5000 });
@@ -320,7 +321,7 @@ describe('SPEC-6-02 broadcasts', () => {
     await db.admin`update tenant_modules set config = '{}'::jsonb where tenant_id = ${IDS.tenantA} and module_key = 'email_marketing'`;
   });
 
-  it('A14 the platform budget (limit 100, reserve 40) leaves 60 for marketing a day', async () => {
+  it('SPEC-6-02-A14 the platform budget (limit 100, reserve 40) leaves 60 for marketing a day', async () => {
     await db.admin`insert into email_platform_usage (day, system_sent, marketing_sent) values ('2026-12-17', 10, 40)`;
     for (let i = 0; i < 8; i++) await person('vip');
     process.env.EMAIL_PLATFORM_DAILY_LIMIT = '60';
@@ -359,7 +360,7 @@ describe('SPEC-6-02 broadcasts', () => {
     expect(b).toMatchObject({ status: 'paused', pause_reason: 'email_paused' });
   });
 
-  it('A10 each sent email has a messages row with broadcast_id and a bounce updates the recipient', async () => {
+  it('SPEC-6-02-A10 each sent email has a messages row with broadcast_id and a bounce updates the recipient', async () => {
     const p = await person('vip');
     const id = await ready('vip');
     const provider = await fresh();
@@ -400,7 +401,7 @@ describe('SPEC-6-02 broadcasts', () => {
     expect(after).toMatchObject({ hard_bounced: 1, delivered: 0 });
   });
 
-  it('A8 tenant B cannot see or touch A broadcasts, and a segment never reaches across tenants', async () => {
+  it('SPEC-6-02-A8 tenant B cannot see or touch A broadcasts, and a segment never reaches across tenants', async () => {
     await person('vip');
     const id = await ready('vip');
     const seenB =
@@ -414,6 +415,41 @@ describe('SPEC-6-02 broadcasts', () => {
     ).toBe('NOT_FOUND');
     const prevB = await previewSegment(sysB(), { tagsAny: ['vip'] }, { db: workerDb });
     expect(prevB.count).toBe(0);
+  });
+
+  it('SPEC-6-02-A15 a long broadcast and a used-up system reserve each leave one staff alert a day, and nothing changes', async () => {
+    // 250 consenting contacts at 60 a day (the Free tier's marketing share) take 5 days: late by 4
+    const made =
+      await db.admin`insert into contacts (tenant_id, first_name, last_name, primary_email, emails, tags)
+      select ${IDS.tenantA}, 'Big' || g, 'Bcast', 'big' || g || '@example.test', array['big' || g || '@example.test'], array['big']
+      from generate_series(1, 250) g returning id`;
+    await db.admin`insert into consents (tenant_id, contact_id, channel, kind, source)
+      select ${IDS.tenantA}, id, 'email', 'express_written', 'form' from contacts
+      where tenant_id = ${IDS.tenantA} and 'big' = any(tags)`;
+    expect(made).toHaveLength(250);
+    const notices = (reason: string) =>
+      db.admin`select title, body from staff_notifications where dedupe_key = ${`email.upgrade_recommended:${reason}:2026-12-17`}`;
+    for (let i = 0; i < 2; i++) {
+      const b = await draft('big');
+      await sendTestBroadcast(ctxA(), b.id, 'owner@example.test', {
+        db: workerDb,
+        provider: await fresh(),
+        now: NOW
+      });
+      await scheduleBroadcast(ctxA(), b.id, 'now', { db: workerDb, now: NOW });
+    }
+    const late = await notices('broadcast_finishes_late');
+    expect(late).toHaveLength(1);
+    expect(late[0]!.body).toContain('Nothing was bought or changed.');
+
+    // marketing went past 60 today: the system reserve was used
+    await db.admin`insert into email_platform_usage (day, system_sent, marketing_sent) values ('2026-12-17', 5, 70)`;
+    expect(await runEmailUpgradeCheck({ db: workerDb, now: NOW })).toContain('system_reserve_used');
+    expect(await runEmailUpgradeCheck({ db: workerDb, now: NOW })).toEqual([]);
+    expect(await notices('system_reserve_used')).toHaveLength(1);
+    // the limits are still the Free tier's
+    expect(process.env.EMAIL_PLATFORM_DAILY_LIMIT ?? '100').toBe('100');
+    await db.admin`delete from consents where contact_id in (select id from contacts where tenant_id = ${IDS.tenantA} and 'big' = any(tags))`;
   });
 
   it('module off refuses drafts', async () => {

@@ -48,6 +48,8 @@ export {
   cancelBroadcast,
   createBroadcastDraft,
   dispatchBroadcast,
+  estimateFinish,
+  type BroadcastEstimate,
   pauseBroadcast,
   previewSegment,
   resumeBroadcast,
@@ -63,3 +65,14 @@ export {
   registerBroadcastWorkers,
   sweepBroadcasts
 } from './broadcast-jobs';
+export {
+  raiseUpgradeAlerts,
+  runEmailUpgradeCheck,
+  staffAlertRecorder,
+  upgradeAlert,
+  upgradeAlertKey,
+  UPGRADE_ALERT_NAME,
+  type AlertRecorder,
+  type UpgradeAlert
+} from './upgrade-alerts';
+export { broadcastDailyCapacity, finishDelayDays, type UpgradeReason } from './budget';

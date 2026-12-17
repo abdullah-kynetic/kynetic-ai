@@ -75,3 +75,31 @@ export function upgradeReasons(i: UpgradeInput, l: BudgetLimits = FREE_TIER): Up
   if (i.reserveUsedDays > 0) out.push('system_reserve_used');
   return out;
 }
+
+/**
+ * How many a broadcast can send in one day at most: the hourly throttle over 24 hours, the warm-up
+ * cap for the domain's age (which includes the tenant cap), and the platform's marketing share.
+ */
+export function broadcastDailyCapacity(
+  i: { throttlePerHour: number; domainAgeDays: number; tenantDailyCap: number },
+  l: BudgetLimits = FREE_TIER
+): number {
+  return Math.max(
+    0,
+    Math.min(
+      i.throttlePerHour * 24,
+      warmupCap(i.domainAgeDays, i.tenantDailyCap),
+      l.daily - l.systemReserve
+    )
+  );
+}
+
+/**
+ * Whole days after its start day that a broadcast of `count` recipients finishes at `perDay`.
+ * 0 means it finishes on the day it starts. Infinity when nothing can go out a day.
+ */
+export function finishDelayDays(count: number, perDay: number): number {
+  if (count <= 0) return 0;
+  if (perDay <= 0) return Infinity;
+  return Math.ceil(count / perDay) - 1;
+}
