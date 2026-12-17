@@ -613,3 +613,7 @@ Branch `claude/project-thread-6qnts1`, migration 1381, repo only, not deployed, 
 ### 2026-12-17: T7-B platform admin part 1 (Phase 7, SPEC-7-08)
 
 Branch `claude/project-thread-mupdvh`, migration 1400, repo only, not deployed, flag `PLATFORM_SIZE_SNAPSHOT_ENABLED` off. Client health cards (usage against caps, last good backup, outbound stop, failed jobs and webhooks, web addresses, database size), DB size report with CSV, admin-only suspend and resume by typed slug, nightly size job and a stale-snapshot monitoring rule. Tests SPEC-7-08 A1 to A6, A13 to A16, I1 to I3. Questions: `docs/saas/specs/phase-7/BUILD-NOTES-T7-B.md`.
+
+### 2026-12-17: T7-B client deletion, part 2 (Phase 7, SPEC-7-08)
+
+Branch `claude/project-thread-mupdvh`, migration 1401, repo only, not deployed, flag `TENANT_DELETE_ENABLED` off. Guarded client deletion: every check (protected clients, legal hold, offboarded and past the date, recordings note, good backup after offboarding, export downloaded, no open request, no queued jobs), typed `DELETE <slug>`, a resumable job that removes the file prefix then each client table in schema order, and the request row kept as the deletion certificate. Tests SPEC-7-08 A7 to A12 and A17 on the test database only. Questions 6 to 8: `docs/saas/specs/phase-7/BUILD-NOTES-T7-B.md`.
