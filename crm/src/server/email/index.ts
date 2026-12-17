@@ -26,3 +26,19 @@ export {
   saveSender
 } from './domains';
 export { validateSender, validateSendingDomain } from './domain-validation';
+export {
+  effectiveCap,
+  FREE_TIER,
+  marketingRemaining,
+  systemRemaining,
+  upgradeReasons,
+  warmupCap
+} from './budget';
+export { evaluateCounts, nextState } from './deliverability';
+export { platformUsageView, recordPlatformSend } from './platform-usage';
+export {
+  checkStreamAllowed,
+  evaluateStream,
+  recordStreamCounts,
+  resumeStream
+} from './stream-health';
