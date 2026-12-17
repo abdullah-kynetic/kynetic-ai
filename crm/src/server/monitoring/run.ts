@@ -65,8 +65,24 @@ export async function collectFacts(
     return row ? { finishedAt: new Date(row.finished_at) } : null;
   };
 
+  // T4-A2: counts per client through a system-only function; the worker cannot read across tenants.
+  const hookFailuresLastHour = await safe(
+    async () =>
+      (
+        (await withSystem(
+          (tx) =>
+            tx.execute(
+              sql`select tenant_id, failures from hook_failure_tenants(now() - interval '1 hour')`
+            ),
+          { db }
+        )) as unknown as { tenant_id: string; failures: number }[]
+      ).map((r) => ({ tenantId: r.tenant_id, failures: Number(r.failures) })),
+    null
+  );
+
   return {
     workerAgeSeconds,
+    hookFailuresLastHour,
     failedJobsLast15Min,
     oldestWaitingJobSeconds,
     lastBackupOk: at('ok'),

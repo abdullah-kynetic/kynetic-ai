@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   defaultsFor,
   RECIPE_KEYS,
+  recipeFields,
   templateProblem,
   writeSchema
 } from '@/server/automations/recipe-registry';
@@ -36,6 +37,19 @@ describe('recipe registry', () => {
       expect(writeSchema(key).safeParse({ messageTemplate: 'Go to www.x.com' }).success).toBe(
         false
       );
+    }
+  });
+  it('SPEC-4-S1-03 section 10 (T4-A2): the settings form shows every schema field, labelled, with the schema defaults', () => {
+    for (const key of RECIPE_KEYS) {
+      const fields = recipeFields(key);
+      const defaults = defaultsFor(key) as Record<string, unknown>;
+      expect(fields.map((f) => f.name).sort(), key).toEqual(Object.keys(defaults).sort());
+      for (const f of fields) {
+        expect(f.label, `${key}.${f.name}`).not.toBe(f.name);
+        expect(f.defaultValue, `${key}.${f.name}`).toEqual(defaults[f.name]);
+        if (f.kind === 'number' && f.min !== undefined && f.max !== undefined)
+          expect(f.min).toBeLessThanOrEqual(f.max);
+      }
     }
   });
 });

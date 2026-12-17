@@ -9,6 +9,13 @@ import {
   rejectAutomationEdit,
   setAutomationEnabled
 } from '@/server/automations';
+import { isRecipeKey } from '@/server/automations/recipe-registry';
+import {
+  readRecipeForm,
+  saveRecipeSettingsFromPortal
+} from '@/server/automations/recipe-settings-screen';
+import { AppError, ValidationError } from '@/server/errors';
+import { redirect } from 'next/navigation';
 
 export async function toggleAutomation(key: string, enabled: boolean) {
   const { ctx, actor } = await stageScope(await headers());
@@ -45,4 +52,25 @@ export async function decideEdit(versionId: string, approve: boolean) {
   if (approve) await approveAutomationEdit(ctx, actor, versionId);
   else await rejectAutomationEdit(ctx, actor, versionId);
   revalidatePath('/dashboard/settings/automations');
+}
+
+/** T4-A2 (SPEC-4-S1-03 section 10): save one recipe's settings with the version the form was built from. */
+export async function saveRecipeSettings(key: string, ifMatchVersion: number, form: FormData) {
+  const { ctx, actor } = await stageScope(await headers());
+  const back = '/dashboard/settings/automations';
+  let result = 'saved';
+  try {
+    if (!isRecipeKey(key)) throw new AppError('NOT_FOUND');
+    await saveRecipeSettingsFromPortal(ctx, actor, key, {
+      settings: readRecipeForm(key, form),
+      ifMatchVersion
+    });
+  } catch (error) {
+    if (error instanceof ValidationError) result = 'invalid';
+    else if (error instanceof AppError && error.code === 'CONFLICT') result = 'conflict';
+    else if (error instanceof AppError && error.code === 'FORBIDDEN') result = 'forbidden';
+    else result = 'failed';
+  }
+  revalidatePath(back);
+  redirect(`${back}?recipe=${encodeURIComponent(key)}&result=${result}#recipe-${key}`);
 }

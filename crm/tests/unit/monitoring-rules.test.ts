@@ -25,6 +25,27 @@ describe('alert rules', () => {
     expect(rules({})).toEqual([]);
   });
 
+  it('SPEC-4-S1-02 section 11 (T4-A2): n8n hook failures fire above 3 per client per hour, one alert for all clients', () => {
+    const a = '11111111-1111-4111-8111-111111111111';
+    const b = '22222222-2222-4222-8222-222222222222';
+    expect(rules({ hookFailuresLastHour: [{ tenantId: a, failures: 3 }] })).toEqual([]);
+    expect(rules({ hookFailuresLastHour: null })).toEqual([]);
+    const alerts = evaluateRules(
+      {
+        ...healthy,
+        hookFailuresLastHour: [
+          { tenantId: a, failures: 4 },
+          { tenantId: b, failures: 9 }
+        ]
+      },
+      now
+    );
+    expect(alerts.map((x) => x.rule)).toEqual(['n8n_hook_failures']);
+    expect(alerts[0]!.title).toBe('n8n event push is failing for 2 clients');
+    expect(alerts[0]!.detail).toContain(a);
+    expect(alerts[0]!.detail).not.toMatch(/@|\+1\d{10}/);
+  });
+
   it('worker heartbeat: fires on a stale or missing beat, not at the limit', () => {
     expect(rules({ workerAgeSeconds: DEFAULT_THRESHOLDS.workerMaxAgeSeconds })).toEqual([]);
     expect(rules({ workerAgeSeconds: DEFAULT_THRESHOLDS.workerMaxAgeSeconds + 1 })).toEqual([

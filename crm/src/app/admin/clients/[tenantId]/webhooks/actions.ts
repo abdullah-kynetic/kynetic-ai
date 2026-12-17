@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { decideAdminAccess } from '@/server/admin';
 import { rotateLeadWebhookSecret, setN8nPushConfig } from '@/server/admin/lead-webhooks';
+import { replayHookDelivery } from '@/server/integrations/n8n-deliveries';
 import { AppError } from '@/server/errors';
 import { isViewingAs } from '../../../view-as-guard';
 
@@ -46,4 +47,24 @@ export async function saveN8nPushAction(tenantId: string, form: FormData) {
   }
   revalidatePath(back);
   redirect(`${back}?n8n=saved`);
+}
+
+/** T4-A2: re-enqueue one failed n8n push (SPEC-4-S1-02 section 6). Kynetic admins only. */
+export async function replayHookDeliveryAction(tenantId: string, deliveryId: string) {
+  const access = await decideAdminAccess(await headers());
+  const back = `/admin/clients/${tenantId}/webhooks`;
+  if (access.kind !== 'ok' || access.role !== 'admin' || (await isViewingAs(access.user)))
+    redirect(`${back}?replay=forbidden#deliveries`);
+  let outcome = 'queued';
+  try {
+    await replayHookDelivery(
+      { id: access.user.id, kyneticRole: access.role },
+      tenantId,
+      deliveryId
+    );
+  } catch (error) {
+    outcome = error instanceof AppError && error.code === 'CONFLICT' ? 'stale' : 'failed';
+  }
+  revalidatePath(back);
+  redirect(`${back}?replay=${outcome}#deliveries`);
 }

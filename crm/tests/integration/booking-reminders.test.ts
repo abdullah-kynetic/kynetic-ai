@@ -347,6 +347,26 @@ describe('no-show follow-up (SPEC-2-06)', () => {
     await processDueReminders(IDS.tenantA, new Date(NOW.getTime() + 61 * 60_000), deps());
     expect(sms.sent).toHaveLength(0);
   });
+  it('SPEC-4-S1-02 catalog (T4-A2): marking a no-show emits appointment.no_show once, cancelling emits appointment.cancelled', async () => {
+    const id = await appt(await contact(), PAST);
+    const jobs = (name: string) =>
+      tdb.admin`select data from pgboss.job where name = 'event.dispatch' and data->>'name' = ${name} and data->'payload'->>'appointmentId' = ${id}`;
+    await markNoShow(id);
+    // Saving the same status again changes nothing for n8n.
+    await updateAppointment(sys, id, { status: 'no_show' }, { db: appDb, now: NOW });
+    const noShow = await jobs('appointment.no_show');
+    expect(noShow).toHaveLength(1);
+    expect(Object.keys(noShow[0]!.data.payload).sort()).toEqual([
+      'appointmentId',
+      'resourceId',
+      'serviceId',
+      'source'
+    ]);
+    expect(await jobs('appointment.updated')).toHaveLength(2);
+    await updateAppointment(sys, id, { status: 'cancelled' }, { db: appDb, now: NOW });
+    expect(await jobs('appointment.cancelled')).toHaveLength(1);
+    expect(await jobs('appointment.no_show')).toHaveLength(1);
+  });
   it('SPEC-2-06-A6 auto-close marks completed only, never no_show', async () => {
     await tdb.admin`insert into booking_followup_settings (tenant_id, auto_close_enabled, auto_close_grace_minutes)
       values (${IDS.tenantA}, true, 30) on conflict (tenant_id) do update set auto_close_enabled = true, auto_close_grace_minutes = 30`;

@@ -401,6 +401,22 @@ export async function updateAppointment(
         ...originTag(opts)
       }
     });
+    // T4-A2 (SPEC-4-S1-02 catalog): marking a visit a no-show also emits `appointment.no_show`, once per
+    // change into that status, so a recovery recipe can start from it. `appointment.updated` still fires.
+    if (after.status === 'no_show' && before.status !== 'no_show') {
+      await emitEvent(tx, {
+        name: 'appointment.no_show',
+        tenantId: ctx.tenantId,
+        actor: { type: 'user', id: ctx.userId },
+        payload: {
+          appointmentId: id,
+          resourceId: after.resourceId,
+          serviceId: after.serviceId,
+          source: after.source,
+          ...originTag(opts)
+        }
+      });
+    }
     return after;
   });
 }
