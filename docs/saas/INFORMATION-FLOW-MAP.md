@@ -146,6 +146,18 @@ Steps L1 to L14 (source, qualify, dial, audit call, report and proposal, close c
 
 Proof files and KI ids are in `crm/tests/flow/flow-registry.ts`; `crm/tests/flow/flow-conformance.test.ts` fails if the map and registry disagree.
 
+## Flow M: Phone app and field mode (Phase 6, T6-C)
+
+| Step | What happens | Code | Status |
+|---|---|---|---|
+| P-1 | Phone caches the last read of today's visits and recent conversations for the signed-in user (24 h, minimised, purged on sign-out) | `lib/pwa/offline.ts`, `/api/pwa/*`, `/sw.js` | **BUILT**, flag `PWA_ENABLED` off |
+| F-1 | Tech opens `/field`, sees their visits (owner sees all, staff see their own calendar) | `/api/field/day`, `server/pwa/read-models.ts` | **BUILT**, flag `FIELD_MODE_ENABLED` off |
+| F-2 | Note, photo or sign-off is saved on the phone first, then uploaded with a device-made id | `lib/field/queue.ts`, `/api/field/*` | **BUILT** |
+| F-3 | Upload writes `field_notes`, `field_photos` or `field_signoffs` plus an `activities` row on the contact | `server/field/service.ts` | **BUILT** |
+| F-4 | Events `field.note_added`, `field.photo_added`, `field.signed_off` (ids only) are emitted once; nothing is sent to the customer | `server/field/service.ts` | **BUILT**; recipes that react go through the gate |
+
+Spec: SPEC-6-07, SPEC-6-08. Notes and deviations: `specs/phase-6/BUILD-NOTES-T6-C.md`.
+
 ## Flow K: Not built yet (placeholders for later phases)
 
 Forms and surveys, funnels and sites, email broadcasts and sequences, social planner, PWA, custom domains, the commercial core (assets, agreements, visits, deficiencies, compliance submissions). Each gets its own flow table in its phase spec before code.
