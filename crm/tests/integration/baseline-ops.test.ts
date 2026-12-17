@@ -55,6 +55,8 @@ const EXTRA_TABLES = [
   'two_factors',
   // Rate limiter counters (M0-21); global, no tenant_id.
   'rate_limits',
+  // Platform email budget (SPEC-6-02); global, no tenant_id.
+  'email_platform_usage',
   // Worker heartbeat (P0-S4); global, no tenant_id, read by /api/health.
   'worker_heartbeats',
   'automation_versions',

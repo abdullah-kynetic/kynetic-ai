@@ -4,6 +4,10 @@
 
 Branch `claude/t3-f`, migration 1300, nothing deployed, `PROVIDER_MODE` and `OUTBOUND_ENABLED` untouched, no Stripe key set. Admin-session billing routes (draft plan, start, client state, decide a proposed suspension), a Stripe test-mode start saga that resumes after a failure and refuses live keys (stub provider under `PROVIDER_MODE=stub`), `runBillingDaily` (past_due to grace to suspension_proposed, never suspended without an admin decision), service routes and MCP tools `create_billing_plan_draft` and `replay_money_webhook`. Every SPEC-3-01 and SPEC-3-02 test title now names its id. Still open: `billing.daily` queue and worker registration (OQ-T3A-1), go-live installments, billing events, admin screen, Abdullah's manual A10 run. Details: `docs/saas/specs/phase-3/BUILD-NOTES.md`.
 
+## Coordinator plan and docs truth pass (2026-12-17)
+
+A single coordinator now owns the portal build (Abdullah, 2026-12-16). Added `docs/saas/COORDINATOR-PLAN.md` (audit of 2026-12-17 02:45 UTC, per-phase percent done, the remaining threads and their order). Corrected every status line in `docs/saas/BUILD-EXECUTION.md` against main `d88a10a`: T0-A to T0-D, S1 to S7, T1-A to T1-F, T2-A, T2-C, T3-A, T3-B, T4-A to T4-C, T5-A and T6-A were stale. Rewrote `docs/STATUS.md`, which still said planning only. New rule: every new migration takes a number from 1300 upward. Docs only; nothing deployed.
+
 ## T5-A forms backend, consent capture, submissions (2026-12-16)
 
 Hosted lead forms now store one consent record per ticked wording: exact wording text from the pinned version, server time, IP, page URL and form version. Migrations 1220 to 1223, `crm/src/server/forms/`, `POST /api/public/forms/:formId/submit` (off behind `FORMS_PUBLIC_ENABLED`), and `ingestLead` shared with the signed webhook. Uploads, evidence export and screens are next. Details and deviations: `docs/saas/specs/phase-5/BUILD-NOTES.md`.
