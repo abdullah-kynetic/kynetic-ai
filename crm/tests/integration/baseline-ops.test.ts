@@ -176,7 +176,15 @@ const EXTRA_TABLES = [
   'tenant_sms_accounts',
   'a2p_registrations',
   'tenant_messaging_settings',
-  'messaging_rates'
+  'messaging_rates',
+  // Phase 3 T3-E: usage rebilling, collections, tax settings (migrations 1360 to 1362).
+  'rebill_rules',
+  'rebill_runs',
+  'rebill_lines',
+  'collection_policies',
+  'collection_cases',
+  'collection_actions',
+  'tenant_tax_settings'
 ];
 
 function entitiesFromDoc(): string[] {
