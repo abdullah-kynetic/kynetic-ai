@@ -10,8 +10,3 @@ SPEC-4-02-A1 deferred
 SPEC-4-04-A1 deferred
 SPEC-4-04-A2 deferred
 
-# SPEC-4-10: MCP and API parity
-SPEC-4-10-A2 T4-C2
-SPEC-4-10-A3 T4-C2
-SPEC-4-10-A4 T4-C2
-SPEC-4-10-A5 T4-C2

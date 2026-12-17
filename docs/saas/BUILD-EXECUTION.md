@@ -552,7 +552,7 @@ BRANCH: claude/t4-c
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: part 1 merged #333 (2026-12-16): SPEC-4-08 human checkpoints, migration 1194. T4-C2 part 1 (4-07 agent runtime, 4-09 evaluation, migration 1340): PR open. Not started: 4-10 MCP and API parity (T4-C2 part 2).
+Status: part 1 merged #333 (2026-12-16): SPEC-4-08 human checkpoints, migration 1194. T4-C2 (2026-12-17): part 1 merged #355 (4-07 agent runtime, 4-09 evaluation, migration 1340, flag `AGENTS_ENABLED` off); part 2 #359 (4-10 MCP and API parity, scopes `runs:read`, `agents:read`, `agents:run`, `tools:read`, `tools:write`). Left: client Runs page and owner recipe-quality page (UI), Composio read tools inside the runtime, a screen to send an approved message draft, a model and paid eval run (Abdullah). Notes: specs/phase-4/BUILD-NOTES-T4-C2.md.
 
 ### T4-D: Recipe SOPs for remodelers (S1, S3, S4, S5, S12, S20) written as ICM stage folders; n8n workflow builds are Abdullah-gated
 
@@ -660,7 +660,7 @@ BRANCH: claude/t6-a
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: partly merged (2026-12-16): #304 suppression scope, unsubscribe and bounce (SPEC-6-04), #331 public unsubscribe routes, #336 sending domains and senders (SPEC-6-01, migrations 1240, 1241). #337 merged: email budget and deliverability monitor (6-02 budget, 6-06, migrations 1242, 1244). Broadcast backend (6-02, migration 1245, the `email_marketing` module, webhook feed into recipients and stream stats) merged in #344. Broadcast screens (A12), the `email.upgrade_recommended` alert (A15), the review-step finish estimate and the read-only MCP tools done 2026-12-17 by the T3-E/T6-D landing thread, PR pending merge; notes in `docs/saas/specs/phase-6/BUILD-NOTES-T6-D.md`. Open: SPEC-6-01-A8.
+Status: partly merged (2026-12-16): #304 suppression scope, unsubscribe and bounce (SPEC-6-04), #331 public unsubscribe routes, #336 sending domains and senders (SPEC-6-01, migrations 1240, 1241). #337 merged: email budget and deliverability monitor (6-02 budget, 6-06, migrations 1242, 1244). Broadcast backend (6-02, migration 1245, the `email_marketing` module, webhook feed into recipients and stream stats) merged in #344. Broadcast screens (A12), the `email.upgrade_recommended` alert (A15), the review-step finish estimate and the read-only MCP tools merged #361 (2026-12-17, landing thread), not deployed; notes in `docs/saas/specs/phase-6/BUILD-NOTES-T6-D.md`. Open: SPEC-6-01-A8.
 
 ### T6-B: Email editor and sequences
 
