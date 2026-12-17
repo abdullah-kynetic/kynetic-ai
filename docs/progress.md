@@ -1,5 +1,9 @@
 # Progress
 
+## T2-E part 1: review gaps and Google review feed backend (2026-12-17)
+
+Branch `claude/project-thread-r8h0zv`, migration 1330, nothing deployed, `PROVIDER_MODE` and `OUTBOUND_ENABLED` untouched. A calendar move with an old version is refused (SPEC-2-04-A5). Review requests with no link wait and tell staff once; quiet hours re-queue them; a static test keeps review sends on the outbound gate (SPEC-2-07 A6, A8, A11). Google reviews can be read into `review_items` and shown unfiltered on the Reviews page, behind a fake provider only; the adapter waits on OQ-4 and `GBP_FEED_ENABLED` is off (SPEC-2-08 A2 to A6). Screens are part 2. Details: `docs/saas/specs/phase-2/BUILD-NOTES.md`.
+
 ## T2-D Phase 2 backend gaps: calendar busy time and booking analytics (2026-12-17)
 
 Branch `claude/project-thread-0o9w2d`, migration 1310, nothing deployed, `PROVIDER_MODE` and `OUTBOUND_ENABLED` untouched. SPEC-2-05 busy time: staff Google busy time is copied into `external_busy_blocks` and blocks portal and booking page slots, never becoming an appointment; a revoked sign-in sets `needs_reauth` and notifies staff once. Only an in-memory fake provider exists; the Google adapter waits on OQ-3 and the new flag `GOOGLE_CALENDAR_SYNC_ENABLED` is off. SPEC-2-09: grouped booking report (source, week, service, resource) in the tenant timezone, first contact by outbound message or call, small groups flagged, `GET /api/service/reports/booking` and MCP tool `get_booking_report`. Tests cover SPEC-2-05 A3, A5, A8, A9, I5; SPEC-2-09 A1 to A7; SPEC-2-01-A9; SPEC-2-11 A5 and A8. Details: `docs/saas/specs/phase-2/BUILD-NOTES.md`.
