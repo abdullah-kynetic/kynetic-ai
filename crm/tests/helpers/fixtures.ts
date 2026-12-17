@@ -374,6 +374,13 @@ async function seedTenant(
   await admin`insert into collection_actions (tenant_id, case_id, step, channel, body, status)
     values (${t}, ${fxCase.id}, 1, 'email', 'Fixture reminder', 'cancelled')`;
   await admin`insert into tenant_tax_settings (tenant_id) values (${t})`;
+  // Phase 7 T7-B platform admin (migration 1400): staff-only tables, seeded so isolation checks cover them.
+  await admin`insert into tenant_size_snapshots (tenant_id, taken_at, table_name, row_count, approx_bytes)
+    values (${t}, '2000-01-01', 'contacts', 1, 1)`;
+  await admin`insert into tenant_deletion_requests (tenant_id, tenant_slug, tenant_name, requested_by,
+      backup_run_id, export_ready_at, recordings_waiver_noted_at, recordings_waiver_note, status)
+    values (${t}, ${`fixture-${key.toLowerCase()}`}, 'Fixture', ${owner}, gen_random_uuid(), now(), now(),
+      'Fixture note', 'cancelled')`;
 
   return {
     tenantId: t,

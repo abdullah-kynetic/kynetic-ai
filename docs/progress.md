@@ -2,7 +2,7 @@
 
 ## Phase 4 to 6 leftovers (2026-12-17)
 
-#363 merged (Phase 5 tests: survey isolation and invitation gate, keyboard-only completion, reflow and target size; SPEC-5-04-A8, A11, 5-07-A3, A8, A12). #367, migrations 1392 and 1393, nothing deployed, `PROVIDER_MODE` and `OUTBOUND_ENABLED` untouched: landing page image upload (5-05-A5), weekly public page audit behind `PUBLIC_AUDIT_ENABLED` off (5-07-A9, A10), admin check waivers (5-07-A11), landing page browser checks (5-05-A11), a fix so the hero button can link to the form on the same page, the complaint test (6-04-A7), Settings > Email sending with domains and the health card (6-01-A8, 6-06-A8), the client AI runs screens and the admin Recipe quality page. Not done: 6-07-A9 and 6-08-A11 need a real phone; the approved-draft send screen waits on Abdullah. Notes: phase-5 BUILD-NOTES, phase-6 BUILD-NOTES-LEFTOVERS, phase-4 BUILD-NOTES-T4-C2.
+#363 merged (Phase 5 tests: survey isolation and invitation gate, keyboard-only completion, reflow and target size; SPEC-5-04-A8, A11, 5-07-A3, A8, A12). #367, migrations 1401 and 1402, nothing deployed, `PROVIDER_MODE` and `OUTBOUND_ENABLED` untouched: landing page image upload (5-05-A5), weekly public page audit behind `PUBLIC_AUDIT_ENABLED` off (5-07-A9, A10), admin check waivers (5-07-A11), landing page browser checks (5-05-A11), a fix so the hero button can link to the form on the same page, the complaint test (6-04-A7), Settings > Email sending with domains and the health card (6-01-A8, 6-06-A8), the client AI runs screens and the admin Recipe quality page. Not done: 6-07-A9 and 6-08-A11 need a real phone; the approved-draft send screen waits on Abdullah. Notes: phase-5 BUILD-NOTES, phase-6 BUILD-NOTES-LEFTOVERS, phase-4 BUILD-NOTES-T4-C2.
 
 ## T6-B part 2: email template list and block editor (2026-12-17)
 
@@ -613,3 +613,7 @@ Landing thread, branch `claude/project-thread-17qa25`, repo only, not deployed. 
 ### 2026-12-17: T7-A custom domains (Phase 7, SPEC-7-05)
 
 Branch `claude/project-thread-6qnts1`, migration 1381, repo only, not deployed, flag `CUSTOM_DOMAINS_ENABLED` off. DNS verification (TXT token, CNAME or our own address, private-address and CAA checks) with stub DNS and TLS, certificate probe, verify, probe and sweep jobs, custom-host routing in `proxy.ts` (own public pages only, same 404 otherwise, no cookies, 308 to the primary host), ask endpoint rate limit, and the Settings > Domains screen with every section 10 state. Tests SPEC-7-05-A1 to A15. Caddy, firewall and DNS steps for Abdullah and open questions: `docs/saas/specs/phase-7/BUILD-NOTES-T7-A.md`; runbook `docs/runbooks/custom-domains.md`.
+
+### 2026-12-17: T7-B platform admin part 1 (Phase 7, SPEC-7-08)
+
+Branch `claude/project-thread-mupdvh`, migration 1400, repo only, not deployed, flag `PLATFORM_SIZE_SNAPSHOT_ENABLED` off. Client health cards (usage against caps, last good backup, outbound stop, failed jobs and webhooks, web addresses, database size), DB size report with CSV, admin-only suspend and resume by typed slug, nightly size job and a stale-snapshot monitoring rule. Tests SPEC-7-08 A1 to A6, A13 to A16, I1 to I3. Questions: `docs/saas/specs/phase-7/BUILD-NOTES-T7-B.md`.

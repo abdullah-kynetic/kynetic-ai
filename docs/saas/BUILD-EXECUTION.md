@@ -624,7 +624,7 @@ BRANCH: claude/t5-b
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: PR 1 up 2026-12-16 (migrations 1230 to 1232): surveys, landing page render and publish gate, hosted form page, public-surface checks and the axe and budget tests. Builders, uploads, service API and weekly audit follow. Leftovers thread (2026-12-17): #363 merged (SPEC-5-04-A8, A11, 5-07-A3, A8, A12 tests); #367 (landing page image upload 5-05-A5, weekly audit 5-07-A9 and A10 behind `PUBLIC_AUDIT_ENABLED` off, check waivers 5-07-A11, landing page browser checks 5-05-A11, migrations 1392 and 1393). See specs/phase-5/BUILD-NOTES.md.
+Status: PR 1 up 2026-12-16 (migrations 1230 to 1232): surveys, landing page render and publish gate, hosted form page, public-surface checks and the axe and budget tests. Builders, uploads, service API and weekly audit follow. Leftovers thread (2026-12-17): #363 merged (SPEC-5-04-A8, A11, 5-07-A3, A8, A12 tests); #367 (landing page image upload 5-05-A5, weekly audit 5-07-A9 and A10 behind `PUBLIC_AUDIT_ENABLED` off, check waivers 5-07-A11, landing page browser checks 5-05-A11, migrations 1401 and 1402). See specs/phase-5/BUILD-NOTES.md.
 
 ### S6: Phase 6 module specs
 
@@ -750,7 +750,7 @@ BRANCH: claude/t7-b
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: not started (thread T7-B in COORDINATOR-PLAN.md).
+Status: in progress. Part 1 (SPEC-7-08 read side, suspend and resume, size job) in a PR on `claude/project-thread-mupdvh`; deletion and SPEC-7-10 next. Notes: `docs/saas/specs/phase-7/BUILD-NOTES-T7-B.md`.
 
 ## 6. Reading order for a build thread
 `docs/STATUS.md`, `CLAUDE.md`, `docs/saas/PROTOCOL.md`, this file (its block), the phase doc, the module spec in `docs/saas/specs/`, `docs/saas/INFORMATION-FLOW-MAP.md` rows it touches, `docs/saas/OBSERVABILITY-AND-DATA-VIEWER-SPEC.md` if it creates runs or data views.

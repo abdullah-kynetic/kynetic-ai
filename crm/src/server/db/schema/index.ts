@@ -41,3 +41,4 @@ export * from './public-surfaces';
 export * from './approvals';
 export * from './money-ops';
 export * from './agents';
+export * from './platform-admin';
