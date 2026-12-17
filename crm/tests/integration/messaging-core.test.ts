@@ -5,7 +5,10 @@ import { mergeContacts } from '@/server/contacts';
 import { createDb, type Db } from '@/server/db/client';
 import { stopJobs } from '@/server/jobs';
 import {
+  a2pClientView,
   applyA2pStatus,
+  clientFacingA2pText,
+  handleTwilioInbound,
   applyPrice,
   buyTenantNumber,
   closeTenantSms,
@@ -22,6 +25,7 @@ import {
   SubaccountsDisabledError,
   suspendTenantSms
 } from '@/server/messaging';
+import { twilioSignature } from '@/server/adapters/sms/twilio';
 import { withTenant } from '@/server/tenancy';
 import { ctx, IDS, seedTwoTenants } from '../helpers/fixtures';
 import { createTestDatabase, type TestDatabase } from '../helpers/db';
@@ -329,6 +333,17 @@ describe('SPEC-1-03 A2P registration', () => {
     expect(num.a2p_status).toBe('submitted');
   });
 
+  it('SPEC-1-03-A6 the client view never says "live" before approval', async () => {
+    const view = await a2pClientView(ctx.ownerA(), appDb);
+    expect(view.status).toBe('submitted');
+    expect(view.text).not.toMatch(/\blive\b/i);
+    // Tenant B has not started; it sees its own state, never A's.
+    expect(await a2pClientView(ctx.ownerB(), appDb)).toMatchObject({ status: 'not_started' });
+    for (const s of ['not_started', 'submitted', 'pending', 'rejected', 'suspended'] as const) {
+      expect(clientFacingA2pText(s)).not.toMatch(/\blive\b/i);
+    }
+  });
+
   it('SPEC-1-03-A1 a rejected campaign stores its reason and blocks sending', async () => {
     expect(
       await applyA2pStatus(sysA, { status: 'rejected', rejectionCode: '30884' }, workerDb)
@@ -390,6 +405,84 @@ describe('SPEC-1-04 inbound SMS', () => {
     const [m] =
       await tdb.admin`select match_state, contact_id from messages where provider_message_id = 'SM-D1'`;
     expect(m).toMatchObject({ match_state: 'matched', contact_id: lead.id });
+  });
+
+  it('SPEC-1-04-A2 a sender who is a contact in two tenants lands only in the tenant owning the To number', async () => {
+    const inA = await newLead(false, IDS.tenantA);
+    await tdb.admin`insert into contacts (tenant_id, first_name, primary_phone_e164, timezone) values (${IDS.tenantB}, 'Same person in B', ${inA.phone}, 'UTC')`;
+    await run(event(inbound(inA.phone, 'hello A', 'SM-TWO')));
+    const rows =
+      await tdb.admin`select tenant_id, contact_id, match_state from messages where provider_message_id = 'SM-TWO'`;
+    expect(rows).toEqual([{ tenant_id: IDS.tenantA, contact_id: inA.id, match_state: 'matched' }]);
+    const inB = await tdb.app.begin(async (tx) => {
+      await tx`select set_config('app.tenant_id', ${IDS.tenantB}, true)`;
+      return tx`select id from messages where provider_message_id = 'SM-TWO'`;
+    });
+    expect(inB).toHaveLength(0);
+  });
+
+  it('SPEC-1-04-A5 a post signed by the client subaccount is stored only after the worker checks its token', async () => {
+    const lead = await newLead(false);
+    const clientToken = 'client-token-synthetic-222222222';
+    const form = new URLSearchParams({
+      AccountSid: `AC${'2'.repeat(32)}`,
+      MessageSid: 'SM-SUB1',
+      From: lead.phone,
+      To: '+15555550111',
+      Body: 'from the subaccount'
+    });
+    const url = `${BASE}/api/hooks/twilio/inbound`;
+    const post = (token: string, f = form) =>
+      handleTwilioInbound(
+        new Request(url, {
+          method: 'POST',
+          headers: { 'x-twilio-signature': twilioSignature(token, url, f) },
+          body: f.toString()
+        }),
+        { provider: sms, subaccounts: { masterAccountSid: `AC${'0'.repeat(32)}` } }
+      );
+    // Without the subaccount option a bad master signature is refused as before.
+    expect(
+      (
+        await handleTwilioInbound(new Request(url, { method: 'POST', body: form.toString() }), {
+          provider: sms
+        })
+      ).status
+    ).toBe(401);
+    // The master token did not sign it, so the route holds it unverified.
+    expect((await post(clientToken)).status).toBe(200);
+    const [held] =
+      await tdb.admin`select id, payload from webhook_events where source = 'twilio' and external_id = 'unverified:inbound:SM-SUB1'`;
+    expect(held.payload.kind).toBe('unverified');
+    const processor = (token: string) =>
+      createTwilioProcessor({
+        provider: sms,
+        db: workerDb,
+        gate,
+        publicBaseUrl: BASE,
+        clientToken: async (c) => (c.tenantId === IDS.tenantA ? token : null)
+      });
+    const row = {
+      id: held.id,
+      source: 'twilio',
+      externalId: 'x',
+      tenantId: null,
+      payload: held.payload
+    };
+    // The wrong token drops it; the client's own token stores it in the tenant owning the number.
+    await processor('wrong-token-synthetic-0000000000')(row);
+    expect(
+      await tdb.admin`select 1 from messages where provider_message_id = 'SM-SUB1'`
+    ).toHaveLength(0);
+    await processor(clientToken)(row);
+    const [m] =
+      await tdb.admin`select tenant_id, contact_id from messages where provider_message_id = 'SM-SUB1'`;
+    expect(m).toEqual({ tenant_id: IDS.tenantA, contact_id: lead.id });
+    // The master account's own posts are never held.
+    const master = new URLSearchParams(form);
+    master.set('AccountSid', `AC${'0'.repeat(32)}`);
+    master.set('MessageSid', 'SM-SUB2');
+    expect((await post(clientToken, master)).status).toBe(401);
   });
 
   it('SPEC-1-04-A3 an unknown sender is stored without creating a contact', async () => {
@@ -464,7 +557,7 @@ describe('SPEC-1-05 delivery receipts', () => {
       event: { providerId: sid, status, fromE164: '+15555550111', ...extra }
     });
 
-  it('SPEC-1-05-A1 and A2 queued to sent to delivered, and a late sent never undoes it', async () => {
+  it('SPEC-1-05-A1 and SPEC-1-05-A2 queued to sent to delivered, and a late sent never undoes it', async () => {
     const m = await sent();
     await run(st(m.sid, 'delivered'));
     await run(st(m.sid, 'sent'));
@@ -602,7 +695,7 @@ describe('SPEC-1-11 cost and caps', () => {
       values (${tenantId}, 'sms', 'outbound', 'system', '+15555550111', '+15555557777', 'x', 'sent', ${micros}, ${pricedMicros}, ${createdAt})`;
   }
 
-  it('SPEC-1-11-A1 and A2 at the cap texts are refused, and calls count too', async () => {
+  it('SPEC-1-11-A1 and SPEC-1-11-A2 at the cap texts are refused, and calls count too', async () => {
     await tdb.admin`update tenants set monthly_spend_cap_cents = 100, timezone = 'UTC' where id = ${IDS.tenantA}`;
     await insertSms(IDS.tenantA, 400_000, '2026-11-10T10:00:00Z'); // 40 cents
     expect(await decide(IDS.tenantA)).toMatchObject({ allowed: true, usedCents: 40 });

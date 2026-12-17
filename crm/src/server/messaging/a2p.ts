@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm';
 import type { A2pProviderStatus, A2pSubmission } from '../adapters/sms/types';
-import { getWorkerDb } from '../db/client';
+import { getWorkerDb, type Db } from '../db/client';
 import { emitEvent } from '../events';
 import { writeTenantSecret } from '../secrets/store';
 import { withTenant, type TenantContextInput } from '../tenancy';
@@ -132,11 +132,29 @@ export async function applyA2pStatus(
   );
 }
 
-/** What the client may see: never claims texting is live before approval (A6). */
+/** What the client may see: never claims texting is on, and never says "live", before approval (A6). */
 export function clientFacingA2pText(s: A2pStatus): string {
   return s === 'approved'
     ? 'Texting is approved and ready.'
     : s === 'rejected' || s === 'suspended'
       ? 'Texting is paused. We are working on it.'
-      : 'Texting is being set up. It is not live yet.';
+      : 'Texting is being set up and is not turned on yet.';
+}
+
+/** SPEC-1-03-A6: the client's view of its own registration, read under its own tenant scope. */
+export async function a2pClientView(
+  ctx: TenantContextInput,
+  db?: Db
+): Promise<{ status: A2pStatus; text: string }> {
+  return withTenant(
+    ctx,
+    async (tx) => {
+      const rows = await tx.execute<{ status: A2pStatus }>(
+        sql`SELECT status FROM a2p_registrations ORDER BY updated_at DESC LIMIT 1`
+      );
+      const status = rows[0]?.status ?? 'not_started';
+      return { status, text: clientFacingA2pText(status) };
+    },
+    { db }
+  );
 }

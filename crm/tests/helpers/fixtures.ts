@@ -197,6 +197,26 @@ async function seedTenant(
     await admin`insert into form_versions (tenant_id, form_id, version, definition) values (${t}, ${fxForm!.id}, 1, '{}'::jsonb) returning id`;
   await admin`insert into consent_wordings (tenant_id, key, version, channel, text) values (${t}, 'fixture_sms', 1, 'sms', 'Fixture wording that is long enough to pass the check.')`;
   await admin`insert into form_submissions (tenant_id, form_id, form_version_id, idempotency_key, "values") values (${t}, ${fxForm!.id}, ${fxVer!.id}, ${`seed-sub-${key}`}, '{}'::jsonb)`;
+  // T5-B: one row in every survey, landing page and check table (fixed ids so versions can be published).
+  const [fxSt] =
+    await admin`insert into survey_templates (tenant_id, name) values (${t}, 'Fixture survey') returning id`;
+  const [fxSv] =
+    await admin`insert into survey_template_versions (tenant_id, template_id, version, questions, published_at)
+    values (${t}, ${fxSt!.id}, 1, '[{"key":"experience","type":"rating_5","label":"How was it?","required":true}]'::jsonb, now()) returning id`;
+  const [fxSi] =
+    await admin`insert into survey_invitations (tenant_id, template_version_id, contact_id, token_hash)
+    values (${t}, ${fxSv!.id}, ${contact.id}, ${(key === 'a' ? 'a' : 'b').repeat(64)}) returning id`;
+  const [fxSr] =
+    await admin`insert into survey_responses (tenant_id, invitation_id, contact_id, template_version_id, score_summary)
+    values (${t}, ${fxSi!.id}, ${contact.id}, ${fxSv!.id}, 5) returning id`;
+  await admin`insert into survey_answers (tenant_id, response_id, question_key, value_int) values (${t}, ${fxSr!.id}, 'experience', 5)`;
+  const [fxLp] =
+    await admin`insert into landing_pages (tenant_id, slug, name, template_key) values (${t}, 'fixture-page', 'Fixture page', 'simple-contact') returning id`;
+  await admin`insert into landing_page_versions (tenant_id, page_id, version, blocks) values (${t}, ${fxLp!.id}, 1, '[]'::jsonb)`;
+  await admin`insert into page_assets (tenant_id, page_id, storage_key, detected_type, width, height, size_bytes, alt_text)
+    values (${t}, ${fxLp!.id}, ${`${t}/pages/${fxLp!.id}/fixture.webp`}, 'webp', 800, 600, 1000, 'Fixture image')`;
+  await admin`insert into page_check_results (tenant_id, surface_kind, surface_id, version_id, "check", status)
+    values (${t}, 'page', ${fxLp!.id}, ${fxLp!.id}, 'weight', 'pass')`;
   await admin`insert into metrics_daily (tenant_id, day) values (${t}, current_date)`;
   await admin`insert into reports (tenant_id, kind, period_start, status) values (${t}, 'monthly_roi', date '2026-09-01', 'ready')`;
   await admin`insert into reactivation_batches (tenant_id, audience_filter, status) values (${t}, '{}', 'completed')`;

@@ -93,6 +93,16 @@ export const FLAG_META: Record<string, { owner: string; turnsOn: string }> = {
     turnsOn:
       'Set true to serve hosted lead forms and the public submit API (SPEC-5-01). Each business also needs the forms module and a published form.'
   },
+  SURVEYS_PUBLIC_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn:
+      'Set true to serve survey links and the survey response API (SPEC-5-04). Each business also needs the surveys module. Sends nothing by itself.'
+  },
+  PAGES_PUBLIC_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn:
+      'Set true to serve landing pages under /p (SPEC-5-05). Each business also needs the sites module and a published page. Pages default to noindex.'
+  },
   BOOKING_PUBLIC_ENABLED: {
     owner: 'Abdullah',
     turnsOn:

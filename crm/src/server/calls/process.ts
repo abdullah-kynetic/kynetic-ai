@@ -18,6 +18,7 @@ import { withTenant, type TenantContextInput } from '../tenancy';
 import { registerWebhookProcessor, type WebhookProcessor } from '../webhooks';
 import { getRecordingPolicy, recordingAllowed } from './recording-policy';
 import { normalizeOutcome, normalizeSentiment, outcomeLabel } from './outcomes';
+import { currentRun } from '../runs';
 
 // F-26, F-27, F-77, ARCHITECTURE section 3 "Inbound webhook". The route verified the signature and
 // stored the event once; this processor runs in the worker. The tenant comes from our own agent
@@ -267,6 +268,7 @@ export async function writeCallInTransaction(
         tenantId: ctx.tenantId,
         provider,
         providerCallId: ev.providerCallId,
+        runId: currentRun()?.runId ?? null,
         ...values
       })
       .onConflictDoNothing()

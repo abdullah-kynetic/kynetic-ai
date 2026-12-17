@@ -2,7 +2,7 @@ import { and, isNotNull, lt, or, sql } from 'drizzle-orm';
 import { getStorage, keyBelongsToTenant, type StorageAdapter } from '../adapters/storage';
 import { audit } from '../audit';
 import { getWorkerDb, type Db } from '../db/client';
-import { calls, importBatches, messages } from '../db/schema';
+import { calls, importBatches, messages, tenantRecordingPolicy } from '../db/schema';
 import { registerWorker, scheduleRecurring } from '../jobs';
 import { listRetentionTenants } from '../schedules';
 import { withSystem, withTenant } from '../tenancy';
@@ -25,6 +25,8 @@ export function retentionCutoffs(now: Date) {
 
 export type RetentionCounts = {
   callsCleared: number;
+  /** SPEC-1-10-A6: recordings cleared early by the client's own recording retention days. */
+  recordingsCleared: number;
   messagesDeleted: number;
   consentsDeleted: number;
   importFilesDeleted: number;
@@ -79,6 +81,39 @@ async function purgeTenant(
           .where(and(isNotNull(calls.purgeAfter), lt(calls.purgeAfter, now.toISOString())));
       }
 
+      // SPEC-1-10-A6: a client with a recording policy keeps recordings only for its own number of
+      // days. The transcript and the call row keep the normal window above. No policy row means the
+      // client has chosen nothing yet, and only the window above applies.
+      const [policy] = await tx
+        .select({ days: tenantRecordingPolicy.recordingRetentionDays })
+        .from(tenantRecordingPolicy)
+        .limit(1);
+      let recordingsCleared = 0;
+      if (policy) {
+        const before = new Date(now.getTime() - policy.days * DAY_MS).toISOString();
+        const old = and(
+          lt(sql`coalesce(${calls.endedAt}, ${calls.startedAt})`, before),
+          or(isNotNull(calls.recordingKey), isNotNull(calls.recordingProviderUrl))
+        );
+        const dueRecordings = await tx
+          .select({ id: calls.id, recordingKey: calls.recordingKey })
+          .from(calls)
+          .where(old);
+        for (const call of dueRecordings) await removeKey(call.recordingKey);
+        if (dueRecordings.length) {
+          await tx
+            .update(calls)
+            .set({
+              recordingKey: null,
+              recordingProviderUrl: null,
+              recordingDeletedAt: now.toISOString(),
+              updatedAt: now.toISOString()
+            })
+            .where(old);
+        }
+        recordingsCleared = dueRecordings.length;
+      }
+
       const removedMessages = await tx
         .delete(messages)
         .where(lt(messages.createdAt, cutoff.messagesBefore.toISOString()))
@@ -115,6 +150,7 @@ async function purgeTenant(
 
       const counts = {
         callsCleared: dueCalls.length,
+        recordingsCleared,
         messagesDeleted: removedMessages.length,
         consentsDeleted,
         importFilesDeleted: dueFiles.length
@@ -171,6 +207,7 @@ export async function runRetentionPurge(
   const now = opts.now ?? new Date();
   const totals: RetentionCounts = {
     callsCleared: 0,
+    recordingsCleared: 0,
     messagesDeleted: 0,
     consentsDeleted: 0,
     importFilesDeleted: 0,
@@ -179,6 +216,7 @@ export async function runRetentionPurge(
   for (const tenant of await listRetentionTenants(opts)) {
     const counts = await purgeTenant(tenant.tenantId, now, opts);
     totals.callsCleared += counts.callsCleared;
+    totals.recordingsCleared += counts.recordingsCleared;
     totals.messagesDeleted += counts.messagesDeleted;
     totals.consentsDeleted += counts.consentsDeleted;
     totals.importFilesDeleted += counts.importFilesDeleted;

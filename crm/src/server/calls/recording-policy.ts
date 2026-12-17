@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { audit } from '../audit';
 import { cleanDisclosure, disclosureVersion } from '../compliance/disclosure';
@@ -140,4 +140,39 @@ export async function saveRecordingPolicy(
     },
     { db }
   );
+}
+
+export type RecordingPolicyVersion = {
+  version: string;
+  text: string;
+  recordingEnabled: boolean;
+  twoPartyMode: RecordingPolicy['twoPartyMode'];
+  retentionDays: number;
+  changedAt: string;
+};
+
+/** SPEC-1-10 settings screen: the dated versions, newest first (A4). Tenant-scoped by RLS. */
+export async function listRecordingPolicyHistory(
+  ctx: TenantContextInput,
+  db?: Db,
+  limit = 50
+): Promise<RecordingPolicyVersion[]> {
+  const rows = await withTenant(
+    ctx,
+    (tx) =>
+      tx
+        .select()
+        .from(tenantRecordingPolicyHistory)
+        .orderBy(desc(tenantRecordingPolicyHistory.changedAt))
+        .limit(limit),
+    { db }
+  );
+  return rows.map((r) => ({
+    version: r.disclosureVersion,
+    text: r.disclosureText,
+    recordingEnabled: r.recordingEnabled,
+    twoPartyMode: r.twoPartyMode as RecordingPolicy['twoPartyMode'],
+    retentionDays: r.recordingRetentionDays,
+    changedAt: new Date(r.changedAt).toISOString()
+  }));
 }

@@ -1,27 +1,69 @@
 import { and, eq, or, sql } from 'drizzle-orm';
 import type { SmsProvider } from '../adapters/sms/types';
+import {
+  TWILIO_INBOUND_PATH,
+  TWILIO_STATUS_PATH,
+  twilioInboundFromForm,
+  twilioStatusFromForm,
+  verifyTwilioForm
+} from '../adapters/sms/twilio';
 import type { VerifiedInboundSms, VerifiedSmsStatus } from '../adapters/sms/types';
 import { recordActivity } from '../activity';
 import { addDncEntry, recordConsent, revokeConsent } from '../consent';
 import { classifyTwilioError } from '../adapters/sms/twilio-errors';
 import { getWorkerDb, type Db } from '../db/client';
+import { getEnv } from '../env';
 import { contacts, integrations, messages, tenants } from '../db/schema';
 import { emitEvent } from '../events';
 import type { OutboundGateOpts } from '../outbound';
 import { notify } from '../notifications';
 import { registerWebhookProcessor, type WebhookProcessor } from '../webhooks';
 import { withTenant, type TenantContextInput } from '../tenancy';
+import { readSmsCredentials } from './accounts';
 import { sendSms } from './sms';
 import { defaultReply, loadTemplates } from './templates';
+import { currentRun } from '../runs';
 
 // F-74, F-30, SECURITY 3.3. The routes verify the signature and store the event; this processor
 // runs in the worker. The tenant comes from our own number mapping (SECURITY 3.6 item 6).
 
 export const TWILIO_SOURCE = 'twilio';
 
-export type TwilioEventPayload =
+export type VerifiedTwilioPayload =
   | { kind: 'status'; event: VerifiedSmsStatus }
   | { kind: 'inbound'; event: VerifiedInboundSms };
+
+/**
+ * SPEC-1-04-A5 and OQ-1-04-1 (default): a post signed by a client's own Twilio subaccount cannot be
+ * checked in the web app, because only the worker can read that client's auth token. The route
+ * stores it as unverified; the worker checks it with the client's token and drops it on a mismatch.
+ */
+export type UnverifiedTwilioPayload = {
+  kind: 'unverified';
+  route: 'status' | 'inbound';
+  rawBody: string;
+  signature: string;
+};
+
+export type TwilioEventPayload = VerifiedTwilioPayload | UnverifiedTwilioPayload;
+
+/** The verified event, or null when the client's token did not sign this post. */
+export function verifyUnverifiedPost(
+  post: UnverifiedTwilioPayload,
+  authToken: string,
+  publicBaseUrl: string
+): VerifiedTwilioPayload | null {
+  const path = post.route === 'status' ? TWILIO_STATUS_PATH : TWILIO_INBOUND_PATH;
+  const form = verifyTwilioForm(authToken, publicBaseUrl, path, post.rawBody, post.signature);
+  if (!form) return null;
+  try {
+    return post.route === 'status'
+      ? { kind: 'status', event: twilioStatusFromForm(form) }
+      : { kind: 'inbound', event: twilioInboundFromForm(form) };
+  } catch {
+    return null;
+  }
+}
 
 const FREE_TEXT_OPT_OUT =
   /\b(do not|don'?t|stop)\s+(contact|text|message|call)\b|\bleave me alone\b|\bremove me\b/i;
@@ -34,17 +76,51 @@ async function tenantForNumber(db: Db, e164: string | undefined): Promise<string
   return rows[0]?.tenant_id ?? null;
 }
 
-export type TwilioProcessorDeps = { provider: SmsProvider; db?: Db; gate?: OutboundGateOpts };
+export type TwilioProcessorDeps = {
+  provider: SmsProvider;
+  db?: Db;
+  gate?: OutboundGateOpts;
+  /** The client's own auth token, read in the worker. Defaults to the stored subaccount token. */
+  clientToken?: (ctx: TenantContextInput, db: Db) => Promise<string | null>;
+  publicBaseUrl?: string;
+};
+
+const storedClientToken = async (ctx: TenantContextInput, db: Db) =>
+  (await readSmsCredentials(ctx, db))?.authToken ?? null;
 
 export function createTwilioProcessor(deps: TwilioProcessorDeps): WebhookProcessor {
   const db = () => deps.db ?? getWorkerDb();
   return async (row) => {
-    const payload = row.payload as TwilioEventPayload;
-    const ourNumber = payload.kind === 'inbound' ? payload.event.toE164 : payload.event.fromE164;
+    let payload = row.payload as TwilioEventPayload;
+    const ourNumber =
+      payload.kind === 'unverified'
+        ? (new URLSearchParams(payload.rawBody).get(payload.route === 'inbound' ? 'To' : 'From') ??
+          undefined)
+        : payload.kind === 'inbound'
+          ? payload.event.toE164
+          : payload.event.fromE164;
     const tenantId = await tenantForNumber(db(), ourNumber);
     // A number we do not own (released or never ours) maps to no tenant; nothing to apply.
     if (!tenantId) return;
     const ctx: TenantContextInput = { tenantId, role: 'system' };
+    if (payload.kind === 'unverified') {
+      const token = await (deps.clientToken ?? storedClientToken)(ctx, db());
+      const verified = token
+        ? verifyUnverifiedPost(payload, token, deps.publicBaseUrl ?? getEnv().APP_BASE_URL)
+        : null;
+      if (!verified) {
+        // Not signed by the client's own account: dropped. Ids only in the log.
+        console.warn(
+          JSON.stringify({
+            level: 'warn',
+            msg: 'twilio post failed the client signature check',
+            webhookEventId: row.id
+          })
+        );
+        return;
+      }
+      payload = verified;
+    }
     if (payload.kind === 'status') await applyStatus(ctx, payload.event, db());
     else await applyInbound(ctx, payload.event, deps, db());
   };
@@ -175,7 +251,8 @@ async function applyInbound(
           provider: 'twilio',
           providerMessageId: ev.providerId,
           status: 'received',
-          deliveredAt: new Date().toISOString()
+          deliveredAt: new Date().toISOString(),
+          runId: currentRun()?.runId ?? null
         })
         .onConflictDoNothing()
         .returning({ id: messages.id });
