@@ -159,7 +159,7 @@ export async function registerSizeSnapshotWorker(): Promise<void> {
             tx.execute(
               sql`select record_staff_notification('ops_alert', 'Size snapshot failed',
                 ${`The size snapshot for client ${job.tenantId} failed after all retries. The storage report shows it as stale.`},
-                '/admin/platform/storage', ${`size-snapshot:${job.tenantId}:${utcDay(new Date())}`})`
+                '/admin/clients/db-size', ${`size-snapshot:${job.tenantId}:${utcDay(new Date())}`})`
             ),
           { db }
         );

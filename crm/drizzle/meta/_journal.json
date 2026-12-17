@@ -974,6 +974,13 @@
       "when": 1798810800000,
       "tag": "1400_platform_admin",
       "breakpoints": true
+    },
+    {
+      "idx": 136,
+      "version": "7",
+      "when": 1798814400000,
+      "tag": "1401_tenant_delete",
+      "breakpoints": true
     }
   ]
 }
