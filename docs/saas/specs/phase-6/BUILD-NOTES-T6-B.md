@@ -1,4 +1,4 @@
-# T6-B build notes: email editor and sequences (part 1, backend)
+# T6-B build notes: email editor and sequences
 
 Branch `claude/project-thread-l40h75`. Migration `1380_email_templates_and_step_links.sql`. New optional env `EMAIL_LINK_SECRET` (click tracking stays off without it). Nothing deployed, no provider called; tests use in-memory fakes.
 
@@ -10,6 +10,7 @@ Branch `claude/project-thread-l40h75`. Migration `1380_email_templates_and_step_
 | Saved templates, preview, test send | `crm/src/server/email/templates.ts`, starters in `starters.ts` |
 | Tracked links | `crm/src/server/email/link-token.ts`, `clicks.ts`, route `crm/src/app/l/[token]/route.ts` |
 | Sequence email step | `crm/src/server/email/sequence-step.ts`, used by `automations/worker.ts` and `service-api/messages-send.ts` |
+| Screens (part 2): list, editor, preview | `crm/src/app/dashboard/email/templates/` (`page.tsx`, `[id]/page.tsx`, `[id]/editor.tsx`, `actions.ts`) |
 | Exit events (unsubscribe, suppression) | `crm/src/server/email/exit-events.ts`, `unsubscribe.ts`, `events.ts`, cancel subscribers in `automations/worker.ts` |
 
 ## Where the build differs from the spec text
@@ -23,10 +24,13 @@ Branch `claude/project-thread-l40h75`. Migration `1380_email_templates_and_step_
 8. The test send does not go through the outbound gate because it goes to the signed-in person, not a contact. It honors `OUTBOUND_ENABLED` outside stub mode and is never a `messages` row.
 9. The gate applies quiet hours to phone channels only, so SPEC-6-03-A5 is tested on the step outcome rule (a deny with `retryAt` reschedules) rather than through a real quiet-hours deny.
 10. A step whose message row is still `queued` (another call is sending it) answers `step_in_progress` with a retry a minute later, never "sent". Only the per-step unique index counts as a replay; any other duplicate-key error is a real failure.
+11. Part 2: only the owner and admins change templates or send a test. Staff and VAs see the list and editor read-only with the "only the account owner can change them" banner (the spec allows staff to send a test).
+12. Part 2: there is no autosave. The "Draft saved 10:42" chip shows the last manual save and "Unsaved changes" shows until the next one, so a half-typed block never lands in a running sequence.
+13. Part 2: at phone width the editor stacks into one column with each block in an open/close section, and the preview sits full width under the blocks instead of in a full-screen overlay. The Desktop/Phone switch changes the preview width on any screen.
+14. Part 2: the screens are reached by address (`/dashboard/email/templates`); there is no menu entry yet, the same as broadcasts, until the menu question from T6-D is answered.
 
 ## Not done
-- Screens (template list, editor with sandboxed preview, keyboard block moves) and SPEC-6-05-A10 (axe and keyboard e2e). Planned as T6-B part 2.
-- Service scopes `email:templates:read|write` and the MCP tool `list_email_templates` (part 2).
+- Service scopes `email:templates:read|write` and the MCP tool `list_email_templates`.
 - The 13-month click retention job (clicks are kept until then; no deletion yet).
 - An image upload block control (the image block takes a URL and required alt text today).
 - A message stuck in `queued` after a crash between saving and sending is retried as "in progress" forever (KI-055).
@@ -35,3 +39,4 @@ Branch `claude/project-thread-l40h75`. Migration `1380_email_templates_and_step_
 1. Should the marketing switch for sequences get its own flag instead of `EMAIL_BROADCASTS_ENABLED` (Q-13)?
 2. When a template is deleted while runs still use it, should the owner get a notification, or is the failed run on the automation screen enough?
 3. Should `consent.revoked` for SMS also stop email sequences (today it stops every run for the contact)?
+4. Should staff (not only the owner and admins) be able to change templates and send themselves a test?
