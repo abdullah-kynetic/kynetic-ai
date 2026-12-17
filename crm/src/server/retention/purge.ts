@@ -5,6 +5,7 @@ import { getWorkerDb, type Db, type Tx } from '../db/client';
 import { readFormIpRetentionDays } from '../env';
 import { calls, importBatches, messages, tenantRecordingPolicy } from '../db/schema';
 import { registerWorker, scheduleRecurring } from '../jobs';
+import { purgeFormFiles } from '../forms/files';
 import { listRetentionTenants } from '../schedules';
 import { withSystem, withTenant } from '../tenancy';
 
@@ -33,6 +34,8 @@ export type RetentionCounts = {
   importFilesDeleted: number;
   /** SPEC-5-03-A12: form submission IPs past FORM_SUBMISSION_IP_RETENTION_DAYS. */
   submissionIpsCleared: number;
+  /** SPEC-5-06-A11: form files past purge_after, and orphans, removed and kept as tombstones. */
+  formFilesPurged: number;
   webhookPayloadsCleared: number;
 };
 
@@ -152,6 +155,12 @@ async function purgeTenant(
       }
 
       const submissionIpsCleared = await purgeSubmissionIps(tx, now);
+      const formFilesPurged = await purgeFormFiles(
+        tx,
+        tenantId,
+        now,
+        () => (storage ??= getStorage())
+      );
 
       const counts = {
         callsCleared: dueCalls.length,
@@ -159,7 +168,8 @@ async function purgeTenant(
         messagesDeleted: removedMessages.length,
         consentsDeleted,
         importFilesDeleted: dueFiles.length,
-        submissionIpsCleared
+        submissionIpsCleared,
+        formFilesPurged
       };
       if (Object.values(counts).some((count) => count > 0)) {
         await audit(tx, {
@@ -242,6 +252,7 @@ export async function runRetentionPurge(
     consentsDeleted: 0,
     importFilesDeleted: 0,
     submissionIpsCleared: 0,
+    formFilesPurged: 0,
     webhookPayloadsCleared: 0
   };
   for (const tenant of await listRetentionTenants(opts)) {
@@ -252,6 +263,7 @@ export async function runRetentionPurge(
     totals.consentsDeleted += counts.consentsDeleted;
     totals.importFilesDeleted += counts.importFilesDeleted;
     totals.submissionIpsCleared += counts.submissionIpsCleared;
+    totals.formFilesPurged += counts.formFilesPurged;
   }
   totals.webhookPayloadsCleared = await purgeWebhookPayloads(now, opts);
   return totals;

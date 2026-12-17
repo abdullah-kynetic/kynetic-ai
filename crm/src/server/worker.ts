@@ -56,6 +56,7 @@ import { startWorkerHeartbeat } from './worker-heartbeat';
 import { processMissedCall } from './missed-call/service';
 import { releaseHeldSend } from './held-sends/service';
 import { registerProviderProcessors } from './worker-boot';
+import { scanFormFile } from './forms/files';
 
 // Worker entry (kynetic_worker). Feature milestones register their subscribers and webhook
 // processors before this point; the fan-out workers below deliver to them.
@@ -121,6 +122,10 @@ await registerTenantExportWorker();
 await registerWorker('admin.digest', async () => {
   await publishAdminDigest();
 });
+// SPEC-5-06: one malware check per form file; the handler marks scan_failed on its last try.
+await registerWorker<{ tenantId: string; fileId: string }>('formfile.scan', (data, job) =>
+  scanFormFile(data, job)
+);
 await registerWorker('monitor.check', async () => {
   await runMonitoringCheck();
 });
