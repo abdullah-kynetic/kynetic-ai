@@ -398,6 +398,52 @@ describe('SPEC-1-AUTO gate refusals: one test per new reason', () => {
   });
 });
 
+describe('T1-G Phase 1 gate gaps', () => {
+  // 8:30 PM EDT on 2026-10-26: open under the 8 AM to 9 PM default, closed under 8 AM to 8 PM.
+  const EVENING_EAST = new Date('2026-10-27T00:30:00Z');
+  async function inState(state: string) {
+    const c = await contact('phone_call');
+    await sql()`update contacts set address = ${sql().json({ state })}, timezone = 'America/New_York' where id = ${c.id}`;
+    return c;
+  }
+  it('SPEC-1-09-A2 FL, MD and OK contacts are denied at 8:30 PM local and other states are allowed', async () => {
+    for (const state of ['FL', 'MD', 'OK']) {
+      const c = await inState(state);
+      expect(await gate(c.id, {}, {}, EVENING_EAST)).toMatchObject(deny('quiet_hours'));
+    }
+    for (const state of ['GA', 'NY', 'TX']) {
+      const c = await inState(state);
+      expect(await gate(c.id, {}, {}, EVENING_EAST)).toEqual({ allowed: true });
+    }
+    // A lower-case state with spaces is still read as FL.
+    const c = await inState(' fl ');
+    expect(await gate(c.id, {}, {}, EVENING_EAST)).toMatchObject(deny('quiet_hours'));
+  });
+  it('SPEC-1-11-A2 texts and calls both count toward the shared monthly cap', async () => {
+    const c = await contact('phone_call');
+    const t = await contact('sms');
+    await sql()`update tenants set monthly_spend_cap_cents = 100 where id = ${IDS.tenantA}`;
+    try {
+      // 60 cents of calls alone stays under the 100 cent cap for both channels.
+      await sql()`insert into calls (tenant_id, contact_id, provider, provider_call_id, direction, started_at, cost_cents)
+        values (${IDS.tenantA}, ${c.id}, 'fake', ${`cap-${c.id}`}, 'outbound', ${new Date(MIDDAY.getTime() - 86_400_000).toISOString()}, 60)`;
+      expect(await gate(c.id)).not.toEqual(deny('spend_cap'));
+      expect(await gate(t.id, { channel: 'sms' })).not.toEqual(deny('spend_cap'));
+      // 40 cents of texts on top reaches the cap: a call and a text are both refused.
+      await sql()`insert into messages (tenant_id, contact_id, channel, direction, actor_type, from_address,
+        to_address, body, status, est_cost_micros, created_at)
+        values (${IDS.tenantA}, ${t.id}, 'sms', 'outbound', 'automation', '+15550000001', '+15550000002',
+          'cap test', 'sent', 400000, ${new Date(MIDDAY.getTime() - 3_600_000).toISOString()})`;
+      expect(await gate(c.id)).toEqual(deny('spend_cap'));
+      expect(await gate(t.id, { channel: 'sms' })).toEqual(deny('spend_cap'));
+    } finally {
+      await sql()`update tenants set monthly_spend_cap_cents = null where id = ${IDS.tenantA}`;
+      await sql()`delete from messages where tenant_id = ${IDS.tenantA} and body = 'cap test'`;
+      await sql()`update calls set cost_cents = 0 where provider_call_id = ${`cap-${c.id}`}`;
+    }
+  });
+});
+
 describe('O-2 gate blocks carry the rule version', () => {
   it('a config refusal (kill switch) records meta.ruleVersion on its activity row', async () => {
     const c = await contact();
