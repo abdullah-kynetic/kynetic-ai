@@ -471,7 +471,11 @@ describe('SPEC-5-03 submission pipeline', () => {
     const events = await db.admin`select data from pgboss.job where name = 'event.dispatch'
       and (data->'payload'->>'submissionId' = ${sub!.id} or data->'payload'->>'contactId' = ${sub!.contact_id})`;
     expect(events.length).toBeGreaterThanOrEqual(2);
-    const haystack = JSON.stringify(events) + '\n' + lines.join('\n');
+    // Ids are random, so one can hold "4411" by chance; swap them out before looking.
+    const haystack = (JSON.stringify(events) + '\n' + lines.join('\n')).replace(
+      /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi,
+      '<id>'
+    );
     for (const secret of [phone, e164(phone), email, 'Zelda', 'Quill', '4411'])
       expect(haystack).not.toContain(secret);
   });

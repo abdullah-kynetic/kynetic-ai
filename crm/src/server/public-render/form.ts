@@ -25,12 +25,22 @@ export const ERROR_TEXT: Record<string, string> = {
   invalid: 'Check this answer.',
   phone_or_email_required: 'Give us a phone number or an email address so we can reach you.',
   stale_token: 'This page has been open for a while. Please reload it and send again.',
-  unsupported_business_state: 'We cannot take requests for businesses in this state.'
+  unsupported_business_state: 'We cannot take requests for businesses in this state.',
+  // SPEC-5-06
+  file_too_large: 'This file is too large (max 10 MB).',
+  file_type_blocked: 'This kind of file is not accepted. Send a JPG, PNG, WebP or HEIC photo.',
+  file_empty: 'This file is empty.',
+  too_many_files: 'Too many files. Send up to 5.',
+  files_too_large: 'These files are too large together (max 25 MB).',
+  storage_full: 'Uploads are paused for this form. You can send it without files.',
+  uploads_paused: 'Uploads are paused for this form. You can send it without files.'
 };
 
 export function errorText(code: string): string {
   return ERROR_TEXT[code] ?? 'Check this answer.';
 }
+
+const IMAGE_ACCEPT = 'image/jpeg,image/png,image/webp,image/heic,.jpg,.jpeg,.png,.webp,.heic';
 
 export type FormRenderState = {
   values?: Record<string, string | string[]>;
@@ -38,7 +48,11 @@ export type FormRenderState = {
   errors?: Record<string, string[]>;
 };
 
-function field(f: FormDefinition['fields'][number], state: FormRenderState): string {
+function field(
+  f: FormDefinition['fields'][number],
+  state: FormRenderState,
+  uploads: boolean
+): string {
   const id = `f_${f.key}`;
   const err = state.errors?.[f.key]?.[0];
   const hint = f.helpText ? `<p class="hint" id="${id}_h">${esc(f.helpText)}</p>` : '';
@@ -89,9 +103,21 @@ function field(f: FormDefinition['fields'][number], state: FormRenderState): str
       return `<div>${label()}${hint}<input type="email" inputmode="email" id="${id}" ${base}${auto} value="${esc(val)}">${errHtml}</div>`;
     case 'date':
       return `<div>${label()}${hint}<input type="text" inputmode="numeric" id="${id}" ${base} placeholder="YYYY-MM-DD" value="${esc(val)}">${errHtml}</div>`;
-    case 'file':
-      // Uploads arrive with SPEC-5-06; until then the field is not offered on a hosted page.
-      return '';
+    case 'file': {
+      // SPEC-5-06. Not offered while uploads are off. The types and limits are written out as text.
+      if (!uploads) return '';
+      const max = Math.min(f.maxFiles ?? 5, 5);
+      const kinds = f.allowPdf
+        ? 'JPG, PNG, WebP or HEIC photos, or PDF files'
+        : 'JPG, PNG, WebP or HEIC photos';
+      const limits = `<p class="hint" id="${id}_l">${kinds}. Up to ${max} ${max === 1 ? 'file' : 'files'}, 10 MB each. Do not upload medical or payment documents.</p>`;
+      const accept = f.allowPdf ? `${IMAGE_ACCEPT},application/pdf,.pdf` : IMAGE_ACCEPT;
+      const fileBase = base.replace(
+        described ? ` aria-describedby="${described}"` : '',
+        ` aria-describedby="${[described, `${id}_l`].filter(Boolean).join(' ')}"`
+      );
+      return `<div>${label()}${hint}${limits}<input type="file" id="${id}" ${fileBase} accept="${accept}"${max > 1 ? ' multiple' : ''}>${errHtml}</div>`;
+    }
     default:
       return `<div>${label()}${hint}<input type="text" id="${id}" ${base}${auto} maxlength="${f.maxLength ?? 200}" value="${esc(val)}">${errHtml}</div>`;
   }
@@ -105,6 +131,8 @@ export function renderForm(
     pageUrl: string;
     state?: FormRenderState;
     submitLabel?: string;
+    /** SPEC-5-06: FORM_UPLOADS_ENABLED. Off hides file fields. */
+    uploads?: boolean;
   }
 ): string {
   const state = opts.state ?? {};
@@ -118,7 +146,9 @@ export function renderForm(
         })
         .join('')}</ul></div>`
     : '';
-  const fields = form.definition.fields.map((f) => field(f, state)).join('');
+  const uploads = opts.uploads === true;
+  const fields = form.definition.fields.map((f) => field(f, state, uploads)).join('');
+  const multipart = uploads && form.definition.fields.some((f) => f.type === 'file');
   const consent = form.definition.consent.blocks
     .map((b) => {
       const w = form.wordings.find((x) => x.key === b.wordingKey);
@@ -130,7 +160,7 @@ export function renderForm(
     .join('');
   return (
     summary +
-    `<form method="post" action="${esc(opts.action)}" novalidate>` +
+    `<form method="post" action="${esc(opts.action)}"${multipart ? ' enctype="multipart/form-data"' : ''} novalidate>` +
     `<input type="hidden" name="_t" value="${esc(opts.renderToken)}">` +
     `<input type="hidden" name="pageUrl" value="${esc(opts.pageUrl)}">` +
     `<div class="hp" aria-hidden="true"><label for="hp_website">Leave this empty</label><input type="text" id="hp_website" name="_hp" tabindex="-1" autocomplete="off"></div>` +

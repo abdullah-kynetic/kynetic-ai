@@ -11,6 +11,16 @@ import { notify } from '../notifications';
 import { consumeRateLimit, RATE_LIMITS } from '../security/rate-limit';
 import { withTenant } from '../tenancy';
 import { validateValues } from './definition';
+import {
+  assignFileIds,
+  checkStorageCap,
+  checkUploads,
+  removeObjects,
+  storeFormFiles,
+  uploadsEnabled,
+  UploadsPausedError,
+  type UploadedFile
+} from './files';
 import { formsPublicEnabled, loadPublicForm, readRenderToken, type PublicForm } from './public';
 
 // SPEC-5-03 and SPEC-5-02. The browser sends field values, ticks and attribution. Everything else is
@@ -35,6 +45,8 @@ export type SubmitInput = {
   ip: string;
   userAgent?: string;
   pageUrl?: string;
+  /** SPEC-5-06. Files under the keys of the form's file fields, read by the route with hard caps. */
+  files?: UploadedFile[];
 };
 export type SubmitResult = {
   status: 'accepted' | 'duplicate';
@@ -140,9 +152,17 @@ export async function submitForm(
   const db = opts.db ?? getDb();
   const now = opts.now ?? new Date();
 
+  const files = input.files ?? [];
+  // SPEC-5-06-A12: with uploads off, a submission that carries files is refused; one without is not.
+  if (files.length && !uploadsEnabled()) throw new UploadsPausedError();
+
   // 1. Per-IP cap first, before anything else is read.
   const ip = await consumeRateLimit(db, RATE_LIMITS.formSubmitIp, input.ip, now);
   if (!ip.allowed) throw new RateLimitedError(ip.retryAfterSeconds);
+  if (files.length) {
+    const up = await consumeRateLimit(db, RATE_LIMITS.formUploadIp, input.ip, now);
+    if (!up.allowed) throw new RateLimitedError(up.retryAfterSeconds);
+  }
 
   const form = await loadPublicForm({ formId: input.formId }, { db });
   if (!form) throw new AppError('NOT_FOUND');
@@ -166,8 +186,16 @@ export async function submitForm(
   if (now.getTime() - renderedAt.getTime() < form.definition.antispam.minFillSeconds * 1000)
     return ok;
 
-  // 3. Values against the pinned version.
-  const { values, errors } = validateValues(form.definition, input.values);
+  // 3. Values against the pinned version. A file field's answer is its files, never posted text.
+  const fileFields = new Set(
+    form.definition.fields.filter((f) => f.type === 'file').map((f) => f.key)
+  );
+  const posted: Record<string, unknown> = { ...input.values };
+  for (const key of fileFields) delete posted[key];
+  for (const f of files) if (fileFields.has(f.fieldKey)) posted[f.fieldKey] = ['file'];
+  const { values, errors } = validateValues(form.definition, posted);
+  const upload = checkUploads(form.definition, files, values);
+  for (const [k, list] of Object.entries(upload.errors)) (errors[k] ??= []).push(...list);
   const mapped = new Set(form.definition.fields.map((f) => f.mapsTo));
   const hasContact = form.definition.fields.some(
     (f) => (f.mapsTo === 'phone' || f.mapsTo === 'email') && values[f.key]
@@ -195,6 +223,15 @@ export async function submitForm(
   if ('errors' in built) throw new AppError('VALIDATION_FAILED', { fieldErrors: built.errors });
   const lead = built.lead;
 
+  // 4c. Storage cap (SPEC-5-06-A13) before any byte is written.
+  const toStore = assignFileIds(upload.checked);
+  if (toStore.length)
+    await checkStorageCap(
+      form.tenantId,
+      toStore.reduce((n, f) => n + f.bytes.byteLength, 0),
+      { db, now }
+    );
+
   const given = input.idempotencyKey ?? input.clientSubmissionId;
   if (given !== undefined && (given.length < 8 || given.length > 128))
     throw new AppError('VALIDATION_FAILED', {
@@ -221,6 +258,7 @@ export async function submitForm(
     textSha256: w.textSha256
   }));
   let capped = false;
+  let written: string[] = [];
   try {
     await withTenant(
       { tenantId: form.tenantId, role: 'system' },
@@ -277,8 +315,20 @@ export async function submitForm(
           ip: validIp,
           userAgent,
           errorCode: grants.length > 0 && !canRecordConsent ? 'consent_evidence_missing' : null,
+          fileIds: toStore.map((f) => f.id),
           createdAt: now.toISOString()
         });
+        // A repeat of the same key fails on the insert above, so its files are never written twice.
+        if (toStore.length)
+          written = (
+            await storeFormFiles(tx, {
+              tenantId: form.tenantId,
+              formId: form.formId,
+              submissionId,
+              files: toStore,
+              now
+            })
+          ).keys;
         await emitEvent(tx, {
           name: 'form.submitted',
           tenantId: form.tenantId,
@@ -294,6 +344,8 @@ export async function submitForm(
       { db }
     );
   } catch (e) {
+    // Nothing committed, so no object may stay behind (SPEC-5-06-A5).
+    if (written.length) await removeObjects(written);
     if (isUnique(e)) return { ...ok, status: 'duplicate' };
     throw e;
   }

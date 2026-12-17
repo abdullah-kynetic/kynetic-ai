@@ -702,6 +702,24 @@ export const TOOLS: ToolDefinition[] = [
     inputs: { id: uuid('Broadcast id.') },
     required: ['id']
   }),
+  // SPEC-6-05 section 5: saved email templates, read only. Saving or sending one stays in the portal.
+  read({
+    name: 'list_email_templates',
+    title: 'List email templates',
+    summary:
+      'Lists saved email templates (not archived) by name, with kind (marketing or system), subject, preview text, version, number of blocks and last change. No template body.',
+    scope: 'email:templates:read',
+    route: { method: 'GET', path: '/api/service/email/templates' },
+    pathParams: [],
+    queryParams: ['kind', 'limit'],
+    bodyParams: [],
+    freeText: ['name', 'subject', 'preheader'],
+    inputs: {
+      kind: { type: 'string', enum: ['marketing', 'system'] },
+      limit
+    },
+    required: []
+  }),
   // T5-C (SPEC-5-03): hosted form submissions and their replay.
   read({
     name: 'list_form_submissions',
@@ -742,6 +760,20 @@ export const TOOLS: ToolDefinition[] = [
     required: ['id'],
     repeat:
       'A repeat, or a replay of a submission that is not failed, answers CONFLICT and makes no second lead.'
+  }),
+  read({
+    name: 'get_form_file_link',
+    title: 'Get a form file link',
+    summary:
+      'Returns a signed link, valid for five minutes, to one file a visitor attached to a form. A file that has not passed the safety check answers CONFLICT.',
+    scope: 'files:read',
+    route: { method: 'GET', path: '/api/service/form-files/{id}/url' },
+    pathParams: ['id'],
+    queryParams: [],
+    bodyParams: [],
+    freeText: [],
+    inputs: { id: uuid('Form file id.') },
+    required: ['id']
   }),
   read({
     name: 'list_appointments',

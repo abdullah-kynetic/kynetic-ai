@@ -110,14 +110,20 @@ export const SCOPE_GROUPS: {
   {
     id: 'forms',
     label: 'Form submissions',
-    hint: 'See what visitors sent through your forms. Replay a submission that failed to become a lead.',
-    scopes: ['forms:read', 'forms:write']
+    hint: 'See what visitors sent through your forms. Replay a submission that failed to become a lead. Get short links to files visitors attached.',
+    scopes: ['forms:read', 'forms:write', 'files:read']
   },
   {
     id: 'email-broadcasts',
     label: 'Email broadcasts (read only)',
     hint: 'See your email broadcasts and their numbers. Creating or sending one stays in the portal.',
     scopes: ['email:broadcasts:read']
+  },
+  {
+    id: 'email-templates',
+    label: 'Email templates (read only)',
+    hint: 'See your saved email templates by name and subject. Changing one stays in the portal.',
+    scopes: ['email:templates:read']
   },
   {
     id: 'notifications',
