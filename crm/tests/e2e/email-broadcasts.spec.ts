@@ -57,15 +57,14 @@ test('SPEC-6-02-A12 the broadcast list, builder steps and report render at 1280 
   found.push(...(await scan(page, 'content')));
 
   await page.goto(`${draftHref}?step=review`);
-  await expect(page.getByRole('button', { name: 'Send test to me' })).toBeVisible();
-  // By role, so only the box a person can see counts: the page can also hold a hidden copy of the
-  // form while it streams in, and a label lookup counts hidden boxes too.
-  await expect(
-    page.getByRole('checkbox', { name: 'These people agreed to hear from us.' })
-  ).toBeVisible();
+  // Look inside the page's main area only. The Review step streams in, and a hidden copy of it can
+  // stay at the end of the page outside the main area; people never see that copy.
+  const main = page.locator('#main-content');
+  await expect(main.getByRole('button', { name: 'Send test to me' })).toBeVisible();
+  await expect(main.getByLabel('These people agreed to hear from us.')).toBeVisible();
   // Blocked: no test email has been sent for the seeded draft.
-  await expect(page.getByText('Send yourself a test email first.')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Schedule' })).toBeDisabled();
+  await expect(main.getByText('Send yourself a test email first.')).toBeVisible();
+  await expect(main.getByRole('button', { name: 'Schedule' })).toBeDisabled();
   found.push(...(await scan(page, 'review')));
 
   await page.goto('/dashboard/email/broadcasts');
