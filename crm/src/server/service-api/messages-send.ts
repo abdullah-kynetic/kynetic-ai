@@ -10,6 +10,7 @@ import { checkOutbound } from '../outbound';
 import { GATE_RULES_VERSION, type OutboundModule } from '../outbound/types';
 import type { ServiceContext } from '../service-auth/authenticate';
 import { contactExists } from './reads';
+import { EmailStepError, runEmailStep } from '../email/sequence-step';
 
 // POST /api/service/messages/send (SPEC-4-S1-01). The one door n8n and agents use to send a text or an
 // email. It goes through sendSms / sendEmailToContact, which call checkOutbound first, so a deny means
@@ -34,16 +35,38 @@ const base = {
   dryRun: z.boolean().default(false)
 };
 
-export const serviceSendSchema = z.discriminatedUnion('channel', [
-  z.strictObject({ ...base, channel: z.literal('sms'), body: z.string().min(1).max(1000) }),
+/**
+ * SPEC-6-03 section 5: a templated email step. The template, not the caller, holds the words; `runId`
+ * and `stepKey` make it exactly once per run step, so a retried call returns the first result.
+ */
+const templateEmailSchema = z.strictObject({
+  ...base,
+  channel: z.literal('email'),
+  templateId: z.uuid(),
+  stream: z.enum(['marketing', 'system']),
+  senderId: z.uuid().optional(),
+  subjectOverride: z.string().trim().min(1).max(200).optional(),
+  runId: z.uuid(),
+  stepKey: z.string().min(1).max(64)
+});
+
+export const serviceSendSchema = z.union([
+  z.strictObject({
+    ...base,
+    channel: z.literal('sms'),
+    body: z.string().min(1).max(1000)
+  }),
   z.strictObject({
     ...base,
     channel: z.literal('email'),
     body: z.string().min(1).max(5000),
     subject: z.string().min(1).max(200)
-  })
+  }),
+  templateEmailSchema
 ]);
 export type ServiceSendInput = z.output<typeof serviceSendSchema>;
+type TemplateEmailInput = z.output<typeof templateEmailSchema>;
+const isTemplateEmail = (i: ServiceSendInput): i is TemplateEmailInput => 'templateId' in i;
 
 export type ServiceSendResult = {
   decision: 'allowed' | 'denied';
@@ -81,7 +104,9 @@ export async function sendServiceMessage(
   input: ServiceSendInput
 ): Promise<ServiceSendResult> {
   if (!svc.tokenId || svc.adminKeyId) {
-    throw new AppError('FORBIDDEN', { message: 'The admin key cannot send messages.' });
+    throw new AppError('FORBIDDEN', {
+      message: 'The admin key cannot send messages.'
+    });
   }
   await contactExists(tx, input.contactId);
   const ctx = { tenantId: svc.tenantId, role: 'system' as const };
@@ -95,7 +120,8 @@ export async function sendServiceMessage(
       {
         contactId: input.contactId,
         channel: input.channel,
-        module: gateModule,
+        module:
+          isTemplateEmail(input) && input.stream === 'marketing' ? 'email_marketing' : gateModule,
         purpose: input.purpose,
         initiator: 'ai'
       },
@@ -117,7 +143,9 @@ export async function sendServiceMessage(
   const idempotencyKey = `svc-${input.runId ?? 'norun'}-${input.contactId}-${now.getTime()}`;
   const actor = { type: 'automation' as const };
   let result: ServiceSendResult;
-  if (input.channel === 'sms') {
+  if (isTemplateEmail(input)) {
+    result = await sendTemplateStep(ctx, input, gateModule, now);
+  } else if (input.channel === 'sms') {
     const r = await sendSms(
       ctx,
       {
@@ -169,6 +197,59 @@ export async function sendServiceMessage(
     }
   });
   return result;
+}
+
+/** SPEC-6-03: the same email step the portal's own engine runs (`runEmailStep`), over HTTP. */
+async function sendTemplateStep(
+  ctx: { tenantId: string; role: 'system' },
+  input: TemplateEmailInput,
+  owningModule: OutboundModule,
+  now: Date
+): Promise<ServiceSendResult> {
+  try {
+    const r = await runEmailStep(
+      ctx,
+      {
+        contactId: input.contactId,
+        runId: input.runId,
+        stepKey: input.stepKey,
+        owningModule,
+        initiator: 'ai',
+        config: {
+          templateId: input.templateId,
+          stream: input.stream,
+          ...(input.senderId ? { senderId: input.senderId } : {}),
+          ...(input.subjectOverride ? { subjectOverride: input.subjectOverride } : {})
+        }
+      },
+      { now }
+    );
+    return {
+      decision: r.decision,
+      reason: r.ruleCode,
+      reasonText: r.reasonText,
+      retryAt: r.retryAt,
+      ruleVersion: r.ruleVersion,
+      status: r.status,
+      messageId: r.messageId,
+      ...(r.errorCode ? { errorCode: r.errorCode } : {})
+    };
+  } catch (e) {
+    if (!(e instanceof EmailStepError)) throw e;
+    if (e.code === 'TEMPLATE_NOT_FOUND') {
+      throw new AppError('NOT_FOUND', {
+        message: e.message,
+        fieldErrors: { templateId: ['TEMPLATE_NOT_FOUND'] }
+      });
+    }
+    throw new AppError('VALIDATION_FAILED', {
+      message: e.message,
+      fieldErrors:
+        e.code === 'SENDER_NOT_VERIFIED'
+          ? { senderId: ['SENDER_NOT_VERIFIED'] }
+          : { templateId: ['VALIDATION_FAILED'] }
+    });
+  }
 }
 
 function fromSend(

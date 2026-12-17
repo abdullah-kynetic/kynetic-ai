@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { FakeEmailProvider } from '../adapters/email/fake';
 import { getEmailProvider, type EmailProvider } from '../adapters/email';
@@ -6,6 +7,7 @@ import { recordActivity } from '../activity';
 import { contacts, messages, tenants } from '../db/schema';
 import { getEnv } from '../env';
 import { isEmailSuppressed } from '../email/events';
+import type { EmailStream } from '../email/suppression-rules';
 import { checkOutbound, type OutboundGateOpts, type OutboundModule } from '../outbound';
 import { withTenant, type TenantContextInput } from '../tenancy';
 import type { ComposeBlockReason } from './block-reasons';
@@ -22,6 +24,38 @@ export type SendEmailRequest = {
   idempotencyKey: string;
   purpose?: string;
   actor?: { type: 'alex' | 'automation' | 'user' | 'system'; id?: string };
+  /** Suppression stream checked after the gate (default `system`; SPEC-6-03 marketing steps pass `marketing`). */
+  stream?: EmailStream;
+  /**
+   * SPEC-6-03 / 6-05: builds the final email once the gate has allowed the send. It runs before the
+   * message row is written, with that row's id, so tracked links can point at it. Throwing here sends
+   * nothing and writes nothing.
+   */
+  compose?: (i: ComposeInput) => ComposedEmail;
+  /** SPEC-6-03: ties the message to one automation run step. A unique index makes it exactly once. */
+  link?: {
+    automationRunId: string;
+    automationStepKey: string;
+    templateId?: string;
+  };
+  /** A verified tenant sender. Without it the platform address and the tenant's name are used. */
+  from?: { name: string; address: string };
+};
+
+export type ComposeInput = {
+  to: string;
+  messageId: string;
+  tenantName: string;
+  firstName: string;
+};
+export type ComposedEmail = {
+  subject: string;
+  html: string;
+  text: string;
+  headers?: Record<string, string>;
+  tags?: { name: string; value: string }[];
+  /** The frozen list of link targets, by index, that the click route resolves (SPEC-6-05). */
+  linkMap?: string[];
 };
 
 export type SendEmailResult =
@@ -47,18 +81,28 @@ const escapeHtml = (s: string) =>
 export async function sendEmailToContact(
   ctx: TenantContextInput,
   req: SendEmailRequest,
-  deps: { provider?: EmailProvider; now?: Date; gate?: OutboundGateOpts; fromAddress?: string } = {}
+  deps: {
+    provider?: EmailProvider;
+    now?: Date;
+    gate?: OutboundGateOpts;
+    fromAddress?: string;
+  } = {}
 ): Promise<SendEmailResult> {
   const now = deps.now ?? new Date();
   const actor = req.actor ?? { type: 'automation' as const };
 
   type Prepared =
     | { ok: false; reason: ComposeBlockReason; retryAt?: Date }
-    | { ok: true; to: string; tenantName: string };
+    | { ok: true; to: string; tenantName: string; firstName: string };
   const prepared = await withTenant<Prepared>(ctx, async (tx) => {
     const decision = await checkOutbound(
       ctx,
-      { contactId: req.contactId, channel: 'email', module: req.module, purpose: req.purpose },
+      {
+        contactId: req.contactId,
+        channel: 'email',
+        module: req.module,
+        purpose: req.purpose
+      },
       now,
       { ...deps.gate, tx }
     );
@@ -71,7 +115,7 @@ export async function sendEmailToContact(
     }
 
     const [contact] = await tx
-      .select({ email: contacts.primaryEmail })
+      .select({ email: contacts.primaryEmail, firstName: contacts.firstName })
       .from(contacts)
       .where(eq(contacts.id, req.contactId))
       .limit(1);
@@ -81,22 +125,47 @@ export async function sendEmailToContact(
       .from(tenants)
       .where(eq(tenants.id, ctx.tenantId))
       .limit(1);
-    return { ok: true, to: contact.email, tenantName: tenant?.name ?? 'Kynetic' };
+    return {
+      ok: true,
+      to: contact.email,
+      tenantName: tenant?.name ?? 'Kynetic',
+      firstName: contact.firstName ?? ''
+    };
   });
   if (!prepared.ok) {
-    return { status: 'blocked', reason: prepared.reason, retryAt: prepared.retryAt };
+    return {
+      status: 'blocked',
+      reason: prepared.reason,
+      retryAt: prepared.retryAt
+    };
   }
-  if (await isEmailSuppressed(ctx.tenantId, prepared.to)) {
+  if (await isEmailSuppressed(ctx.tenantId, prepared.to, { stream: req.stream })) {
     return { status: 'blocked', reason: 'email_suppressed' };
   }
   const provider = deps.provider ?? resolveEmailProvider();
   if (!provider) return { status: 'blocked', reason: 'email_not_set_up' };
-  const fromAddress = deps.fromAddress ?? getEnv().EMAIL_FROM_ADDRESS;
+  const fromAddress = req.from?.address ?? deps.fromAddress ?? getEnv().EMAIL_FROM_ADDRESS;
+  const fromName = req.from?.name ?? prepared.tenantName;
+
+  const newId = randomUUID();
+  const composed: ComposedEmail = req.compose
+    ? req.compose({
+        to: prepared.to,
+        messageId: newId,
+        tenantName: prepared.tenantName,
+        firstName: prepared.firstName
+      })
+    : {
+        subject: req.subject,
+        text: req.body,
+        html: `<p>${escapeHtml(req.body).replace(/\n/g, '<br>')}</p>`
+      };
 
   const messageId = await withTenant(ctx, async (tx) => {
     const [row] = await tx
       .insert(messages)
       .values({
+        id: newId,
         tenantId: ctx.tenantId,
         contactId: req.contactId,
         channel: 'email',
@@ -105,10 +174,14 @@ export async function sendEmailToContact(
         actorId: actor.id,
         fromAddress,
         toAddress: prepared.to,
-        subject: req.subject,
-        body: req.body,
+        subject: composed.subject,
+        body: composed.text,
         provider: 'resend',
-        status: 'queued'
+        status: 'queued',
+        automationRunId: req.link?.automationRunId,
+        automationStepKey: req.link?.automationStepKey,
+        templateId: req.link?.templateId,
+        linkMap: composed.linkMap ?? null
       })
       .returning({ id: messages.id });
     return row.id;
@@ -118,24 +191,30 @@ export async function sendEmailToContact(
     const { providerId } = await provider.send({
       tenantId: ctx.tenantId,
       to: prepared.to,
-      fromName: prepared.tenantName,
+      fromName,
       fromAddress,
-      subject: req.subject,
-      text: req.body,
-      html: `<p>${escapeHtml(req.body).replace(/\n/g, '<br>')}</p>`,
-      idempotencyKey: req.idempotencyKey
+      subject: composed.subject,
+      text: composed.text,
+      html: composed.html,
+      idempotencyKey: req.idempotencyKey,
+      ...(composed.headers ? { headers: composed.headers } : {}),
+      ...(composed.tags ? { tags: composed.tags } : {})
     });
     await withTenant(ctx, async (tx) => {
       await tx
         .update(messages)
-        .set({ status: 'sent', providerMessageId: providerId, sentAt: now.toISOString() })
+        .set({
+          status: 'sent',
+          providerMessageId: providerId,
+          sentAt: now.toISOString()
+        })
         .where(eq(messages.id, messageId));
       await recordActivity(tx, {
         contactId: req.contactId,
         type: 'email',
         refTable: 'messages',
         refId: messageId,
-        summary: `Email sent: ${req.subject}`,
+        summary: `Email sent: ${composed.subject}`,
         actor,
         occurredAt: now
       });
