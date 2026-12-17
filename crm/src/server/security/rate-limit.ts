@@ -30,6 +30,10 @@ export const RATE_LIMITS = {
   formViewIp: { name: 'form_view_ip', limit: 300, windowSeconds: 60 },
   formSubmitIp: { name: 'form_submit_ip', limit: 20, windowSeconds: 60 },
   formSubmitForm: { name: 'form_submit_form', limit: 120, windowSeconds: 60 },
+  // SPEC-5-04 and SPEC-5-05: public survey and landing page routes.
+  surveyViewIp: { name: 'survey_view_ip', limit: 60, windowSeconds: 60 },
+  surveySubmitIp: { name: 'survey_submit_ip', limit: 20, windowSeconds: 60 },
+  pageViewIp: { name: 'page_view_ip', limit: 300, windowSeconds: 60 },
   impersonationStart: { name: 'impersonation_start', limit: 20, windowSeconds: 3600 },
   publicToken: { name: 'public_token', limit: 30, windowSeconds: 60 }
 } as const satisfies Record<string, RateLimitRule>;

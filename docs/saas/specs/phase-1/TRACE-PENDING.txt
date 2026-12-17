@@ -2,16 +2,3 @@
 # ("unassigned" has no thread yet, "deferred" is parked in the phase plan). spec-trace.ts fails
 # when an id here gains a test (delete the line in the same PR) and when an untested Phase 1 id
 # is missing from this list. Only list an id here while no real test checks it.
-
-# SPEC-1-04: Inbound SMS
-SPEC-1-04-A2 T1-G
-SPEC-1-04-A5 T1-G
-
-# SPEC-1-09: Quiet hours and state windows
-SPEC-1-09-A2 T1-G
-
-# SPEC-1-10: Call recording and disclosure
-SPEC-1-10-A2 T1-G
-SPEC-1-10-A3 T1-G
-SPEC-1-10-A6 T1-G
-SPEC-1-10-A7 T1-G

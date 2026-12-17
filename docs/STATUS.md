@@ -33,7 +33,7 @@ Detail and the remaining threads: `docs/saas/COORDINATOR-PLAN.md`.
 
 ## Code facts (counted from the repo 2026-12-17)
 - `crm/`: Next.js 16, React 19, TypeScript 7, Bun, Drizzle, pg-boss 12, Zod 4. 115 migration files up to `1241`, 353 unit and integration test files, 57 browser spec files. Checks: `bun run verify` in `crm/`.
-- `spec-trace` checks Phases 0 to 7 (T0-T). Untested ids sit on per-phase pending lists in `docs/saas/specs/phase-<n>/TRACE-PENDING.txt`; on 2026-12-17 the counts were 7, 34, 78, 26, 68, 38 and 49 for Phases 1 to 7.
+- `spec-trace` checks Phases 0 to 7 (T0-T). Untested ids sit on per-phase pending lists in `docs/saas/specs/phase-<n>/TRACE-PENDING.txt`; on 2026-12-17 the counts were 0, 34, 78, 26, 43, 38 and 49 for Phases 1 to 7.
 
 ## CI
 - Docker Hub rate limits broke CI on Dec 16. #338 (merged 2026-12-17) pulls postgres and node images from the ECR Public mirror. Thread C-1 then dropped the `# syntax=docker/dockerfile:1` line from `crm/deploy/Dockerfile` and pointed the Oracle runner trial builds at the same mirror, so CI pulls nothing from Docker Hub. The VPS compose files still name Docker Hub images; they run on the server, not in CI.

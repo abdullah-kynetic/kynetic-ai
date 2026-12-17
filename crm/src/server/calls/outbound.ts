@@ -21,6 +21,7 @@ import { checkOutbound, type OutboundGateOpts } from '../outbound';
 import { withTenant, type TenantContextInput } from '../tenancy';
 import { parseCallWindow, parseRetryDelays } from './outbound-config';
 import { getVoiceProvider, isVoiceProviderId } from './provider';
+import { currentRun } from '../runs';
 
 // F-78, SECURITY 3.4, ARCHITECTURE section 3 "Outbound action". A `lead.created` event queues
 // attempt 1; each attempt is one job. An attempt that runs outside the call window, under the kill
@@ -327,6 +328,7 @@ export async function runOutboundCall(
           provider: provider.id,
           providerCallId: pendingId(key),
           direction: 'outbound',
+          runId: currentRun()?.runId ?? null,
           startedAt: now.toISOString(),
           // `disclosure_given` stays false until call-end processing finds the words in the transcript.
           disclosureVersion: disclosureVersion(disclosure),

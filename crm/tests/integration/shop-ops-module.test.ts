@@ -56,17 +56,18 @@ describe('A-2 the migration is idempotent', () => {
     // out of the way while it re-runs and is put back by the later migration, as on a fresh database.
     const before = await db.admin`select count(*)::int as n from module_catalog`;
     await db.admin`alter table module_catalog no force row level security`;
-    await db.admin`delete from module_catalog where module_key in ('forms', 'field_mode')`;
     const one = readFileSync('drizzle/1097_shop_ops_module.sql', 'utf8').split(
       '--> statement-breakpoint'
     );
-    for (const statement of one) await db.admin.unsafe(statement);
-    // Later migrations widen the check again; put their widening back, as a full re-run would.
-    const forms = readFileSync('drizzle/1220_forms_core.sql', 'utf8').split(
-      '--> statement-breakpoint'
-    );
-    for (const statement of forms.filter((st) => st.includes('module_catalog')))
-      await db.admin.unsafe(statement);
+    await db.admin.unsafe(one[0]!);
+    await db.admin`delete from module_catalog where module_key in ('forms', 'surveys', 'sites', 'field_mode')`;
+    for (const statement of one.slice(1)) await db.admin.unsafe(statement);
+    // Each later migration that widened the check (1220 forms, 1230 surveys and sites, 1260 field mode) is replayed in order.
+    for (const file of ['drizzle/1220_forms_core.sql', 'drizzle/1230_surveys.sql']) {
+      const later = readFileSync(file, 'utf8').split('--> statement-breakpoint');
+      for (const statement of later.filter((st) => st.includes('module_catalog')))
+        await db.admin.unsafe(statement);
+    }
     const field = readFileSync('drizzle/1260_field_mode.sql', 'utf8').split(
       '--> statement-breakpoint'
     );
