@@ -74,6 +74,8 @@ Retention and classification are per table. Retention values are the PRD decisio
 | email_senders | From name, address and business address per stream (SPEC-6-01, migration 1240) | Staff | Life of the tenant | Business | M6 | platform (F-30, F-35) |
 | email_broadcasts | One email to a group of consenting contacts: segment, frozen body, schedule, throttle, status and counts (SPEC-6-02, migration 1245) | Tenant owner, system | Summaries 13 months | Business | M6 | email_marketing (F-30) |
 | email_broadcast_recipients | One row per contact in a broadcast: status, skip reason and the message sent (SPEC-6-02, migration 1245) | System | 13 months; addresses anonymized on delete-on-request | Personal | M6 | email_marketing (F-30) |
+| email_templates | Saved email designs: name, kind, subject, ordered blocks, version (SPEC-6-05, migration 1380) | Tenant owner | Archived, kept for the messages that used them | Business | M6 | email_marketing (F-30) |
+| email_clicks | One row per tracked link click: message, contact, URL, human or bot, hashed IP (SPEC-6-05, migration 1380) | System | 13 months | Personal | M6 | email_marketing (F-30) |
 | phone_numbers | Provider numbers and routing; global uniqueness of E.164 | Kynetic | Until released | Internal | M4 | alex_core, after_hours, missed_call_textback |
 | alex_configs | Alex settings per tenant | Kynetic and owner (limited fields) | Current version; history in audit_log | Internal | M4 | alex_core (F-58) |
 | alex_prompts | Raw prompt bodies, versioned | Kynetic admin only | Permanent (F-59 Later: rollback) | Internal | M4 | alex_core |
