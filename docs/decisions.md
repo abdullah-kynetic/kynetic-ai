@@ -289,3 +289,7 @@ Decided by the build thread inside the approved Phase 6 specs; disagree and it c
 ## 2026-12-17: T5-C form file uploads (build thread, pending Abdullah's confirmation)
 
 Decided by the build thread inside the approved SPEC-5-06; disagree and it changes. (1) Uploads ship behind `FORM_UPLOADS_ENABLED`, off by default. (2) Upload errors use the closed error codes as field errors under `VALIDATION_FAILED`. (3) Duplicates are stopped by the submission's idempotency key, so a file is never stored twice. (4) With no scanner chosen (OQ-5-11) files are stored as `skipped` and can be opened; infected or unchecked files never can. (5) Form files are purged after 90 days inside the nightly retention job. Full list in `docs/saas/specs/phase-5/BUILD-NOTES.md` (T5-C part 2).
+
+## 2026-12-17: T5-C Forms screens under Leads (build thread, pending Abdullah's confirmation)
+
+The Forms list, builder and Submissions screens are a tab under Leads (`/dashboard/leads/forms`), since the client sidebar holds at most six areas. The builder edits fields, consent blocks, success message and embed sites; show rules and spam settings keep their saved values until a later pass. Full list in `docs/saas/specs/phase-5/BUILD-NOTES.md` (T5-C part 3).

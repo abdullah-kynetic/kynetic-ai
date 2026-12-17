@@ -111,3 +111,21 @@ Written 2026-12-17 by build thread T5-C. Part 1 is the rest of the submission pi
 - OQ-5-12: should photo location data (EXIF) be stripped before storing?
 - Keep form files 90 days? Per-business setting wanted?
 - Uploads stay off (`FORM_UPLOADS_ENABLED=false`) until you say so.
+
+## Built (part 3: browser checks and the Forms screens)
+
+- Browser checks in `tests/e2e/forms-public.spec.ts` for the hosted form at 390 and 1440 px: keyboard only fill and send (SPEC-5-01-A11), consent box unticked with its wording visible and naming the box (SPEC-5-02-A13), and the file field's focus, keyboard opening, limits text and error state (SPEC-5-06-A14). The file input now has a 44 px target and a visible button style.
+- A Forms tab under Leads (`/dashboard/leads/forms`): list of forms with status, live version, unsaved changes and 30-day submissions; a new form starts from the remodeler lead template with a free slug.
+- Form builder page: name, success message, fields (add, move, remove, type, label, mapping, required, options, file limits), consent blocks from saved wordings, allowed embed sites, Save draft and Publish. Publish problems show in plain words. Copy link and Copy embed code once live.
+- Submissions page per form: newest first with a status filter, the contact link, the files (opened through a five-minute link) and "Try again" on failed ones for owner and admin.
+- Server side in `src/server/forms/portal.ts`, tested in `tests/integration/forms-portal.test.ts`. Fixed the publish message for a forbidden label, which used a code the check never sends.
+
+## Deviations from the specs (part 3)
+
+1. The Forms screens live under Leads at `/dashboard/leads/forms`, because the client sidebar is capped at six areas.
+2. The builder does not edit show rules or spam settings yet; it keeps what is saved. Preview is the published hosted page, not a live side panel.
+3. SPEC-5-06-A14 asks for upload progress; hosted forms send no script (SPEC-5-07), so the browser's own progress is all there is. The test checks focus, keyboard, limits text and the error state.
+
+## Questions for Abdullah (part 3)
+
+- Is Leads the right home for Forms, or should it be its own sidebar area?
