@@ -32,6 +32,7 @@ import {
 } from './budget';
 import { checkSendingDomain } from './domains';
 import { isEmailSuppressed } from './events';
+import { listBroadcastsIn, type BroadcastSummary } from './broadcast-views';
 import { buildMarketingEnvelope } from './marketing-headers';
 import { recordPlatformSend, platformUsageView } from './platform-usage';
 import {
@@ -361,6 +362,24 @@ export async function sendTestBroadcast(
   );
 }
 
+/** What stands between a draft and its schedule (SPEC-6-02-A7), with the live audience count. */
+async function scheduleChecks(tx: Tx, b: Broadcast) {
+  const blockers: string[] = [];
+  const s = await senderInfo(tx, b.senderId);
+  if (!s) blockers.push('domain_not_verified');
+  else if (!s.businessAddress?.trim()) blockers.push('no_business_address');
+  if (!getEnv().EMAIL_UNSUB_SECRET) blockers.push('unsubscribe_not_configured');
+  if (!b.testSentAt) blockers.push('no_test_email');
+  const body = bodySnapshotSchema.safeParse(b.bodySnapshot);
+  if (!body.success) blockers.push('empty_body');
+  else if (unknownMergeFields(body.data, b.subject).length) blockers.push('unknown_merge_field');
+  const seg = segmentSchema.safeParse(b.segment);
+  let count = 0;
+  if (seg.success) count = (await resolveSegment(tx, seg.data)).contacts.length;
+  if (count === 0) blockers.push('no_recipients');
+  return { blockers, count, s };
+}
+
 /**
  * SPEC-6-02-A7: scheduling is refused with no verified domain, no business address, zero recipients,
  * no test send, an unknown merge field or no unsubscribe secret. `when: 'now'` starts at once.
@@ -391,20 +410,7 @@ export async function scheduleBroadcast(
       }
       if (b.status !== 'draft')
         throw new BroadcastError('CONFLICT', 'Only a draft can be scheduled.');
-      const blockers: string[] = [];
-      const s = await senderInfo(tx, b.senderId);
-      if (!s) blockers.push('domain_not_verified');
-      else if (!s.businessAddress?.trim()) blockers.push('no_business_address');
-      if (!getEnv().EMAIL_UNSUB_SECRET) blockers.push('unsubscribe_not_configured');
-      if (!b.testSentAt) blockers.push('no_test_email');
-      const body = bodySnapshotSchema.safeParse(b.bodySnapshot);
-      if (!body.success) blockers.push('empty_body');
-      else if (unknownMergeFields(body.data, b.subject).length)
-        blockers.push('unknown_merge_field');
-      const seg = segmentSchema.safeParse(b.segment);
-      let count = 0;
-      if (seg.success) count = (await resolveSegment(tx, seg.data)).contacts.length;
-      if (count === 0) blockers.push('no_recipients');
+      const { blockers, count, s } = await scheduleChecks(tx, b);
       if (blockers.length) {
         throw new BroadcastError(
           'PRECONDITION',
@@ -450,6 +456,175 @@ export async function scheduleBroadcast(
     });
   }
   return scheduled;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Builder screens (SPEC-6-02 section 10)
+
+/** The Broadcasts list: newest first, counts only. */
+export async function listBroadcasts(
+  ctx: TenantContextInput,
+  deps: BroadcastDeps = {}
+): Promise<BroadcastSummary[]> {
+  await requireModuleOrThrow(ctx, deps);
+  return withTenant(ctx, (tx) => listBroadcastsIn(tx, { limit: 100 }), { db: deps.db });
+}
+
+/** One broadcast, for the builder and the report. */
+export async function getBroadcast(
+  ctx: TenantContextInput,
+  id: string,
+  deps: BroadcastDeps = {}
+): Promise<Broadcast> {
+  if (!z.uuid().safeParse(id).success)
+    throw new BroadcastError('NOT_FOUND', 'Broadcast not found.');
+  await requireModuleOrThrow(ctx, deps);
+  return withTenant(ctx, (tx) => load(tx, id), { db: deps.db });
+}
+
+/** This business's marketing senders, for the Content step's From picker. */
+export async function listMarketingSenders(ctx: TenantContextInput, deps: BroadcastDeps = {}) {
+  await requireModuleOrThrow(ctx, deps);
+  return withTenant(
+    ctx,
+    (tx) =>
+      tx
+        .select({
+          id: emailSenders.id,
+          fromName: emailSenders.fromName,
+          local: emailSenders.localPart,
+          domain: emailSendingDomains.domain,
+          status: emailSendingDomains.status
+        })
+        .from(emailSenders)
+        .innerJoin(emailSendingDomains, eq(emailSendingDomains.id, emailSenders.domainId))
+        .where(eq(emailSenders.stream, 'marketing'))
+        .orderBy(asc(emailSenders.fromName)),
+    { db: deps.db }
+  );
+}
+
+/**
+ * Change a draft. A change to who it goes from, its subject or its body clears the test send, so the
+ * author has to send themselves a fresh test before scheduling (SPEC-6-02-A7 "no test email").
+ */
+export async function updateBroadcastDraft(
+  ctx: Ctx,
+  id: string,
+  input: Partial<DraftInput>,
+  deps: BroadcastDeps = {}
+): Promise<Broadcast> {
+  const parsed = draftInputSchema.partial().safeParse(input);
+  if (!parsed.success) {
+    throw new BroadcastError(
+      'VALIDATION_FAILED',
+      parsed.error.issues[0]?.message ?? 'Invalid input'
+    );
+  }
+  const d = parsed.data;
+  if (d.body && JSON.stringify(d.body).length > MAX_BODY_BYTES) {
+    throw new BroadcastError('VALIDATION_FAILED', 'The email is too large.');
+  }
+  const now = deps.now ?? new Date();
+  await requireModuleOrThrow(ctx, deps);
+  return withTenant(
+    ctx,
+    async (tx) => {
+      const cur = await load(tx, id);
+      if (cur.status !== 'draft')
+        throw new BroadcastError('CONFLICT', 'Only a draft can be changed.');
+      if (d.senderId) {
+        const [sender] = await tx
+          .select({ stream: emailSenders.stream })
+          .from(emailSenders)
+          .where(eq(emailSenders.id, d.senderId))
+          .limit(1);
+        if (sender?.stream !== 'marketing') {
+          throw new BroadcastError('SENDER_NOT_VERIFIED', 'Pick a marketing sender.');
+        }
+      }
+      const contentChanged =
+        (d.senderId !== undefined && d.senderId !== cur.senderId) ||
+        (d.subject !== undefined && d.subject !== cur.subject) ||
+        (d.preheader !== undefined && d.preheader !== (cur.preheader ?? '')) ||
+        (d.body !== undefined && JSON.stringify(d.body) !== JSON.stringify(cur.bodySnapshot));
+      const row = await setStatus(
+        tx,
+        id,
+        ['draft'],
+        {
+          ...(d.name !== undefined ? { name: d.name } : {}),
+          ...(d.subject !== undefined ? { subject: d.subject } : {}),
+          ...(d.preheader !== undefined ? { preheader: d.preheader || null } : {}),
+          ...(d.senderId !== undefined ? { senderId: d.senderId } : {}),
+          ...(d.body !== undefined ? { bodySnapshot: d.body } : {}),
+          ...(d.segment !== undefined ? { segment: d.segment } : {}),
+          ...(d.throttlePerHour !== undefined ? { throttlePerHour: d.throttlePerHour } : {}),
+          ...(contentChanged ? { testSentAt: null } : {})
+        },
+        now
+      );
+      if (!row) throw new BroadcastError('CONFLICT', 'Only a draft can be changed.');
+      return row;
+    },
+    { db: deps.db }
+  );
+}
+
+export type BroadcastReview = {
+  count: number;
+  sample: string[];
+  excludedBy: { suppressed: number; noConsent: number };
+  blockers: string[];
+  from: string | null;
+  footerPreview: string | null;
+  testSentAt: string | null;
+  estimate: BroadcastEstimate;
+};
+
+/** The Review step: who it reaches, who is left out (counts only), what blocks it, and when it ends. */
+export async function reviewBroadcast(
+  ctx: TenantContextInput,
+  id: string,
+  deps: BroadcastDeps = {}
+): Promise<BroadcastReview> {
+  const now = deps.now ?? new Date();
+  await requireModuleOrThrow(ctx, deps);
+  return withTenant(
+    ctx,
+    async (tx) => {
+      const b = await load(tx, id);
+      const { blockers, s } = await scheduleChecks(tx, b);
+      const seg = segmentSchema.safeParse(b.segment);
+      const preview = seg.success
+        ? await previewSegmentIn(tx, seg.data)
+        : { count: 0, sample: [], excludedBy: { suppressed: 0, noConsent: 0 } };
+      const [t] = await tx.select({ name: tenants.name }).from(tenants).limit(1);
+      const business = t?.name ?? 'Your business';
+      return {
+        count: preview.count,
+        sample: preview.sample,
+        excludedBy: preview.excludedBy,
+        blockers,
+        from: s ? `${s.fromName} <${s.fromAddress}>` : null,
+        footerPreview: s?.businessAddress?.trim()
+          ? `${business}, ${s.businessAddress.trim()}\nUnsubscribe: (a personal link for each person)`
+          : null,
+        testSentAt: b.testSentAt,
+        estimate: estimateFinish(
+          preview.count,
+          {
+            throttlePerHour: b.throttlePerHour,
+            domainAgeDays: s ? domainAgeDays(s, now) : 1,
+            tenantDailyCap: await tenantDailyCap(tx),
+            start: now
+          },
+          limitsFromEnv()
+        )
+      };
+    },
+    { db: deps.db }
+  );
 }
 
 export async function pauseBroadcast(

@@ -50,12 +50,18 @@ export {
   dispatchBroadcast,
   estimateFinish,
   type BroadcastEstimate,
+  type BroadcastReview,
+  getBroadcast,
+  listBroadcasts,
+  listMarketingSenders,
   pauseBroadcast,
   previewSegment,
   resumeBroadcast,
+  reviewBroadcast,
   scheduleBroadcast,
   sendBatch,
-  sendTestBroadcast
+  sendTestBroadcast,
+  updateBroadcastDraft
 } from './broadcasts';
 export { resolveSegment, segmentSchema, type Segment } from './segment';
 export { bodySnapshotSchema, renderBody, type BodySnapshot } from './render';

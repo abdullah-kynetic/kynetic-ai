@@ -8,12 +8,15 @@ import {
   cancelBroadcast,
   createBroadcastDraft,
   dispatchBroadcast,
+  listBroadcasts,
   pauseBroadcast,
   previewSegment,
   resumeBroadcast,
+  reviewBroadcast,
   runEmailUpgradeCheck,
   scheduleBroadcast,
   sendBatch,
+  updateBroadcastDraft,
   sendTestBroadcast
 } from '@/server/email';
 import { IDS, seedTwoTenants } from '../helpers/fixtures';
@@ -450,6 +453,51 @@ describe('SPEC-6-02 broadcasts', () => {
     // the limits are still the Free tier's
     expect(process.env.EMAIL_PLATFORM_DAILY_LIMIT ?? '100').toBe('100');
     await db.admin`delete from consents where contact_id in (select id from contacts where tenant_id = ${IDS.tenantA} and 'big' = any(tags))`;
+  });
+
+  it('SPEC-6-02-A7 the review step lists the blockers, and a content change clears the test send', async () => {
+    await person('rev');
+    await person('rev', { consent: false });
+    const b = await draft('rev');
+    let r = await reviewBroadcast(ctxA(), b.id, { db: workerDb, now: NOW });
+    expect(r.count).toBe(1);
+    expect(r.excludedBy.noConsent).toBe(1);
+    expect(r.blockers).toEqual(['no_test_email']);
+    expect(r.footerPreview).toContain('1 Test St, Austin, TX 78701');
+    expect(r.estimate.finishDelayDays).toBe(0);
+    await sendTestBroadcast(ctxA(), b.id, 'owner@example.test', {
+      db: workerDb,
+      provider: await fresh(),
+      now: NOW
+    });
+    r = await reviewBroadcast(ctxA(), b.id, { db: workerDb, now: NOW });
+    expect(r.blockers).toEqual([]);
+    // Changing only the audience keeps the test; changing the subject asks for a fresh one.
+    await updateBroadcastDraft(
+      ctxA(),
+      b.id,
+      { segment: { tagsAny: ['rev', 'other'] } },
+      { db: workerDb }
+    );
+    expect((await reviewBroadcast(ctxA(), b.id, { db: workerDb, now: NOW })).blockers).toEqual([]);
+    await updateBroadcastDraft(ctxA(), b.id, { subject: 'New subject' }, { db: workerDb });
+    expect((await reviewBroadcast(ctxA(), b.id, { db: workerDb, now: NOW })).blockers).toEqual([
+      'no_test_email'
+    ]);
+    expect((await listBroadcasts(ctxA(), { db: workerDb })).map((x) => x.subject)).toEqual([
+      'New subject'
+    ]);
+    await expect(
+      updateBroadcastDraft(ctxA(), b.id, { subject: '' }, { db: workerDb })
+    ).rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
+  });
+
+  it('only a draft can be changed', async () => {
+    await person('locked');
+    const id = await ready('locked');
+    await expect(
+      updateBroadcastDraft(ctxA(), id, { subject: 'Too late' }, { db: workerDb })
+    ).rejects.toMatchObject({ code: 'CONFLICT' });
   });
 
   it('module off refuses drafts', async () => {
