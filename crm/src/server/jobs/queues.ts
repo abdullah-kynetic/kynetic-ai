@@ -34,6 +34,8 @@ export const QUEUES = {
   'call.outbound': { ...retrying, policy: 'short' },
   /** Pulls Cal.com bookings into the portal calendar (KI-027). The handler no-ops unless sync is enabled. */
   'calendar.reconcile': { ...retrying, policy: 'short' },
+  /** SPEC-2-05: copies staff Google Calendar busy time. The handler no-ops in stub mode or with the flag off. */
+  'calendar.pull': { ...retrying, policy: 'short' },
   /** One delayed job per task/due-date version; the handler rechecks the live task before notifying. */
   'task.due': { ...retrying, policy: 'short' } /** One rebuildable tenant/day metrics rollup. */,
   'metrics.daily': { ...retrying, policy: 'short' },

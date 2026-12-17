@@ -174,3 +174,33 @@ export const bookingSubmissions = pgTable('booking_submissions', {
   outcome: text().notNull(),
   createdAt: ts('created_at').notNull().defaultNow()
 });
+
+// Migration 1310 (SPEC-2-05, busy-time half). Tokens live in tenant_secrets, never here.
+export const externalCalendarConnections = pgTable('external_calendar_connections', {
+  id: uuid().defaultRandom().primaryKey(),
+  tenantId: uuid('tenant_id').notNull(),
+  userId: uuid('user_id'),
+  resourceId: uuid('resource_id').notNull(),
+  provider: text().notNull(),
+  accountEmail: text('account_email'),
+  calendarId: text('calendar_id').notNull(),
+  status: text().notNull().default('active'),
+  syncToken: text('sync_token'),
+  channelId: text('channel_id'),
+  channelExpiresAt: ts('channel_expires_at'),
+  lastSyncedAt: ts('last_synced_at'),
+  lastError: text('last_error'),
+  createdAt: ts('created_at').notNull().defaultNow(),
+  updatedAt: ts('updated_at').notNull().defaultNow()
+});
+
+export const externalBusyBlocks = pgTable('external_busy_blocks', {
+  id: uuid().defaultRandom().primaryKey(),
+  tenantId: uuid('tenant_id').notNull(),
+  connectionId: uuid('connection_id').notNull(),
+  externalEventId: text('external_event_id').notNull(),
+  startsAt: ts('starts_at').notNull(),
+  endsAt: ts('ends_at').notNull(),
+  transparency: text().notNull().default('opaque'),
+  updatedAt: ts('updated_at').notNull().defaultNow()
+});

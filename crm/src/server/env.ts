@@ -64,6 +64,9 @@ export const envSchema = z.object({
   CALCOM_SYNC_ENABLED: booleanString.default(false),
   CAL_API_KEY: z.string().min(1).optional(),
   CAL_EVENT_TYPE_ID: z.coerce.number().int().positive().optional(),
+  // SPEC-2-05. Staff Google Calendar busy time blocks booking slots. Off: no pull job is scheduled and
+  // nothing calls Google. Stub mode never calls Google either. Turning it on is a live change.
+  GOOGLE_CALENDAR_SYNC_ENABLED: booleanString.default(false),
   // Phase 3. Review requests a client queued are sent only when this is on (and OUTBOUND_ENABLED).
   REVIEW_REQUESTS_ENABLED: booleanString.default(false),
   // Phase 3. Emails a client when Kynetic replies to a support request. Also needs the person's own

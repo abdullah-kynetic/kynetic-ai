@@ -271,6 +271,13 @@ export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
   booking_submissions: hidden(
     'Holds hashed visitor network and browser identifiers; staff see the booking itself.'
   ),
+  // ---- T2-D: staff calendar busy time (SPEC-2-05) ----
+  external_calendar_connections: hidden(
+    "Staff members' calendar account links and sync state; the token itself lives in tenant_secrets."
+  ),
+  external_busy_blocks: hidden(
+    "Copies of staff members' private calendar busy times; shown only as blocked time, never as records."
+  ),
   // ---- T5-A: forms and consent capture ----
   forms: allow('Forms', {
     clientSafe: true,

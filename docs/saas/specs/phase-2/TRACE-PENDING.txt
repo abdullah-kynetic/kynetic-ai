@@ -4,7 +4,6 @@
 # is missing from this list. Only list an id here while no real test checks it.
 
 # SPEC-2-01: Availability engine
-SPEC-2-01-A9 T2-D
 
 # SPEC-2-04: Staff calendar UI
 SPEC-2-04-A2 T2-E
@@ -16,13 +15,9 @@ SPEC-2-04-A7 T2-E
 # SPEC-2-05: External calendar sync
 SPEC-2-05-A1 T2-D
 SPEC-2-05-A2 T2-D
-SPEC-2-05-A3 T2-D
 SPEC-2-05-A4 T2-D
-SPEC-2-05-A5 T2-D
 SPEC-2-05-A6 T2-D
 SPEC-2-05-A7 T2-D
-SPEC-2-05-A8 T2-D
-SPEC-2-05-A9 T2-D
 SPEC-2-05-A10 T2-D
 SPEC-2-05-A13 T2-D
 
@@ -39,14 +34,5 @@ SPEC-2-08-A5 T2-E
 SPEC-2-08-A6 T2-E
 
 # SPEC-2-09: Booking analytics
-SPEC-2-09-A1 T2-D
-SPEC-2-09-A2 T2-D
-SPEC-2-09-A3 T2-D
-SPEC-2-09-A4 T2-D
-SPEC-2-09-A5 T2-D
-SPEC-2-09-A6 T2-D
-SPEC-2-09-A7 T2-D
 
 # SPEC-2-11: Kynetic's own audit and close call booking page
-SPEC-2-11-A5 T2-D
-SPEC-2-11-A8 T2-D

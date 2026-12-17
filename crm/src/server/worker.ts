@@ -24,6 +24,7 @@ import {
   scheduleCalendarReconcile
 } from './appointments';
 import { registerMetricsWorker } from './metrics';
+import { registerCalendarPullWorker, scheduleCalendarPull } from './external-calendar';
 import {
   registerAutomationSubscribers,
   registerAutomationWorker,
@@ -80,6 +81,7 @@ registerReviewAutoSubscriber();
 registerMoneySubscribers();
 registerCalendarSyncSubscribers();
 await registerCalendarReconcileWorker();
+await registerCalendarPullWorker();
 await registerMetricsWorker();
 await registerAgencyMaintenanceWorker();
 await registerAgencyDigestWorker();
@@ -104,6 +106,7 @@ await scheduleRecurring(
   'encrypted-backup-monthly-restore'
 );
 if (getEnv().CALCOM_SYNC_ENABLED) await scheduleCalendarReconcile();
+if (getEnv().GOOGLE_CALENDAR_SYNC_ENABLED) await scheduleCalendarPull();
 if (getEnv().BOOKING_REMINDERS_ENABLED) await scheduleBookingReminders();
 await scheduleMoneySweep();
 await registerAutomationWorker();
