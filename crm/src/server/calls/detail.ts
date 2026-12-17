@@ -16,6 +16,17 @@ const inTenant = <T>(ctx: TenantContextInput, opts: TxOpts, fn: (tx: Tx) => Prom
 
 export type TranscriptLine = { speaker: string; text: string; startS: number | null };
 
+export type RecordingStatus = 'available' | 'not_recorded' | 'deleted';
+
+/** SPEC-1-10. What the call screen says about the stored recording. */
+export function recordingStatusOf(c: {
+  recordingKey: string | null;
+  recordingDeletedAt: string | null;
+}): RecordingStatus {
+  if (c.recordingKey) return 'available';
+  return c.recordingDeletedAt ? 'deleted' : 'not_recorded';
+}
+
 export type CallDetail = {
   id: string;
   contactId: string | null;
@@ -30,6 +41,8 @@ export type CallDetail = {
   transcript: TranscriptLine[] | null;
   extracted: Record<string, unknown>;
   hasRecording: boolean;
+  /** SPEC-1-10 call screen: "available", "not recorded", or "deleted" (retention or on request). */
+  recordingStatus: RecordingStatus;
   disclosureGiven: boolean;
   disclosureVersion: string | null;
   flagged: boolean;
@@ -116,6 +129,7 @@ export async function getCallDetailFor(
     transcript: transcriptLines(c.transcriptSegments, c.transcript),
     extracted: (c.extracted ?? {}) as Record<string, unknown>,
     hasRecording: Boolean(c.recordingKey),
+    recordingStatus: recordingStatusOf(c),
     disclosureGiven: c.disclosureGiven,
     disclosureVersion: c.disclosureVersion,
     flagged: c.flagged,
