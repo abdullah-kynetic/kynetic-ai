@@ -88,6 +88,18 @@ export const envSchema = z.object({
   // answers 404 for every name. The secret is set by Abdullah; unset means the ask endpoint refuses all.
   CUSTOM_DOMAINS_ENABLED: booleanString.default(false),
   HOST_ASK_SECRET: z.string().min(16).optional(),
+  // SPEC-7-05. The name a client's CNAME must point at, and our public addresses for an apex A/AAAA
+  // record (comma separated). Both are set by Abdullah with the Caddy change (OQ-7-03); not secrets.
+  CUSTOM_DOMAIN_TARGET: z.string().trim().toLowerCase().default('hosts.kyneticai.com'),
+  CUSTOM_DOMAIN_PUBLIC_IPS: z
+    .string()
+    .optional()
+    .transform((v) =>
+      (v ?? '')
+        .split(',')
+        .map((x) => x.trim())
+        .filter(Boolean)
+    ),
   // SPEC-2-03. Appointment confirmations and reminders. Off writes skipped rows and calls no provider.
   BOOKING_REMINDERS_ENABLED: booleanString.default(false),
   // SPEC-2-02. Public booking pages and their API. Off answers 404 on every public booking route.
