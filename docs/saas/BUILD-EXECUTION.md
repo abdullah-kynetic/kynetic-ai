@@ -570,7 +570,7 @@ BRANCH: claude/t4-d
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: not started (thread T4-D in COORDINATOR-PLAN.md).
+Status: SOPs written 2026-12-17 (branch claude/t4-d). Workspace `docs/saas/recipes/` (ICM: shared guardrails and portal contract, a template, one folder per recipe with five stage folders and test cases) instead of a new `ops/` folder, so it sits where `NICHE-SYSTEMS-SPEC.md` asks for recipe files. S1, S3, S4, S5 and S20 describe what the portal already runs; S12 is SOP only, to run in n8n, and sends nothing until a send module exists. SOP walk test: `crm/tests/unit/recipe-sops.test.ts` (ten recipe fields, stage contracts, cases, and recipe keys, modules and events checked against the code). No n8n, Retell or production change. Open questions are listed in `docs/saas/recipes/CONTEXT.md`.
 
 ### S5: Phase 5 module specs
 
@@ -696,7 +696,7 @@ BRANCH: claude/t6-c
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: PR #332 open (branch claude/t6-c, migration 1260). Its CI failed only on the Docker Hub image pull; it needs a rebase onto main before merge.
+Status: merged to main in PR #332 on 2026-12-17 (migration 1260; flags `PWA_ENABLED`, `FIELD_MODE_ENABLED`, `FIELD_VOICE_ENABLED` all off, nothing deployed; voice recording screen, real-device tests A9 and A11 and the transcription provider are not done, see specs/phase-6/BUILD-NOTES-T6-C.md)
 
 ### S7: Phase 7 specs (only the active ones)
 
