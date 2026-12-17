@@ -946,6 +946,13 @@
       "when": 1798713600000,
       "tag": "1372_tax_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 132,
+      "version": "7",
+      "when": 1798717200000,
+      "tag": "1373_tenant_hosts_phase7",
+      "breakpoints": true
     }
   ]
 }
