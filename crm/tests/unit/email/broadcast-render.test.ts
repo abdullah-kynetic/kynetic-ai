@@ -69,8 +69,14 @@ describe('SPEC-6-02-A13 guard', () => {
     const hits = readdirSync(dir)
       .filter((f) => f.endsWith('.ts'))
       .filter((f) => readFileSync(`${dir}/${f}`, 'utf8').includes('provider.send('));
-    // wire.ts sends sign-in mail; broadcasts.ts is the only marketing send, and it passes checkOutbound first
-    expect(hits.toSorted()).toEqual(['broadcasts.ts', 'wire.ts']);
+    // wire.ts sends sign-in mail; templates.ts sends the editor's test email to the signed-in person on
+    // the system stream (SPEC-6-05-A8); broadcasts.ts is the only marketing send, and it passes
+    // checkOutbound first
+    expect(hits.toSorted()).toEqual(['broadcasts.ts', 'templates.ts', 'wire.ts']);
+    const test = readFileSync(`${dir}/templates.ts`, 'utf8');
+    expect(test.match(/provider\.send\(/g)).toHaveLength(1);
+    expect(test).toContain("{ name: 'stream', value: 'system' }");
+    expect(test).toContain('const to = await signedInAddress(ctx');
     const src = readFileSync(`${dir}/broadcasts.ts`, 'utf8');
     expect(src.indexOf('checkOutbound(')).toBeGreaterThan(-1);
     expect(src.indexOf('checkOutbound(')).toBeLessThan(
