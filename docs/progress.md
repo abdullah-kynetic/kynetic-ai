@@ -1,5 +1,9 @@
 # Progress
 
+## T6-B part 2: email template list and block editor (2026-12-17)
+
+Merged in #366, no migration, nothing deployed, `PROVIDER_MODE` and `OUTBOUND_ENABLED` untouched. Owners and admins get `/dashboard/email/templates` with three starter layouts, and a block editor where blocks can be added, moved and deleted by keyboard, image blocks need a description, button colors warn on low contrast, and the marketing footer stays. A script-free preview redraws at desktop or phone width, light or dark. Staff and VAs see it read only. SPEC-6-05-A10 is tested; the browser test scans the preview email on its own page because axe cannot run inside a script-free frame. Still open: template scopes and MCP tool, click retention job, image upload, a menu entry.
+
 ## T6-B part 1: email templates, tracked links and sequence email steps (2026-12-17)
 
 Merged in #360, migration 1380, nothing deployed, `PROVIDER_MODE` and `OUTBOUND_ENABLED` untouched. Email templates are stored as typed blocks and rendered to HTML and plain text; links in sent mail go through signed `/l/` redirects that record clicks. Sequence email steps run from the worker and the send endpoint, and every step goes through the consent and send gate with unsubscribe honored; an unsubscribe or a consent revoke cancels the contact's running sequences. Fixed a bug where any duplicate-key error made a step report "sent". Also fixed the flaky broadcast screens browser test (it now waits for streamed content). Screens and SPEC-6-05-A10 are part 2. Open questions in `docs/saas/specs/phase-6/BUILD-NOTES-T6-B.md`.
