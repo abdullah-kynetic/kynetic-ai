@@ -92,3 +92,9 @@ export {
   type BroadcastStatus,
   type BroadcastSummary
 } from './broadcast-views';
+export {
+  listTemplatesIn,
+  templateListSchema,
+  type TemplateListInput,
+  type TemplateSummary
+} from './template-views';
