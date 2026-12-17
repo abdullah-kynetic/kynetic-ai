@@ -45,7 +45,11 @@ const fieldSchema = z.strictObject({
     .min(2)
     .max(30)
     .optional(),
-  mapsTo: z.enum(MAPS_TO).nullable().default(null)
+  mapsTo: z.enum(MAPS_TO).nullable().default(null),
+  // SPEC-5-06, file fields only. PDFs stay off until a scanner is in place (OQ-5-11); maxFiles may only
+  // lower the per-submission limit of 5.
+  allowPdf: z.boolean().optional(),
+  maxFiles: z.number().int().min(1).max(5).optional()
 });
 
 const logicSchema = z.strictObject({
@@ -82,6 +86,8 @@ export const formDefinitionSchema = z
       if (order.has(f.key))
         ctx.addIssue({ code: 'custom', message: 'duplicate_key', path: ['fields', i, 'key'] });
       order.set(f.key, i);
+      if (f.type !== 'file' && (f.allowPdf !== undefined || f.maxFiles !== undefined))
+        ctx.addIssue({ code: 'custom', message: 'file_options_only', path: ['fields', i] });
       if ((f.type === 'select' || f.type === 'multiselect') && !f.options)
         ctx.addIssue({
           code: 'custom',

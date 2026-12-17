@@ -27,6 +27,8 @@ export type PageRenderInput = {
   forms: Map<string, PublicForm | null>;
   renderToken: (formId: string) => string;
   bookingAvailable: boolean;
+  /** SPEC-5-06: FORM_UPLOADS_ENABLED; file fields are hidden when off or absent. */
+  uploads?: boolean;
 };
 
 export function pageUrl(i: Pick<PageRenderInput, 'baseUrl' | 'tenantSlug' | 'pageSlug'>): string {
@@ -82,7 +84,8 @@ export function renderLandingPage(i: PageRenderInput): Shell {
             ? renderForm(f, {
                 action: `/f/${i.tenantSlug}/${f.slug}/submit`,
                 renderToken: i.renderToken(f.formId),
-                pageUrl: url
+                pageUrl: url,
+                uploads: i.uploads === true
               })
             : `<p class="card">This form is not available right now.${phone ? ` Please call us on <a href="${esc(tel)}">${esc(phone)}</a>.` : ''}</p>`) +
           `</section>`

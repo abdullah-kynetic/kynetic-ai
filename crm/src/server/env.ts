@@ -118,6 +118,17 @@ export const envSchema = z.object({
   // SPEC-5-03. Per-business daily submission cap (OQ-5-08) and how long a submission keeps its IP.
   FORM_TENANT_DAILY_CAP: z.coerce.number().int().positive().default(500),
   FORM_SUBMISSION_IP_RETENTION_DAYS: z.coerce.number().int().positive().default(395),
+  // SPEC-5-06. File fields on hosted forms. Off refuses file parts and keeps forms without files working.
+  // FORM_SCANNER=off accepts only images and PDFs, marked `skipped`; `clamav` scans each file (the stub
+  // scanner in PROVIDER_MODE=stub; a real daemon is a server change, OQ-5-11).
+  FORM_UPLOADS_ENABLED: booleanString.default(false),
+  FORM_SCANNER: z.enum(['off', 'clamav']).default('off'),
+  FORM_FILE_RETENTION_DAYS: z.coerce.number().int().min(30).max(365).default(90),
+  FORM_TENANT_STORAGE_CAP_BYTES: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(5 * 1024 ** 3),
   // SPEC-COMP section 5 (T4-B2). The public Composio connect callback. Off answers 404 and the provider is
   // sent back to the settings page with no state. The secret signs that state; Abdullah sets its value.
   COMPOSIO_CALLBACK_ENABLED: booleanString.default(false),

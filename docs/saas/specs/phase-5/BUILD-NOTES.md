@@ -81,3 +81,33 @@ Written 2026-12-17 by build thread T5-C. Part 1 is the rest of the submission pi
 - OQ-5-08: daily cap default 500 per business. Fine?
 - OQ-5-13: IP kept 395 days (13 months) then cleared unless it backs a consent. Fine?
 - Should staff be able to download consent evidence too? Built as owner and admin only.
+
+## Built (part 2: file uploads, SPEC-5-06 A1 to A13)
+
+- Migration 1390 adds `form_files`: one row per stored file with the business, form, submission, contact, field, storage key, cleaned name, type found from the bytes, size, SHA-256, scan status and purge date. Row level security by business. Neither app role can delete rows; the worker can only change the scan, contact and purge columns. A purged row keeps its hash and size as a tombstone.
+- Kill switch `FORM_UPLOADS_ENABLED` (default off). Off: hosted forms show no file input and a submission that carries files is refused with "Uploads are paused" (form page) or 503 (public API); forms without files still work.
+- Limits: 10 MB a file, 5 files and 25 MB a submission, a field can lower its own count (`maxFiles`). Types are read from the first bytes (JPEG, PNG, WebP, HEIC, PDF), and the file name's extension has to agree. PDF only on fields with `allowPdf`. Ten uploads per IP per 10 minutes.
+- Keys are `<business>/forms/<form>/<file id>.<ext>`; the visitor's name is cleaned and kept only in the row. Storage writes happen inside the submission's transaction and are removed again if anything fails, so an interrupted upload leaves nothing.
+- A retried submission with the same idempotency key is answered as a duplicate before any file is stored.
+- Scan: queue `formfile.scan`, three tries with back-off. With `FORM_SCANNER=off` (the default) files are stored as `skipped`. Infected files are logged and the owner is told; a file that still cannot be checked after the last try is `scan_failed` with a notification. Only `clean` or `skipped` files can be opened.
+- Links: portal `GET /api/forms/files/:id/url` and service `GET /api/service/form-files/:id/url` (scope `files:read`, MCP tool `get_form_file_link`) give a five-minute signed link; each one is audited.
+- Purge: the nightly retention job removes files past `FORM_FILE_RETENTION_DAYS` (default 90) and orphan files older than an hour, and is safe to run twice.
+- Storage cap per business `FORM_TENANT_STORAGE_CAP_BYTES` (default 5 GiB): warns the owner at 80 percent, refuses uploads when full, one notification a day each.
+- Tests: `tests/integration/form-files.test.ts` (A1 to A13, with ISO-5-06-rows, -objects and -key-build in A9).
+
+## Deviations from the specs (part 2)
+
+1. The spec's own error codes (`FILE_TOO_LARGE`, `FILE_TYPE_BLOCKED` and the rest) are field errors under `VALIDATION_FAILED`, because the error code list is closed. Over the body limit is `PAYLOAD_TOO_LARGE`; uploads paused is 503.
+2. The whole multipart body (up to about 25 MB) is read into memory before checking; the spec describes streaming one file at a time.
+3. Duplicates are caught by the submission's idempotency key before storing, not by matching file hashes.
+4. The app role inserts `form_files` rows directly; there is no `accept_form_submission` function for files.
+5. Purging runs inside the daily retention job, not a separate `formfile.purge` job.
+6. Not built yet: a per-business retention setting (one env value for all), linking files to the contact's Documents tab (only `contact_id` is set), purging files at once when a contact is deleted, forcing PDFs to download rather than open (the storage link has no header option), a real ClamAV scanner (OQ-5-11), removing photo location data (OQ-5-12).
+7. All A1 to A13 tests are in one file, not three.
+
+## Questions for Abdullah (part 2)
+
+- OQ-5-11: which virus scanner, if any? Until then files are stored unscanned (`skipped`) when uploads are turned on.
+- OQ-5-12: should photo location data (EXIF) be stripped before storing?
+- Keep form files 90 days? Per-business setting wanted?
+- Uploads stay off (`FORM_UPLOADS_ENABLED=false`) until you say so.

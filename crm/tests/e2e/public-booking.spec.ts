@@ -59,6 +59,10 @@ test('SPEC-2-02-A11 axe finds no serious or critical violations on any step', as
       (v) => v.impact === 'serious' || v.impact === 'critical'
     );
   expect(await scan()).toEqual([]);
+  // Late in the day the first open day can have fewer than four times left, so use the second
+  // open day, where every time is still free and no other test takes the fourth one.
+  await page.getByRole('group', { name: 'Day' }).getByRole('button').nth(1).click();
+  await expect(times.nth(3)).toBeVisible();
   await times.nth(3).click();
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByRole('heading', { name: 'Your details' })).toBeVisible();

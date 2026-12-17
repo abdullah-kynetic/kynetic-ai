@@ -4,7 +4,8 @@ import {
   formsPublicEnabled,
   frameAncestorsFor,
   issueRenderToken,
-  loadPublicForm
+  loadPublicForm,
+  uploadsEnabled
 } from '@/server/forms';
 import { renderForm } from '@/server/public-render/form';
 import { htmlResponse } from '@/server/public-render/respond';
@@ -42,7 +43,8 @@ export async function GET(
     renderForm(form, {
       action: `/f/${tenantSlug}/${formSlug}/submit`,
       renderToken: issueRenderToken(form.formId),
-      pageUrl: `${url.origin}${url.pathname}`
+      pageUrl: `${url.origin}${url.pathname}`,
+      uploads: uploadsEnabled()
     }) +
     `</main>`;
   // SPEC-5-01-A10: only the sites the owner listed may frame this page.
