@@ -13,6 +13,7 @@ Every procedure here that touches the server, a bucket, a provider or a client's
 | [monitoring.md](monitoring.md) | An alert fired, or alert settings need checking |
 | [demo-clients-seed.md](demo-clients-seed.md) | Loading or removing the demo workspaces |
 | [custom-domains.md](custom-domains.md) | A client's own domain is added, stuck, or must be turned off (SPEC-7-05; off until Abdullah approves the edge change) |
+| [load-test.md](load-test.md) | Running the SPEC-7-10 load test on a local database or staging, or reading the per-client cost report |
 | [staging.md](staging.md) | Bringing up staging on the Oracle box, the flow run, the observability drill and the uptime check (Phase 0) |
 
 Facts these runbooks lean on, each checked against the code on 2026-11-13 and reconciled 2026-12-16 (the live commit is `9574f06a`; `main` is the single line; backups now reach R2, see KI-034; Twenty is gone or read-only, so skip any Twenty step):

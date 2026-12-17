@@ -19,6 +19,28 @@ Build thread T7-B, 2026-12-17. Repo only, not deployed. Every new flag is off.
 - The request row stays as the deletion certificate (name, slug, rows removed per table, files removed, the backup it relies on). `audit_log` rows for the client are kept.
 - Tests: SPEC-7-08 A7 to A12 and A17, against the test database only. Nothing has been deleted anywhere real.
 
+## PR 3: scale and cost review (SPEC-7-10)
+
+- Migration `1402_scale_cost.sql`: table `scale_test_runs` (platform data, no client column, staff and worker only, environment must be `staging` or `local`), and functions for the cost report, the run log and opening a synthetic client's deletion. `tenant_deletion_requests` gains `synthetic`; a synthetic request may skip the backup, export and requester fields, a real one may not (a database check enforces it).
+- Load test: `bun run scale:test` (`scripts/scale-test.ts`) with a guard that refuses unless every database host is on `SCALE_TEST_ALLOWED_HOSTS`, `PROVIDER_MODE=stub` and `OUTBOUND_ENABLED=false`, checked again before each scenario. Scenarios built: `dashboard_read` and `lead_intake`. Synthetic clients are removed at the end through the SPEC-7-08 deletion job, also on Ctrl-C.
+- Cost report: `GET /api/admin/platform/cost?month=YYYY-MM` (staff only, audited, `apiUser` rate limit, CSV with `format=csv`), the **Cost** tab under Clients (`/admin/clients/cost`, table on desktop, cards on phones, last 10 load-test runs underneath), and `bun run cost:report`.
+- Runbook: `docs/runbooks/load-test.md`.
+- Tests: SPEC-7-10 A1 to A3, A6 to A10, A13 and I1 against the test database. A4, A5, A11 and A12 are staging load runs and are marked deferred.
+
+### Scale and cost numbers left for Abdullah
+
+Nothing was read from production. These need the staging box or the live host, and each is his to fetch or approve:
+
+| What | Where it comes from | Number |
+|---|---|---|
+| Dashboard p95 at 5, 25 and 50 clients | `scale:test` on staging | not run |
+| Connection waits and oldest job age at 25 clients (A4, A5) | staging host sampling (not built) | not run |
+| 60-minute soak memory growth (A12) | staging host | not run |
+| Restore drill time (trigger 1) | `docs/runbooks/restore.md` drill | not run |
+| Unplanned outages in the last 90 days (trigger 2) | host history | his to fill in |
+| Disk use and 90-day growth (trigger 5) | live host `df` and the nightly size snapshot | his to fill in |
+| Cost per client this month | Cost tab after deploy | needs the deploy and real usage rows |
+
 ## Questions for Abdullah
 
 1. **Turn on size snapshots?** `PLATFORM_SIZE_SNAPSHOT_ENABLED` is off. It reads every client's tables once a night (counts and approximate bytes, no contents). My default: turn it on with the next deploy.
@@ -29,3 +51,8 @@ Build thread T7-B, 2026-12-17. Repo only, not deployed. Every new flag is off.
 6. **Audit log kept after deletion.** I keep the client's `audit_log` rows, because that log is append-only evidence of what staff did. Some rows hold before and after values that can include contact details. OK to keep, or should deletion also clear the `before` and `after` fields for that client?
 7. **Recordings note wording.** The delete form says recordings and transcripts are deleted with everything else, and asks for a note on who confirmed the client does not need them. Counsel review of that wording is still open (DN-09, KI-002).
 8. **First real deletion.** The spec asks for a rehearsal on staging first (M1). That and turning `TENANT_DELETE_ENABLED` on are yours. My default: rehearse on a restored copy, then turn the flag on for one deletion and off again.
+9. **Cache the cost report (OQ-7-11)?** It is computed on every read and nothing is cached. My default: no cache until a month's report takes over a second.
+10. **Platform table with no client column (OQ-7-12).** `scale_test_runs` has no `tenant_id` because it holds run metrics only. It is locked to staff and the worker. OK?
+11. **Load-test thresholds (SPEC-7-10-M1).** Working values: dashboard p95 under 800 ms, errors under 0.5%, connection waits under 5%, oldest job under 120 s, soak memory growth under 10%. Confirm or change them when you read the first trigger memo.
+12. **Synthetic cleanup skips the delete switch.** Removing `loadtest-` clients at the end of a run does not need `TENANT_DELETE_ENABLED`, and skips the backup and export checks. It only works on clients whose slug starts `loadtest-` and whose name ends "(synthetic)", and never on protected clients. OK, or should a run need the switch on too?
+13. **Staging run.** Running the load test on staging at 5, 25 and 50 clients needs staging to exist and your yes. Five scenarios from the spec (inbound messages, queue fan-out, nightly window, month rollover, soak) are not built yet; say if you want them before the first staging run.
