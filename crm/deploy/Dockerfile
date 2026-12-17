@@ -1,14 +1,16 @@
 # syntax=docker/dockerfile:1
 # Base images should be pinned by digest before production (SECURITY 6.3).
 ARG NODE_VERSION=22-slim
+# Registry prefix for base images. Default is Docker Hub (unchanged); CI overrides it to avoid Hub rate limits.
+ARG BASE_REGISTRY=
 
-FROM node:${NODE_VERSION} AS deps
+FROM ${BASE_REGISTRY}node:${NODE_VERSION} AS deps
 WORKDIR /app
 RUN npm install -g bun
 COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile
 
-FROM node:${NODE_VERSION} AS build
+FROM ${BASE_REGISTRY}node:${NODE_VERSION} AS build
 WORKDIR /app
 RUN npm install -g bun
 COPY --from=deps /app/node_modules ./node_modules
@@ -23,7 +25,7 @@ RUN { printf '%s' "${BUILD_COMMIT_SHA}" | grep -E '^[0-9a-f]{7,40}$' \
  && bun run build \
  && bun build src/server/worker.ts --target=node --outfile=dist/worker.js
 
-FROM node:${NODE_VERSION} AS app
+FROM ${BASE_REGISTRY}node:${NODE_VERSION} AS app
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
 RUN useradd --system --uid 1001 app
@@ -35,7 +37,7 @@ USER app
 EXPOSE 3000
 CMD ["node", "server.js"]
 
-FROM node:${NODE_VERSION} AS worker
+FROM ${BASE_REGISTRY}node:${NODE_VERSION} AS worker
 WORKDIR /app
 ENV NODE_ENV=production
 # pg_dump must be the same major version as the server (Postgres 16). The Debian default client is
@@ -57,7 +59,7 @@ USER app
 CMD ["node", "worker.js"]
 
 # One-shot tools for preview environments: migrate, seed, and the synthetic-only check.
-FROM node:${NODE_VERSION} AS tools
+FROM ${BASE_REGISTRY}node:${NODE_VERSION} AS tools
 WORKDIR /app
 RUN npm install -g bun
 COPY --from=deps /app/node_modules ./node_modules
