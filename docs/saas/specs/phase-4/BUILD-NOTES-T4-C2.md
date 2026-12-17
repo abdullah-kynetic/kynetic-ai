@@ -14,9 +14,19 @@
 - `POST /api/service/agents/:recipe/runs` and the MCP tools: part 2 (SPEC-4-10).
 - A screen to send an approved message draft.
 
+## Part 2: SPEC-4-10 MCP and API parity (no migration)
+
+- New scopes: `runs:read`, `agents:read`, `agents:run`, `tools:read`, `tools:write`. New scope groups "Agents" and "Tools"; "Run logs" now holds `runs:read` and `runs:write`. The "Everything" preset leaves out `messages:send` and `agents:run`.
+- New service routes: `GET /api/service/runs`, `GET /api/service/runs/{runId}` (client-safe runs only, steps without payloads); `GET /api/service/agents/runs`, `GET /api/service/agents/runs/{id}`; `POST /api/service/agents/{recipe}/runs` (Idempotency-Key required, refusal comes back as 409 `agent_refused`); `GET /api/service/tools/connections`; `PUT /api/service/tools/allowed`; platform `GET /api/service/platform/evals`.
+- New MCP tools: `get_recipe_settings`, `set_recipe_settings`, `list_runs`, `get_run`, `list_agent_runs`, `get_agent_run`, `run_agent`, `list_tool_connections`, `set_tool_allowed`, `list_eval_reports`.
+- `set_tool_allowed` goes through the same rule as a client owner: read tools can be turned on, any tool can be turned off, write tools need Kynetic staff in the portal, and send tools can never be turned on.
+- No MCP tool decides an approval, opens or reports a run, or sends a message.
+
 ## Questions for Abdullah
 1. Q15: which model runs `quote_draft`, and who runs the paid eval to pick it? Nothing runs until a model is set and the eval passes.
 2. Q16: AI disclosure wording in messages an agent drafts (counsel, DN-09). Drafts carry no disclosure line today.
 3. Q17: the JSON action protocol is used; a native tool-calling adapter waits until the protocol proves unreliable.
 4. Q21: pass bar is 0.85 overall and every compliance-trap case must pass. Confirm.
 5. Should an approved message draft send from the approvals inbox with one press, or open the conversation for a last edit first?
+6. Spec section 7 left a `send_message` MCP tool open. It is not built: every MCP write says "Sends nothing" today and `POST /api/service/messages/send` stays without a tool. Should Claude ever send through MCP, and if so only with a person's yes in the portal?
+7. Turning on a write tool (for example a calendar create) is staff-only in the portal and refused through the API. Confirm, or say which write tools a client token may turn on.
