@@ -254,3 +254,7 @@ Decided by the build thread inside the approved Phase 2 specs; disagree and it c
 ## 2026-12-16: T3-C money backend choices (build thread, pending Abdullah's confirmation)
 
 Public quote and invoice pages use a token resolver plus a system-role tenant context (the booking-link pattern). Module keys `quotes` and `invoices` were added to `module_catalog` so the outbound gate can check them per tenant. A milestone coming due only drafts an invoice and notifies the owner; issuing and sending stay a human action. Full list in `docs/saas/specs/phase-3/BUILD-NOTES-T3-C.md`.
+
+## 2026-12-17: T5-C form pipeline choices (build thread, pending Abdullah's confirmation)
+
+Decided by the build thread inside the approved Phase 5 specs; disagree and it changes. (1) A submission's IP is kept past the 395-day window only when a `portal_form` consent with the same contact, form version and IP exists, since consents have no submission column. (2) The daily form cap (500 per business) stores the overflow as `spam_dropped` and tells the owner once a day. (3) A failed form lead is marked `failed` with a short code and replayed only from `failed`, so a replay never makes a second lead. (4) Consent evidence PDFs are owner and Kynetic admin only, every export audited. Full list in `docs/saas/specs/phase-5/BUILD-NOTES.md` (T5-C).

@@ -48,3 +48,36 @@ Written 2026-12-16 by build thread T5-B. Surveys (SPEC-5-04), landing pages (SPE
 8. Lighthouse lab Web Vitals are not run in CI; weight, requests, third-party and axe budgets are enforced by unit and Playwright tests.
 9. No `PUBLIC_SURFACE_CHECKS_ENFORCE` env flag was added: the P0-11 flag test requires every flag to default to false, and SPEC-5-07 says a check is never loosened to get green. Enforcement is unconditional; a tenant specific waiver (not built yet) is the only planned exception.
 10. Manual screen reader pass (OQ-5-19) is still to be done by a person.
+
+
+# Phase 5 build notes (T5-C)
+
+Written 2026-12-17 by build thread T5-C. Part 1 is the rest of the submission pipeline (SPEC-5-03), the consent IP rule and evidence export (SPEC-5-02 A9, A12) and embed origins (SPEC-5-01 A10). No migration. Part 2 (file uploads SPEC-5-06, the browser checks 5-01 A11 and 5-02 A13, and the builder and Submissions screens) is a separate PR because it needs a migration.
+
+## Built (part 1)
+
+- `processLead` marks the form submission `processed` with the contact, deal and webhook event, only from `received` or `failed`, inside the lead's own transaction. A failed run marks it `failed` with a short code (`MODULE_DISABLED` or `PROCESSING_FAILED`, never the error text) and tells the owner once.
+- Replay: `replayFormSubmission` (portal function) and `POST /api/service/form-submissions/:id/replay` (scope `forms:write`). Only `failed` can be replayed; anything else answers `CONFLICT`. List: `GET /api/service/form-submissions` (scope `forms:read`). MCP tools `list_form_submissions` and `replay_form_submission`. New scope group "Form submissions".
+- Daily cap per business, `FORM_TENANT_DAILY_CAP` (default 500, OQ-5-08). Overflow is stored as `spam_dropped` with `error_code = tenant_cap`, the visitor sees the normal success, the owner is told once per UTC day. Submission rows now take the server clock time used for the checks.
+- The lead is built and checked with the webhook's own schema before anything is stored, so a Florida or Oklahoma business state is a field error (A14) and never a stuck row.
+- Attribution keys (UTM, gclid, fbclid, referrer, landing and page URL) travel on the lead payload and land on the activity. Control characters removed, unknown keys dropped.
+- Public JSON submit: JSON only (else 415), 16 KB byte cap on the stream (413), depth cap 5, strict keys (400 `unknown_key`). A stale render token answers "Please reload the page and submit again."
+- IP retention: `FORM_SUBMISSION_IP_RETENTION_DAYS` (default 395) clears `form_submissions.ip` in the nightly retention purge unless a `portal_form` consent row uses that IP.
+- Consent evidence: `GET /api/consent/:consentId/evidence.pdf`, owner or Kynetic admin, one page with consent id, contact id, channel, exact text, time in UTC and the business time zone, IP, browser, page URL, form id and version, wording SHA-256. Every export writes `consent.evidence_export` to the audit log.
+- Embed origins: `allowedEmbedOrigins` on the form draft (https origins only, at most 10, no paths or wildcards). The hosted form page and its submit page send `frame-ancestors` with that list, or `'none'` when empty.
+- Tests: `tests/integration/forms-submit.test.ts`, `tests/flow/a1-form.test.ts`, `tests/unit/intake-shared.test.ts`, `tests/unit/client-ip.test.ts`.
+
+## Deviations from the specs (part 1)
+
+1. "Unless a consent row references the submission" (5-03 A12) is read as: a `portal_form` consent with the same contact, form version and IP. `consents` has no `submission_id` column and adding one needs a migration; part 2 can add it if wanted.
+2. A non-JSON body gets 415 with code `VALIDATION_FAILED`, because the error code list is closed (no `UNSUPPORTED_MEDIA_TYPE`).
+3. ISO-5-03-public-role tests run as `kynetic_app` because OQ-5-09 chose functions only, with no `kynetic_public_forms` role. The test shows the app role cannot store a submission under another business's form, and with no business set it reads no contacts, consents or submissions.
+4. SPEC-5-03-A1 sits in `tests/flow/a1-form.test.ts` as planned, but no `A1-F` row was added to the flow map: the registry test only accepts plain row ids. Row A1 covers both front doors.
+5. SPEC-5-03-A7 says module `alex_core` off. The submission is kept as `failed` with `MODULE_DISABLED` (not left at `received`), so it shows in the failed list and the replay button works.
+6. The evidence route uses the `settings.business` permission (owner and Kynetic admin, not staff or VA), as there is no `consent.export` action yet.
+
+## Questions for Abdullah
+
+- OQ-5-08: daily cap default 500 per business. Fine?
+- OQ-5-13: IP kept 395 days (13 months) then cleared unless it backs a consent. Fine?
+- Should staff be able to download consent evidence too? Built as owner and admin only.

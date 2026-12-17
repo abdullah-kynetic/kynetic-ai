@@ -605,7 +605,7 @@ BRANCH: claude/t5-a
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: part 1 merged #329 (2026-12-16): migrations 1220 to 1223, forms module, consent record per submission. Left (thread T5-C): uploads (SPEC-5-06), rest of 5-03, evidence export, builder screens. See specs/phase-5/BUILD-NOTES.md.
+Status: part 1 merged #329 (2026-12-16): migrations 1220 to 1223, forms module, consent record per submission. T5-C part 1 (2026-12-17): rest of 5-03 (A1 to A14), 5-02 A9 and A12 evidence export, 5-01 A10 embed origins. Left (thread T5-C part 2): uploads (SPEC-5-06), browser checks 5-01 A11 and 5-02 A13, builder and Submissions screens. See specs/phase-5/BUILD-NOTES.md.
 
 ### T5-B: Surveys, landing pages, accessibility and performance
 
