@@ -10,6 +10,11 @@ import { waitForStreamedContent } from './streaming';
 const axeTags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'];
 const calm = '*, *::before, *::after { transition: none !important; animation: none !important; }';
 
+// The preview is a sandboxed iframe with scripts off, so axe cannot run inside it; scanning the
+// page with it in place stalls. The page is scanned without the frame, and the email it shows is
+// scanned on its own page (scanPreview), so both the editor and the preview are checked.
+const PREVIEW = 'iframe[title="Email preview"]';
+
 async function scan(page: Page, where: string): Promise<string[]> {
   await page.addStyleTag({ content: calm });
   const found: string[] = [];
@@ -18,7 +23,7 @@ async function scan(page: Page, where: string): Promise<string[]> {
     ['390', { width: 390, height: 844 }]
   ] as const) {
     await page.setViewportSize(size);
-    const results = await new AxeBuilder({ page }).withTags(axeTags).analyze();
+    const results = await new AxeBuilder({ page }).withTags(axeTags).exclude(PREVIEW).analyze();
     for (const v of results.violations) found.push(`${name} ${where}: ${v.id} (${v.impact})`);
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth
@@ -29,6 +34,19 @@ async function scan(page: Page, where: string): Promise<string[]> {
 }
 
 const summary = (page: Page, text: string) => page.locator('summary', { hasText: text });
+
+async function scanPreview(page: Page, where: string): Promise<string[]> {
+  const html = await page.locator(PREVIEW).getAttribute('srcdoc');
+  if (!html) return [`${where}: no preview drawn`];
+  const email = await page.context().newPage();
+  try {
+    await email.setContent(html);
+    const results = await new AxeBuilder({ page: email }).withTags(axeTags).analyze();
+    return results.violations.map((v) => `${where}: ${v.id} (${v.impact})`);
+  } finally {
+    await email.close();
+  }
+}
 
 /** Presses Tab until the element has focus, as a keyboard user would reach it. */
 async function tabTo(page: Page, target: ReturnType<Page['locator']>, limit = 200) {
@@ -92,6 +110,7 @@ test('SPEC-6-05-A10 the template list, editor and preview pass axe at 1280 and 3
   await expect(page.getByRole('button', { name: 'Send test to me' })).toBeDisabled();
   await expect(page.getByTitle('Email preview')).toBeVisible();
   found.push(...(await scan(page, 'editor')));
+  found.push(...(await scanPreview(page, 'desktop light preview')));
 
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.getByRole('button', { name: 'Phone', exact: true }).click();
@@ -100,7 +119,10 @@ test('SPEC-6-05-A10 the template list, editor and preview pass axe at 1280 and 3
     'aria-pressed',
     'true'
   );
-  found.push(...(await scan(page, 'phone dark preview')));
+  // Wait for the debounced preview to redraw in dark before reading it.
+  await expect(page.locator(PREVIEW)).toHaveAttribute('srcdoc', /invert\(1\)/);
+  found.push(...(await scan(page, 'editor, phone dark preview')));
+  found.push(...(await scanPreview(page, 'phone dark preview')));
 
   // Delete the heading by keyboard; only the footer is left, as seeded.
   await page.setViewportSize({ width: 1280, height: 900 });
