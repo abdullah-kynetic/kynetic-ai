@@ -83,9 +83,13 @@ export function ReviewLinkCard({
           />
         </div>
         {canEdit ? (
-          // No color fade here: halfway between the disabled and the ready colors the label drops
-          // to about 1.7:1, and axe scans the card the moment a save settles (WCAG 1.4.3).
-          <Button type='submit' className='transition-none' disabled={pending || !value.trim()}>
+          // Hover uses the brand's derived hover color, which keeps the label at 4.5:1 or more.
+          // The default lighter mix drops white on a mid blue brand to 4.41:1 (WCAG 1.4.3).
+          <Button
+            type='submit'
+            className='hover:bg-[var(--primary-hover,var(--primary))]'
+            disabled={pending || !value.trim()}
+          >
             Save link
           </Button>
         ) : null}
