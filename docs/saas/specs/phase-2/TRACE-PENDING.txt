@@ -1,0 +1,52 @@
+# Phase 2 acceptance ids with no test yet, grouped by spec, each with the thread that owns it
+# ("unassigned" has no thread yet, "deferred" is parked in the phase plan). spec-trace.ts fails
+# when an id here gains a test (delete the line in the same PR) and when an untested Phase 2 id
+# is missing from this list. Only list an id here while no real test checks it.
+
+# SPEC-2-01: Availability engine
+SPEC-2-01-A9 T2-D
+
+# SPEC-2-04: Staff calendar UI
+SPEC-2-04-A2 T2-E
+SPEC-2-04-A4 T2-E
+SPEC-2-04-A5 T2-E
+SPEC-2-04-A6 T2-E
+SPEC-2-04-A7 T2-E
+
+# SPEC-2-05: External calendar sync
+SPEC-2-05-A1 T2-D
+SPEC-2-05-A2 T2-D
+SPEC-2-05-A3 T2-D
+SPEC-2-05-A4 T2-D
+SPEC-2-05-A5 T2-D
+SPEC-2-05-A6 T2-D
+SPEC-2-05-A7 T2-D
+SPEC-2-05-A8 T2-D
+SPEC-2-05-A9 T2-D
+SPEC-2-05-A10 T2-D
+SPEC-2-05-A13 T2-D
+
+# SPEC-2-07: Review requests
+SPEC-2-07-A6 T2-E
+SPEC-2-07-A8 T2-E
+SPEC-2-07-A11 T2-E
+
+# SPEC-2-08: Google Business Profile link and feed
+SPEC-2-08-A2 T2-E
+SPEC-2-08-A3 T2-E
+SPEC-2-08-A4 T2-E
+SPEC-2-08-A5 T2-E
+SPEC-2-08-A6 T2-E
+
+# SPEC-2-09: Booking analytics
+SPEC-2-09-A1 T2-D
+SPEC-2-09-A2 T2-D
+SPEC-2-09-A3 T2-D
+SPEC-2-09-A4 T2-D
+SPEC-2-09-A5 T2-D
+SPEC-2-09-A6 T2-D
+SPEC-2-09-A7 T2-D
+
+# SPEC-2-11: Kynetic's own audit and close call booking page
+SPEC-2-11-A5 T2-D
+SPEC-2-11-A8 T2-D

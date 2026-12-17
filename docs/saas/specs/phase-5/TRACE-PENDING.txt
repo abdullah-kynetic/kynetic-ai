@@ -1,0 +1,86 @@
+# Phase 5 acceptance ids with no test yet, grouped by spec, each with the thread that owns it
+# ("unassigned" has no thread yet, "deferred" is parked in the phase plan). spec-trace.ts fails
+# when an id here gains a test (delete the line in the same PR) and when an untested Phase 5 id
+# is missing from this list. Only list an id here while no real test checks it.
+
+# SPEC-5-01 Form builder
+SPEC-5-01-A10 T5-C
+SPEC-5-01-A11 T5-C
+
+# SPEC-5-02 Consent capture
+SPEC-5-02-A9 T5-C
+SPEC-5-02-A12 T5-C
+SPEC-5-02-A13 T5-C
+
+# SPEC-5-03 Submission pipeline
+SPEC-5-03-A1 T5-C
+SPEC-5-03-A2 T5-C
+SPEC-5-03-A3 T5-C
+SPEC-5-03-A4 T5-C
+SPEC-5-03-A5 T5-C
+SPEC-5-03-A6 T5-C
+SPEC-5-03-A7 T5-C
+SPEC-5-03-A8 T5-C
+SPEC-5-03-A9 T5-C
+SPEC-5-03-A10 T5-C
+SPEC-5-03-A11 T5-C
+SPEC-5-03-A12 T5-C
+SPEC-5-03-A13 T5-C
+SPEC-5-03-A14 T5-C
+
+# SPEC-5-04 Surveys
+SPEC-5-04-A1 T5-B
+SPEC-5-04-A2 T5-B
+SPEC-5-04-A3 T5-B
+SPEC-5-04-A4 T5-B
+SPEC-5-04-A5 T5-B
+SPEC-5-04-A6 T5-B
+SPEC-5-04-A7 T5-B
+SPEC-5-04-A8 T5-B
+SPEC-5-04-A9 T5-B
+SPEC-5-04-A10 T5-B
+SPEC-5-04-A11 T5-B
+
+# SPEC-5-05 Landing pages
+SPEC-5-05-A1 T5-B
+SPEC-5-05-A2 T5-B
+SPEC-5-05-A3 T5-B
+SPEC-5-05-A4 T5-B
+SPEC-5-05-A5 T5-B
+SPEC-5-05-A6 T5-B
+SPEC-5-05-A7 T5-B
+SPEC-5-05-A8 T5-B
+SPEC-5-05-A9 T5-B
+SPEC-5-05-A10 T5-B
+SPEC-5-05-A11 T5-B
+SPEC-5-05-A12 T5-B
+
+# SPEC-5-06 File uploads
+SPEC-5-06-A1 T5-C
+SPEC-5-06-A2 T5-C
+SPEC-5-06-A3 T5-C
+SPEC-5-06-A4 T5-C
+SPEC-5-06-A5 T5-C
+SPEC-5-06-A6 T5-C
+SPEC-5-06-A7 T5-C
+SPEC-5-06-A8 T5-C
+SPEC-5-06-A9 T5-C
+SPEC-5-06-A10 T5-C
+SPEC-5-06-A11 T5-C
+SPEC-5-06-A12 T5-C
+SPEC-5-06-A13 T5-C
+SPEC-5-06-A14 T5-C
+
+# SPEC-5-07 Accessibility and performance
+SPEC-5-07-A1 unassigned
+SPEC-5-07-A2 unassigned
+SPEC-5-07-A3 unassigned
+SPEC-5-07-A4 unassigned
+SPEC-5-07-A5 unassigned
+SPEC-5-07-A6 unassigned
+SPEC-5-07-A7 unassigned
+SPEC-5-07-A8 unassigned
+SPEC-5-07-A9 unassigned
+SPEC-5-07-A10 unassigned
+SPEC-5-07-A11 unassigned
+SPEC-5-07-A12 unassigned
