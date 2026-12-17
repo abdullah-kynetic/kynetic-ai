@@ -35,6 +35,11 @@ export const FLAG_META: Record<string, { owner: string; turnsOn: string }> = {
     owner: 'Abdullah',
     turnsOn: 'Set true with CAL_API_KEY and CAL_EVENT_TYPE_ID. Live change.'
   },
+  GBP_FEED_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn:
+      'Set true after Google Business Profile API access is granted (OQ-4) so Google reviews are read daily into the Reviews page (SPEC-2-08). Live change.'
+  },
   GOOGLE_CALENDAR_SYNC_ENABLED: {
     owner: 'Abdullah',
     turnsOn:

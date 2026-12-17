@@ -198,6 +198,36 @@ export default async function ReviewsPage({
         )}
       </section>
 
+      {data.reviews.length ? (
+        // SPEC-2-08-A6: every review is listed newest first exactly as received. There is no rating
+        // filter or sort on purpose, so a low review can never be hidden or pushed down.
+        <section aria-label='Google reviews' className='mt-6'>
+          <h2 className='mb-2 font-medium'>Google reviews</h2>
+          <ul className='flex flex-col gap-2'>
+            {data.reviews.map((review) => (
+              <li
+                key={review.id}
+                className='bg-card rounded-lg border p-3 text-sm'
+                data-rating={review.rating ?? ''}
+              >
+                <div className='flex items-start justify-between gap-2'>
+                  <span className='font-medium'>
+                    {review.reviewerDisplayName ?? 'Google reviewer'}
+                  </span>
+                  <span className='tabular-nums'>
+                    {review.rating == null ? 'No rating' : `${review.rating} of 5`}
+                  </span>
+                </div>
+                {review.comment ? (
+                  <p className='mt-1 whitespace-pre-line break-words'>{review.comment}</p>
+                ) : null}
+                <p className='text-muted-foreground mt-1'>{dateLabel(review.publishedAt)}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       <section aria-label='Review requests' className='mt-6'>
         <h2 className='mb-2 font-medium'>Requests</h2>
         {data.requests.length ? (
