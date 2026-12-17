@@ -240,6 +240,8 @@ async function seedTenant(
     values (${t}, ${fxLp!.id}, ${`${t}/pages/${fxLp!.id}/fixture.webp`}, 'webp', 800, 600, 1000, 'Fixture image')`;
   await admin`insert into page_check_results (tenant_id, surface_kind, surface_id, version_id, "check", status)
     values (${t}, 'page', ${fxLp!.id}, ${fxLp!.id}, 'weight', 'pass')`;
+  await admin`insert into page_check_waivers (tenant_id, surface_kind, surface_id, "check", reason, expires_at, created_by)
+    values (${t}, 'page', ${fxLp!.id}, 'weight', 'Fixture waiver with a reason long enough.', now() + interval '30 days', ${owner})`;
   await admin`insert into metrics_daily (tenant_id, day) values (${t}, current_date)`;
   await admin`insert into reports (tenant_id, kind, period_start, status) values (${t}, 'monthly_roi', date '2026-09-01', 'ready')`;
   await admin`insert into reactivation_batches (tenant_id, audience_filter, status) values (${t}, '{}', 'completed')`;

@@ -120,3 +120,15 @@ export const pageCheckResults = pgTable('page_check_results', {
   detail: jsonb().notNull().default({}),
   checkedAt: ts('checked_at').notNull().defaultNow()
 });
+
+export const pageCheckWaivers = pgTable('page_check_waivers', {
+  id: uuid().defaultRandom().primaryKey(),
+  tenantId: uuid('tenant_id').notNull(),
+  surfaceKind: text('surface_kind').notNull(),
+  surfaceId: uuid('surface_id').notNull(),
+  check: text().notNull(),
+  reason: text().notNull(),
+  expiresAt: ts('expires_at').notNull(),
+  createdBy: uuid('created_by').notNull(),
+  createdAt: ts('created_at').notNull().defaultNow()
+});

@@ -5,6 +5,7 @@ import { registerWorker, scheduleRecurring } from '../jobs';
 import { brandFor } from '../public-render/page';
 import { withSystem, withTenant } from '../tenancy';
 import { loadPublicPage, renderPublicPage } from './index';
+import { activeWaivers } from './waivers';
 
 // SPEC-5-07 step 3: the weekly synthetic check of live landing pages. Each published page is loaded
 // and rendered exactly as the public /p route serves it (in process, no outside call), the publish
@@ -74,20 +75,25 @@ export async function runPublicAudit(
       imageBytes: sizes.reduce((n, s) => n + s, 0),
       heroBytes: Math.max(0, ...sizes)
     });
-    await withTenant(
+    const failed = await withTenant(
       ctx,
       async (tx) => {
+        // A failing check under a Kynetic admin's unexpired waiver is stored as a fail with the
+        // waiver named, and does not count as a failed page.
+        const waived = await activeWaivers(tx, { kind: 'page', id: p.page_id }, now);
         for (const c of report.results)
           await tx.execute(
             sql`insert into page_check_results (tenant_id, surface_kind, surface_id, version_id, "check", status, detail, checked_at)
                 values (${p.tenant_id}, 'page', ${p.page_id}, ${p.version_id}, ${c.check}, ${c.status},
-                        ${JSON.stringify({ ...c.detail, source: 'weekly' })}::jsonb, ${now.toISOString()}::timestamptz)`
+                        ${JSON.stringify({ ...c.detail, source: 'weekly', ...(c.status === 'fail' && waived.has(c.check) ? { waiverId: waived.get(c.check) } : {}) })}::jsonb,
+                        ${now.toISOString()}::timestamptz)`
           );
+        return report.results.some((c) => c.status === 'fail' && !waived.has(c.check));
       },
       { db }
     );
     out.checked += 1;
-    if (report.blocking) out.failed += 1;
+    if (failed) out.failed += 1;
   }
   return out;
 }
