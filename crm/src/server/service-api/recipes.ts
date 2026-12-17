@@ -40,7 +40,11 @@ async function load(tx: Tx, key: RecipeKey) {
   return row ?? null;
 }
 
-export async function getRecipeSettings(tx: Tx, svc: ServiceContext, rawKey: string) {
+export async function getRecipeSettings(
+  tx: Tx,
+  svc: Pick<ServiceContext, 'tenantId'>,
+  rawKey: string
+) {
   const key = keyOrThrow(rawKey);
   const def = RECIPES[key];
   const row = await load(tx, key);
@@ -99,6 +103,26 @@ export async function putRecipeSettings(
   rawKey: string,
   body: unknown
 ) {
+  return writeRecipeSettings(tx, svc.tenantId, rawKey, body, {
+    origin: 'service-api',
+    actor: { type: 'automation', id: isRecipeKey(rawKey) ? rawKey : 'unknown' }
+  });
+}
+
+/**
+ * The one write path for recipe settings, shared by the service API and the portal screen (T4-A2): same
+ * schema, same version check, same audit and event. Runs inside the caller's tenant transaction.
+ */
+export async function writeRecipeSettings(
+  tx: Tx,
+  tenantId: string,
+  rawKey: string,
+  body: unknown,
+  by: {
+    origin: 'service-api' | 'portal';
+    actor: { type: 'user' | 'automation'; id?: string };
+  }
+) {
   const key = keyOrThrow(rawKey);
   const input = putSchema.safeParse(body);
   if (!input.success) throw new ValidationError({ body: ['invalid'] });
@@ -123,6 +147,11 @@ export async function putRecipeSettings(
     });
   }
   const hash = configHash(settings.data);
+  const changed = {
+    configChangedAt: sql`now()`,
+    configChangedBy: by.actor.type === 'user' ? (by.actor.id ?? null) : null,
+    configChangedVia: by.origin
+  };
   const nextVersion = current ? currentVersion + 1 : 2;
   const [row] = await tx
     .insert(automations)
@@ -134,7 +163,8 @@ export async function putRecipeSettings(
       enabled: false,
       config: settings.data,
       configVersion: nextVersion,
-      configHash: hash
+      configHash: hash,
+      ...changed
     })
     .onConflictDoUpdate({
       target: [automations.tenantId, automations.templateKey],
@@ -143,6 +173,7 @@ export async function putRecipeSettings(
         config: settings.data,
         configVersion: nextVersion,
         configHash: hash,
+        ...changed,
         updatedAt: sql`now()`
       }
     })
@@ -155,9 +186,9 @@ export async function putRecipeSettings(
   });
   await emitEvent(tx, {
     name: 'recipe.settings_changed',
-    tenantId: svc.tenantId,
-    actor: { type: 'automation', id: key },
-    payload: { origin: 'service-api', recipe: key, settingsVersion: nextVersion }
+    tenantId,
+    actor: by.actor,
+    payload: { origin: by.origin, recipe: key, settingsVersion: nextVersion }
   });
   return { key, settingsVersion: nextVersion, configHash: hash };
 }
