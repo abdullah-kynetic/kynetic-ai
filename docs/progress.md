@@ -2,7 +2,7 @@
 
 ## T0-T: spec trace covers every phase (2026-12-17)
 
-`crm/scripts/spec-trace.ts` now checks Phases 1 to 7 as well as Phase 0. Each phase has a pending list, `docs/saas/specs/phase-<n>/TRACE-PENDING.txt`, one section per spec, one line per untested id with its owner thread. CI fails when an id has no test and is not listed, and when a listed id gains a test. It reads Playwright `*.spec.ts` titles, the `A<k>` shorthand in a title, and bare `| A1 |` spec rows; skipped tests don't count. Back-filled ids into 44 existing Phase 4 test titles (SPEC-4-S1-01 to 04, 4-08, 4-10). Took ids off 9 titles that did not check what their acceptance line says (SPEC-6-02-A10 to A13, 2-09-A1, 2-09-A2, 2-08-A2, 5-03-A1, 5-03-A2); those ids are pending again. Pending on 2026-12-17: Phase 1: 0, 2: 34, 3: 78, 4: 26, 5: 43, 6: 38, 7: 49.
+`crm/scripts/spec-trace.ts` now checks Phases 1 to 7 as well as Phase 0. Each phase has a pending list, `docs/saas/specs/phase-<n>/TRACE-PENDING.txt`, one section per spec, one line per untested id with its owner thread. CI fails when an id has no test and is not listed, and when a listed id gains a test. It reads Playwright `*.spec.ts` titles, the `A<k>` shorthand in a title, and bare `| A1 |` spec rows; skipped tests don't count. Back-filled ids into 44 existing Phase 4 test titles (SPEC-4-S1-01 to 04, 4-08, 4-10). Took ids off 9 titles that did not check what their acceptance line says (SPEC-6-02-A10 to A13, 2-09-A1, 2-09-A2, 2-08-A2, 5-03-A1, 5-03-A2); those ids are pending again. Pending on 2026-12-17: Phase 1: 0, 2: 34, 3: 48, 4: 26, 5: 43, 6: 38, 7: 49.
 
 ## T1-G Phase 1 leftovers (2026-12-17)
 
