@@ -21,3 +21,15 @@ export {
   lastSnapshotAt,
   SIZE_SNAPSHOT_CRON
 } from './size';
+export {
+  costCsv,
+  costMarkdown,
+  costMonthStart,
+  costReport,
+  costReportAsSystem,
+  costReportForApi,
+  listScaleRuns,
+  type CostRow,
+  type ScaleRun
+} from './cost';
+export { checkScaleGuard, parseAllowedHosts, type ScaleGuardResult } from './scale-guard';

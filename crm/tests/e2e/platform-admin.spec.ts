@@ -16,7 +16,8 @@ test('SPEC-7-08-A15 platform health, client detail and database size work on des
     for (const path of [
       '/admin/clients/health',
       `/admin/clients/health/${T}`,
-      '/admin/clients/db-size'
+      '/admin/clients/db-size',
+      '/admin/clients/cost'
     ]) {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();

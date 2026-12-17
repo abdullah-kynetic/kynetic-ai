@@ -127,6 +127,7 @@ test('P4-1 every admin page passes the scan', async ({ adminPage: page }) => {
     '/admin/clients/health',
     `/admin/clients/health/${T}`,
     '/admin/clients/db-size',
+    '/admin/clients/cost',
     `/admin/clients/${T}`,
     `/admin/clients/${T}/alex`,
     `/admin/clients/${T}/billing`,
