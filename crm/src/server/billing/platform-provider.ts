@@ -38,7 +38,23 @@ export interface PlatformBillingProvider {
     input: PlatformInvoiceInput,
     idempotencyKey: string
   ): Promise<{ id: string; hostedInvoiceUrl: string | null }>;
+  /**
+   * SPEC-3-08. One pending invoice item on the client's Stripe customer. Stripe adds pending items to the
+   * customer's next subscription invoice. A negative amount is a credit (a usage adjustment).
+   */
+  createInvoiceItem(
+    input: PlatformInvoiceItemInput,
+    idempotencyKey: string
+  ): Promise<{ id: string }>;
 }
+
+export type PlatformInvoiceItemInput = {
+  customerId: string;
+  amountMinor: number;
+  description: string;
+  runId: string;
+  meter: string;
+};
 
 export type StubCall = { method: string; idempotencyKey: string; id: string };
 
@@ -68,6 +84,9 @@ export function createStubPlatformProvider(): PlatformBillingProvider & { calls:
     },
     async createSetupInvoice(_input, key) {
       return { id: make('createSetupInvoice', 'in', key), hostedInvoiceUrl: null };
+    },
+    async createInvoiceItem(_input, key) {
+      return { id: make('createInvoiceItem', 'ii', key) };
     }
   };
 }
@@ -223,6 +242,22 @@ export function createStripeTestProvider(opts: {
       const final = await post(`/v1/invoices/${invoiceId}/finalize`, {}, `${k}-finalize`);
       const url = typeof final.hosted_invoice_url === 'string' ? final.hosted_invoice_url : null;
       return { id: invoiceId, hostedInvoiceUrl: url };
+    },
+    async createInvoiceItem(input, k) {
+      const o = await post(
+        '/v1/invoiceitems',
+        {
+          customer: input.customerId,
+          amount: input.amountMinor,
+          currency: 'usd',
+          description: input.description,
+          'metadata[kind]': 'usage',
+          'metadata[rebill_run_id]': input.runId,
+          'metadata[meter]': input.meter
+        },
+        k
+      );
+      return { id: id(o) };
     }
   };
 }
