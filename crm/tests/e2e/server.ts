@@ -166,6 +166,16 @@ async function main(): Promise<void> {
       ((now() at time zone t.timezone)::date::timestamp + interval '13 hours') at time zone t.timezone,
       'user'
     from tenants t where t.id = ${IDS.tenantA}`;
+  // T6-D: email marketing on for tenant A, so the broadcast screens can be scanned (SPEC-6-02-A12).
+  // The shared fixture already gives tenant A a verified marketing sender and one draft broadcast;
+  // this adds one that is part way through sending, for the report. Nothing is sent under e2e.
+  await db.admin`insert into tenant_modules (tenant_id, module_key, enabled)
+    values (${IDS.tenantA}, 'email_marketing', true)
+    on conflict (tenant_id, module_key) do update set enabled = true`;
+  await db.admin`insert into email_broadcasts (tenant_id, name, subject, sender_id, status, scheduled_at, started_at, segment_count_preview, counts)
+    select ${IDS.tenantA}, 'Spring offer', 'Spring is here', s.id, 'sending', now(), now(), 1000,
+      ${db.admin.json({ sent: 240, delivered: 230, skipped: 13, skipped_by_reason: { suppressed: 9, no_consent: 4 } })}
+    from email_senders s where s.tenant_id = ${IDS.tenantA} and s.stream = 'marketing' limit 1`;
   // T2-E: staff calendar browser tests (SPEC-2-04 A2, A4, A6, A7). One far-future weekday per test so
   // parallel tests never share a day. Tenant A is America/Los_Angeles, open 08:00 to 17:00 Mon to Fri.
   // They hang off the seeded "Contact a" so no new tenant A contact appears in other tests' lists.

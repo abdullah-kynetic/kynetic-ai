@@ -480,7 +480,7 @@ BRANCH: claude/t3-e
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: done 2026-12-17 (landing thread, branch claude/project-thread-17qa25), PR pending merge on green CI. Migrations 1370 to 1372. Usage rebilling preview, approval and Stripe test-mode invoice items behind `USAGE_REBILL_ENABLED` (off); collections module with drafts, owner approval and gate-checked sends behind `COLLECTIONS_SEND_ENABLED` (off); tax settings with the tax-note acknowledgement and pro rata tax reversal on refunds. No screens yet. Departures and open items in specs/phase-3/BUILD-NOTES-T3-E.md.
+Status: merged #358 (2026-12-17, landing thread); not deployed. Migrations 1370 to 1372. Usage rebilling preview, approval and Stripe test-mode invoice items behind `USAGE_REBILL_ENABLED` (off); collections module with drafts, owner approval and gate-checked sends behind `COLLECTIONS_SEND_ENABLED` (off); tax settings with the tax-note acknowledgement and pro rata tax reversal on refunds. No screens yet. Departures and open items in specs/phase-3/BUILD-NOTES-T3-E.md.
 
 ### S4: Phase 4 module specs
 
@@ -660,7 +660,7 @@ BRANCH: claude/t6-a
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: partly merged (2026-12-16): #304 suppression scope, unsubscribe and bounce (SPEC-6-04), #331 public unsubscribe routes, #336 sending domains and senders (SPEC-6-01, migrations 1240, 1241). #337 merged: email budget and deliverability monitor (6-02 budget, 6-06, migrations 1242, 1244). Broadcast backend (6-02, migration 1245, the `email_marketing` module, webhook feed into recipients and stream stats) built by the broadcasts thread 2026-12-17; its PR is the status line to update when it merges. Broadcast screens, the upgrade alert and MCP read tools are still open.
+Status: partly merged (2026-12-16): #304 suppression scope, unsubscribe and bounce (SPEC-6-04), #331 public unsubscribe routes, #336 sending domains and senders (SPEC-6-01, migrations 1240, 1241). #337 merged: email budget and deliverability monitor (6-02 budget, 6-06, migrations 1242, 1244). Broadcast backend (6-02, migration 1245, the `email_marketing` module, webhook feed into recipients and stream stats) merged in #344. Broadcast screens (A12), the `email.upgrade_recommended` alert (A15), the review-step finish estimate and the read-only MCP tools done 2026-12-17 by the T3-E/T6-D landing thread, PR pending merge; notes in `docs/saas/specs/phase-6/BUILD-NOTES-T6-D.md`. Open: SPEC-6-01-A8.
 
 ### T6-B: Email editor and sequences
 

@@ -48,5 +48,6 @@ export const SERVICE_TOKEN_SCOPES = [
   'approvals:write',
   'forms:read',
   'forms:write',
-  'files:read'
+  'files:read',
+  'email:broadcasts:read'
 ] as const;
