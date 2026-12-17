@@ -1,7 +1,6 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { redirect } from 'next/navigation';
 import { cookies, headers } from 'next/headers';
 import { bookAppointment, cancelAppointment, updateAppointment } from '@/server/appointments';
 import { searchContacts } from '@/server/contacts';
@@ -12,6 +11,7 @@ import { VIEW_AS_COOKIE } from '@/server/impersonation';
 import { enforceSearchRateLimit } from '@/server/security/rate-limit';
 import { loadShellContext } from '@/server/shell';
 import { withTenant } from '@/server/tenancy';
+import type { MoveResult } from '@/components/appointments/calendar-interactive';
 
 async function context() {
   const [h, c] = await Promise.all([headers(), cookies()]);
@@ -68,23 +68,35 @@ export async function searchAppointmentContacts(
   };
 }
 
-export async function rescheduleAppointment(id: string, startsAt: string, endsAt: string) {
+/**
+ * SPEC-2-04: moves an appointment from the calendar (drag, keyboard dialog or phone drawer). The
+ * client sends the updatedAt it last saw, so a move over another staff member's newer change is
+ * refused (`stale`) instead of overwriting it. An overlap is `conflict` and changes nothing.
+ */
+export async function moveAppointmentAction(
+  id: string,
+  startsAt: string,
+  endsAt: string,
+  expectedUpdatedAt: string
+): Promise<MoveResult> {
   const { shell, ctx } = await context();
-  await refuseViewAsWrite(shell, ctx);
-  await updateAppointment(ctx, id, {
-    startsAt: new Date(startsAt),
-    endsAt: new Date(endsAt)
-  });
-  revalidatePath('/dashboard/appointments');
-}
-
-export async function rescheduleAppointmentForm(id: string, form: FormData) {
   try {
-    await rescheduleAppointment(id, String(form.get('startsAt')), String(form.get('endsAt')));
+    await refuseViewAsWrite(shell, ctx);
+    const moved = await updateAppointment(
+      ctx,
+      id,
+      { startsAt: new Date(startsAt), endsAt: new Date(endsAt) },
+      { expectedUpdatedAt }
+    );
+    revalidatePath('/dashboard/appointments');
+    return { ok: true, updatedAt: moved.updatedAt };
   } catch (error) {
-    // SPEC-2-04: an overlapping move is refused and shown as a banner, not an error page.
     if (error instanceof AppError && error.code === 'CONFLICT')
-      redirect('/dashboard/appointments?conflict=1');
+      return { ok: false, reason: error.message === 'stale_version' ? 'stale' : 'conflict' };
+    if (error instanceof AppError && error.code === 'FORBIDDEN')
+      return { ok: false, reason: 'read_only' };
+    if (error instanceof AppError && error.code === 'VALIDATION_FAILED')
+      return { ok: false, reason: 'invalid' };
     throw error;
   }
 }

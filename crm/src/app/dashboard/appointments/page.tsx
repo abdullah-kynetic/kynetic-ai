@@ -14,7 +14,7 @@ import { VIEW_AS_COOKIE } from '@/server/impersonation';
 import {
   cancelAppointmentAction,
   createAppointmentAction,
-  rescheduleAppointmentForm,
+  moveAppointmentAction,
   setAppointmentStatusAction
 } from './actions';
 import { NoAccess } from '@/components/ui/states';
@@ -29,7 +29,7 @@ export const metadata = {
 export default async function AppointmentsPage({
   searchParams
 }: {
-  searchParams: Promise<{ date?: string; view?: string; conflict?: string }>;
+  searchParams: Promise<{ date?: string; view?: string }>;
 }) {
   const [sp, cookieStore, requestHeaders] = await Promise.all([searchParams, cookies(), headers()]);
   const shell = await loadShellContext(
@@ -76,27 +76,29 @@ export default async function AppointmentsPage({
       pageTitle='Appointments'
       pageDescription='Month, week, and day views of your booked estimates'
     >
-      <Card className='mb-4'>
-        <CardHeader>
-          <CardTitle>Book an appointment</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <form action={createAppointmentAction} className='grid gap-3 md:grid-cols-4'>
-            <ContactPicker />
-            <div className='grid gap-1 text-sm'>
-              <label htmlFor='book-starts-at'>Start time</label>
-              <Input id='book-starts-at' name='startsAt' type='datetime-local' required />
-            </div>
-            <div className='grid gap-1 text-sm'>
-              <label htmlFor='book-ends-at'>End time</label>
-              <Input id='book-ends-at' name='endsAt' type='datetime-local' required />
-            </div>
-            <Button type='submit' className='self-end'>
-              Book
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
+      {shell.viewAs?.readOnly ? null : (
+        <Card className='mb-4'>
+          <CardHeader>
+            <CardTitle>Book an appointment</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form action={createAppointmentAction} className='grid gap-3 md:grid-cols-4'>
+              <ContactPicker />
+              <div className='grid gap-1 text-sm'>
+                <label htmlFor='book-starts-at'>Start time</label>
+                <Input id='book-starts-at' name='startsAt' type='datetime-local' required />
+              </div>
+              <div className='grid gap-1 text-sm'>
+                <label htmlFor='book-ends-at'>End time</label>
+                <Input id='book-ends-at' name='endsAt' type='datetime-local' required />
+              </div>
+              <Button type='submit' className='self-end'>
+                Book
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+      )}
       <AppointmentsCalendar
         view={view}
         date={date}
@@ -107,14 +109,15 @@ export default async function AppointmentsPage({
           startsAt: appointment.startsAt,
           endsAt: appointment.endsAt,
           status: appointment.status,
+          updatedAt: appointment.updatedAt,
           bookedBy: appointment.bookedBy,
           notes: appointment.notes,
           contactName
         }))}
+        canEdit={!shell.viewAs?.readOnly}
         cancelAction={cancelAppointmentAction}
-        rescheduleAction={rescheduleAppointmentForm}
+        moveAction={moveAppointmentAction}
         statusAction={setAppointmentStatusAction}
-        conflict={sp.conflict === '1'}
       />
     </PageContainer>
   );
