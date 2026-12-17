@@ -391,3 +391,37 @@ describe('T3-C money tables stay inside the tenant', () => {
     ).rejects.toThrow();
   });
 });
+
+describe('SPEC-5-07-A10 ISO-5-07-results', () => {
+  const asApp = async <T>(tenant: string, fn: (tx: postgres.TransactionSql) => Promise<T>) =>
+    db.app.begin(async (tx) => {
+      await tx`select set_config('app.tenant_id', ${tenant}, true), set_config('app.role', 'owner', true)`;
+      return fn(tx);
+    });
+
+  it('SPEC-5-07-A10 client A cannot read or write client B check results, and nobody can change one', async () => {
+    const rows = (await asApp(
+      IDS.tenantA,
+      (tx) => tx`select tenant_id from page_check_results`
+    )) as {
+      tenant_id: string;
+    }[];
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.every((r) => r.tenant_id === IDS.tenantA)).toBe(true);
+    await expect(
+      asApp(
+        IDS.tenantA,
+        (tx) =>
+          tx`insert into page_check_results (tenant_id, surface_kind, surface_id, version_id, "check", status)
+             values (${IDS.tenantB}, 'page', gen_random_uuid(), gen_random_uuid(), 'weight', 'pass')`
+      )
+    ).rejects.toThrow();
+    // Append only: the app role has no UPDATE or DELETE, not even on its own rows.
+    await expect(
+      asApp(IDS.tenantA, (tx) => tx`update page_check_results set status = 'pass'`)
+    ).rejects.toThrow(/permission denied/);
+    await expect(asApp(IDS.tenantA, (tx) => tx`delete from page_check_results`)).rejects.toThrow(
+      /permission denied/
+    );
+  });
+});

@@ -34,6 +34,8 @@ export const RATE_LIMITS = {
   surveyViewIp: { name: 'survey_view_ip', limit: 60, windowSeconds: 60 },
   surveySubmitIp: { name: 'survey_submit_ip', limit: 20, windowSeconds: 60 },
   pageViewIp: { name: 'page_view_ip', limit: 300, windowSeconds: 60 },
+  // SPEC-5-05: landing page image uploads, per business.
+  pageAssetTenant: { name: 'page_asset_tenant', limit: 30, windowSeconds: 3600 },
   impersonationStart: { name: 'impersonation_start', limit: 20, windowSeconds: 3600 },
   publicToken: { name: 'public_token', limit: 30, windowSeconds: 60 }
 } as const satisfies Record<string, RateLimitRule>;

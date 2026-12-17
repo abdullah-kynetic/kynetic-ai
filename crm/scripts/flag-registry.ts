@@ -142,6 +142,11 @@ export const FLAG_META: Record<string, { owner: string; turnsOn: string }> = {
     turnsOn:
       'Set true to serve landing pages under /p (SPEC-5-05). Each business also needs the sites module and a published page. Pages default to noindex.'
   },
+  PUBLIC_AUDIT_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn:
+      'Set true to schedule the weekly re-check of live landing pages (SPEC-5-07 `public.audit`). Reads our own pages only; writes check results. The spec says default on; kept off by the flags rule (P0-11).'
+  },
   BOOKING_PUBLIC_ENABLED: {
     owner: 'Abdullah',
     turnsOn:

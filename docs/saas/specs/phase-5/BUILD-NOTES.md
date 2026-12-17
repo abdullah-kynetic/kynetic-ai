@@ -81,3 +81,29 @@ Written 2026-12-17 by build thread T5-C. Part 1 is the rest of the submission pi
 - OQ-5-08: daily cap default 500 per business. Fine?
 - OQ-5-13: IP kept 395 days (13 months) then cleared unless it backs a consent. Fine?
 - Should staff be able to download consent evidence too? Built as owner and admin only.
+
+
+# Phase 5 build notes (leftovers thread)
+
+Written 2026-12-17 by the Phase 4 to 6 leftovers thread. Picks up the T5-B items left in deviation 7 above. Migration 1380.
+
+## Built
+
+- Image upload for landing pages (SPEC-5-05 step 2): `POST /api/pages/:pageId/assets` (multipart `file` and `altText`) and `uploadPageAsset()` in `src/server/pages/assets.ts`. JPEG, PNG or WebP only; the bytes are sniffed and must match the declared type and the file name; SVG and files over 3 MB are refused; the image is decoded, rotated, stripped and re-encoded at most 1600 px wide; only the derivative is stored, at `<tenant>/pages/<page>/<asset>.<ext>`. 30 uploads per business per hour. A failed store keeps no row.
+- Weekly `public.audit` job (SPEC-5-07 step 3): `src/server/pages/audit.ts`, Mondays 09:30 UTC, behind `PUBLIC_AUDIT_ENABLED`. Lists live pages through the system-only `public_audit_pages()` (1380, same rules as `public_page_by_slug`), renders each the way `/p` serves it, reruns the publish checks and appends results with `detail.source = 'weekly'`. Suspended and offboarded businesses are skipped. A page version that already has weekly results from the last 6 days is skipped, so a retry or a double fire writes nothing new. Retries once.
+- Tests: `tests/integration/page-assets.test.ts` (SPEC-5-05-A5), `public-audit-job.test.ts` (SPEC-5-07-A9), the ISO-5-07-results case in `isolation.test.ts` (SPEC-5-07-A10), `survey-invitation-gate.test.ts` (SPEC-5-04-A11), and the keyboard, clipping and target-size checks in `tests/e2e/public-a11y.spec.ts` (SPEC-5-07-A3, A8, A12).
+
+## Deviations from the specs
+
+1. The upload route answers 400 `VALIDATION_FAILED` (not 415) for a wrong or mislabelled type and 502 `PROVIDER_ERROR` (not 503) when storage fails, because the error code list is closed.
+2. The upload route takes the client owner's session (`tenant_data.write`); a Kynetic admin uploads through the same function inside the client, as there is no admin route for it.
+3. Uploads are idempotent by content: the asset id is derived from the page and the image hash, so the same image twice is one row and one stored object.
+4. The weekly audit renders pages in process with the same loader and renderer as `/p`, not through a loopback HTTP request. The result is the same HTML without the rate limit and network hop.
+5. `PUBLIC_AUDIT_ENABLED` defaults to false (P0-11 requires every flag to default to false); the spec says on.
+6. `monitor.check` does not yet alert on a weekly `fail`; the results are in `page_check_results` for the checks panel.
+7. SPEC-5-04-A11 is tested with the send module `quote_followup`, because there is no survey send module in the gated send route's list.
+
+## Questions for Abdullah
+
+- Turn `PUBLIC_AUDIT_ENABLED` on once pages are live? It only reads our own pages.
+- Should a weekly `fail` raise an admin alert, as the spec says, or stay on the checks panel only?

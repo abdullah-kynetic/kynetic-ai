@@ -20,6 +20,12 @@ import {
 } from './blocks';
 
 export * from './blocks';
+export {
+  processPageImage,
+  uploadPageAsset,
+  PAGE_ASSET_MAX_BYTES,
+  PAGE_ASSET_MAX_WIDTH
+} from './assets';
 
 // SPEC-5-05 server actions and public lookup. Publishing runs the SPEC-5-07 checks on the rendered page.
 
