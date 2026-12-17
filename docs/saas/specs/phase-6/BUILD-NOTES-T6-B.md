@@ -29,7 +29,7 @@ Branch `claude/project-thread-l40h75`. Migration `1380_email_templates_and_step_
 - Service scopes `email:templates:read|write` and the MCP tool `list_email_templates` (part 2).
 - The 13-month click retention job (clicks are kept until then; no deletion yet).
 - An image upload block control (the image block takes a URL and required alt text today).
-- A message stuck in `queued` after a crash between saving and sending is retried as "in progress" forever (KI-053).
+- A message stuck in `queued` after a crash between saving and sending is retried as "in progress" forever (KI-055).
 
 ## Open questions for Abdullah
 1. Should the marketing switch for sequences get its own flag instead of `EMAIL_BROADCASTS_ENABLED` (Q-13)?
