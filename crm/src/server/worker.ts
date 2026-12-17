@@ -35,6 +35,7 @@ import { registerRetentionWorker, scheduleRetentionPurge } from './retention/pur
 import { registerScheduleWorkers, scheduleTenantJobs } from './schedules';
 import { registerUsageWorker } from './usage';
 import { registerReviewSendWorker } from './reviews';
+import { registerBroadcastWorkers } from './email/broadcast-jobs';
 import { registerWeeklyEmailWorker } from './reports/weekly-email';
 import { publishAdminDigest } from './admin/alerts';
 import { runMonitoringCheck } from './monitoring/run';
@@ -107,6 +108,7 @@ await registerRetentionWorker();
 await registerUsageWorker();
 await registerWeeklyEmailWorker();
 await registerReviewSendWorker();
+await registerBroadcastWorkers();
 await registerTenantExportWorker();
 await registerWorker('admin.digest', async () => {
   await publishAdminDigest();

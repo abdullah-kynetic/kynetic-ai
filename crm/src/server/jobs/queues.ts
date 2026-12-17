@@ -76,7 +76,11 @@ export const QUEUES = {
   /** SPEC-1-08. One delayed job per missed-call text-back row; the handler re-checks the gate. */
   'messaging.missed_call': { ...retrying, policy: 'short' },
   /** SPEC-1-09. One delayed job per held text; the handler re-runs the gate and sends once. */
-  'messaging.held_send': { ...retrying, policy: 'short' }
+  'messaging.held_send': { ...retrying, policy: 'short' },
+  /** SPEC-6-02. Resolves a scheduled broadcast's segment and writes its recipients; no-ops unless EMAIL_BROADCASTS_ENABLED. */
+  'email.broadcast.dispatch': { ...retrying, policy: 'short' },
+  /** SPEC-6-02. Sends up to one batch of a broadcast, then queues the next one after the throttle delay. */
+  'email.broadcast.send_batch': { ...retrying, policy: 'short' }
 } as const satisfies Record<string, QueueDef>;
 
 export type QueueName = keyof typeof QUEUES;
