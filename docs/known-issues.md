@@ -5,6 +5,9 @@
 > The portal in `crm/` is the source of truth for lead, client and call data. `CLAUDE.md` says Twenty is a frozen read-only safety copy; project memory says it was removed on 2026-11-15 and `crm.kyneticai.com` returns 502. Both values are recorded here and the mismatch is not resolved. The old `COMPLETION-PLAN.md` is historical evidence, not a plan.
 
 ## Open
+### KI-053: An email step stuck in queued retries forever (low)
+Found 2026-12-17 by T6-B. If the worker stops between saving a sequence email and handing it to the provider, the message row stays `queued` and every retry of that step answers "in progress". No email is lost twice or sent twice, but the run never moves on. Needs a sweep that fails or resends old `queued` step rows (the provider idempotency key makes a resend safe).
+
 ### KI-052: Google review feed has no Google adapter or connect screen (medium)
 Found 2026-12-17 by T2-E. Reading Google reviews into `review_items` is built and tested with a fake provider only. There is no Business Profile API adapter or OAuth connect flow; both need API access (OQ-4, Abdullah). `GBP_FEED_ENABLED` stays off until then.
 
