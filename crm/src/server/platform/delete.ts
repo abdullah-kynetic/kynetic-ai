@@ -277,8 +277,15 @@ async function state(db: Db, requestId: string) {
   const [row] = (await withSystem(
     (tx) => tx.execute(sql`select * from platform_delete_state(${requestId}::uuid)`),
     { db }
-  )) as unknown as { tenant_id: string; status: string; step: number }[];
-  return row ? { tenantId: row.tenant_id, status: row.status, step: Number(row.step) } : null;
+  )) as unknown as { tenant_id: string; status: string; step: number; synthetic?: boolean }[];
+  return row
+    ? {
+        tenantId: row.tenant_id,
+        status: row.status,
+        step: Number(row.step),
+        synthetic: row.synthetic === true
+      }
+    : null;
 }
 
 /** Removes every object under the tenant's prefix, page by page. Not found counts as removed. */
@@ -309,8 +316,11 @@ export async function runTenantDeletion(
   for (;;) {
     const now = await state(db, requestId);
     if (!now) throw new AppError('NOT_FOUND');
-    if (now.status === 'done' || now.status === 'cancelled' || now.status === 'failed') return now;
-    if (!getEnv().TENANT_DELETE_ENABLED) {
+    if (now.status === 'done' || now.status === 'cancelled' || now.status === 'failed')
+      return { status: now.status, step: now.step };
+    // A synthetic load-test client (SPEC-7-10 section 12) is not held by the flag: its request can only be
+    // opened by the load-test CLI, for a loadtest- client, after the staging guard has passed.
+    if (!now.synthetic && !getEnv().TENANT_DELETE_ENABLED) {
       await withSystem(
         (tx) => tx.execute(sql`select platform_delete_fail(${requestId}::uuid, 'FLAG_OFF')`),
         {
@@ -329,7 +339,8 @@ export async function runTenantDeletion(
       );
       continue;
     }
-    if (deps.maxSteps !== undefined && tableSteps >= deps.maxSteps) return now;
+    if (deps.maxSteps !== undefined && tableSteps >= deps.maxSteps)
+      return { status: now.status, step: now.step };
     const [row] = (await withSystem(
       (tx) => tx.execute(sql`select * from platform_delete_step(${requestId}::uuid)`),
       { db }

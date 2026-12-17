@@ -986,14 +986,21 @@
       "idx": 137,
       "version": "7",
       "when": 1798818000000,
-      "tag": "1402_public_audit",
+      "tag": "1402_scale_cost",
       "breakpoints": true
     },
     {
       "idx": 138,
       "version": "7",
       "when": 1798821600000,
-      "tag": "1403_page_check_waivers",
+      "tag": "1410_public_audit",
+      "breakpoints": true
+    },
+    {
+      "idx": 139,
+      "version": "7",
+      "when": 1798825200000,
+      "tag": "1411_page_check_waivers",
       "breakpoints": true
     }
   ]
