@@ -49,7 +49,7 @@ Shop operations (AA Auto Body, first real prospect) is a separate, already-built
 
 ## Per-system spec rule
 
-Before a system is sold as live, it needs a recipe file `docs/saas/recipes/<S-id>.md` with: trigger, perception inputs, reasoning step (or "none, linear"), actions and the tool allow-list, feedback and error handling, human checkpoint, consent basis, the evaluation set, KPIs, and the claim we may make to a client (only what the verified platform does). No recipe, no sale of that system as live.
+Before a system is sold as live, it needs a recipe folder `docs/saas/recipes/<S-id>-<name>/` (its `CONTEXT.md` plus stage folders and `cases.md`; layout in `recipes/CONTEXT.md`, 2026-12-17) with: trigger, perception inputs, reasoning step (or "none, linear"), actions and the tool allow-list, feedback and error handling, human checkpoint, consent basis, the evaluation set, KPIs, and the claim we may make to a client (only what the verified platform does). No recipe, no sale of that system as live.
 
 ## Sales guardrails reflected in the platform
 

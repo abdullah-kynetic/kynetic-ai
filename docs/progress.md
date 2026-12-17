@@ -1,5 +1,9 @@
 # Progress
 
+## T4-D remodeler recipe SOPs (2026-12-17)
+
+Branch `claude/t4-d`, docs and one unit test only. `docs/saas/recipes/` holds the SOPs for S1, S3, S4, S5, S12 and S20 as ICM stage folders (setup, trigger, gate, act, record, plus test cases), with shared guardrails and a portal contract read from `main`. S1, S3, S4, S5 and S20 describe portal code that already exists; S12 is an n8n SOP that sends nothing until a send module is specified. `crm/tests/unit/recipe-sops.test.ts` is the SOP walk test. No n8n, Retell, ElevenLabs or production change. Open questions (S12 send module, commercial bid follow-up stage, S5 recipe key mismatch) are in `docs/saas/recipes/CONTEXT.md`.
+
 ## Coordinator plan and docs truth pass (2026-12-17)
 
 A single coordinator now owns the portal build (Abdullah, 2026-12-16). Added `docs/saas/COORDINATOR-PLAN.md` (audit of 2026-12-17 02:45 UTC, per-phase percent done, the remaining threads and their order). Corrected every status line in `docs/saas/BUILD-EXECUTION.md` against main `d88a10a`: T0-A to T0-D, S1 to S7, T1-A to T1-F, T2-A, T2-C, T3-A, T3-B, T4-A to T4-C, T5-A and T6-A were stale. Rewrote `docs/STATUS.md`, which still said planning only. New rule: every new migration takes a number from 1300 upward. Docs only; nothing deployed.
