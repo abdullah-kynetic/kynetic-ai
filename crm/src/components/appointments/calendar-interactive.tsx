@@ -369,9 +369,16 @@ export function DropCell({
       data-outside-hours={outsideHours ? 'true' : undefined}
       data-cell={`${day}T${String(hour).padStart(2, '0')}`}
       data-drop-state={over ?? undefined}
+      onDragEnter={(event) => {
+        if (accepts) event.preventDefault();
+      }}
       onDragOver={(event) => {
-        if (!accepts || !draggingId) return;
+        // Always accept the drop on a wide editable grid: the first dragover can arrive before the
+        // dragstart state has rendered, and an unaccepted dragover means the browser never drops.
+        if (!accepts) return;
         event.preventDefault();
+        event.dataTransfer.dropEffect = 'move';
+        if (!draggingId) return;
         const moving = items.find((item) => item.id === draggingId);
         if (!moving) return;
         const start = startMs();

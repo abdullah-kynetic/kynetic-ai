@@ -8,7 +8,7 @@ import { importArchive } from '../../src/server/archive';
 import { seedPhase3 } from './phase3-seed';
 import { hashLinkToken } from '../../src/server/quotes/links';
 import { E2E_INVOICE_TOKEN, E2E_QUOTE_TOKEN } from './money-links';
-import { E2E_MANAGE_PAST_TOKEN, E2E_MANAGE_TOKEN } from './booking-links';
+import { CAL_APPOINTMENTS, E2E_MANAGE_PAST_TOKEN, E2E_MANAGE_TOKEN } from './booking-links';
 import { hashToken as hashManageToken } from '../../src/server/appointments/booking-links';
 import { seedShopDemo } from '../../src/server/db/seed/shop-demo';
 import { seedShopPipeline } from '../helpers/shop';
@@ -168,17 +168,16 @@ async function main(): Promise<void> {
     from tenants t where t.id = ${IDS.tenantA}`;
   // T2-E: staff calendar browser tests (SPEC-2-04 A2, A4, A6, A7). One far-future weekday per test so
   // parallel tests never share a day. Tenant A is America/Los_Angeles, open 08:00 to 17:00 Mon to Fri.
-  for (const [first, day, from, to] of [
-    ['Cal Drag', '2099-03-02', '09:00', '10:00'],
-    ['Cal Blocker', '2099-03-02', '11:00', '12:00'],
-    ['Cal Keyboard', '2099-03-03', '09:00', '10:00'],
-    ['Cal Phone', '2099-03-04', '09:00', '10:00'],
-    ['Cal Viewer', '2099-03-05', '10:00', '11:00']
+  // They hang off the seeded "Contact a" so no new tenant A contact appears in other tests' lists.
+  for (const [id, day, from, to] of [
+    [CAL_APPOINTMENTS.drag, '2099-03-02', '09:00', '10:00'],
+    [CAL_APPOINTMENTS.blocker, '2099-03-02', '11:00', '12:00'],
+    [CAL_APPOINTMENTS.keyboard, '2099-03-03', '09:00', '10:00'],
+    [CAL_APPOINTMENTS.phone, '2099-03-04', '09:00', '10:00'],
+    [CAL_APPOINTMENTS.viewer, '2099-03-05', '10:00', '11:00']
   ] as const) {
-    const [contact] =
-      await db.admin`insert into contacts (tenant_id, first_name, last_name, primary_email) values (${IDS.tenantA}, ${first}, 'Synthetic', ${`${first.toLowerCase().replace(' ', '.')}@example.test`}) returning id`;
-    await db.admin`insert into appointments (tenant_id, contact_id, starts_at, ends_at, booked_by)
-      values (${IDS.tenantA}, ${contact!.id},
+    await db.admin`insert into appointments (id, tenant_id, contact_id, starts_at, ends_at, booked_by)
+      values (${id}, ${IDS.tenantA}, ${seeded.a.contactId},
         (${`${day} ${from}`}::timestamp at time zone 'America/Los_Angeles'),
         (${`${day} ${to}`}::timestamp at time zone 'America/Los_Angeles'), 'user')`;
   }

@@ -118,17 +118,26 @@ export function AppointmentsCalendar({
         </p>
         {view === 'week' || view === 'month' ? (
           // SPEC-2-04 phone width: agenda and day only.
-          <p className='rounded border p-3 text-sm md:hidden'>
-            {view === 'week' ? 'Week' : 'Month'} view needs a wider screen. Open the{' '}
-            <a className='text-primary-text underline' href={href('day', date)}>
-              day view
-            </a>{' '}
-            or the{' '}
-            <a className='text-primary-text underline' href={href('agenda', date)}>
-              agenda
-            </a>
-            .
-          </p>
+          <div className='grid gap-2 rounded border p-3 text-sm md:hidden'>
+            <p>
+              {view === 'week' ? 'Week' : 'Month'} view needs a wider screen. Open the day view or
+              the agenda.
+            </p>
+            <div className='flex flex-wrap gap-2'>
+              <a
+                className='inline-flex min-h-11 min-w-11 items-center rounded border px-3 underline'
+                href={href('day', date)}
+              >
+                Open day view
+              </a>
+              <a
+                className='inline-flex min-h-11 min-w-11 items-center rounded border px-3 underline'
+                href={href('agenda', date)}
+              >
+                Open agenda
+              </a>
+            </div>
+          </div>
         ) : null}
         {view === 'month' ? (
           <div className='hidden md:block'>
