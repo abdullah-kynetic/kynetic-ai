@@ -48,6 +48,7 @@ export const SERVICE_TOKEN_SCOPES = [
   'approvals:write',
   'forms:read',
   'forms:write',
+  'files:read',
   'email:broadcasts:read',
   // SPEC-6-05 section 5: saved email templates, read only (no write tools in v1).
   'email:templates:read',

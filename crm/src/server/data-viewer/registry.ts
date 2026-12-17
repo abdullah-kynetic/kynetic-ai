@@ -315,6 +315,9 @@ export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
   form_submissions: hidden(
     'Holds visitor-typed values and network identifiers; shown on the submissions screen.'
   ),
+  form_files: hidden(
+    'Files from strangers; opened only through the five-minute link after the safety check (SPEC-5-06).'
+  ),
   // ---- T5-B: surveys, landing pages, public surface checks ----
   survey_templates: allow('Survey templates', {
     clientSafe: true,

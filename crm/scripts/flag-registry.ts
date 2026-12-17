@@ -132,6 +132,11 @@ export const FLAG_META: Record<string, { owner: string; turnsOn: string }> = {
     turnsOn:
       'Set true to serve hosted lead forms and the public submit API (SPEC-5-01). Each business also needs the forms module and a published form.'
   },
+  FORM_UPLOADS_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn:
+      'Set true to let visitors attach photos to hosted forms (SPEC-5-06). Real tenants only after his yes; PDFs stay off per form until a scanner is chosen (OQ-5-11).'
+  },
   SURVEYS_PUBLIC_ENABLED: {
     owner: 'Abdullah',
     turnsOn:

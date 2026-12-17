@@ -199,7 +199,8 @@ function render(row: PageRow, forms: Map<string, PublicForm | null>, bookingAvai
     assets: row.assets,
     forms,
     renderToken: issueRenderToken,
-    bookingAvailable
+    bookingAvailable,
+    uploads: getEnv().FORM_UPLOADS_ENABLED
   });
 }
 

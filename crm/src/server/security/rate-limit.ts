@@ -30,6 +30,8 @@ export const RATE_LIMITS = {
   formViewIp: { name: 'form_view_ip', limit: 300, windowSeconds: 60 },
   formSubmitIp: { name: 'form_submit_ip', limit: 20, windowSeconds: 60 },
   formSubmitForm: { name: 'form_submit_form', limit: 120, windowSeconds: 60 },
+  // SPEC-5-06: a submission with files also spends from this stricter budget.
+  formUploadIp: { name: 'form_upload_ip', limit: 10, windowSeconds: 600 },
   // SPEC-5-04 and SPEC-5-05: public survey and landing page routes.
   surveyViewIp: { name: 'survey_view_ip', limit: 60, windowSeconds: 60 },
   surveySubmitIp: { name: 'survey_submit_ip', limit: 20, windowSeconds: 60 },

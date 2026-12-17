@@ -306,3 +306,7 @@ docs/saas/specs/phase-4/BUILD-NOTES-T4-C2.md.
 
 ## 2026-12-17: Phase 6 email follow-ups (build thread, inside SPEC-6-05; disagree and it changes)
 (1) SPEC-6-05 section 5 names scopes `email:templates:read|write`; only the read scope is built, with one read-only route and the MCP tool `list_email_templates`. The write scope waits for the same answer as broadcasts (Q-9). (2) The list returns no template blocks, only names, subjects, preview text, version and block count, so a token cannot read a template's full copy. (3) Click retention (13 months) runs inside the existing daily retention purge, measured from `clicked_at` in UTC calendar months.
+
+## 2026-12-17: T5-C form file uploads (build thread, pending Abdullah's confirmation)
+
+Decided by the build thread inside the approved SPEC-5-06; disagree and it changes. (1) Uploads ship behind `FORM_UPLOADS_ENABLED`, off by default. (2) Upload errors use the closed error codes as field errors under `VALIDATION_FAILED`. (3) Duplicates are stopped by the submission's idempotency key, so a file is never stored twice. (4) With no scanner chosen (OQ-5-11) files are stored as `skipped` and can be opened; infected or unchecked files never can. (5) Form files are purged after 90 days inside the nightly retention job. Full list in `docs/saas/specs/phase-5/BUILD-NOTES.md` (T5-C part 2).

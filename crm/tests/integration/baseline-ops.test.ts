@@ -33,6 +33,8 @@ const EXTRA_TABLES = [
   'form_versions',
   'consent_wordings',
   'form_submissions',
+  // SPEC-5-06 form uploads, migration 1390 (T5-C)
+  'form_files',
   // T5-B (migrations 1230-1232)
   'survey_templates',
   'survey_template_versions',
@@ -43,7 +45,7 @@ const EXTRA_TABLES = [
   'landing_page_versions',
   'page_assets',
   'page_check_results',
-  // Leftovers thread (migration 1391)
+  // Leftovers thread (migration 1393)
   'page_check_waivers',
   'runs',
   'run_steps',

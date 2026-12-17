@@ -50,6 +50,14 @@ export const QUEUES = {
   'report.fanout': { ...retrying, policy: 'short' },
   /** Clears data that has passed the PRD decision 9 retention windows. */
   'retention.purge': { ...retrying, policy: 'short' },
+  /** SPEC-5-06: scans one form file. Three retries (1, then about 2 and 4 minutes) before `scan_failed`. */
+  'formfile.scan': {
+    retryLimit: 3,
+    retryDelay: 60,
+    retryBackoff: true,
+    retryDelayMax: 1800,
+    policy: 'short'
+  },
   /** One rebuildable tenant/day usage rollup. */
   'usage.daily': { ...retrying, policy: 'short' },
   /** Lists operating tenants and enqueues usage.daily. */

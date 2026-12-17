@@ -82,16 +82,45 @@ Written 2026-12-17 by build thread T5-C. Part 1 is the rest of the submission pi
 - OQ-5-13: IP kept 395 days (13 months) then cleared unless it backs a consent. Fine?
 - Should staff be able to download consent evidence too? Built as owner and admin only.
 
+## Built (part 2: file uploads, SPEC-5-06 A1 to A13)
+
+- Migration 1390 adds `form_files`: one row per stored file with the business, form, submission, contact, field, storage key, cleaned name, type found from the bytes, size, SHA-256, scan status and purge date. Row level security by business. Neither app role can delete rows; the worker can only change the scan, contact and purge columns. A purged row keeps its hash and size as a tombstone.
+- Kill switch `FORM_UPLOADS_ENABLED` (default off). Off: hosted forms show no file input and a submission that carries files is refused with "Uploads are paused" (form page) or 503 (public API); forms without files still work.
+- Limits: 10 MB a file, 5 files and 25 MB a submission, a field can lower its own count (`maxFiles`). Types are read from the first bytes (JPEG, PNG, WebP, HEIC, PDF), and the file name's extension has to agree. PDF only on fields with `allowPdf`. Ten uploads per IP per 10 minutes.
+- Keys are `<business>/forms/<form>/<file id>.<ext>`; the visitor's name is cleaned and kept only in the row. Storage writes happen inside the submission's transaction and are removed again if anything fails, so an interrupted upload leaves nothing.
+- A retried submission with the same idempotency key is answered as a duplicate before any file is stored.
+- Scan: queue `formfile.scan`, three tries with back-off. With `FORM_SCANNER=off` (the default) files are stored as `skipped`. Infected files are logged and the owner is told; a file that still cannot be checked after the last try is `scan_failed` with a notification. Only `clean` or `skipped` files can be opened.
+- Links: portal `GET /api/forms/files/:id/url` and service `GET /api/service/form-files/:id/url` (scope `files:read`, MCP tool `get_form_file_link`) give a five-minute signed link; each one is audited.
+- Purge: the nightly retention job removes files past `FORM_FILE_RETENTION_DAYS` (default 90) and orphan files older than an hour, and is safe to run twice.
+- Storage cap per business `FORM_TENANT_STORAGE_CAP_BYTES` (default 5 GiB): warns the owner at 80 percent, refuses uploads when full, one notification a day each.
+- Tests: `tests/integration/form-files.test.ts` (A1 to A13, with ISO-5-06-rows, -objects and -key-build in A9).
+
+## Deviations from the specs (part 2)
+
+1. The spec's own error codes (`FILE_TOO_LARGE`, `FILE_TYPE_BLOCKED` and the rest) are field errors under `VALIDATION_FAILED`, because the error code list is closed. Over the body limit is `PAYLOAD_TOO_LARGE`; uploads paused is 503.
+2. The whole multipart body (up to about 25 MB) is read into memory before checking; the spec describes streaming one file at a time.
+3. Duplicates are caught by the submission's idempotency key before storing, not by matching file hashes.
+4. The app role inserts `form_files` rows directly; there is no `accept_form_submission` function for files.
+5. Purging runs inside the daily retention job, not a separate `formfile.purge` job.
+6. Not built yet: a per-business retention setting (one env value for all), linking files to the contact's Documents tab (only `contact_id` is set), purging files at once when a contact is deleted, forcing PDFs to download rather than open (the storage link has no header option), a real ClamAV scanner (OQ-5-11), removing photo location data (OQ-5-12).
+7. All A1 to A13 tests are in one file, not three.
+
+## Questions for Abdullah (part 2)
+
+- OQ-5-11: which virus scanner, if any? Until then files are stored unscanned (`skipped`) when uploads are turned on.
+- OQ-5-12: should photo location data (EXIF) be stripped before storing?
+- Keep form files 90 days? Per-business setting wanted?
+- Uploads stay off (`FORM_UPLOADS_ENABLED=false`) until you say so.
 
 # Phase 5 build notes (leftovers thread)
 
-Written 2026-12-17 by the Phase 4 to 6 leftovers thread. Picks up the T5-B items left in deviation 7 above. Migrations 1390 and 1391.
+Written 2026-12-17 by the Phase 4 to 6 leftovers thread. Picks up the T5-B items left in deviation 7 above. Migrations 1392 and 1393.
 
 ## Built
 
 - Image upload for landing pages (SPEC-5-05 step 2): `POST /api/pages/:pageId/assets` (multipart `file` and `altText`) and `uploadPageAsset()` in `src/server/pages/assets.ts`. JPEG, PNG or WebP only; the bytes are sniffed and must match the declared type and the file name; SVG and files over 3 MB are refused; the image is decoded, rotated, stripped and re-encoded at most 1600 px wide; only the derivative is stored, at `<tenant>/pages/<page>/<asset>.<ext>`. 30 uploads per business per hour. A failed store keeps no row.
-- Weekly `public.audit` job (SPEC-5-07 step 3): `src/server/pages/audit.ts`, Mondays 09:30 UTC, behind `PUBLIC_AUDIT_ENABLED`. Lists live pages through the system-only `public_audit_pages()` (1390, same rules as `public_page_by_slug`), renders each the way `/p` serves it, reruns the publish checks and appends results with `detail.source = 'weekly'`. Suspended and offboarded businesses are skipped. A page version that already has weekly results from the last 6 days is skipped, so a retry or a double fire writes nothing new. Retries once.
-- Check waivers (SPEC-5-07 failure table), migration 1391 `page_check_waivers`: `addCheckWaiver()` in `src/server/pages/waivers.ts`. Only a Kynetic admin working inside the business (role `admin`, enforced again by a restrictive insert policy) can waive one named check on one page, with a reason of at least 20 characters and an end date at most 90 days out. The waiver is written to `audit_log`, cannot be edited or deleted, and stops applying when it expires. Publish and the weekly audit still store the failing result as `fail`, with `detail.waiverId`, but it does not block publish or count as a failed page. There is no admin screen for it yet.
+- Weekly `public.audit` job (SPEC-5-07 step 3): `src/server/pages/audit.ts`, Mondays 09:30 UTC, behind `PUBLIC_AUDIT_ENABLED`. Lists live pages through the system-only `public_audit_pages()` (1392, same rules as `public_page_by_slug`), renders each the way `/p` serves it, reruns the publish checks and appends results with `detail.source = 'weekly'`. Suspended and offboarded businesses are skipped. A page version that already has weekly results from the last 6 days is skipped, so a retry or a double fire writes nothing new. Retries once.
+- Check waivers (SPEC-5-07 failure table), migration 1393 `page_check_waivers`: `addCheckWaiver()` in `src/server/pages/waivers.ts`. Only a Kynetic admin working inside the business (role `admin`, enforced again by a restrictive insert policy) can waive one named check on one page, with a reason of at least 20 characters and an end date at most 90 days out. The waiver is written to `audit_log`, cannot be edited or deleted, and stops applying when it expires. Publish and the weekly audit still store the failing result as `fail`, with `detail.waiverId`, but it does not block publish or count as a failed page. There is no admin screen for it yet.
 - The hero "Get a quote" button on a page with a form linked to `#` (the top of the page), because the link filter refused in-page anchors. It now links to `#quote`.
 - Tests: `tests/integration/page-assets.test.ts` (SPEC-5-05-A5), `public-checks.test.ts` (SPEC-5-07-A11), `tests/e2e/landing-pages.spec.ts` (SPEC-5-05-A11: every template at 390 and 1440 px with a screenshot attached for review, axe, and a keyboard path to the hero button), `public-audit-job.test.ts` (SPEC-5-07-A9), the ISO-5-07-results case in `isolation.test.ts` (SPEC-5-07-A10), `survey-invitation-gate.test.ts` (SPEC-5-04-A11), and the keyboard, clipping and target-size checks in `tests/e2e/public-a11y.spec.ts` (SPEC-5-07-A3, A8, A12).
 

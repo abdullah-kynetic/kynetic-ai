@@ -4,7 +4,12 @@ import { envFlags, FLAG_META, REGISTRY_PATH, renderRegistry } from '../../script
 
 describe('P0-11 flag registry equals env.ts', () => {
   it('every flag in env.ts is described, and no description is stale', () => {
-    expect(envFlags().map((f) => f.key)).toEqual(Object.keys(FLAG_META).sort());
+    // Same order on both sides: envFlags sorts with localeCompare, where `FORM_` comes before `FORMS`.
+    expect(
+      envFlags()
+        .map((f) => f.key)
+        .sort()
+    ).toEqual(Object.keys(FLAG_META).sort());
   });
   it('the committed docs/saas/FLAG-REGISTRY.md equals the generated text', () => {
     expect(readFileSync(REGISTRY_PATH, 'utf8')).toBe(renderRegistry());

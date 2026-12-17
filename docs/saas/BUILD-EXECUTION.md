@@ -606,7 +606,7 @@ BRANCH: claude/t5-a
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: part 1 merged #329 (2026-12-16): migrations 1220 to 1223, forms module, consent record per submission. T5-C part 1 (2026-12-17): rest of 5-03 (A1 to A14), 5-02 A9 and A12 evidence export, 5-01 A10 embed origins. Left (thread T5-C part 2): uploads (SPEC-5-06), browser checks 5-01 A11 and 5-02 A13, builder and Submissions screens. See specs/phase-5/BUILD-NOTES.md.
+Status: part 1 merged #329 (2026-12-16): migrations 1220 to 1223, forms module, consent record per submission. T5-C part 1 (2026-12-17): rest of 5-03 (A1 to A14), 5-02 A9 and A12 evidence export, 5-01 A10 embed origins. T5-C part 1 is PR #353. T5-C part 2 (2026-12-17): file uploads SPEC-5-06 A1 to A13, migration 1390, behind FORM_UPLOADS_ENABLED (off). Left: browser checks 5-01 A11, 5-02 A13 and 5-06 A14, builder and Submissions screens. See specs/phase-5/BUILD-NOTES.md.
 
 ### T5-B: Surveys, landing pages, accessibility and performance
 
@@ -624,7 +624,7 @@ BRANCH: claude/t5-b
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: PR 1 up 2026-12-16 (migrations 1230 to 1232): surveys, landing page render and publish gate, hosted form page, public-surface checks and the axe and budget tests. Builders, uploads, service API and weekly audit follow. Leftovers thread (2026-12-17): #363 merged (SPEC-5-04-A8, A11, 5-07-A3, A8, A12 tests); #367 (landing page image upload 5-05-A5, weekly audit 5-07-A9 and A10 behind `PUBLIC_AUDIT_ENABLED` off, check waivers 5-07-A11, landing page browser checks 5-05-A11, migrations 1390 and 1391). See specs/phase-5/BUILD-NOTES.md.
+Status: PR 1 up 2026-12-16 (migrations 1230 to 1232): surveys, landing page render and publish gate, hosted form page, public-surface checks and the axe and budget tests. Builders, uploads, service API and weekly audit follow. Leftovers thread (2026-12-17): #363 merged (SPEC-5-04-A8, A11, 5-07-A3, A8, A12 tests); #367 (landing page image upload 5-05-A5, weekly audit 5-07-A9 and A10 behind `PUBLIC_AUDIT_ENABLED` off, check waivers 5-07-A11, landing page browser checks 5-05-A11, migrations 1392 and 1393). See specs/phase-5/BUILD-NOTES.md.
 
 ### S6: Phase 6 module specs
 

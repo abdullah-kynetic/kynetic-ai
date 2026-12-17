@@ -5,6 +5,7 @@ import { getWorkerDb, type Db, type Tx } from '../db/client';
 import { readFormIpRetentionDays } from '../env';
 import { calls, emailClicks, importBatches, messages, tenantRecordingPolicy } from '../db/schema';
 import { registerWorker, scheduleRecurring } from '../jobs';
+import { purgeFormFiles } from '../forms/files';
 import { listRetentionTenants } from '../schedules';
 import { withSystem, withTenant } from '../tenancy';
 
@@ -37,6 +38,8 @@ export type RetentionCounts = {
   importFilesDeleted: number;
   /** SPEC-5-03-A12: form submission IPs past FORM_SUBMISSION_IP_RETENTION_DAYS. */
   submissionIpsCleared: number;
+  /** SPEC-5-06-A11: form files past purge_after, and orphans, removed and kept as tombstones. */
+  formFilesPurged: number;
   /** SPEC-6-05 section 9: email link clicks older than 13 months. */
   emailClicksDeleted: number;
   webhookPayloadsCleared: number;
@@ -158,6 +161,12 @@ async function purgeTenant(
       }
 
       const submissionIpsCleared = await purgeSubmissionIps(tx, now);
+      const formFilesPurged = await purgeFormFiles(
+        tx,
+        tenantId,
+        now,
+        () => (storage ??= getStorage())
+      );
 
       const removedClicks = await tx
         .delete(emailClicks)
@@ -171,6 +180,7 @@ async function purgeTenant(
         consentsDeleted,
         importFilesDeleted: dueFiles.length,
         submissionIpsCleared,
+        formFilesPurged,
         emailClicksDeleted: removedClicks.length
       };
       if (Object.values(counts).some((count) => count > 0)) {
@@ -254,6 +264,7 @@ export async function runRetentionPurge(
     consentsDeleted: 0,
     importFilesDeleted: 0,
     submissionIpsCleared: 0,
+    formFilesPurged: 0,
     emailClicksDeleted: 0,
     webhookPayloadsCleared: 0
   };
@@ -265,6 +276,7 @@ export async function runRetentionPurge(
     totals.consentsDeleted += counts.consentsDeleted;
     totals.importFilesDeleted += counts.importFilesDeleted;
     totals.submissionIpsCleared += counts.submissionIpsCleared;
+    totals.formFilesPurged += counts.formFilesPurged;
     totals.emailClicksDeleted += counts.emailClicksDeleted;
   }
   totals.webhookPayloadsCleared = await purgeWebhookPayloads(now, opts);
