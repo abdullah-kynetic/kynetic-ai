@@ -437,6 +437,10 @@ export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
   client_allowed_tools: hidden('Has its own screen: Connected tools.'),
   tool_catalog_snapshot: hidden('Platform-level catalog, no tenant_id.'),
   tool_call_usage: hidden('Counter for the daily tool-call cap.'),
+  // Phase 6 field mode: customer photos, signatures and notes have their own screens, not the generic viewer.
+  field_notes: hidden('Has its own screen: Field mode.'),
+  field_photos: hidden('Has its own screen: Field mode. Customer property photos.'),
+  field_signoffs: hidden('Has its own screen: Field mode. Signatures.'),
   demo_seed_records: hidden('Seed ledger.'),
   archive_attachments: hidden('Read-only archive; has its own screens.'),
   archive_notes: hidden('Read-only archive; has its own screens.'),
