@@ -256,13 +256,21 @@ describe('booking links (SPEC-2-03-A6, A7)', () => {
   it('SPEC-2-03-I4 a token reveals only its own appointment', async () => {
     const { token } = await linkFor();
     const view = await getLinkView(token, { db: appDb, now: NOW });
+    // Only this appointment's own fields and the business's public contact details; never a contact id,
+    // a name, another appointment or a tenant id.
     expect(Object.keys(view!).sort()).toEqual([
       'businessName',
+      'canChange',
+      'canReschedule',
+      'endsAt',
+      'logoUrl',
+      'phone',
       'purpose',
       'serviceName',
       'serviceSlug',
       'startsAt',
-      'status'
+      'status',
+      'timezone'
     ]);
   });
 });

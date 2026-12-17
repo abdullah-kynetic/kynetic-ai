@@ -1,5 +1,3 @@
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import type { BusinessHours } from '@/server/settings/hours';
 import {
   CALENDAR_END_HOUR,
@@ -13,15 +11,17 @@ import {
   zonedDateTime,
   type CalendarView
 } from './model';
+import {
+  AppointmentCard,
+  CalendarInteractions,
+  DropCell,
+  type InteractiveItem,
+  type MoveResult
+} from './calendar-interactive';
 
-export type CalendarItem = {
-  id: string;
-  startsAt: string;
-  endsAt: string;
-  status: string;
+export type CalendarItem = InteractiveItem & {
   bookedBy: string;
   notes: string | null;
-  contactName: string | null;
 };
 
 const WEEKDAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -42,21 +42,26 @@ export function AppointmentsCalendar({
   timeZone,
   hours,
   items,
+  canEdit,
   cancelAction,
-  rescheduleAction,
-  statusAction,
-  conflict
+  moveAction,
+  statusAction
 }: {
   view: CalendarView;
   date: string;
   timeZone: string;
   hours: BusinessHours;
   items: CalendarItem[];
-  cancelAction: (id: string) => void | Promise<void>;
-  rescheduleAction: (id: string, form: FormData) => void | Promise<void>;
-  statusAction?: (id: string, status: 'completed' | 'no_show') => void | Promise<void>;
-  /** Set after a move was refused because it overlaps another appointment. */
-  conflict?: boolean;
+  /** False for a read-only view (staff view-as): no drag, no move, no status buttons. */
+  canEdit: boolean;
+  cancelAction: (id: string) => Promise<void>;
+  moveAction: (
+    id: string,
+    startsAt: string,
+    endsAt: string,
+    expectedUpdatedAt: string
+  ) => Promise<MoveResult>;
+  statusAction: (id: string, status: 'completed' | 'no_show') => Promise<void>;
 }) {
   const range = visibleRange(view, date);
   const previous = shiftAnchor(view, date, -1);
@@ -70,82 +75,101 @@ export function AppointmentsCalendar({
   }));
 
   return (
-    <div className='grid gap-4'>
-      <div className='flex flex-wrap items-center gap-2'>
-        <a
-          className='inline-flex min-h-11 items-center rounded border px-3'
-          href={href(view, previous)}
-        >
-          Previous
-        </a>
-        <a
-          className='inline-flex min-h-11 items-center rounded border px-3'
-          href={href(view, next)}
-        >
-          Next
-        </a>
-        {(['agenda', 'day', 'week', 'month'] as const).map((name) => (
+    <CalendarInteractions
+      timeZone={timeZone}
+      canEdit={canEdit}
+      items={items}
+      cancelAction={cancelAction}
+      moveAction={moveAction}
+      statusAction={statusAction}
+    >
+      <div className='grid gap-4'>
+        <div className='flex flex-wrap items-center gap-2'>
           <a
-            key={name}
-            aria-current={name === view ? 'page' : undefined}
-            className='inline-flex min-h-11 items-center rounded border px-3 capitalize hover:bg-muted'
-            href={href(name, date)}
+            className='inline-flex min-h-11 items-center rounded border px-3'
+            href={href(view, previous)}
           >
-            {name}
+            Previous
           </a>
-        ))}
-        <p className='text-muted-foreground text-sm'>Times are {timeZone}.</p>
-      </div>
-      {conflict ? (
-        <p role='alert' className='rounded border border-destructive p-3 text-sm'>
-          That time overlaps another appointment. Nothing was changed. Pick another time.
+          <a
+            className='inline-flex min-h-11 items-center rounded border px-3'
+            href={href(view, next)}
+          >
+            Next
+          </a>
+          {(['agenda', 'day', 'week', 'month'] as const).map((name) => (
+            <a
+              key={name}
+              aria-current={name === view ? 'page' : undefined}
+              className={`min-h-11 items-center rounded border px-3 capitalize hover:bg-muted ${
+                name === 'week' || name === 'month' ? 'hidden md:inline-flex' : 'inline-flex'
+              }`}
+              href={href(name, date)}
+            >
+              {name}
+            </a>
+          ))}
+          <p className='text-muted-foreground text-sm'>Times are {timeZone}.</p>
+        </div>
+        <p className='text-sm'>
+          {hoursConfigured
+            ? 'Shaded hours are outside business hours.'
+            : 'Business hours are not set yet, so nothing is shaded.'}
         </p>
-      ) : null}
-      <p className='text-sm'>
-        {hoursConfigured
-          ? 'Shaded hours are outside business hours.'
-          : 'Business hours are not set yet, so nothing is shaded.'}
-      </p>
-      {view === 'month' ? (
-        <MonthGrid date={date} placed={placed} />
-      ) : view === 'agenda' ? (
-        <AgendaList
-          placed={placed}
-          timeZone={timeZone}
-          cancelAction={cancelAction}
-          rescheduleAction={rescheduleAction}
-          statusAction={statusAction}
-        />
-      ) : (
-        <HourGrid
-          view={view as 'day' | 'week'}
-          date={date}
-          rangeStart={range.start}
-          hours={hours}
-          placed={placed}
-          cancelAction={cancelAction}
-          rescheduleAction={rescheduleAction}
-        />
-      )}
-      {items.length === 0 ? (
-        <p className='text-muted-foreground'>No appointments in this window.</p>
-      ) : null}
-    </div>
+        {view === 'week' || view === 'month' ? (
+          // SPEC-2-04 phone width: agenda and day only.
+          <div className='grid gap-2 rounded border p-3 text-sm md:hidden'>
+            <p>
+              {view === 'week' ? 'Week' : 'Month'} view needs a wider screen. Open the day view or
+              the agenda.
+            </p>
+            <div className='flex flex-wrap gap-2'>
+              <a
+                className='inline-flex min-h-11 min-w-11 items-center rounded border px-3 underline'
+                href={href('day', date)}
+              >
+                Open day view
+              </a>
+              <a
+                className='inline-flex min-h-11 min-w-11 items-center rounded border px-3 underline'
+                href={href('agenda', date)}
+              >
+                Open agenda
+              </a>
+            </div>
+          </div>
+        ) : null}
+        {view === 'month' ? (
+          <div className='hidden md:block'>
+            <MonthGrid date={date} placed={placed} />
+          </div>
+        ) : view === 'agenda' ? (
+          <AgendaList placed={placed} timeZone={timeZone} />
+        ) : (
+          <div className={view === 'week' ? 'hidden md:block' : undefined}>
+            <HourGrid
+              view={view as 'day' | 'week'}
+              date={date}
+              rangeStart={range.start}
+              hours={hours}
+              placed={placed}
+            />
+          </div>
+        )}
+        {items.length === 0 ? (
+          <p className='text-muted-foreground'>No appointments in this window.</p>
+        ) : null}
+      </div>
+    </CalendarInteractions>
   );
 }
 
 function AgendaList({
   placed,
-  timeZone,
-  cancelAction,
-  rescheduleAction,
-  statusAction
+  timeZone
 }: {
   placed: { item: CalendarItem; when: { date: string; label: string } }[];
   timeZone: string;
-  cancelAction: (id: string) => void | Promise<void>;
-  rescheduleAction: (id: string, form: FormData) => void | Promise<void>;
-  statusAction?: (id: string, status: 'completed' | 'no_show') => void | Promise<void>;
 }) {
   const sorted = placed.toSorted((a, b) => a.item.startsAt.localeCompare(b.item.startsAt));
   const days = [...new Set(sorted.map((row) => row.when.date))];
@@ -165,20 +189,11 @@ function AgendaList({
             {sorted
               .filter((row) => row.when.date === day)
               .map(({ item, when }) => (
-                <li key={item.id} className='rounded border p-3' data-status={item.status}>
-                  <p>
-                    <span className='font-medium'>{when.label}</span> ·{' '}
-                    {item.contactName ?? 'Appointment'} · <StatusLabel status={item.status} />
-                  </p>
+                <li key={item.id} data-status={item.status}>
+                  <AppointmentCard item={item} label={when.label} />
                   {item.notes ? (
-                    <p className='text-muted-foreground text-sm'>{item.notes}</p>
+                    <p className='text-muted-foreground mt-1 text-sm'>{item.notes}</p>
                   ) : null}
-                  <ItemActions
-                    item={item}
-                    cancelAction={cancelAction}
-                    rescheduleAction={rescheduleAction}
-                    statusAction={statusAction}
-                  />
                 </li>
               ))}
           </ul>
@@ -187,17 +202,6 @@ function AgendaList({
       <p className='text-muted-foreground text-sm'>Times are {timeZone}.</p>
     </div>
   );
-}
-
-const STATUS_TEXT: Record<string, string> = {
-  scheduled: 'Scheduled',
-  completed: '✓ Completed',
-  no_show: '⚠ No show',
-  cancelled: '✕ Cancelled'
-};
-
-function StatusLabel({ status }: { status: string }) {
-  return <span>{STATUS_TEXT[status] ?? status}</span>;
 }
 
 function MonthGrid({
@@ -250,9 +254,7 @@ function HourGrid({
   date,
   rangeStart,
   hours,
-  placed,
-  cancelAction,
-  rescheduleAction
+  placed
 }: {
   view: 'day' | 'week';
   date: string;
@@ -262,8 +264,6 @@ function HourGrid({
     item: CalendarItem;
     when: { date: string; minutes: number; label: string };
   }[];
-  cancelAction: (id: string) => void | Promise<void>;
-  rescheduleAction: (id: string, form: FormData) => void | Promise<void>;
 }) {
   const days =
     view === 'day'
@@ -312,28 +312,15 @@ function HourGrid({
                   (row) => row.when.date === day && Math.floor(row.when.minutes / 60) === hour
                 );
                 return (
-                  <td
-                    key={day}
-                    className={`border p-1 align-top ${open === false ? 'bg-muted' : ''}`}
-                    data-outside-hours={open === false ? 'true' : undefined}
-                  >
+                  <DropCell key={day} day={day} hour={hour} outsideHours={open === false}>
                     <ul className='grid gap-1'>
                       {matches.map(({ item, when }) => (
                         <li key={item.id}>
-                          <p>
-                            {when.label} · {item.contactName ?? 'Appointment'}
-                          </p>
-                          {view === 'day' ? (
-                            <ItemActions
-                              item={item}
-                              cancelAction={cancelAction}
-                              rescheduleAction={rescheduleAction}
-                            />
-                          ) : null}
+                          <AppointmentCard item={item} label={when.label} />
                         </li>
                       ))}
                     </ul>
-                  </td>
+                  </DropCell>
                 );
               })}
             </tr>
@@ -348,61 +335,12 @@ function HourGrid({
           <ul className='mt-2 grid gap-2'>
             {outside.map(({ item, when }) => (
               <li key={item.id}>
-                {when.date} {when.label} · {item.contactName ?? 'Appointment'}
+                <AppointmentCard item={item} label={`${when.date} ${when.label}`} />
               </li>
             ))}
           </ul>
         </section>
       ) : null}
-    </div>
-  );
-}
-
-function ItemActions({
-  item,
-  cancelAction,
-  rescheduleAction,
-  statusAction
-}: {
-  item: CalendarItem;
-  cancelAction: (id: string) => void | Promise<void>;
-  rescheduleAction: (id: string, form: FormData) => void | Promise<void>;
-  statusAction?: (id: string, status: 'completed' | 'no_show') => void | Promise<void>;
-}) {
-  if (item.status === 'cancelled') return null;
-  return (
-    <div className='mt-2 flex flex-wrap gap-2'>
-      {statusAction && item.status === 'scheduled'
-        ? (['completed', 'no_show'] as const).map((status) => (
-            <form key={status} action={statusAction.bind(null, item.id, status)}>
-              <Button type='submit' variant='outline'>
-                {status === 'completed' ? 'Mark completed' : 'Mark no show'}
-              </Button>
-            </form>
-          ))
-        : null}
-      <form action={cancelAction.bind(null, item.id)}>
-        <Button type='submit' variant='outline'>
-          Cancel
-        </Button>
-      </form>
-      <form action={rescheduleAction.bind(null, item.id)} className='flex flex-wrap gap-2'>
-        <div className='grid gap-1'>
-          <label htmlFor={`start-${item.id}`} className='text-xs'>
-            New start time
-          </label>
-          <Input id={`start-${item.id}`} name='startsAt' type='datetime-local' required />
-        </div>
-        <div className='grid gap-1'>
-          <label htmlFor={`end-${item.id}`} className='text-xs'>
-            New end time
-          </label>
-          <Input id={`end-${item.id}`} name='endsAt' type='datetime-local' required />
-        </div>
-        <Button type='submit' variant='outline'>
-          Reschedule
-        </Button>
-      </form>
     </div>
   );
 }

@@ -6,11 +6,6 @@
 # SPEC-2-01: Availability engine
 
 # SPEC-2-04: Staff calendar UI
-SPEC-2-04-A2 T2-E
-SPEC-2-04-A4 T2-E
-SPEC-2-04-A5 T2-E
-SPEC-2-04-A6 T2-E
-SPEC-2-04-A7 T2-E
 
 # SPEC-2-05: External calendar sync
 SPEC-2-05-A1 T2-D
@@ -22,16 +17,8 @@ SPEC-2-05-A10 T2-D
 SPEC-2-05-A13 T2-D
 
 # SPEC-2-07: Review requests
-SPEC-2-07-A6 T2-E
-SPEC-2-07-A8 T2-E
-SPEC-2-07-A11 T2-E
 
 # SPEC-2-08: Google Business Profile link and feed
-SPEC-2-08-A2 T2-E
-SPEC-2-08-A3 T2-E
-SPEC-2-08-A4 T2-E
-SPEC-2-08-A5 T2-E
-SPEC-2-08-A6 T2-E
 
 # SPEC-2-09: Booking analytics
 
