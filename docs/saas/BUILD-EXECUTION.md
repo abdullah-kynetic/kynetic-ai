@@ -405,6 +405,7 @@ DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merge
 ```
 
 Status: in review 2026-12-16 (branch claude/t3-a-ledger). Done: SPEC-3-01 ingest, SPEC-3-07 ledger and reconciliation, SPEC-3-02 tables and rules. Open items: docs/saas/specs/phase-3/BUILD-NOTES.md.
+T3-F follow-ups 2026-12-17 (branch claude/t3-f): Stripe test-mode start saga, daily grace job function, admin and service billing routes, money replay route, MCP tools create_billing_plan_draft and replay_money_webhook, SPEC-3-01 and SPEC-3-02 ids in every test title. Still open: billing.daily queue and worker registration (OQ-T3A-1), go-live installments, billing events, admin screen, manual A10 run.
 
 ### T3-B: Payment adapters: Manual first, then the processor of the first two remodeler clients
 

@@ -22,3 +22,27 @@ Written 2026-12-16 by T3-A. Questions and deviations from SPEC-3-01, 3-02 and 3-
 - `ledger_transactions` grants no column UPDATE; instead the owner keeps its table privileges (foreign-key checks run as the owner) and the BEFORE UPDATE/DELETE/TRUNCATE triggers refuse everything, superuser included. Tests A2 prove it per role.
 - Reconciliation matches a ledger transaction to the processor's balance transaction through `ledger_transactions.memo` (no PII). Reconciliation tables are not append-only.
 - Billing tables are keyed by the client `tenant_id` and read by admin only; ledger rows for Kynetic's own billing live under the books tenant passed in, with `counterparty_tenant_id` = the client.
+
+## T3-F: ledger follow-ups (2026-12-17)
+
+Branch `claude/t3-f`, migration 1300, nothing deployed, `PROVIDER_MODE` and `OUTBOUND_ENABLED` untouched, no Stripe key added anywhere. Closes T3-A follow-ups 1, 2 (except the UI) and 7.
+
+### Built
+- **Starting billing** (`crm/src/server/billing/kynetic-billing.ts`, `platform-provider.ts`). `startBilling` runs the SPEC-3-02 section 9 saga: customer, then product and monthly subscription, then one finalized setup invoice per `on_start` installment, then plan `active`. Each step is saved on the `start` billing action, every Stripe create carries the idempotency key `plan-<id>-start-<step>`, and re-running resumes where it stopped. Admin session only (an admin key or service token gets 403), confirmed amounts must equal the plan, `PAYMENTS_ENABLED` must be on, and a live key (`sk_live_`, `rk_live_`) or a `livemode: true` answer is refused. With `PROVIDER_MODE=stub` a deterministic stub provider is used and nothing leaves the server; otherwise a Stripe test-mode client reads the new optional `STRIPE_SECRET_KEY` (schema entry only, no value set).
+- **Daily job function** `runBillingDaily` with migration 1300 (`billing_due_subscriptions()`, system only): past_due to grace, grace to suspension_proposed after the plan's grace days, plus one proposed `suspend` action. It never suspends. `decideBillingAction` (admin session) approves or rejects that action; approve is the only path to `suspended`.
+- **Routes.** Admin session: `POST /api/admin/billing/plans`, `POST /api/admin/billing/plans/{id}/start`, `GET /api/admin/billing/clients/{tenantId}`, `POST /api/admin/billing/actions/{id}/decide`. Service API (admin key): `POST /api/service/platform/billing/plans` (draft only, idempotent per deal) and `POST /api/service/platform/money-webhooks/{id}/replay` (reason required, audit row in `webhook_replays`, money sources only).
+- **MCP tools** `create_billing_plan_draft` and `replay_money_webhook`.
+- **Spec ids in test titles.** Every SPEC-3-01 and SPEC-3-02 test now names its id; A6 was split out of A5 in `webhook-ingest.test.ts`. New: `kynetic-billing-month.test.ts` (A5 month), `money-service-routes.test.ts` (A2, A6, A9 through the routes), `platform-provider.test.ts` (A3, A6 at the Stripe client).
+
+### Deviations
+- Service routes use scope `settings:write`, the same as the existing `replay_webhook` tool, not new `billing:write` or `webhooks:replay` scopes.
+- The start, client and decide admin routes take `tenantId` in the body or path, because RLS needs the tenant context before the plan row is visible.
+- The monthly subscription is created with `payment_behavior=default_incomplete`, so Stripe does not try to charge before an invoice is paid.
+- Money replay is a separate route instead of widening `admin_replay_webhook`; `replayMoneyWebhook` now refuses any event whose source is not `pay.*`, so a forced replay cannot re-run a non-money processor. The old `replay_webhook` tool can still reset a processed money row and writes no `webhook_replays` row; prefer `replay_money_webhook` for money events.
+
+### Still open
+1. `billing.daily` queue and cron, and worker registration of `processMoneyEvent` (OQ-T3A-1, tenant zero at runtime). The functions are ready.
+2. `on_go_live` and dated installments are not invoiced yet; only `on_start` ones are invoiced at start.
+3. `billing.*` domain events are not emitted.
+4. No admin billing screen.
+5. SPEC-3-02-A10 is Abdullah's manual run in Stripe test mode, so SPEC-3-02 stays `draft` for spec trace.
