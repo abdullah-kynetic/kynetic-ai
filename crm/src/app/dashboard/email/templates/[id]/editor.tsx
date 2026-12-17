@@ -566,7 +566,7 @@ export function TemplateEditor({
                             type='button'
                             variant='outline'
                             size='sm'
-                            aria-label={`Move block ${i + 1} up`}
+                            aria-label={`Move up, block ${i + 1}`}
                             disabled={i === 0}
                             onClick={() => move(i, -1)}
                           >
@@ -576,7 +576,7 @@ export function TemplateEditor({
                             type='button'
                             variant='outline'
                             size='sm'
-                            aria-label={`Move block ${i + 1} down`}
+                            aria-label={`Move down, block ${i + 1}`}
                             disabled={i === rows.length - 1}
                             onClick={() => move(i, 1)}
                           >
@@ -586,7 +586,7 @@ export function TemplateEditor({
                             type='button'
                             variant='destructive'
                             size='sm'
-                            aria-label={`Delete block ${i + 1}`}
+                            aria-label={`Delete, block ${i + 1}`}
                             disabled={isLockedFooter}
                             onClick={() => remove(i)}
                           >

@@ -81,7 +81,7 @@ test('SPEC-6-05-A10 the template list, editor and preview pass axe at 1280 and 3
   await expect(blocks.locator(':scope > li')).toHaveCount(1);
   await expect(summary(page, 'Block 1: Footer')).toBeVisible();
   // The footer of a marketing template carries the unsubscribe link and cannot be deleted.
-  await expect(page.getByRole('button', { name: 'Delete block 1' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Delete, block 1' })).toBeDisabled();
 
   // Add a heading with the keyboard: reach the block type list, pick Heading, press Add block.
   const type = page.getByLabel('Block type');
@@ -98,11 +98,11 @@ test('SPEC-6-05-A10 the template list, editor and preview pass axe at 1280 and 3
   await expect(summary(page, 'Block 2: Footer')).toBeVisible();
 
   // Move the heading below the footer and back, by keyboard.
-  await tabTo(page, page.getByRole('button', { name: 'Move block 1 down' }));
+  await tabTo(page, page.getByRole('button', { name: 'Move down, block 1' }));
   await page.keyboard.press('Enter');
   await expect(summary(page, 'Block 2: Heading')).toBeFocused();
   await expect(summary(page, 'Block 1: Footer')).toBeVisible();
-  await tabTo(page, page.getByRole('button', { name: 'Move block 2 up' }));
+  await tabTo(page, page.getByRole('button', { name: 'Move up, block 2' }));
   await page.keyboard.press('Space');
   await expect(summary(page, 'Block 1: Heading')).toBeFocused();
 
@@ -126,7 +126,7 @@ test('SPEC-6-05-A10 the template list, editor and preview pass axe at 1280 and 3
 
   // Delete the heading by keyboard; only the footer is left, as seeded.
   await page.setViewportSize({ width: 1280, height: 900 });
-  await tabTo(page, page.getByRole('button', { name: 'Delete block 1' }));
+  await tabTo(page, page.getByRole('button', { name: 'Delete, block 1' }));
   await page.keyboard.press('Enter');
   await expect(blocks.locator(':scope > li')).toHaveCount(1);
   await expect(summary(page, 'Block 1: Footer')).toBeFocused();
