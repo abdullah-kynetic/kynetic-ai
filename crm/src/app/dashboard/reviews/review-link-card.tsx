@@ -83,7 +83,9 @@ export function ReviewLinkCard({
           />
         </div>
         {canEdit ? (
-          <Button type='submit' disabled={pending || !value.trim()}>
+          // No color fade here: halfway between the disabled and the ready colors the label drops
+          // to about 1.7:1, and axe scans the card the moment a save settles (WCAG 1.4.3).
+          <Button type='submit' className='transition-none' disabled={pending || !value.trim()}>
             Save link
           </Button>
         ) : null}
