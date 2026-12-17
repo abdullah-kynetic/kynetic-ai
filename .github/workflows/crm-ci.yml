@@ -21,7 +21,9 @@ defaults:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # test:integration alone runs about 16 minutes on shared runners and the whole job
+    # has reached 19.7 of the old 20; 35 leaves room for the suite to keep growing.
+    timeout-minutes: 35
     services:
       postgres:
         image: public.ecr.aws/docker/library/postgres:16

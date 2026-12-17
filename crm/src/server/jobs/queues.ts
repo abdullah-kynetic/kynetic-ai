@@ -67,6 +67,8 @@ export const QUEUES = {
   'runs.reap': { ...retrying, policy: 'short' },
   /** SPEC-4-08: expires pending approvals past their deadline. Cron every 15 minutes. */
   'approvals.expire': { ...retrying, policy: 'short' },
+  /** SPEC-COMP section 6 (T4-B2): hourly check of each active tool connection with the provider. */
+  'tools.health': { ...retrying, policy: 'short' },
   /** SPEC-O1: nulls step payloads after 30 days and deletes runs after 13 months. */
   'runs.retention': { ...retrying, policy: 'short' },
   /** Deletes expired rate-limit counters. */
