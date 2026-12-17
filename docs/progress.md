@@ -1,5 +1,9 @@
 # Progress
 
+## T1-G Phase 1 leftovers (2026-12-17)
+
+Closed the untested Phase 1 ids: quiet hours by state (1-09-A2), the shared text and call cap (1-11-A2, calls now count text spend too), A2P client wording (1-03-A6), inbound isolation and per-client Twilio signatures (1-04-A2, A5, off behind `TWILIO_SUBACCOUNTS_ENABLED`), delivery order (1-05-A2), recording disclosure, per-client recording retention and delete on request (1-10 A2, A3, A6, A7) with a Call recording settings page, and run ids on messages and calls (O-1 A11, A12). Migration 1300. Stub mode only; nothing deployed. Notes: `docs/saas/specs/phase-1/BUILD-NOTES-T1-G.md`.
+
 ## T4-D remodeler recipe SOPs (2026-12-17)
 
 Branch `claude/t4-d`, docs and one unit test only. `docs/saas/recipes/` holds the SOPs for S1, S3, S4, S5, S12 and S20 as ICM stage folders (setup, trigger, gate, act, record, plus test cases), with shared guardrails and a portal contract read from `main`. S1, S3, S4, S5 and S20 describe portal code that already exists; S12 is an n8n SOP that sends nothing until a send module is specified. `crm/tests/unit/recipe-sops.test.ts` is the SOP walk test. No n8n, Retell, ElevenLabs or production change. Open questions (S12 send module, commercial bid follow-up stage, S5 recipe key mismatch) are in `docs/saas/recipes/CONTEXT.md`.

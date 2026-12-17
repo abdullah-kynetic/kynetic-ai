@@ -9,7 +9,8 @@ const pages = [
   ['notifications', '/dashboard/settings/notifications'],
   ['automations', '/dashboard/settings/automations'],
   ['custom-fields', '/dashboard/settings/custom-fields'],
-  ['alex', '/dashboard/settings/alex']
+  ['alex', '/dashboard/settings/alex'],
+  ['recording', '/dashboard/settings/recording']
 ] as const;
 
 test('Settings routes render without horizontal overflow', async ({ authenticatedPage: page }) => {

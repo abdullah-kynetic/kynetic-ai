@@ -11,6 +11,7 @@ import { z } from 'zod';
 import { CallPlayer } from './call-player';
 import { callerForRequest } from './session';
 import { FlagCall } from './flag-call';
+import { DeleteRecording } from './delete-recording';
 import { Transcript } from './transcript';
 import { AiSummary } from './ai-summary';
 import { llmEnabled } from '@/server/adapters/llm';
@@ -29,6 +30,12 @@ const OUTCOME: Record<string, { label: string; tone: StatusTone }> = {
   dnc: { label: 'Do not call', tone: 'error' },
   other: { label: 'Other', tone: 'neutral' }
 };
+
+const RECORDING = {
+  available: 'available',
+  not_recorded: 'not recorded',
+  deleted: 'deleted'
+} as const;
 
 const SENTIMENT: Record<string, StatusTone> = {
   positive: 'success',
@@ -58,11 +65,13 @@ export default async function CallDetailPage({ params }: { params: Promise<{ id:
   if (!z.uuid().safeParse(id).success) notFound();
 
   let call;
+  let canDeleteRecording = false;
   let aiSummary: Awaited<ReturnType<typeof getCallAiSummary>> = null;
   try {
     const caller = await callerForRequest();
     if (!caller) redirect('/dashboard');
     call = await getCallDetail(caller.actor, caller.ctx, id);
+    canDeleteRecording = caller.ctx.role === 'owner' || caller.ctx.role === 'admin';
     aiSummary = await getCallAiSummary(caller.ctx, id);
   } catch (e) {
     if (e instanceof UnauthenticatedError) redirect('/sign-in');
@@ -99,12 +108,20 @@ export default async function CallDetailPage({ params }: { params: Promise<{ id:
           ) : null}
           {call.disclosureGiven ? (
             <StatusBadge tone='info'>
-              Recording disclosure given
-              {call.disclosureVersion ? ` (${call.disclosureVersion})` : ''}
+              Disclosure: said
+              {call.disclosureVersion ? ` (version ${call.disclosureVersion})` : ''}
             </StatusBadge>
+          ) : call.flagged ? (
+            <StatusBadge tone='warning'>Disclosure: not found (flagged)</StatusBadge>
           ) : (
             <StatusBadge tone='warning'>No recording disclosure stored</StatusBadge>
           )}
+          <StatusBadge tone={call.recordingStatus === 'available' ? 'info' : 'neutral'}>
+            Recording: {RECORDING[call.recordingStatus]}
+          </StatusBadge>
+          {canDeleteRecording && call.recordingStatus === 'available' ? (
+            <DeleteRecording callId={call.id} />
+          ) : null}
         </div>
 
         <CallPlayer callId={call.id} hasRecording={call.hasRecording} />

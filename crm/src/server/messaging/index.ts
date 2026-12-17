@@ -37,7 +37,13 @@ export {
   SubaccountsDisabledError
 } from './accounts';
 export { buyTenantNumber, releaseTenantNumber, NumberUnavailableError } from './numbers';
-export { submitA2pRegistration, applyA2pStatus, rejectionReason, clientFacingA2pText } from './a2p';
+export {
+  submitA2pRegistration,
+  applyA2pStatus,
+  rejectionReason,
+  clientFacingA2pText,
+  a2pClientView
+} from './a2p';
 export { countSegments } from './segments';
 export {
   smsCapDecision,
