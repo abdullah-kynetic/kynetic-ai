@@ -20,6 +20,20 @@ describe('area navigation', () => {
     }
   });
 
+  it('SPEC-COMP-A13 client Settings links to Connected tools, which has a page', () => {
+    const settings = clientAreas.find((area) => area.title === 'Settings')!;
+    expect(settings.tabs).toContainEqual({
+      label: 'Connected tools',
+      href: '/dashboard/settings/tools'
+    });
+    expect(existsSync(resolve(process.cwd(), 'src/app/dashboard/settings/tools/page.tsx'))).toBe(
+      true
+    );
+    expect(adminAreas.flatMap((area) => area.tabs).map((tab) => tab.href)).not.toContain(
+      '/dashboard/settings/tools'
+    );
+  });
+
   it('moves legacy entry routes with HTTP 301', async () => {
     const redirects = await nextConfig.redirects?.();
     expect(redirects).toBeDefined();

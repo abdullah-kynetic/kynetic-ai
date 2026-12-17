@@ -533,7 +533,7 @@ BRANCH: claude/t4-b
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: merged #328 (2026-12-16): migration 1205, stub provider only. Left (thread T4-B2): callback route and its secret (the value is Abdullah's), `tools.health` cron, scopes, nav link. Notes: specs/phase-4/BUILD-NOTES-T4-B.md.
+Status: merged #328 (2026-12-16): migration 1205, stub provider only. T4-B2 (2026-12-17, PR #348, merged on green CI): callback route behind `COMPOSIO_CALLBACK_ENABLED` (off; the secret value is Abdullah's), `tools.health` hourly job (migration 1320), Connected tools nav tab; SPEC-COMP-A11 to A13. Left: service scopes and MCP tools (T4-C2), real adapter. Notes: specs/phase-4/BUILD-NOTES-T4-B.md.
 
 ### T4-C: Agent runtime, human checkpoints, evaluation, MCP and API parity
 

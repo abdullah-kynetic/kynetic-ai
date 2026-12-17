@@ -24,3 +24,17 @@ export { StubToolProvider } from './stub-provider';
 export { redact, REDACTED } from './redact';
 export { signState, verifyState, STATE_TTL_MS } from './state-token';
 export { getToolProvider } from './provider-factory';
+export {
+  completeConnection,
+  connectCallbackUrl,
+  TOOLS_CALLBACK_PATH,
+  TOOLS_SETTINGS_PATH,
+  type CallbackResult
+} from './callback';
+export {
+  registerToolsHealthWorker,
+  runToolsHealth,
+  scheduleToolsHealth,
+  TOOLS_HEALTH_CRON,
+  type ToolsHealthResult
+} from './health';

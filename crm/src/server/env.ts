@@ -101,6 +101,10 @@ export const envSchema = z.object({
   FIELD_VOICE_ENABLED: booleanString.default(false),
   // SPEC-5-01. Public hosted forms and their submit API. Off answers 503 with a static message.
   FORMS_PUBLIC_ENABLED: booleanString.default(false),
+  // SPEC-COMP section 5 (T4-B2). The public Composio connect callback. Off answers 404 and the provider is
+  // sent back to the settings page with no state. The secret signs that state; Abdullah sets its value.
+  COMPOSIO_CALLBACK_ENABLED: booleanString.default(false),
+  COMPOSIO_CALLBACK_SECRET: z.string().min(32).optional(),
   SURVEYS_PUBLIC_ENABLED: booleanString.default(false),
   PAGES_PUBLIC_ENABLED: booleanString.default(false),
   // AU-28. Off until counsel approves the Terms and Privacy wording.
@@ -177,6 +181,10 @@ export const refinedEnvSchema = envSchema
   .refine((e) => !e.LLM_ENABLED || e.PROVIDER_MODE === 'stub' || Boolean(e.OPENROUTER_API_KEY), {
     message: 'LLM_ENABLED=true needs OPENROUTER_API_KEY (or PROVIDER_MODE=stub)',
     path: ['LLM_ENABLED']
+  })
+  .refine((e) => !e.COMPOSIO_CALLBACK_ENABLED || Boolean(e.COMPOSIO_CALLBACK_SECRET), {
+    message: 'COMPOSIO_CALLBACK_ENABLED=true needs COMPOSIO_CALLBACK_SECRET',
+    path: ['COMPOSIO_CALLBACK_ENABLED']
   })
   .transform((value) => ({
     ...value,

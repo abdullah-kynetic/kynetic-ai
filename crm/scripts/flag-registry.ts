@@ -109,6 +109,11 @@ export const FLAG_META: Record<string, { owner: string; turnsOn: string }> = {
     turnsOn:
       'Set true for voice notes. Needs a transcription provider (Q-20); stub mode returns canned text.'
   },
+  COMPOSIO_CALLBACK_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn:
+      'Set true after COMPOSIO_CALLBACK_SECRET is set (32+ characters), to open /api/tools/connections/callback (SPEC-COMP section 5). Only the stub tool provider exists until the Composio key is approved.'
+  },
   FORMS_PUBLIC_ENABLED: {
     owner: 'Abdullah',
     turnsOn:

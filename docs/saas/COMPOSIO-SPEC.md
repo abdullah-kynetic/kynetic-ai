@@ -99,9 +99,12 @@ Run steps; metrics per client: calls, failures, latency; alert on `needs_reconne
 | A8 | unit | same | the MCP headers object never leaves the worker module (import graph check) |
 | A9 | integration | tool-wrapper | per-day cap stops calls |
 | A10 | integration | tool-connections | write toggle needs owner role and confirmation |
+| A11 | integration | `tests/integration/tool-health-callback.test.ts` | `tools.health` flips only active connections the provider reports broken (or answers auth) to `needs_reconnect`, audits, notifies the client once; an outage changes nothing; only the system role lists tenants (T4-B2) |
+| A12 | integration and unit | same, and `tests/unit/tool-callback.test.ts` | callback is 404 while its flag is off; the flag needs the secret; a forged, expired or other-tenant state changes nothing; a valid state marks active only after the provider confirms; idempotent; the browser is sent back to settings (T4-B2) |
+| A13 | unit | `tests/unit/navigation.test.ts` | client Settings has a Connected tools tab with a page (T4-B2) |
 
 ## 16. Acceptance
-SPEC-COMP-A1 Tenants cannot reach each other's tools. A2 No tools by default. A3 A tool not on the list cannot run. A4 No sending tool can ever be enabled. A5 Offboarding revokes. A6 An outage never causes a send. A7 No secret is stored or logged. A8 Our Composio key never reaches a browser, n8n or a client. A9 Daily cap enforced. A10 Write tools need the owner.
+SPEC-COMP-A1 Tenants cannot reach each other's tools. A2 No tools by default. A3 A tool not on the list cannot run. A4 No sending tool can ever be enabled. A5 Offboarding revokes. A6 An outage never causes a send. A7 No secret is stored or logged. A8 Our Composio key never reaches a browser, n8n or a client. A9 Daily cap enforced. A10 Write tools need the owner. A11 A broken connection is found within the hour and the client is told. A12 Only a signed, fresh state confirmed by the provider turns a connection active. A13 Clients can reach Connected tools from Settings.
 
 ## 17. Rollout and rollback
 Order: migration, stub provider, tests, staging with stub, then real provider only after Abdullah supplies `COMPOSIO_API_KEY` himself and approves the first client. Rollback: disable the module (`tenant_modules`), revoke connections, drop tables if needed. Data lost: allow-lists and status (re-creatable); Composio-side connections must be deleted by the revoke step.
