@@ -130,8 +130,10 @@ async function completeByKeyboard(page: Page, values: Record<string, string>) {
       };
     });
     if (el.tag === 'button') {
+      // Wait for the routed answer, not the request: the route handler records the POST before it
+      // answers, so the record is there once the response arrives.
       await Promise.all([
-        page.waitForRequest((r) => r.method() === 'POST'),
+        page.waitForResponse((r) => r.request().method() === 'POST'),
         page.keyboard.press('Enter')
       ]);
       return;
@@ -156,7 +158,7 @@ test.describe('SPEC-5-07-A3 keyboard-only completion', () => {
       email: 'dana@example.test',
       notes: 'New roof'
     });
-    expect(posts).toHaveLength(1);
+    await expect.poll(() => posts.length).toBe(1);
     const body = new URLSearchParams(posts[0]);
     expect(body.get('name')).toBe('Dana');
     expect(body.get('phone')).toBe('5555550123');
@@ -170,7 +172,7 @@ test.describe('SPEC-5-07-A3 keyboard-only completion', () => {
     const html = SURFACES.find((s) => s.name === 'survey')!.html;
     const posts = await serve(page, '/s/token', html);
     await completeByKeyboard(page, {});
-    expect(posts).toHaveLength(1);
+    await expect.poll(() => posts.length).toBe(1);
     expect(new URLSearchParams(posts[0]).get('experience')).toBeTruthy();
   });
 
