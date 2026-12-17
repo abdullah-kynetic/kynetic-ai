@@ -87,7 +87,11 @@ test('SPEC-2-04-A6 at 390 px the calendar offers agenda and day, no drag, and dr
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(day('2099-03-04', 'week'));
-  await expect(page.getByText('Week view needs a wider screen.', { exact: false })).toBeVisible();
+  // Scoped to the page body: while the page streams in, React can hold a hidden copy of the
+  // notice outside it for a moment.
+  await expect(
+    page.locator('#main-content').getByText('Week view needs a wider screen.', { exact: false })
+  ).toBeVisible();
   await expect(page.getByRole('link', { name: /^week$/i })).toBeHidden();
   await expect(page.getByRole('link', { name: /^month$/i })).toBeHidden();
   await expect(page.getByRole('link', { name: /^agenda$/i })).toBeVisible();
