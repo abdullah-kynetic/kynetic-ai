@@ -4,7 +4,10 @@ import { getDb } from '../db/client';
 import { formSubmissions } from '../db/schema';
 import { AppError, RateLimitedError } from '../errors';
 import { emitEvent } from '../events';
-import { ingestLead, leadPayloadSchema, type LeadPayload } from '../leads';
+import { and, count, eq, gte } from 'drizzle-orm';
+import { getEnv } from '../env';
+import { ATTRIBUTION_KEYS, ingestLead, leadPayloadSchema, type LeadPayload } from '../leads';
+import { notify } from '../notifications';
 import { consumeRateLimit, RATE_LIMITS } from '../security/rate-limit';
 import { withTenant } from '../tenancy';
 import { validateValues } from './definition';
@@ -38,19 +41,6 @@ export type SubmitResult = {
   successMessage: string;
   redirectUrl: string | null;
 };
-
-const ATTRIBUTION_KEYS = [
-  'utm_source',
-  'utm_medium',
-  'utm_campaign',
-  'utm_term',
-  'utm_content',
-  'gclid',
-  'fbclid',
-  'referrer',
-  'landingUrl',
-  'pageUrl'
-] as const;
 
 /** Length-capped, control characters removed, unknown keys dropped. */
 export function cleanAttribution(raw: Record<string, unknown> | undefined): Record<string, string> {
@@ -87,26 +77,59 @@ function isUnique(e: unknown): boolean {
 
 const IP_OK = /^[0-9a-f:.]+$/i;
 
+/**
+ * The lead the signed webhook would have received for the same answers. Built and checked before
+ * anything is stored, so a value the intake path refuses (a Florida or Oklahoma business state, for
+ * example) is a field error and never a submission stuck at `received` (SPEC-5-03-A14).
+ */
 function buildLead(
   form: PublicForm,
   submissionId: string,
-  values: Record<string, string | string[]>
-): LeadPayload {
+  values: Record<string, string | string[]>,
+  attribution: Record<string, string>
+): { lead: LeadPayload } | { errors: Record<string, string[]> } {
   const flat = (v: string | string[] | undefined) => (Array.isArray(v) ? v.join(', ') : v);
   const lead: Record<string, unknown> = {
     externalId: submissionId,
     source: `form-${form.slug}`.slice(0, 40).replace(/-+$/, ''),
     submissionId
   };
+  if (Object.keys(attribution).length) lead.attribution = attribution;
   const address: Record<string, string> = {};
+  const fieldFor = new Map<string, string>();
   for (const f of form.definition.fields) {
     const v = flat(values[f.key]);
     if (!f.mapsTo || !v) continue;
+    fieldFor.set(f.mapsTo, f.key);
     if (f.mapsTo.startsWith('address.')) address[f.mapsTo.slice(8)] = v;
     else lead[f.mapsTo] = v;
   }
   if (Object.keys(address).length) lead.address = address;
-  return leadPayloadSchema.parse(lead);
+  const parsed = leadPayloadSchema.safeParse(lead);
+  if (parsed.success) return { lead: parsed.data };
+  const errors: Record<string, string[]> = {};
+  for (const issue of parsed.error.issues) {
+    const target = issue.path.map(String).join('.');
+    const key = fieldFor.get(target) ?? '_form';
+    const code =
+      issue.message === 'unsupported_business_state' ? 'unsupported_business_state' : 'invalid';
+    (errors[key] ??= []).push(code);
+  }
+  return { errors };
+}
+
+/** Today's submissions for the business, UTC day, counted inside its own tenant context. */
+async function overDailyCap(
+  tx: Parameters<Parameters<typeof withTenant>[1]>[0],
+  now: Date
+): Promise<boolean> {
+  const day = new Date(now);
+  day.setUTCHours(0, 0, 0, 0);
+  const [row] = await tx
+    .select({ n: count() })
+    .from(formSubmissions)
+    .where(gte(formSubmissions.createdAt, day.toISOString()));
+  return (row?.n ?? 0) >= getEnv().FORM_TENANT_DAILY_CAP;
 }
 
 export async function submitForm(
@@ -135,7 +158,10 @@ export async function submitForm(
   // 2. Spam defence. A bot learns nothing: these look like success and store nothing.
   const renderedAt = readRenderToken(form.formId, input.renderToken, now);
   if (!renderedAt)
-    throw new AppError('VALIDATION_FAILED', { fieldErrors: { _t: ['stale_token'] } });
+    throw new AppError('VALIDATION_FAILED', {
+      message: 'Please reload the page and submit again.',
+      fieldErrors: { _t: ['stale_token'] }
+    });
   if (input.honeypot) return ok;
   if (now.getTime() - renderedAt.getTime() < form.definition.antispam.minFillSeconds * 1000)
     return ok;
@@ -162,12 +188,20 @@ export async function submitForm(
   }
   if (Object.keys(errors).length) throw new AppError('VALIDATION_FAILED', { fieldErrors: errors });
 
+  // 4b. The same lead check the signed webhook runs, before anything is stored.
+  const submissionId = randomUUID();
+  const attribution = cleanAttribution(input.attribution);
+  const built = buildLead(form, submissionId, values, attribution);
+  if ('errors' in built) throw new AppError('VALIDATION_FAILED', { fieldErrors: built.errors });
+  const lead = built.lead;
+
   const given = input.idempotencyKey ?? input.clientSubmissionId;
   if (given !== undefined && (given.length < 8 || given.length > 128))
-    throw new AppError('VALIDATION_FAILED', { fieldErrors: { clientSubmissionId: ['length'] } });
+    throw new AppError('VALIDATION_FAILED', {
+      fieldErrors: { clientSubmissionId: ['length'] }
+    });
 
   // 5. Store the submission once. A repeat key returns the same success.
-  const submissionId = randomUUID();
   const key =
     input.idempotencyKey ??
     input.clientSubmissionId ??
@@ -186,10 +220,50 @@ export async function submitForm(
     ticked: grants.some((g) => g.wording.id === w.id),
     textSha256: w.textSha256
   }));
+  let capped = false;
   try {
     await withTenant(
       { tenantId: form.tenantId, role: 'system' },
       async (tx) => {
+        // 5a. Daily cap per business (OQ-5-08). The overflow is kept as `spam_dropped` so nothing is
+        // lost, the visitor sees the normal success, and the owner is told once per day.
+        if (await overDailyCap(tx, now)) {
+          capped = true;
+          const day = new Date(now);
+          day.setUTCHours(0, 0, 0, 0);
+          const [already] = await tx
+            .select({ n: count() })
+            .from(formSubmissions)
+            .where(
+              and(
+                eq(formSubmissions.errorCode, 'tenant_cap'),
+                gte(formSubmissions.createdAt, day.toISOString())
+              )
+            );
+          await tx.insert(formSubmissions).values({
+            id: submissionId,
+            tenantId: form.tenantId,
+            formId: form.formId,
+            formVersionId: form.versionId,
+            idempotencyKey: key,
+            status: 'spam_dropped',
+            values,
+            consentSnapshot: snapshot,
+            attribution,
+            ip: validIp,
+            userAgent,
+            errorCode: 'tenant_cap',
+            createdAt: now.toISOString()
+          });
+          if (!already?.n)
+            await notify(tx, {
+              type: 'action_needed',
+              title: "Your forms reached today's limit",
+              body: `More than ${getEnv().FORM_TENANT_DAILY_CAP} form submissions arrived today. Extra submissions are kept but not turned into leads. Ask Kynetic to raise the limit if this is real traffic.`,
+              link: '/forms/submissions?status=spam_dropped'
+            });
+          return;
+        }
         await tx.insert(formSubmissions).values({
           id: submissionId,
           tenantId: form.tenantId,
@@ -199,10 +273,11 @@ export async function submitForm(
           status: grants.length > 0 && !canRecordConsent ? 'consent_error' : 'received',
           values,
           consentSnapshot: snapshot,
-          attribution: cleanAttribution(input.attribution),
+          attribution,
           ip: validIp,
           userAgent,
-          errorCode: grants.length > 0 && !canRecordConsent ? 'consent_evidence_missing' : null
+          errorCode: grants.length > 0 && !canRecordConsent ? 'consent_evidence_missing' : null,
+          createdAt: now.toISOString()
         });
         await emitEvent(tx, {
           name: 'form.submitted',
@@ -223,8 +298,9 @@ export async function submitForm(
     throw e;
   }
 
+  if (capped) return ok;
+
   // 6. One intake path. The consent text comes from the pinned wording, never from the browser.
-  const lead = buildLead(form, submissionId, values);
   if (canRecordConsent)
     lead.formConsent = {
       ip: input.ip,

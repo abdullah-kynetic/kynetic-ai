@@ -4,14 +4,20 @@ import { publicHeaders, type Shell, type SurfaceHeaderKind } from '@/lib/public-
 export function htmlResponse(
   shell: Shell,
   kind: SurfaceHeaderKind,
-  init: { status?: number; cache?: string; imgOrigin?: string } = {}
+  init: {
+    status?: number;
+    cache?: string;
+    imgOrigin?: string;
+    frameAncestors?: string;
+  } = {}
 ): Response {
   return new Response(shell.html, {
     status: init.status ?? 200,
     headers: publicHeaders(kind, {
       cssHash: shell.cssHash,
       cache: init.cache,
-      imgOrigin: init.imgOrigin
+      imgOrigin: init.imgOrigin,
+      frameAncestors: init.frameAncestors
     })
   });
 }

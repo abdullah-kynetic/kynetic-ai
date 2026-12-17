@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { and, asc, eq, isNull, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { recordConsent } from '../consent';
 import { getDb, getWorkerDb, type Db } from '../db/client';
 import {
@@ -24,6 +24,7 @@ import {
 } from '../security/rate-limit';
 import { RateLimitedError } from '../errors';
 import { recordActivity } from '../activity';
+import { notify } from '../notifications';
 import { withTenant } from '../tenancy';
 import { parseInput } from '../validation';
 import { ingestWebhook, registerWebhookProcessor } from '../webhooks';
@@ -34,7 +35,10 @@ import { SIGNATURE_HEADER, TIMESTAMP_HEADER, verifyLeadSignature } from './signa
 // not a secret. The signature is the credential, so a leaked key alone gets a 401 and writes nothing.
 
 export const LEAD_WEBHOOK_SOURCE = 'lead_webhook';
-export const LEAD_SECRET = { provider: 'lead_webhook', name: 'signing_secret' } as const;
+export const LEAD_SECRET = {
+  provider: 'lead_webhook',
+  name: 'signing_secret'
+} as const;
 
 /** Per-IP cap that runs before the signature is checked, so unsigned floods cannot burn a tenant's own cap. */
 export const LEAD_WEBHOOK_IP_RULE: RateLimitRule = {
@@ -140,7 +144,9 @@ export async function handleLeadIntake(
   // 3. Authenticated from here: per-tenant cap, module gate, then validation.
   await enforceRateLimit(db, RATE_LIMITS.leadWebhookTenant, tenantId, now);
   try {
-    await requireModule({ tenantId, role: 'system' }, 'alex_core', { db: workerDb });
+    await requireModule({ tenantId, role: 'system' }, 'alex_core', {
+      db: workerDb
+    });
   } catch (e) {
     if (e instanceof ModuleDisabledError) return moduleDisabledResponse(e);
     throw e;
@@ -149,14 +155,21 @@ export async function handleLeadIntake(
   try {
     json = JSON.parse(rawBody);
   } catch {
-    throw new AppError('VALIDATION_FAILED', { fieldErrors: { '': ['invalid_json'] } });
+    throw new AppError('VALIDATION_FAILED', {
+      fieldErrors: { '': ['invalid_json'] }
+    });
   }
   const lead = opts.validate ? opts.validate(json) : parseInput(leadPayloadSchema, json);
 
   // 4. Store once, queue the processing.
   const result = await ingestLead(tenantId, lead, { db });
   return Response.json(
-    { ok: true, data: { status: result.status === 'duplicate' ? 'duplicate' : 'accepted' } },
+    {
+      ok: true,
+      data: {
+        status: result.status === 'duplicate' ? 'duplicate' : 'accepted'
+      }
+    },
     { status: 200 }
   );
 }
@@ -308,11 +321,23 @@ export async function processLead(
         }
       }
       if (lead.submissionId) {
+        // A replayed submission is back at 'received'; a pg-boss retry after a failed attempt is still
+        // at 'failed'. Either way the lead is made once, inside this transaction.
         await tx
           .update(formSubmissions)
-          .set({ status: 'processed', contactId, dealId, processedAt: now.toISOString() })
+          .set({
+            status: 'processed',
+            contactId,
+            dealId,
+            webhookEventId,
+            errorCode: null,
+            processedAt: now.toISOString()
+          })
           .where(
-            and(eq(formSubmissions.id, lead.submissionId), eq(formSubmissions.status, 'received'))
+            and(
+              eq(formSubmissions.id, lead.submissionId),
+              inArray(formSubmissions.status, ['received', 'failed'])
+            )
           );
       }
 
@@ -328,6 +353,10 @@ export async function processLead(
           ...(lead.projectType ? { projectType: lead.projectType } : {}),
           ...(lead.budget ? { budget: lead.budget } : {}),
           ...(lead.message ? { message: lead.message } : {}),
+          ...(lead.attribution && Object.keys(lead.attribution).length
+            ? { attribution: lead.attribution }
+            : {}),
+          ...(lead.submissionId ? { submissionId: lead.submissionId } : {}),
           ...(existing ? { contactReused: true } : {})
         }
       });
@@ -349,11 +378,53 @@ export async function processLead(
   );
 }
 
+/**
+ * SPEC-5-03 section 6. A hosted-form lead whose processing failed is marked `failed` with a short code
+ * (never the error text, which can carry values), so the Submissions list shows it and the owner can
+ * replay it. The owner is told once, on the first failure, not on every queue retry.
+ */
+export async function markFormSubmissionFailed(
+  tenantId: string,
+  submissionId: string,
+  webhookEventId: string,
+  error: unknown,
+  opts: { db?: Db } = {}
+): Promise<boolean> {
+  const code = error instanceof ModuleDisabledError ? 'MODULE_DISABLED' : 'PROCESSING_FAILED';
+  return withTenant(
+    { tenantId, role: 'system' },
+    async (tx) => {
+      const changed = await tx
+        .update(formSubmissions)
+        .set({ status: 'failed', errorCode: code, webhookEventId })
+        .where(and(eq(formSubmissions.id, submissionId), eq(formSubmissions.status, 'received')))
+        .returning({ id: formSubmissions.id });
+      if (changed.length)
+        await notify(tx, {
+          type: 'action_needed',
+          title: 'A form lead needs attention',
+          body: 'A form submission could not be turned into a lead. Open Forms, then Submissions, to replay it.',
+          link: '/forms/submissions?status=failed'
+        });
+      return changed.length > 0;
+    },
+    { db: opts.db ?? getWorkerDb() }
+  );
+}
+
 /** Registers the worker-side processor for stored lead webhooks. Call once from the worker entry. */
 export function registerLeadProcessor(): void {
   registerWebhookProcessor(LEAD_WEBHOOK_SOURCE, async (event) => {
     if (!event.tenantId) throw new Error('Lead webhook event has no tenant');
     const lead = leadPayloadSchema.parse(event.payload);
-    await processLead(event.tenantId, lead, event.id);
+    try {
+      await processLead(event.tenantId, lead, event.id);
+    } catch (e) {
+      if (lead.submissionId)
+        await markFormSubmissionFailed(event.tenantId, lead.submissionId, event.id, e).catch(
+          () => undefined
+        );
+      throw e;
+    }
   });
 }

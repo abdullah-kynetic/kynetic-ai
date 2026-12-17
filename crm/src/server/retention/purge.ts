@@ -1,7 +1,8 @@
 import { and, isNotNull, lt, or, sql } from 'drizzle-orm';
 import { getStorage, keyBelongsToTenant, type StorageAdapter } from '../adapters/storage';
 import { audit } from '../audit';
-import { getWorkerDb, type Db } from '../db/client';
+import { getWorkerDb, type Db, type Tx } from '../db/client';
+import { getEnv } from '../env';
 import { calls, importBatches, messages, tenantRecordingPolicy } from '../db/schema';
 import { registerWorker, scheduleRecurring } from '../jobs';
 import { listRetentionTenants } from '../schedules';
@@ -30,6 +31,8 @@ export type RetentionCounts = {
   messagesDeleted: number;
   consentsDeleted: number;
   importFilesDeleted: number;
+  /** SPEC-5-03-A12: form submission IPs past FORM_SUBMISSION_IP_RETENTION_DAYS. */
+  submissionIpsCleared: number;
   webhookPayloadsCleared: number;
 };
 
@@ -148,12 +151,15 @@ async function purgeTenant(
           );
       }
 
+      const submissionIpsCleared = await purgeSubmissionIps(tx, now);
+
       const counts = {
         callsCleared: dueCalls.length,
         recordingsCleared,
         messagesDeleted: removedMessages.length,
         consentsDeleted,
-        importFilesDeleted: dueFiles.length
+        importFilesDeleted: dueFiles.length,
+        submissionIpsCleared
       };
       if (Object.values(counts).some((count) => count > 0)) {
         await audit(tx, {
@@ -167,6 +173,30 @@ async function purgeTenant(
     },
     { db }
   );
+}
+
+/**
+ * SPEC-5-03 section 3. A form submission keeps the visitor's IP as evidence for
+ * FORM_SUBMISSION_IP_RETENTION_DAYS, then loses it, unless a consent row still rests on that
+ * submission: a hosted-form consent of the same contact, form version and IP. Consent evidence has its
+ * own retention (OQ-5-05), so the IP stays as long as that row does.
+ */
+export async function purgeSubmissionIps(tx: Tx, now: Date): Promise<number> {
+  const before = new Date(now.getTime() - getEnv().FORM_SUBMISSION_IP_RETENTION_DAYS * DAY_MS);
+  const rows = await tx.execute<{ n: number }>(sql`
+    with cleared as (
+      update form_submissions s set ip = null
+       where s.ip is not null
+         and s.created_at < ${before.toISOString()}::timestamptz
+         and not exists (
+           select 1 from consents c
+            where c.source = 'portal_form'
+              and c.contact_id = s.contact_id
+              and c.form_version_id = s.form_version_id
+              and c.ip = s.ip)
+      returning 1)
+    select count(*)::int as n from cleared`);
+  return Number(rows[0]?.n ?? 0);
 }
 
 async function purgeWebhookPayloads(now: Date, opts: { db?: Db }): Promise<number> {
@@ -211,6 +241,7 @@ export async function runRetentionPurge(
     messagesDeleted: 0,
     consentsDeleted: 0,
     importFilesDeleted: 0,
+    submissionIpsCleared: 0,
     webhookPayloadsCleared: 0
   };
   for (const tenant of await listRetentionTenants(opts)) {
@@ -220,6 +251,7 @@ export async function runRetentionPurge(
     totals.messagesDeleted += counts.messagesDeleted;
     totals.consentsDeleted += counts.consentsDeleted;
     totals.importFilesDeleted += counts.importFilesDeleted;
+    totals.submissionIpsCleared += counts.submissionIpsCleared;
   }
   totals.webhookPayloadsCleared = await purgeWebhookPayloads(now, opts);
   return totals;
