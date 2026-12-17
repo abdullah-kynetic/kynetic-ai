@@ -52,6 +52,9 @@ test('SPEC-2-02-A10 required fields show errors tied to their inputs', async ({ 
 
 test('SPEC-2-02-A11 axe finds no serious or critical violations on any step', async ({ page }) => {
   await page.goto(PAGE);
+  // The first open day can be today with fewer than four times left (after noon in Chicago),
+  // so take the second open day like the other tests do.
+  await page.getByRole('group', { name: 'Day' }).getByRole('button').nth(1).click();
   const times = page.getByRole('group', { name: /^Times on/ }).getByRole('button');
   await expect(times.first()).toBeVisible();
   const scan = async () =>
