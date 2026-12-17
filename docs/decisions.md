@@ -258,3 +258,7 @@ Public quote and invoice pages use a token resolver plus a system-role tenant co
 ## 2026-12-17: T5-C form pipeline choices (build thread, pending Abdullah's confirmation)
 
 Decided by the build thread inside the approved Phase 5 specs; disagree and it changes. (1) A submission's IP is kept past the 395-day window only when a `portal_form` consent with the same contact, form version and IP exists, since consents have no submission column. (2) The daily form cap (500 per business) stores the overflow as `spam_dropped` and tells the owner once a day. (3) A failed form lead is marked `failed` with a short code and replayed only from `failed`, so a replay never makes a second lead. (4) Consent evidence PDFs are owner and Kynetic admin only, every export audited. Full list in `docs/saas/specs/phase-5/BUILD-NOTES.md` (T5-C).
+
+## 2026-12-17: T5-C form file uploads (build thread, pending Abdullah's confirmation)
+
+Decided by the build thread inside the approved SPEC-5-06; disagree and it changes. (1) Uploads ship behind `FORM_UPLOADS_ENABLED`, off by default. (2) Upload errors use the closed error codes as field errors under `VALIDATION_FAILED`. (3) Duplicates are stopped by the submission's idempotency key, so a file is never stored twice. (4) With no scanner chosen (OQ-5-11) files are stored as `skipped` and can be opened; infected or unchecked files never can. (5) Form files are purged after 90 days inside the nightly retention job. Full list in `docs/saas/specs/phase-5/BUILD-NOTES.md` (T5-C part 2).
