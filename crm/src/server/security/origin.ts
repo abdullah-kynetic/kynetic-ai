@@ -17,6 +17,11 @@ const MACHINE_PREFIXES = [
   '/api/tools/connections/callback'
 ];
 
+// Anonymous public surfaces whose only credential is an unguessable link token. Survey pages send
+// `Referrer-Policy: no-referrer` (SPEC-5-04), and browsers then post `Origin: null` from them, so the
+// app origin or `null` are both accepted here. There is no session to ride, so CSRF has nothing to abuse.
+const TOKEN_LINK_PREFIXES = ['/s/', '/api/public/surveys/'];
+
 export function isStateChanging(method: string): boolean {
   return !SAFE_METHODS.has(method.toUpperCase());
 }
@@ -33,6 +38,8 @@ export function isOriginAllowed(req: {
   appOrigin: string;
 }): boolean {
   if (!isStateChanging(req.method) || isMachinePath(req.pathname)) return true;
+  if (req.origin === 'null' && TOKEN_LINK_PREFIXES.some((p) => req.pathname.startsWith(p)))
+    return true;
   return req.origin !== null && req.origin === req.appOrigin;
 }
 

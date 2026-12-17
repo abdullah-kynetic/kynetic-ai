@@ -87,6 +87,8 @@ export async function proxy(request: NextRequest) {
   requestHeaders.set('Content-Security-Policy', headers['Content-Security-Policy']);
 
   const response = NextResponse.next({ request: { headers: requestHeaders } });
+  // Public surfaces (/s, /p, /f) are script-free and set their own stricter headers (SPEC-5-07).
+  if (/^\/(s|p|f)\//.test(path)) return response;
   for (const [name, value] of Object.entries(headers)) response.headers.set(name, value);
   return response;
 }

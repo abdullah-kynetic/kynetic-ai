@@ -97,6 +97,8 @@ export const envSchema = z.object({
   // sent back to the settings page with no state. The secret signs that state; Abdullah sets its value.
   COMPOSIO_CALLBACK_ENABLED: booleanString.default(false),
   COMPOSIO_CALLBACK_SECRET: z.string().min(32).optional(),
+  SURVEYS_PUBLIC_ENABLED: booleanString.default(false),
+  PAGES_PUBLIC_ENABLED: booleanString.default(false),
   // AU-28. Off until counsel approves the Terms and Privacy wording.
   TERMS_GATE_ENABLED: booleanString.default(false),
   // `stub` is an explicit deployment/test setting; default live mode keeps production fail-closed.
