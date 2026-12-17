@@ -11,13 +11,16 @@ const cellOf = async (card: Locator) =>
   (await card.locator('xpath=ancestor::td[1]').getAttribute('data-cell')) ?? '';
 const cell = (page: Page, id: string) => page.locator(`[data-cell="${id}"]`);
 // Every seeded appointment belongs to "Contact a", so cards are found by their appointment id.
-const appt = (scope: Page | Locator, id: string) => scope.locator(`[data-appointment-id="${id}"]`);
+// Some views also render a hidden copy for the other screen size, so only visible cards count.
+const appt = (scope: Page | Locator, id: string) =>
+  scope.locator(`[data-appointment-id="${id}"]`).filter({ visible: true });
 const READ_ONLY = 'You can view but not change the calendar.';
 
 test('SPEC-2-04-A2 dragging a card to a free hour moves it and updates the list', async ({
   authenticatedPage: page
 }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
+  // Tall enough that every hour cell is on screen: a drag that has to scroll the page drops nowhere.
+  await page.setViewportSize({ width: 1280, height: 2400 });
   await page.goto(day('2099-03-02'));
   const card = appt(page, IDS.drag);
   await expect(card).toBeVisible();
