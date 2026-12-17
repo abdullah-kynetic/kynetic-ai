@@ -35,7 +35,10 @@ const redact = (label: string, o: Omit<ViewerTable, 'decision' | 'label'>): View
   label,
   ...o
 });
-const hidden = (reason: string): ViewerHidden => ({ decision: 'hidden', reason });
+const hidden = (reason: string): ViewerHidden => ({
+  decision: 'hidden',
+  reason
+});
 
 const AUTH = 'Sign-in and session data; never shown.';
 const SECRET = 'Holds credentials or keys; never shown.';
@@ -187,6 +190,19 @@ export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
     defaultSort: 'created_at',
     sortable: ['created_at', 'status'],
     pii: ['address']
+  }),
+  email_templates: allow('Email templates', {
+    clientSafe: true,
+    defaultSort: 'updated_at',
+    sortable: ['updated_at', 'name'],
+    search: ['name', 'subject'],
+    hide: ['blocks']
+  }),
+  email_clicks: allow('Email link clicks', {
+    clientSafe: true,
+    defaultSort: 'clicked_at',
+    sortable: ['clicked_at'],
+    hide: ['ip_hash', 'user_agent_class']
   }),
   contact_decisions: allow('Contact decisions', {
     clientSafe: true,

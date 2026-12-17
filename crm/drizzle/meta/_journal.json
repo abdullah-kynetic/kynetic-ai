@@ -925,6 +925,13 @@
       "when": 1798702800000,
       "tag": "1360_hook_replay",
       "breakpoints": true
+    },
+    {
+      "idx": 129,
+      "version": "7",
+      "when": 1798706400000,
+      "tag": "1380_email_templates_and_step_links",
+      "breakpoints": true
     }
   ]
 }
