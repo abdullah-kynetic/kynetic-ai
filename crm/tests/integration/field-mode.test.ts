@@ -319,11 +319,12 @@ describe('SPEC-6-08 field mode', () => {
 
 describe('SPEC-6-07 read models', () => {
   it('SPEC-6-07-A5: the day read model returns only the caller tenant rows, and staff see only their own visits', async () => {
-    const date = new Date(
-      (await tdb.admin`select starts_at from appointments where id = ${apptA}`)[0]!.starts_at
-    )
-      .toISOString()
-      .slice(0, 10);
+    // The read model groups visits by the tenant's own calendar day, so take the day the same way
+    // (a UTC slice is the wrong day for several hours every evening).
+    const date = (
+      await tdb.admin`select (a.starts_at at time zone t.timezone)::date::text as d
+        from appointments a join tenants t on t.id = a.tenant_id where a.id = ${apptA}`
+    )[0]!.d as string;
     const forOwner = await getVisitsForDay(owner(), date, opts());
     const ids = forOwner.visits.map((v) => v.id);
     expect(ids).toContain(apptA);
