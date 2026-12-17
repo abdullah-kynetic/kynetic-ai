@@ -10,7 +10,8 @@ export type RuleName =
   | 'queue_age'
   | 'backup_failed'
   | 'backup_stale'
-  | 'disk';
+  | 'disk'
+  | 'n8n_hook_failures';
 
 export type MonitoringFacts = {
   /** Seconds since the worker's last beat by the database clock. Null: no heartbeat row. */
@@ -24,6 +25,11 @@ export type MonitoringFacts = {
   lastBackupFailed: { finishedAt: Date } | null;
   /** Used share of the data disk, 0 to 100. Null: not readable. */
   diskUsedPercent: number | null;
+  /**
+   * T4-A2 (SPEC-4-S1-02 section 6): failed n8n pushes per client in the last hour. Ids and counts only.
+   * Null or missing: not readable.
+   */
+  hookFailuresLastHour?: { tenantId: string; failures: number }[] | null;
 };
 
 export type Thresholds = {
@@ -32,6 +38,8 @@ export type Thresholds = {
   queueAgeSeconds: number;
   backupMaxAgeHours: number;
   diskPercent: number;
+  /** More failed n8n pushes than this for one client in an hour fires the alert. */
+  hookFailuresPerHour: number;
 };
 
 export const DEFAULT_THRESHOLDS: Thresholds = {
@@ -39,7 +47,8 @@ export const DEFAULT_THRESHOLDS: Thresholds = {
   failedJobs: 5,
   queueAgeSeconds: 600,
   backupMaxAgeHours: 26,
-  diskPercent: 80
+  diskPercent: 80,
+  hookFailuresPerHour: 3
 };
 
 export type Alert = {
@@ -114,6 +123,24 @@ export function evaluateRules(
       rule: 'disk',
       title: 'Disk is filling up',
       detail: `The data disk is ${Math.round(facts.diskUsedPercent)}% full (limit ${t.diskPercent}%).`
+    });
+  }
+
+  const failing = (facts.hookFailuresLastHour ?? [])
+    .filter((f) => f.failures > t.hookFailuresPerHour)
+    .sort((a, b) => b.failures - a.failures || a.tenantId.localeCompare(b.tenantId));
+  if (failing.length > 0) {
+    const list = failing
+      .slice(0, 10)
+      .map((f) => `${f.tenantId} (${f.failures})`)
+      .join(', ');
+    alerts.push({
+      rule: 'n8n_hook_failures',
+      title:
+        failing.length === 1
+          ? 'n8n event push is failing for a client'
+          : `n8n event push is failing for ${failing.length} clients`,
+      detail: `More than ${t.hookFailuresPerHour} pushes failed in the last hour for: ${list}. Open the client's Lead webhooks page to see the failures and replay them.`
     });
   }
 

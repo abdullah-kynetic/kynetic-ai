@@ -206,7 +206,7 @@ async function seedTenant(
   await admin`insert into consent_wordings (tenant_id, key, version, channel, text) values (${t}, 'fixture_sms', 1, 'sms', 'Fixture wording that is long enough to pass the check.')`;
   const [fxSub] =
     await admin`insert into form_submissions (tenant_id, form_id, form_version_id, idempotency_key, "values") values (${t}, ${fxForm!.id}, ${fxVer!.id}, ${`seed-sub-${key}`}, '{}'::jsonb) returning id`;
-  // SPEC-5-06 (migration 1350): one stored form file, its key under the tenant's own prefix.
+  // SPEC-5-06 (migration 1370): one stored form file, its key under the tenant's own prefix.
   await admin`insert into form_files (tenant_id, form_id, submission_id, field_key, storage_key, original_name,
       detected_type, size_bytes, sha256, scan_status, purge_after)
     values (${t}, ${fxForm!.id}, ${fxSub!.id}, 'photos', ${`${t}/forms/${fxForm!.id}/fixture.png`}, 'fixture.png',

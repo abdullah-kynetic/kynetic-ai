@@ -103,7 +103,9 @@ async function deliver(
           attempt: extra.attempt ?? 1,
           httpStatus: extra.httpStatus ?? null,
           skipReason: extra.skipReason ?? null,
-          runId: extra.runId ?? null
+          runId: extra.runId ?? null,
+          // T4-A2: a failed attempt keeps the envelope (ids only, checked below) so it can be replayed.
+          envelope: status === 'failed' ? env : null
         }),
       { db }
     );
