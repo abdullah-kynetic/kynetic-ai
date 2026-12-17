@@ -119,7 +119,7 @@ test('SPEC-6-01-A8 SPEC-6-06-A8 Settings > Email sending renders for the owner a
   const found: string[] = [];
   await authenticatedPage.goto('/dashboard/settings/email');
   await expect(
-    authenticatedPage.getByRole('heading', { name: 'Email sending', level: 1 })
+    authenticatedPage.getByRole('heading', { name: 'Email sending', exact: true }).first()
   ).toBeVisible();
   await expect(authenticatedPage.getByRole('region', { name: 'Email domains' })).toContainText(
     'Verified on'

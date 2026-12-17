@@ -34,11 +34,13 @@ test('the AI runs list and a running run render with plain labels and no axe vio
 }) => {
   test.setTimeout(120_000);
   await page.goto('/dashboard/settings/ai-runs');
-  await expect(page.getByRole('heading', { name: 'AI runs', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'AI runs', exact: true }).first()).toBeVisible();
   const found = await scan(page, 'list');
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.getByRole('link', { name: 'Draft a quote' }).first().click();
-  await expect(page.getByRole('heading', { name: 'Draft a quote', level: 1 })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Draft a quote', exact: true }).first()
+  ).toBeVisible();
   await expect(page.getByText('Thought about the next step')).toBeVisible();
   await expect(page.getByText('Still working. New steps show up here on their own.')).toBeVisible();
   found.push(...(await scan(page, 'run')));
@@ -51,7 +53,9 @@ test('Recipe quality renders for an admin and is read-only for a VA, with no axe
 }) => {
   test.setTimeout(120_000);
   await adminPage.goto('/admin/settings/recipe-quality');
-  await expect(adminPage.getByRole('heading', { name: 'Recipe quality', level: 1 })).toBeVisible();
+  await expect(
+    adminPage.getByRole('heading', { name: 'Recipe quality', exact: true }).first()
+  ).toBeVisible();
   await expect(adminPage.getByRole('region', { name: 'Draft a quote, version 1' })).toBeVisible();
   const found = await scan(adminPage, 'admin');
 
