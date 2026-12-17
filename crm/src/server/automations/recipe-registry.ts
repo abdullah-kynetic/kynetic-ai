@@ -114,3 +114,68 @@ export function configHash(settings: Record<string, unknown>): string {
   );
   return createHash('sha256').update(sorted).digest('hex').slice(0, 16);
 }
+
+/** Plain-word labels for the settings form (SPEC-4-S1-03 section 10). A key missing here shows as-is. */
+const FIELD_LABELS: Record<string, { label: string; hint?: string }> = {
+  delayMinutes: { label: 'Minutes to wait before the first message' },
+  maxAttempts: { label: 'Most messages to one person' },
+  messageTemplate: {
+    label: 'Message text',
+    hint: `Plain text, no links. You may use ${MERGE_FIELDS.map((f) => `{{${f}}}`).join(', ')}.`
+  },
+  maxContactsPerDay: { label: 'Most people to contact in one day' },
+  followUpDays: { label: 'Days between follow-ups' },
+  hoursBefore: { label: 'Hours before the visit to remind' }
+};
+
+export type RecipeField =
+  | {
+      name: string;
+      kind: 'number';
+      label: string;
+      hint?: string;
+      min?: number;
+      max?: number;
+      defaultValue: number;
+    }
+  | {
+      name: string;
+      kind: 'text';
+      label: string;
+      hint?: string;
+      maxLength?: number;
+      defaultValue: string;
+    };
+
+/** The form a recipe's settings screen shows, read from the registry schema so the two never drift. */
+export function recipeFields(key: RecipeKey): RecipeField[] {
+  return Object.entries(RECIPES[key].shape).map(([name, schema]) => {
+    let s = schema as z.ZodType;
+    let defaultValue: unknown;
+    if (s instanceof z.ZodDefault) {
+      defaultValue = (s.def as { defaultValue: unknown }).defaultValue;
+      s = s.def.innerType as z.ZodType;
+    }
+    const words = FIELD_LABELS[name] ?? { label: name };
+    if (s instanceof z.ZodNumber) {
+      return {
+        name,
+        kind: 'number' as const,
+        ...words,
+        min: s.minValue ?? undefined,
+        max: s.maxValue ?? undefined,
+        defaultValue: Number(defaultValue ?? 0)
+      };
+    }
+    if (s instanceof z.ZodString) {
+      return {
+        name,
+        kind: 'text' as const,
+        ...words,
+        maxLength: s.maxLength ?? undefined,
+        defaultValue: String(defaultValue ?? '')
+      };
+    }
+    throw new Error(`recipe ${key}: field ${name} has a type the settings form cannot show`);
+  });
+}

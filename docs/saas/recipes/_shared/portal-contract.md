@@ -22,6 +22,8 @@ Recipe keys in the registry today: `speed_to_lead`, `reactivation`, `quote_follo
 
 `lead.created`, `deal.stage_changed`, `call.completed`, `call.missed`, `message.received`, `consent.revoked`, `consent.changed`, `appointment.booked`, `appointment.cancelled`, `appointment.no_show`, `quote.sent`, `task.completed`, `approval.decided`.
 
+All of these are emitted today except `consent.changed` (the SMS side emits `consent.revoked` and `consent.restored`). `call.missed` fires once for an unanswered inbound call (`no_answer` or `voicemail`); `appointment.no_show` fires when a visit is marked no-show. A failed delivery can be replayed by a Kynetic admin with the same event id, so a receiver must keep deduping on `x-kynetic-event-id`.
+
 Payloads carry ids only. Each delivery is signed: `x-kynetic-signature` is `sha256=` HMAC over `timestamp.body`, with `x-kynetic-timestamp`, `x-kynetic-event-id`, `x-kynetic-event-name`, `x-kynetic-correlation-id` and, when present, `x-kynetic-run-id`. A receiver rejects a timestamp older than 300 seconds.
 
 ## Flags that keep things off

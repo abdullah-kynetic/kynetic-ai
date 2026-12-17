@@ -4,9 +4,11 @@ import { PortalPageContainer as PageContainer } from '@/components/layout/page-c
 import { decideAdminAccess } from '@/server/admin';
 import { getLeadWebhookSettings } from '@/server/admin/lead-webhooks';
 import { getEnv } from '@/server/env';
+import { getHookDeliveryOverview } from '@/server/integrations/n8n-deliveries';
 import { AppError } from '@/server/errors';
 import { isViewingAs } from '../../../view-as-guard';
 import { saveN8nPushAction } from './actions';
+import { DeliveriesPanel } from './deliveries-panel';
 import { SecretPanel } from './secret-panel';
 
 export const dynamic = 'force-dynamic';
@@ -16,19 +18,18 @@ export default async function LeadWebhookPage({
   searchParams
 }: {
   params: Promise<{ tenantId: string }>;
-  searchParams: Promise<{ n8n?: string }>;
+  searchParams: Promise<{ n8n?: string; replay?: string }>;
 }) {
   const access = await decideAdminAccess(await headers());
   if (access.kind !== 'ok' || access.role !== 'admin') forbidden();
   if (await isViewingAs(access.user)) forbidden();
   const [{ tenantId }, query] = await Promise.all([params, searchParams]);
-  const settings = await getLeadWebhookSettings(
-    { id: access.user.id, kyneticRole: access.role },
-    tenantId
-  ).catch((error: unknown) => {
+  const caller = { id: access.user.id, kyneticRole: access.role };
+  const settings = await getLeadWebhookSettings(caller, tenantId).catch((error: unknown) => {
     if (error instanceof AppError && error.code === 'NOT_FOUND') notFound();
     throw error;
   });
+  const overview = await getHookDeliveryOverview(caller, tenantId);
   const leadUrl = new URL(settings.leadPath, getEnv().APP_BASE_URL).toString();
   return (
     <PageContainer pageTitle='Lead webhooks' pageDescription='Tenant intake URL and signing secret'>
@@ -86,6 +87,13 @@ export default async function LeadWebhookPage({
           Save n8n push
         </button>
       </form>
+      <DeliveriesPanel
+        tenantId={tenantId}
+        deliveries={overview.deliveries}
+        failuresLastHour={overview.failuresLastHour}
+        alerting={overview.alerting}
+        replay={query.replay}
+      />
     </PageContainer>
   );
 }

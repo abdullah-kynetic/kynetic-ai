@@ -101,6 +101,9 @@ export const eventHookDeliveries = pgTable(
     httpStatus: integer('http_status'),
     skipReason: text('skip_reason'),
     runId: uuid('run_id'),
+    /** T4-A2: the envelope of a failed attempt (ids only), kept so an admin can replay it. */
+    envelope: jsonb(),
+    replayedAt: timestamp('replayed_at', { withTimezone: true, mode: 'string' }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
       .notNull()
       .defaultNow()

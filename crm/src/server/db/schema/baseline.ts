@@ -1577,6 +1577,10 @@ export const automations = pgTable(
     // SPEC-4-S1-03 (migration 1190)
     configVersion: integer('config_version').default(1).notNull(),
     configHash: text('config_hash'),
+    // T4-A2 (migration 1360): who changed the recipe settings last, for the settings screen.
+    configChangedAt: timestamp('config_changed_at', { withTimezone: true, mode: 'string' }),
+    configChangedBy: uuid('config_changed_by'),
+    configChangedVia: text('config_changed_via'),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
       .defaultNow()
       .notNull(),
