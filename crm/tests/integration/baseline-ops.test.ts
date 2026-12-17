@@ -192,7 +192,9 @@ const EXTRA_TABLES = [
   'tenant_tax_settings',
   // Phase 7 T7-B: platform admin size snapshots and the deletion log (migration 1400).
   'tenant_size_snapshots',
-  'tenant_deletion_requests'
+  'tenant_deletion_requests',
+  // Phase 7 T7-B part 3: load-test run log (migration 1402).
+  'scale_test_runs'
 ];
 
 function entitiesFromDoc(): string[] {
