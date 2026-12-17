@@ -6,9 +6,6 @@
 # SPEC-6-01 Sending domains
 SPEC-6-01-A8 unassigned
 
-# SPEC-6-02 Broadcasts
-SPEC-6-02-A12 T6-D
-
 # SPEC-6-03 Email sequences
 SPEC-6-03-A1 T6-B
 SPEC-6-03-A2 T6-B
