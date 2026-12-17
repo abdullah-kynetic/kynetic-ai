@@ -93,6 +93,8 @@ export const envSchema = z.object({
   FIELD_VOICE_ENABLED: booleanString.default(false),
   // SPEC-5-01. Public hosted forms and their submit API. Off answers 503 with a static message.
   FORMS_PUBLIC_ENABLED: booleanString.default(false),
+  SURVEYS_PUBLIC_ENABLED: booleanString.default(false),
+  PAGES_PUBLIC_ENABLED: booleanString.default(false),
   // AU-28. Off until counsel approves the Terms and Privacy wording.
   TERMS_GATE_ENABLED: booleanString.default(false),
   // `stub` is an explicit deployment/test setting; default live mode keeps production fail-closed.
