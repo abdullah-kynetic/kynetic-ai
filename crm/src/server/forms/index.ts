@@ -46,3 +46,16 @@ export {
 } from './files';
 export { filesFrom, parseFormBody, readCappedBody } from './multipart';
 export { MAX_MULTIPART_BYTES } from './upload-limits';
+export {
+  canEditForms,
+  createFormFromTemplate,
+  getFormEditor,
+  listForms,
+  listSubmissionsForForm,
+  publishProblemText,
+  REMODELER_LEAD_TEMPLATE,
+  replaySubmission,
+  type FormEditorData,
+  type FormListRow,
+  type SubmissionRow
+} from './portal';

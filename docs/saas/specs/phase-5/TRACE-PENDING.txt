@@ -4,10 +4,8 @@
 # is missing from this list. Only list an id here while no real test checks it.
 
 # SPEC-5-01 Form builder
-SPEC-5-01-A11 T5-C
 
 # SPEC-5-02 Consent capture
-SPEC-5-02-A13 T5-C
 
 # SPEC-5-04 Surveys
 
@@ -16,7 +14,6 @@ SPEC-5-05-A5 T5-B
 SPEC-5-05-A11 T5-B
 
 # SPEC-5-06 File uploads
-SPEC-5-06-A14 T5-C
 
 # SPEC-5-07 Accessibility and performance
 SPEC-5-07-A9 unassigned
