@@ -64,6 +64,7 @@ import { startWorkerHeartbeat } from './worker-heartbeat';
 import { processMissedCall } from './missed-call/service';
 import { releaseHeldSend } from './held-sends/service';
 import { registerProviderProcessors } from './worker-boot';
+import { registerHostWorkers, scheduleHostsSweep } from './hosts/verify';
 
 // Worker entry (kynetic_worker). Feature milestones register their subscribers and webhook
 // processors before this point; the fan-out workers below deliver to them.
@@ -156,6 +157,9 @@ await scheduleToolsHealth();
 // SPEC-5-07: weekly re-check of live landing pages (flag off by default, P0-11).
 await registerPublicAuditWorker();
 if (getEnv().PUBLIC_AUDIT_ENABLED) await schedulePublicAudit();
+// SPEC-7-05 (T7-A): custom domain DNS checks and certificate probes. No-op while the flag is off.
+await registerHostWorkers();
+await scheduleHostsSweep();
 await scheduleRecurring(
   'worker',
   'admin.digest',

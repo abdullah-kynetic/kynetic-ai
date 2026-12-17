@@ -254,11 +254,18 @@ export const shopAreas: readonly Area[] = [
 export const SHOP_CONNECTIONS_HREF = '/dashboard/settings/connections';
 
 /** Settings for a client. A shop sees the same tabs plus Connections. */
-export function clientSettingsArea(shopOps: boolean): Area {
+export const DOMAINS_HREF = '/dashboard/settings/domains';
+
+/** Settings tabs for a client: Connections with shop_ops, Domains with custom_domains (SPEC-7-05). */
+export function clientSettingsArea(shopOps: boolean, domains = false): Area {
   const base = clientAreas.find((a) => a.title === 'Settings')!;
-  if (!shopOps) return base;
+  if (!shopOps && !domains) return base;
   return {
     ...base,
-    tabs: [...base.tabs, { label: 'Connections', href: SHOP_CONNECTIONS_HREF }]
+    tabs: [
+      ...base.tabs,
+      ...(shopOps ? [{ label: 'Connections', href: SHOP_CONNECTIONS_HREF }] : []),
+      ...(domains ? [{ label: 'Domains', href: DOMAINS_HREF }] : [])
+    ]
   };
 }

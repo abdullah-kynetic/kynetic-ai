@@ -1,11 +1,10 @@
 import { AreaLayout } from '@/components/layout/area-layout';
-import { clientSettingsArea } from '@/config/area-nav';
-import { shopOpsEnabled } from '../shop/_lib/context';
+import { settingsArea } from './_lib/tabs';
 
 export default async function ClientSettingsAreaLayout({
   children
 }: {
   children: React.ReactNode;
 }) {
-  return <AreaLayout area={clientSettingsArea(await shopOpsEnabled())}>{children}</AreaLayout>;
+  return <AreaLayout area={await settingsArea()}>{children}</AreaLayout>;
 }

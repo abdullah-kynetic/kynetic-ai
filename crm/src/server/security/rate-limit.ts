@@ -37,7 +37,11 @@ export const RATE_LIMITS = {
   // SPEC-5-05: landing page image uploads, per business.
   pageAssetTenant: { name: 'page_asset_tenant', limit: 30, windowSeconds: 3600 },
   impersonationStart: { name: 'impersonation_start', limit: 20, windowSeconds: 3600 },
-  publicToken: { name: 'public_token', limit: 30, windowSeconds: 60 }
+  publicToken: { name: 'public_token', limit: 30, windowSeconds: 60 },
+  // SPEC-7-05 section 5: the Caddy ask endpoint per source, and the Domains screen actions.
+  hostAsk: { name: 'host_ask', limit: 60, windowSeconds: 60 },
+  hostAdd: { name: 'host_add', limit: 10, windowSeconds: 3600 },
+  hostRecheck: { name: 'host_recheck', limit: 6, windowSeconds: 3600 }
 } as const satisfies Record<string, RateLimitRule>;
 
 export type RateLimitResult = {
