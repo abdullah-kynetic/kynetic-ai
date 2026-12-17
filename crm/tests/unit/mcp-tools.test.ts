@@ -131,7 +131,7 @@ describe('MCP tool definitions: scopes and routes match the portal', () => {
     }
   });
 
-  it('every service route has a tool or is listed as left out on purpose', () => {
+  it('SPEC-4-10-A1: every service route has a tool or is listed as left out on purpose', () => {
     const covered = new Set([
       ...withRoute.map(routeKey),
       ...ROUTES_WITHOUT_TOOLS.map((r) => `${r.method} ${r.path}`)

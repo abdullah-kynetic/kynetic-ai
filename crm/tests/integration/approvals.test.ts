@@ -120,7 +120,7 @@ describe('SPEC-4-08 human checkpoints', () => {
     expect(again.approval.id).toBe(first.approval.id);
   });
 
-  it('A2: a second decision is a 409 and the stored decision stays', async () => {
+  it('SPEC-4-08-A2: a second decision is a 409 and the stored decision stays', async () => {
     const { approval } = await request('other');
     await decideApproval(ctx.ownerA(), ownerA(), approval.id, { decision: 'approved' }, { db });
     await expect(
@@ -154,7 +154,7 @@ describe('SPEC-4-08 human checkpoints', () => {
     expect(ok.status).toBe('rejected');
   });
 
-  it('A4: tenant B cannot see or decide tenant A approvals', async () => {
+  it('SPEC-4-08-A3: tenant B cannot see or decide tenant A approvals', async () => {
     const { approval } = await request('other');
     const visible = await listApprovals(ctx.ownerB(), { db });
     expect(visible.some((r) => r.id === approval.id)).toBe(false);
@@ -169,7 +169,7 @@ describe('SPEC-4-08 human checkpoints', () => {
     ).rejects.toMatchObject({ code: 'NOT_FOUND' });
   });
 
-  it('A5: no service scope can decide an approval', async () => {
+  it('SPEC-4-08-A5: no service scope can decide an approval', async () => {
     expect(SERVICE_TOKEN_SCOPES.filter((s) => s.startsWith('approvals:'))).toEqual([
       'approvals:read',
       'approvals:write'
@@ -212,7 +212,7 @@ describe('SPEC-4-08 human checkpoints', () => {
     expect([401, 403]).toContain(denied.status);
   });
 
-  it('A7: silence means no action: an overdue approval expires and cannot then be decided', async () => {
+  it('SPEC-4-08-A7: silence means no action: an overdue approval expires and cannot then be decided', async () => {
     const { approval } = await request('other');
     await tdb.admin`update approvals set expires_at = now() - interval '1 hour' where id = ${approval.id}`;
     const expired = await runApprovalExpiry({ db: workerDb });

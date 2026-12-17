@@ -28,6 +28,7 @@ Written from the coordinator's audit of 2026-12-17 02:45 UTC (main `7f9ade7d`, p
 
 - Branch `claude/<thread-id>` from the latest main. Commits as `abdullah-kynetic <abdullah@kyneticai.com>`, no AI trailer.
 - Tests first for each acceptance id, and every test title cites its id (`SPEC-x-yy-Ak`). Never skip, loosen or delete a test.
+- When a test covers an id on `docs/saas/specs/phase-<n>/TRACE-PENDING.txt`, delete that line in the same PR, or `spec-trace` fails CI.
 - Merge with a merge commit on green CI. Merging is not deploying.
 - After about 3 failures on the same check, rethink; 3 more tries; then stop and report.
 - Stops that need Abdullah: deploys, secrets, `.env`, Caddy, DNS, n8n, Retell, ElevenLabs, Notion, production data, the two outbound flags, branch deletion.
