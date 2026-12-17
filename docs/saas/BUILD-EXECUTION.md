@@ -750,7 +750,7 @@ BRANCH: claude/t7-b
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: in progress. Part 1 (SPEC-7-08 read side, suspend and resume, size job) merged in #368. Part 2 (guarded client deletion) in a PR on `claude/project-thread-mupdvh`; SPEC-7-10 next. Notes: `docs/saas/specs/phase-7/BUILD-NOTES-T7-B.md`.
+Status: built. Part 1 (SPEC-7-08 read side, suspend and resume, size job) merged in #368, part 2 (guarded client deletion) in #374, part 3 (SPEC-7-10 load-test CLI, cost report and Cost tab) in the PR after it. SPEC-7-10 A4, A5, A11 and A12 wait for staging load runs (deferred). Notes: `docs/saas/specs/phase-7/BUILD-NOTES-T7-B.md`.
 
 ## 6. Reading order for a build thread
 `docs/STATUS.md`, `CLAUDE.md`, `docs/saas/PROTOCOL.md`, this file (its block), the phase doc, the module spec in `docs/saas/specs/`, `docs/saas/INFORMATION-FLOW-MAP.md` rows it touches, `docs/saas/OBSERVABILITY-AND-DATA-VIEWER-SPEC.md` if it creates runs or data views.
