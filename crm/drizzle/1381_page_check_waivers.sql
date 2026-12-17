@@ -22,4 +22,4 @@ REVOKE UPDATE, DELETE ON page_check_waivers FROM kynetic_app, kynetic_worker;
 --> statement-breakpoint
 -- Only a Kynetic admin working inside the business may add one; owners and staff can only read them.
 CREATE POLICY page_check_waivers_admin_insert ON page_check_waivers AS RESTRICTIVE FOR INSERT
-  WITH CHECK (app_role() = 'admin');
+  WITH CHECK (app_role() = 'admin' AND tenant_id = app_tenant_id());
