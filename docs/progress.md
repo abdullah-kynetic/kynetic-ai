@@ -1,5 +1,9 @@
 # Progress
 
+## T1-G Phase 1 leftovers (2026-12-17)
+
+Closed the untested Phase 1 ids: quiet hours by state (1-09-A2), the shared text and call cap (1-11-A2, calls now count text spend too), A2P client wording (1-03-A6), inbound isolation and per-client Twilio signatures (1-04-A2, A5, off behind `TWILIO_SUBACCOUNTS_ENABLED`), delivery order (1-05-A2), recording disclosure, per-client recording retention and delete on request (1-10 A2, A3, A6, A7) with a Call recording settings page, and run ids on messages and calls (O-1 A11, A12). Migration 1300. Stub mode only; nothing deployed. Notes: `docs/saas/specs/phase-1/BUILD-NOTES-T1-G.md`.
+
 ## Coordinator plan and docs truth pass (2026-12-17)
 
 A single coordinator now owns the portal build (Abdullah, 2026-12-16). Added `docs/saas/COORDINATOR-PLAN.md` (audit of 2026-12-17 02:45 UTC, per-phase percent done, the remaining threads and their order). Corrected every status line in `docs/saas/BUILD-EXECUTION.md` against main `d88a10a`: T0-A to T0-D, S1 to S7, T1-A to T1-F, T2-A, T2-C, T3-A, T3-B, T4-A to T4-C, T5-A and T6-A were stale. Rewrote `docs/STATUS.md`, which still said planning only. New rule: every new migration takes a number from 1300 upward. Docs only; nothing deployed.
