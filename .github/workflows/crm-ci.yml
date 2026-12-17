@@ -58,7 +58,7 @@ jobs:
       # The production deploy archives only crm/. Tests may import repository-level files
       # (such as mcp/tools.ts), so verify the Docker context as well as the full checkout.
       - name: Production app image (crm-only context)
-        run: docker build --progress=plain --target app --build-arg BUILD_COMMIT_SHA=${{ github.sha }} -f deploy/Dockerfile .
+        run: docker build --progress=plain --target app --build-arg BASE_REGISTRY=public.ecr.aws/docker/library/ --build-arg BUILD_COMMIT_SHA=${{ github.sha }} -f deploy/Dockerfile .
       - name: Production deploy scripts (rehearsal with stubs, syntax, compose config)
         run: |
           for f in deploy/prod/*.sh deploy/prod/host/*.sh deploy/prod/monitor/*.sh deploy/prod/tests/*.sh; do bash -n "$f"; done
