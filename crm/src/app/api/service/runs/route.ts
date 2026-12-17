@@ -1,13 +1,29 @@
 import { errorResponse, ValidationError } from '@/server/errors';
-import { openServiceRun } from '@/server/service-api';
+import { listServiceRuns, openServiceRun } from '@/server/service-api';
 import {
   auditService,
   idempotentResponse,
   runIdempotent,
-  withServiceAuth
+  withServiceAuth,
+  withServiceTenant
 } from '@/server/service-auth';
 
 export const dynamic = 'force-dynamic';
+
+// SPEC-4-10. The client's run log, client-safe kinds only (the rows the client sees on the Runs page).
+// Query: status, before (ISO time), limit (1 to 100).
+export const GET = withServiceAuth(
+  async (request, svc) => {
+    try {
+      const params = Object.fromEntries(new URL(request.url).searchParams);
+      const data = await withServiceTenant(svc, (tx) => listServiceRuns(tx, params));
+      return Response.json({ ok: true, data }, { headers: { 'Cache-Control': 'no-store' } });
+    } catch (error) {
+      return errorResponse(error);
+    }
+  },
+  { requiredScope: 'runs:read' }
+);
 
 // SPEC-4-S1-04. Opens a run for an n8n execution that did not start from a portal event. Client tokens
 // with `runs:write` only. Idempotency-Key required.

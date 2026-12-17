@@ -397,6 +397,175 @@ export const TOOLS: ToolDefinition[] = [
     inputs: { id: uuid('Approval id.') },
     required: ['id']
   }),
+  // SPEC-4-10 (T4-C2): recipe settings, run log, agent runs and connected tools.
+  read({
+    name: 'get_recipe_settings',
+    title: 'Get one recipe\'s settings',
+    summary:
+      'Returns a client\'s settings for one recipe: on or off, its settings version and the send gate it runs under. For an agent recipe it also says whether Kynetic approved the recipe version that would run.',
+    scope: 'settings:read',
+    route: { method: 'GET', path: '/api/service/recipes/{key}/settings' },
+    pathParams: ['key'],
+    queryParams: [],
+    bodyParams: [],
+    freeText: [],
+    inputs: {
+      key: { type: 'string', pattern: '^[a-z0-9_]{1,64}$', description: 'Recipe key, for example quote_followup.' }
+    },
+    required: ['key']
+  }),
+  write({
+    name: 'set_recipe_settings',
+    title: 'Change one recipe\'s settings',
+    summary:
+      'Replaces a client\'s settings for one automation recipe. ifMatchVersion must be the settingsVersion from get_recipe_settings; a stale version is refused with 409. Agent recipes cannot be changed here.',
+    scope: 'automation:write',
+    route: { method: 'PUT', path: '/api/service/recipes/{key}/settings' },
+    pathParams: ['key'],
+    queryParams: [],
+    bodyParams: ['ifMatchVersion', 'settings'],
+    freeText: [],
+    inputs: {
+      key: { type: 'string', pattern: '^[a-z0-9_]{1,64}$', description: 'Recipe key.' },
+      ifMatchVersion: { type: 'integer', minimum: 0, description: 'The settingsVersion you read.' },
+      settings: { type: 'object', description: 'The full settings object for this recipe.' }
+    },
+    required: ['key', 'ifMatchVersion', 'settings'],
+    repeat: 'Saving the same settings again changes nothing.'
+  }),
+  read({
+    name: 'list_runs',
+    title: 'List the run log',
+    summary:
+      'Lists the client\'s runs that the client can see (sends, send decisions, automated steps), newest first, with status, cost and error.',
+    scope: 'runs:read',
+    route: { method: 'GET', path: '/api/service/runs' },
+    pathParams: [],
+    queryParams: ['status', 'before', 'limit'],
+    bodyParams: [],
+    freeText: ['error'],
+    inputs: {
+      status: { type: 'string', enum: ['running', 'ok', 'failed', 'retrying', 'skipped'] },
+      before: instant('Only runs started before this time (the nextCursor of the last page).'),
+      limit
+    },
+    required: []
+  }),
+  read({
+    name: 'get_run',
+    title: 'Get one run',
+    summary: 'Returns one run the client can see, with its steps (names, status and times; no payloads).',
+    scope: 'runs:read',
+    route: { method: 'GET', path: '/api/service/runs/{runId}' },
+    pathParams: ['runId'],
+    queryParams: [],
+    bodyParams: [],
+    freeText: ['error'],
+    inputs: { runId: uuid('Run id.') },
+    required: ['runId']
+  }),
+  read({
+    name: 'list_agent_runs',
+    title: 'List agent runs',
+    summary:
+      'Lists the client\'s agent runs, newest first: recipe, status (running, awaiting approval, done, failed, cancelled, capped, timed out), steps used and cost.',
+    scope: 'agents:read',
+    route: { method: 'GET', path: '/api/service/agents/runs' },
+    pathParams: [],
+    queryParams: ['status', 'recipe', 'before', 'limit'],
+    bodyParams: [],
+    freeText: [],
+    inputs: {
+      status: {
+        type: 'string',
+        enum: ['running', 'awaiting_approval', 'done', 'failed', 'cancelled', 'capped', 'timed_out']
+      },
+      recipe: { type: 'string', pattern: '^[a-z0-9_]{1,64}$', description: 'Recipe key.' },
+      before: instant('Only runs started before this time (the nextCursor of the last page).'),
+      limit
+    },
+    required: []
+  }),
+  read({
+    name: 'get_agent_run',
+    title: 'Get one agent run',
+    summary:
+      'Returns one agent run with its inputs, output and every step: model turns, tool calls and checks, with status and reason.',
+    scope: 'agents:read',
+    route: { method: 'GET', path: '/api/service/agents/runs/{id}' },
+    pathParams: ['id'],
+    queryParams: [],
+    bodyParams: [],
+    freeText: ['inputs', 'output', 'steps'],
+    inputs: { id: uuid('Agent run id.') },
+    required: ['id']
+  }),
+  write({
+    name: 'run_agent',
+    title: 'Start an agent recipe',
+    summary:
+      'Starts an agent recipe that Kynetic approved, for this client. The agent can read and propose; every money step and first message waits for a person to approve it in the portal, and the agent itself never sends. Refused with 409 and a reason when agents are off, the module is off or the recipe is not approved. Uses the client\'s AI allowance.',
+    scope: 'agents:run',
+    route: { method: 'POST', path: '/api/service/agents/{recipe}/runs' },
+    pathParams: ['recipe'],
+    queryParams: [],
+    bodyParams: ['inputs'],
+    freeText: [],
+    inputs: {
+      recipe: { type: 'string', pattern: '^[a-z0-9_]{1,64}$', description: 'Agent recipe key, for example quote_draft.' },
+      inputs: { type: 'object', description: 'The recipe\'s inputs, for example contactId and jobDescription.' }
+    },
+    required: ['recipe', 'inputs'],
+    repeat: 'A repeat returns the run the first call started.'
+  }),
+  read({
+    name: 'list_tool_connections',
+    title: 'List connected tools',
+    summary:
+      'Lists the client\'s connected apps with their status, and the reviewed tools with their access class (read, write, send) and whether each is on.',
+    scope: 'tools:read',
+    route: { method: 'GET', path: '/api/service/tools/connections' },
+    ...none,
+    freeText: ['lastError'],
+    inputs: {},
+    required: []
+  }),
+  write({
+    name: 'set_tool_allowed',
+    title: 'Turn a connected tool on or off',
+    summary:
+      'Turns one reviewed tool on or off for this client. Read tools can be turned on; any tool can be turned off. Turning a write tool on stays with the owner in the portal and a send tool can never be turned on; both are refused with 403.',
+    scope: 'tools:write',
+    route: { method: 'PUT', path: '/api/service/tools/allowed' },
+    pathParams: [],
+    queryParams: [],
+    bodyParams: ['toolSlug', 'enabled'],
+    freeText: [],
+    inputs: {
+      toolSlug: { type: 'string', minLength: 1, maxLength: 120, description: 'Tool slug from list_tool_connections.' },
+      enabled: { type: 'boolean' }
+    },
+    required: ['toolSlug', 'enabled'],
+    repeat: 'Setting a tool to the state it is already in changes nothing.'
+  }),
+  read({
+    name: 'list_eval_reports',
+    title: 'List agent eval reports',
+    summary:
+      'Lists eval reports for agent recipes across the platform: recipe, version, model, pass rate and whether the run was complete. No client data.',
+    auth: 'platform',
+    scope: 'agents:read',
+    route: { method: 'GET', path: '/api/service/platform/evals' },
+    pathParams: [],
+    queryParams: ['recipe', 'limit'],
+    bodyParams: [],
+    freeText: [],
+    inputs: {
+      recipe: { type: 'string', pattern: '^[a-z0-9_]{1,64}$', description: 'Recipe key.' },
+      limit
+    },
+    required: []
+  }),
   read({
     name: 'list_pipelines',
     title: 'List pipelines and stages',
@@ -3795,11 +3964,10 @@ export const TOOLS: ToolDefinition[] = [
 export const ROUTES_WITHOUT_TOOLS = [
   { method: 'POST', path: '/api/service/call-results', scope: 'calls:write' },
   { method: 'POST', path: '/api/service/contact-decisions', scope: 'contact-decisions:write' },
-  // T4-A (SPEC-4-S1-01 to 04). The send route is for client tokens only (the admin key is refused), so
-  // the owner MCP cannot call it. The settings and run-report routes get tools in T4-C (SPEC-4-10).
+  // T4-A (SPEC-4-S1-01 to 04). The send route is for client tokens only (the admin key is refused), and
+  // no MCP tool sends (rule 4). SPEC-4-10 planned a gated send_message tool; T4-C2 left it out until
+  // Abdullah decides (OPEN-QUESTIONS Q2): with OUTBOUND_ENABLED=false it could only ever be refused.
   { method: 'POST', path: '/api/service/messages/send', scope: 'messages:send' },
-  { method: 'GET', path: '/api/service/recipes/{key}/settings', scope: 'settings:read' },
-  { method: 'PUT', path: '/api/service/recipes/{key}/settings', scope: 'automation:write' },
   // T4-C (SPEC-4-08). Asking a person to approve is done by n8n and agents, never by the owner's assistant.
   { method: 'POST', path: '/api/service/approvals', scope: 'approvals:write' },
   { method: 'POST', path: '/api/service/runs', scope: 'runs:write' },

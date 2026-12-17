@@ -17,3 +17,4 @@ export {
   RecipeApprovalError
 } from './evals';
 export { AGENT_RECIPES, getAgentRecipe, promptHash, type AgentRecipe } from './recipes';
+export { getAgentRunDetail, listAgentRuns, listEvalReports } from './service';
