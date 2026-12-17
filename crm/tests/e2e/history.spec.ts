@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
+import { waitForStreamedContent } from './streaming';
 
 // SPEC-O2-A8 and SPEC-OBS-03: the History tab on a contact and the data viewer work on desktop and
 // at 390 px, and pass the accessibility scan.
@@ -42,6 +43,7 @@ for (const [name, viewport] of sizes) {
       .first()
       .getAttribute('href');
     await page.goto(href!);
+    await waitForStreamedContent(page);
     const card = page.locator('#history');
     await expect(card.getByText('Why things happened')).toBeVisible();
     await expect(card.getByRole('link', { name: 'Blocked sends' })).toBeVisible();

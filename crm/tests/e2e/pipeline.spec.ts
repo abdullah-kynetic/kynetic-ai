@@ -34,18 +34,18 @@ test('dragging a client card on the pipeline saves its stage and survives a relo
   const move = async (to: string) => {
     const column = page.getByRole('region', { name: `${to} stage` });
     await expect(async () => {
-      // With many clients the card can sit below the fold; mouse events outside the viewport do nothing.
-      await page
-        .getByRole('button', { name: `Drag ${NAME} to another stage` })
-        .scrollIntoViewIfNeeded();
-      const source = await page
-        .getByRole('button', { name: `Drag ${NAME} to another stage` })
-        .boundingBox();
+      const card = page.getByRole('button', { name: `Drag ${NAME} to another stage` });
+      // The columns are taller than the window. Put the card in the middle of the window and drop at
+      // the same height in the target column: a point near the window's edge makes the board
+      // scroll itself during the drag, and a point taken from the column's top can be off screen.
+      await card.evaluate((el) => el.scrollIntoView({ block: 'center', inline: 'center' }));
+      const source = await card.boundingBox();
       const target = await column.boundingBox();
       if (!source || !target) throw new Error('card or column not visible');
-      await page.mouse.move(source.x + source.width / 2, source.y + source.height / 2);
+      const y = source.y + source.height / 2;
+      await page.mouse.move(source.x + source.width / 2, y);
       await page.mouse.down();
-      await page.mouse.move(target.x + target.width / 2, target.y + 60, { steps: 12 });
+      await page.mouse.move(target.x + target.width / 2, y, { steps: 12 });
       await page.mouse.up();
       await expect(
         column.getByRole('button', { name: `Drag ${NAME} to another stage` })
