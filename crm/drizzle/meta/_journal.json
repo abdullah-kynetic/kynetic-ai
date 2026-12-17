@@ -883,6 +883,13 @@
       "when": 1798598400000,
       "tag": "1245_email_broadcasts",
       "breakpoints": true
+    },
+    {
+      "idx": 123,
+      "version": "7",
+      "when": 1798602000000,
+      "tag": "1310_external_calendars",
+      "breakpoints": true
     }
   ]
 }

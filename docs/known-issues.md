@@ -5,6 +5,9 @@
 > The portal in `crm/` is the source of truth for lead, client and call data. `CLAUDE.md` says Twenty is a frozen read-only safety copy; project memory says it was removed on 2026-11-15 and `crm.kyneticai.com` returns 502. Both values are recorded here and the mismatch is not resolved. The old `COMPLETION-PLAN.md` is historical evidence, not a plan.
 
 ## Open
+### KI-051: Google calendar sync has no Google adapter or connect screen (medium)
+Found 2026-12-17 by T2-D. Busy-time blocking is built and tested with a fake provider only. There is no Google Calendar adapter, OAuth connect flow, settings screen or push of portal appointments to Google (SPEC-2-05 A1, A2, A4, A6, A7, A10, A13 still pending). It needs the Google OAuth app (OQ-3, Abdullah). `GOOGLE_CALENDAR_SYNC_ENABLED` stays off until then.
+
 ### KI-045: Quotes and invoices have no customer pages or MCP tools yet (low)
 Found 2026-12-16 (T3-C). The backend and `/api/public/...` routes exist; the pages at `/q/[token]` and `/i/[token]` are T3-D, and MCP tools and service-token scopes for quotes and invoices are not built. `payments` and `refunds` have no connection-table foreign key until T3-B's connection table exists. Senders stay off (`QUOTES_SEND_ENABLED`, `INVOICES_SEND_ENABLED`).
 

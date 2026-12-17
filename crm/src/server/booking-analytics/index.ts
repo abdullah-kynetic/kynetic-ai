@@ -1,8 +1,14 @@
 import { sql } from 'drizzle-orm';
 import type { Tx } from '../db/client';
 
+import { MIN_SAMPLE, rate } from './metrics';
+
+export * from './metrics';
+export { bookingReport, parseBookingQuery, type BookingQuery, type BookingReport } from './report';
+
 // SPEC-2-09 (v1): read-only booking numbers. No new tables. Small samples show counts, no percentage.
-export const MIN_SAMPLE = 5;
+// bookingNumbers is the original per-source summary; bookingReport is the grouped report behind
+// GET /api/service/reports/booking.
 
 export type BookingNumbers = {
   rows: {
@@ -17,9 +23,6 @@ export type BookingNumbers = {
   ttfcMedianSec: number | null;
   ttfcP90Sec: number | null;
 };
-
-export const rate = (num: number, den: number, min = 1): number | null =>
-  den < min || den === 0 ? null : Math.round((num / den) * 1000) / 10;
 
 export async function bookingNumbers(tx: Tx, from: Date, to: Date): Promise<BookingNumbers> {
   if (!(from < to) || to.getTime() - from.getTime() > 366 * 86_400_000)
