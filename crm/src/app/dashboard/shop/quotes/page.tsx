@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { ShopEmpty } from '@/components/shop/shop-empty';
 import { ShopPage } from '@/components/shop/shop-page';
 import { Badge } from '@/components/ui/badge';
-import { getFollowUps, getQuotes, type FollowUpRun } from '@/server/shop';
+import { estimateIntakeEnabled, getFollowUps, getQuotes, type FollowUpRun } from '@/server/shop';
 import { money, paymentLabel, plural, when } from '../_lib/format';
 import { shopContext } from '../_lib/context';
 
@@ -21,7 +21,11 @@ const statusText = (run: FollowUpRun) =>
     ? `Stopped: ${run.stopReason.replace(/_/g, ' ')}`
     : (STATUS[run.status] ?? run.status);
 
-const CHANNEL: Record<string, string> = { sms: 'Text', email: 'Email', call: 'Call' };
+const CHANNEL: Record<string, string> = {
+  sms: 'Text',
+  email: 'Email',
+  call: 'Call'
+};
 const delay = (m: number) =>
   m % 1440 === 0
     ? plural(m / 1440, 'day')
@@ -60,6 +64,16 @@ export default async function QuotesPage({
       ctx={ctx}
       title='Quotes'
       description='Estimates that are out, and which ones are closing.'
+      actions={
+        estimateIntakeEnabled() ? (
+          <Link
+            href='/dashboard/shop/quotes/new'
+            className='focus-visible:ring-ring bg-primary text-primary-foreground inline-flex min-h-11 items-center rounded-md px-4 text-sm focus-visible:ring-2 focus-visible:outline-none'
+          >
+            Add estimate
+          </Link>
+        ) : undefined
+      }
     >
       <Tabs active={tab} />
       {tab === 'quotes' ? <QuotesTab /> : <FollowUpsTab />}
