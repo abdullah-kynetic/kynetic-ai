@@ -362,8 +362,8 @@ describe('migration 1260', () => {
     );
     for (const s of emailSql.filter((st) => st.includes('module_catalog')))
       await tdb.admin.unsafe(s);
-    // 1361 adds `collections` after 1245, rebuilding the check the same way.
-    const collectionsSql = readFileSync('drizzle/1361_collections.sql', 'utf8').split(
+    // 1371 adds `collections` after 1245, rebuilding the check the same way.
+    const collectionsSql = readFileSync('drizzle/1371_collections.sql', 'utf8').split(
       '--> statement-breakpoint'
     );
     for (const s of collectionsSql.filter((st) => st.includes('module_catalog')))

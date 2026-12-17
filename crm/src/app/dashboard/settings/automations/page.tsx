@@ -8,16 +8,24 @@ import {
   getAutomationEditState,
   listAutomationTemplates
 } from '@/server/automations';
+import { getRecipeSettingsScreen } from '@/server/automations/recipe-settings-screen';
 import { can } from '@/server/auth/permissions';
 import { stageScope } from '@/server/deals';
 import { headers } from 'next/headers';
 import { decideEdit, proposeEdit, toggleAutomation } from './actions';
+import { RecipeSettingsSection } from './recipe-settings';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Automations' };
 
-export default async function AutomationSettingsPage() {
+export default async function AutomationSettingsPage({
+  searchParams
+}: {
+  searchParams: Promise<{ recipe?: string; result?: string }>;
+}) {
   const { ctx, actor } = await stageScope(await headers());
+  const query = await searchParams;
+  const recipeScreen = await getRecipeSettingsScreen(ctx, actor);
   const canEdit = can(actor, 'automations.edit', ctx.tenantId);
   const canApprove = can(actor, 'automations.approve', ctx.tenantId);
   const templates = await listAutomationTemplates(ctx);
@@ -83,6 +91,7 @@ export default async function AutomationSettingsPage() {
           );
         })}
       </div>
+      <RecipeSettingsSection screen={recipeScreen} savedKey={query.recipe} result={query.result} />
     </SettingsPage>
   );
 }

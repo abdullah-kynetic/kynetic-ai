@@ -1,6 +1,6 @@
 # BUILD-NOTES T3-E: usage rebilling, collections, tax notes (2026-12-17)
 
-Built by the landing thread from SPEC-3-08, 3-09 and 3-10. The older coordinator's T3-E thread never pushed its work, so this is a fresh build from the specs. Migrations 1360 (`rebill_*`), 1361 (`collection_*`, module key `collections`) and 1362 (`tenant_tax_settings`). Both new flags are off: `USAGE_REBILL_ENABLED`, `COLLECTIONS_SEND_ENABLED`. `PROVIDER_MODE=stub` and `OUTBOUND_ENABLED=false` are unchanged. Nothing in the tests sends real email or text or charges money.
+Built by the landing thread from SPEC-3-08, 3-09 and 3-10. The older coordinator's T3-E thread never pushed its work, so this is a fresh build from the specs. Migrations 1370 (`rebill_*`), 1371 (`collection_*`, module key `collections`) and 1372 (`tenant_tax_settings`). Both new flags are off: `USAGE_REBILL_ENABLED`, `COLLECTIONS_SEND_ENABLED`. `PROVIDER_MODE=stub` and `OUTBOUND_ENABLED=false` are unchanged. Nothing in the tests sends real email or text or charges money.
 
 ## What works
 

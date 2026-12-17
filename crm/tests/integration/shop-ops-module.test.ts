@@ -76,8 +76,8 @@ describe('A-2 the migration is idempotent', () => {
     for (const statement of later('1175_quotes')) await db.admin.unsafe(statement);
     // 1245 is last in the journal and rebuilds the check from the keys already present.
     for (const statement of later('1245_email_broadcasts')) await db.admin.unsafe(statement);
-    // 1361 adds `collections` the same way, after 1245.
-    for (const statement of later('1361_collections')) await db.admin.unsafe(statement);
+    // 1371 adds `collections` the same way, after 1245.
+    for (const statement of later('1371_collections')) await db.admin.unsafe(statement);
     const after = await db.admin`select count(*)::int as n from module_catalog`;
     expect(after[0]!.n).toBe(before[0]!.n);
     const force =

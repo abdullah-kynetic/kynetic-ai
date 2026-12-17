@@ -18,7 +18,7 @@ const tenantCol = () =>
     .references(() => tenants.id, { onDelete: 'restrict' });
 const big = (name: string) => bigint(name, { mode: 'number' });
 
-// Migrations 1360 to 1362 (SPEC-3-08 usage rebilling, SPEC-3-09 collections, SPEC-3-10 tax settings).
+// Migrations 1370 to 1372 (SPEC-3-08 usage rebilling, SPEC-3-09 collections, SPEC-3-10 tax settings).
 
 export const rebillRules = pgTable('rebill_rules', {
   id: uuid().defaultRandom().primaryKey(),

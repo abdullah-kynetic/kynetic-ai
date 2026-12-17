@@ -480,7 +480,7 @@ BRANCH: claude/t3-e
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: done 2026-12-17 (landing thread, branch claude/project-thread-17qa25), PR pending merge on green CI. Migrations 1360 to 1362. Usage rebilling preview, approval and Stripe test-mode invoice items behind `USAGE_REBILL_ENABLED` (off); collections module with drafts, owner approval and gate-checked sends behind `COLLECTIONS_SEND_ENABLED` (off); tax settings with the tax-note acknowledgement and pro rata tax reversal on refunds. No screens yet. Departures and open items in specs/phase-3/BUILD-NOTES-T3-E.md.
+Status: done 2026-12-17 (landing thread, branch claude/project-thread-17qa25), PR pending merge on green CI. Migrations 1370 to 1372. Usage rebilling preview, approval and Stripe test-mode invoice items behind `USAGE_REBILL_ENABLED` (off); collections module with drafts, owner approval and gate-checked sends behind `COLLECTIONS_SEND_ENABLED` (off); tax settings with the tax-note acknowledgement and pro rata tax reversal on refunds. No screens yet. Departures and open items in specs/phase-3/BUILD-NOTES-T3-E.md.
 
 ### S4: Phase 4 module specs
 
@@ -516,7 +516,7 @@ BRANCH: claude/t4-a
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: merged #330 (2026-12-16): S1-01 gated send, S1-02 hook v2 and delivery log, S1-03 recipe settings, S1-04 run log-back; migrations 1190 to 1193; not deployed. Follow-ups (thread T4-A2): owner replay button and failure alert, owner settings screen, emit points for `call.missed`, `appointment.cancelled`, `appointment.no_show`, `quote.sent`, `approval.decided`.
+Status: merged #330 (2026-12-16): S1-01 gated send, S1-02 hook v2 and delivery log, S1-03 recipe settings, S1-04 run log-back; migrations 1190 to 1193; not deployed. T4-A2 follow-ups merged #357 (2026-12-17): replay button and failure alert on the admin Lead webhooks page, recipe settings screen, `call.missed` and `appointment.no_show` emitted (the other catalog events already were); migration 1360; not deployed. Open: `consent.changed` never emitted, ping test button, delivery row retention (`docs/saas/specs/phase-4/BUILD-NOTES-T4-A2.md`).
 
 ### T4-B: Composio per-client connections
 

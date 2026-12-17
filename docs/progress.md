@@ -589,3 +589,7 @@ Branch `claude/t3-c`, migrations 1175 to 1177, repo only. Quotes (versioned, acc
 ### 2026-12-17 — T3-D quotes and invoices screens and customer link pages (Phase 3)
 
 Branch `claude/t3-d`, no migration, repo only. Public quote and invoice pages (accept form, pay link, return-from-processor check that only reads), staff quote, invoice and payment-schedule screens under `/dashboard/money`. Browser tests: 44 px controls and axe at 390 and 1280 px. Notes: `docs/saas/specs/phase-3/BUILD-NOTES-T3-D.md`. No deploy, no provider call, no secret.
+
+### 2026-12-17: T4-A2 hook replay, failure alert, recipe settings screen, emit points (Phase 4)
+
+Branch `claude/project-thread-h4oqgn`, migration 1360, repo only. `call.missed` and `appointment.no_show` now emit; failed n8n pushes keep an ids-only envelope and can be replayed from the admin Lead webhooks page; `monitor.check` alerts when a client has more than 3 failed pushes in an hour; `/dashboard/settings/automations` has a recipe settings form per recipe (owner save, staff read-only, test send disabled in stub mode). Notes and questions: `docs/saas/specs/phase-4/BUILD-NOTES-T4-A2.md`.

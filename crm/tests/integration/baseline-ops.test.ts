@@ -182,7 +182,7 @@ const EXTRA_TABLES = [
   'a2p_registrations',
   'tenant_messaging_settings',
   'messaging_rates',
-  // Phase 3 T3-E: usage rebilling, collections, tax settings (migrations 1360 to 1362).
+  // Phase 3 T3-E: usage rebilling, collections, tax settings (migrations 1370 to 1372).
   'rebill_rules',
   'rebill_runs',
   'rebill_lines',
