@@ -480,7 +480,7 @@ BRANCH: claude/t3-e
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: done 2026-12-17 (landing thread, branch claude/project-thread-17qa25), PR pending merge on green CI. Migrations 1370 to 1372. Usage rebilling preview, approval and Stripe test-mode invoice items behind `USAGE_REBILL_ENABLED` (off); collections module with drafts, owner approval and gate-checked sends behind `COLLECTIONS_SEND_ENABLED` (off); tax settings with the tax-note acknowledgement and pro rata tax reversal on refunds. No screens yet. Departures and open items in specs/phase-3/BUILD-NOTES-T3-E.md.
+Status: merged #358 (2026-12-17, landing thread); not deployed. Migrations 1370 to 1372. Usage rebilling preview, approval and Stripe test-mode invoice items behind `USAGE_REBILL_ENABLED` (off); collections module with drafts, owner approval and gate-checked sends behind `COLLECTIONS_SEND_ENABLED` (off); tax settings with the tax-note acknowledgement and pro rata tax reversal on refunds. No screens yet. Departures and open items in specs/phase-3/BUILD-NOTES-T3-E.md.
 
 ### S4: Phase 4 module specs
 
