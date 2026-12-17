@@ -17,7 +17,8 @@ export type EvalReport = {
 export const EVAL_PASS_RATE: Record<LlmTask, number> = {
   call_summary: 0.85,
   message_draft: 0.85,
-  lead_brief: 0.85
+  lead_brief: 0.85,
+  agent_quote_draft: 0.85
 };
 
 export type CallSummaryCase = {

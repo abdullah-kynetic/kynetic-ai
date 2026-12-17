@@ -138,6 +138,8 @@ export const envSchema = z.object({
   // store or train on prompts.
   LLM_DATA_HANDLING: z.enum(['no_retention', 'standard']).default('no_retention'),
   LLM_MODELS: z.string().optional(),
+  // SPEC-4-07 (T4-C2). The agent runtime. Off: every agent run is refused before anything is stored.
+  AGENTS_ENABLED: booleanString.default(false),
   // Per client per month, in cents, when the client has no cap of its own. Low on purpose.
   LLM_DEFAULT_MONTHLY_CAP_CENTS: z.coerce.number().int().min(0).default(500),
   // Object storage (R2). All four are set together; see refinedEnvSchema.

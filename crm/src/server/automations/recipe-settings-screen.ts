@@ -7,7 +7,7 @@ import { moduleSatisfied } from '../modules/keys';
 import { automations, automationTemplates, memberships, users } from '../db/schema';
 import { getEnv } from '../env';
 import { AppError } from '../errors';
-import { getRecipeSettings, writeRecipeSettings } from '../service-api/recipes';
+import { getTemplateRecipeSettings, writeRecipeSettings } from '../service-api/recipes';
 import { withTenant, type TenantContextInput } from '../tenancy';
 import {
   isRecipeKey,
@@ -95,7 +95,7 @@ export async function getRecipeSettingsScreen(
       const modules = await loadEnabledModules({ tenantId: ctx.tenantId, role: 'system' }, { tx });
       const out: RecipeSettingsView[] = [];
       for (const key of RECIPE_KEYS) {
-        const view = await getRecipeSettings(tx, { tenantId: ctx.tenantId }, key);
+        const view = await getTemplateRecipeSettings(tx, { tenantId: ctx.tenantId }, key);
         const row = changed.get(key);
         const by =
           row?.via === 'service-api'
