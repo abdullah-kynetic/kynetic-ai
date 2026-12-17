@@ -876,6 +876,13 @@
       "when": 1798512000000,
       "tag": "1177_payment_schedules",
       "breakpoints": true
+    },
+    {
+      "idx": 122,
+      "version": "7",
+      "when": 1798598400000,
+      "tag": "1245_email_broadcasts",
+      "breakpoints": true
     }
   ]
 }

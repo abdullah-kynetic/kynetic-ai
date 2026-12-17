@@ -77,6 +77,10 @@ export const QUEUES = {
   'messaging.missed_call': { ...retrying, policy: 'short' },
   /** SPEC-1-09. One delayed job per held text; the handler re-runs the gate and sends once. */
   'messaging.held_send': { ...retrying, policy: 'short' },
+  /** SPEC-6-02. Resolves a scheduled broadcast's segment and writes its recipients; no-ops unless EMAIL_BROADCASTS_ENABLED. */
+  'email.broadcast.dispatch': { ...retrying, policy: 'short' },
+  /** SPEC-6-02. Sends up to one batch of a broadcast, then queues the next one after the throttle delay. */
+  'email.broadcast.send_batch': { ...retrying, policy: 'short' },
   /** SPEC-3-04/05/06. Hourly: expires quotes, makes date milestones due, sends the opt-in first reminder (gated, flag-off by default). */
   'money.sweep': { ...retrying, policy: 'short' }
 } as const satisfies Record<string, QueueDef>;

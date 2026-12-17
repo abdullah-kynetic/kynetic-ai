@@ -349,14 +349,20 @@ describe('migration 1260', () => {
     // invoices rows out of the way, and 1175 (which comes after it in the journal) puts the full list back.
     await tdb.admin`alter table module_catalog no force row level security`;
     const later =
-      await tdb.admin`delete from module_catalog where module_key in ('quotes', 'invoices') returning module_key, label`;
+      await tdb.admin`delete from module_catalog where module_key in ('quotes', 'invoices', 'email_marketing') returning module_key, label`;
     for (const s of statements) await tdb.admin.unsafe(s);
     const quotesSql = readFileSync('drizzle/1175_quotes.sql', 'utf8').split(
       '--> statement-breakpoint'
     );
     for (const s of quotesSql.filter((st) => st.includes('module_catalog')))
       await tdb.admin.unsafe(s);
-    expect(later.length).toBe(2);
+    // 1245 is last in the journal and rebuilds the check from the keys already present.
+    const emailSql = readFileSync('drizzle/1245_email_broadcasts.sql', 'utf8').split(
+      '--> statement-breakpoint'
+    );
+    for (const s of emailSql.filter((st) => st.includes('module_catalog')))
+      await tdb.admin.unsafe(s);
+    expect(later.length).toBe(3);
     const rows =
       await tdb.admin`select count(*)::int as n from module_catalog where module_key = 'field_mode'`;
     expect(rows[0]!.n).toBe(1);

@@ -1,7 +1,8 @@
-import { and, eq, gte, isNull, ne, sql } from 'drizzle-orm';
+import { and, eq, gte, inArray, isNull, ne, sql } from 'drizzle-orm';
 import { getWorkerDb, type Db } from '../db/client';
 import {
   contacts,
+  emailBroadcastRecipients,
   emailSoftBounces,
   emailSuppressions,
   integrations,
@@ -19,6 +20,7 @@ import { revokeConsent } from '../consent';
 import { emitEvent } from '../events';
 import { registerWebhookProcessor } from '../webhooks';
 import { withTenant } from '../tenancy';
+import { evaluateStream, recordStreamCounts, type StreamDelta } from './stream-health';
 import type { VerifiedEmailEvent } from '../adapters/email/types';
 
 export const RESEND_SOURCE = 'resend';
@@ -48,9 +50,9 @@ export async function applyEmailEvent(
   const tenantId = rows[0]?.t;
   if (!tenantId) return 'unattributed';
 
-  await withTenant(
+  const broadcastDelta = await withTenant(
     { tenantId, role: 'system' },
-    async (tx) => {
+    async (tx): Promise<StreamDelta | null> => {
       const updated = await tx
         .update(messages)
         .set({
@@ -64,10 +66,12 @@ export async function applyEmailEvent(
             eq(messages.providerMessageId, evt.providerId),
             // a late "delivered" never overwrites a bounce or complaint
             ne(messages.status, 'bounced'),
-            ne(messages.status, 'complained')
+            ne(messages.status, 'complained'),
+            // a repeated event changes nothing, so counts are never doubled (SPEC-6-02)
+            ne(messages.status, STATUS[evt.kind])
           )
         )
-        .returning({ id: messages.id });
+        .returning({ id: messages.id, broadcastId: messages.broadcastId });
 
       // SPEC-6-04: a hard bounce or complaint suppresses at once; a soft bounce only counts, and the
       // third inside the window suppresses. Any bounce with no type is soft, but three of them still do.
@@ -166,6 +170,35 @@ export async function applyEmailEvent(
             : { lastSuccessAt: now }
         });
 
+      // SPEC-6-02 section 2 (E-12): a broadcast email moves its recipient row and the marketing stream counts.
+      const fromBroadcast = updated.filter((m) => m.broadcastId);
+      let delta: StreamDelta | null = null;
+      if (fromBroadcast.length) {
+        await tx
+          .update(emailBroadcastRecipients)
+          .set({ status: STATUS[evt.kind] })
+          .where(
+            and(
+              inArray(
+                emailBroadcastRecipients.messageId,
+                fromBroadcast.map((m) => m.id)
+              ),
+              evt.kind === 'delivered'
+                ? eq(emailBroadcastRecipients.status, 'sent')
+                : inArray(emailBroadcastRecipients.status, ['sent', 'delivered'])
+            )
+          );
+        const n = fromBroadcast.length;
+        delta =
+          evt.kind === 'delivered'
+            ? { delivered: n }
+            : evt.kind === 'complained'
+              ? { complained: n }
+              : classifyBounce(evt.bounceType ?? LEGACY_BOUNCE_TYPE) === 'hard'
+                ? { hardBounced: n }
+                : { softBounced: n };
+      }
+
       for (const m of updated) {
         await emitEvent(tx, {
           name: 'message.status_changed',
@@ -178,9 +211,19 @@ export async function applyEmailEvent(
           }
         });
       }
+      return delta;
     },
     { db }
   );
+  if (broadcastDelta) {
+    // SPEC-6-06: feed the stream counts, then let the deliverability check pause a stream over the line.
+    const when = opts.now ?? new Date();
+    await recordStreamCounts({ tenantId, role: 'system' }, 'marketing', broadcastDelta, {
+      db,
+      now: when
+    });
+    await evaluateStream({ tenantId, role: 'system' }, 'marketing', { db, now: when });
+  }
   return 'applied';
 }
 
