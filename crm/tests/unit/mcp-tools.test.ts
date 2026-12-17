@@ -24,6 +24,7 @@ import {
   CALL_LOG_OUTCOMES,
   CALL_OUTCOMES
 } from '@/server/service-api';
+import { broadcastListSchema } from '@/server/email';
 import { SERVICE_TOKEN_SCOPES } from '@/server/service-auth/scopes';
 
 const API_DIR = join(process.cwd(), 'src', 'app', 'api', 'service');
@@ -174,7 +175,8 @@ describe('MCP tool definitions: inputs match the portal schemas', () => {
     ['create_task', serviceTaskCreateSchema],
     ['update_task', serviceTaskUpdateSchema],
     ['add_note', serviceNoteSchema],
-    ['log_call_outcome', callLogSchema]
+    ['log_call_outcome', callLogSchema],
+    ['list_email_broadcasts', broadcastListSchema]
   ];
   const tool = (name: string) => TOOLS.find((t) => t.name === name)!;
 

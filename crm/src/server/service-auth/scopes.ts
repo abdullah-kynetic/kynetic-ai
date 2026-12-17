@@ -48,6 +48,7 @@ export const SERVICE_TOKEN_SCOPES = [
   'approvals:write',
   'forms:read',
   'forms:write',
+  'email:broadcasts:read',
   // SPEC-4-10 (T4-C2): run log reads, agent runs, connected tools.
   'runs:read',
   'agents:read',

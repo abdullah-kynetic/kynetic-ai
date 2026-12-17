@@ -8,6 +8,7 @@ import { emitEvent } from '../events';
 import { withTenant, type TenantContextInput } from '../tenancy';
 import { validateSendingDomain, validateSender } from './domain-validation';
 import type { EmailStream } from './suppression-rules';
+import { raiseUpgradeAlerts } from './upgrade-alerts';
 
 // SPEC-6-01. Business logic for per-tenant sending domains. The provider is injected, so tests use the
 // fake and nothing here reaches Resend unless a caller passes the real adapter. Flag: EMAIL_DOMAINS_ENABLED.
@@ -66,6 +67,8 @@ export async function createSendingDomain(
         payload: { reason: 'domain_limit', limit }
       })
     );
+    // SPEC-6-02-A15: the admin alert, once a day however many clients ask.
+    await raiseUpgradeAlerts(['domain_limit_reached']);
     throw new EmailDomainError(
       'PLAN_LIMIT',
       'The email plan has no room for another domain. Kynetic has been told.'

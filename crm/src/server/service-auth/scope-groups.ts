@@ -114,6 +114,12 @@ export const SCOPE_GROUPS: {
     scopes: ['forms:read', 'forms:write']
   },
   {
+    id: 'email-broadcasts',
+    label: 'Email broadcasts (read only)',
+    hint: 'See your email broadcasts and their numbers. Creating or sending one stays in the portal.',
+    scopes: ['email:broadcasts:read']
+  },
+  {
     id: 'notifications',
     label: 'Notifications',
     hint: 'See the owner notifications and mark them read.',

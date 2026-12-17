@@ -667,6 +667,41 @@ export const TOOLS: ToolDefinition[] = [
     },
     required: []
   }),
+  // T6-D (SPEC-6-02 section 5): email broadcasts, read only. Creating or scheduling one is not exposed (OPEN Q-9).
+  read({
+    name: 'list_email_broadcasts',
+    title: 'List email broadcasts',
+    summary:
+      'Lists email broadcasts, newest first, with status (draft, scheduled, sending, paused, sent, cancelled, failed), dates and counts. No recipient addresses.',
+    scope: 'email:broadcasts:read',
+    route: { method: 'GET', path: '/api/service/email/broadcasts' },
+    pathParams: [],
+    queryParams: ['status', 'limit'],
+    bodyParams: [],
+    freeText: ['name', 'subject'],
+    inputs: {
+      status: {
+        type: 'string',
+        enum: ['draft', 'scheduled', 'sending', 'paused', 'sent', 'cancelled', 'failed']
+      },
+      limit
+    },
+    required: []
+  }),
+  read({
+    name: 'get_email_broadcast_stats',
+    title: 'Get email broadcast numbers',
+    summary:
+      'One email broadcast: status, dates and counts sent, delivered, bounced, complained, failed and skipped by reason. No recipient addresses.',
+    scope: 'email:broadcasts:read',
+    route: { method: 'GET', path: '/api/service/email/broadcasts/{id}/stats' },
+    pathParams: ['id'],
+    queryParams: [],
+    bodyParams: [],
+    freeText: ['name', 'subject'],
+    inputs: { id: uuid('Broadcast id.') },
+    required: ['id']
+  }),
   // T5-C (SPEC-5-03): hosted form submissions and their replay.
   read({
     name: 'list_form_submissions',
