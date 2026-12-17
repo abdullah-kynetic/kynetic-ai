@@ -283,3 +283,12 @@ Decided by the build thread inside the approved Phase 6 specs; disagree and it c
 ## 2026-12-17: Phase 5 leftovers, image upload and weekly page audit (build thread, inside SPEC-5-05 and 5-07; disagree and it changes)
 (1) Landing page image upload refuses a wrong type with 400 `VALIDATION_FAILED` and a storage failure with 502 `PROVIDER_ERROR`, because the error code list is closed. (2) An upload is idempotent by content (asset id from page and image hash). (3) The weekly `public.audit` job renders pages in process with the `/p` loader and renderer instead of a loopback HTTP call. (4) `PUBLIC_AUDIT_ENABLED` defaults to false under the flags rule, though the spec says on. (5) No admin alert on a weekly fail yet. Notes: `docs/saas/specs/phase-5/BUILD-NOTES.md` (leftovers thread).
 Added the same day: (6) check waivers are one check on one page, by a Kynetic admin inside the business only, reason of 20 or more characters, at most 90 days, audited, no edit or delete; the failing result is still stored as `fail` with the waiver named. (7) In-page anchors such as `#quote` are now allowed in public page links, so the hero button reaches the form.
+
+## 2026-12-17: Phase 6 leftovers, Settings > Email sending
+
+Built the client domains page and health card (SPEC-6-01 section 10, SPEC-6-06 section 10) at
+`/dashboard/settings/email`. Departures: (1) every UI state is checked on a test-only state page
+`/dev/email-states` behind COMPONENT_GALLERY=1, which draws the same components; (2) with
+EMAIL_DOMAINS_ENABLED off the page lists domains read-only under the spec's flag-off notice; (3) no
+Remove button, because removing calls Resend's delete; (4) the admin read view and the admin health
+table with Resume are not built yet. Details in docs/saas/specs/phase-6/BUILD-NOTES-LEFTOVERS.md.

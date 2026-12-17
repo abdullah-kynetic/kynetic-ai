@@ -92,3 +92,10 @@ export {
   type BroadcastStatus,
   type BroadcastSummary
 } from './broadcast-views';
+export {
+  getDeliverability,
+  listSendingDomains,
+  type DeliverabilityView,
+  type DomainRecordView,
+  type SendingDomainView
+} from './settings-views';
