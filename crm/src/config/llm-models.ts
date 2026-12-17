@@ -17,7 +17,9 @@ export const LLM_MODEL_MAP: Record<LlmTask, LlmTaskConfig> = {
   // Stronger model: the words go to a customer after a person approves them.
   message_draft: { model: null, maxTokens: 400, temperature: 0.5 },
   // Stronger model: wrong facts cost money.
-  lead_brief: { model: null, maxTokens: 900, temperature: 0.1 }
+  lead_brief: { model: null, maxTokens: 900, temperature: 0.1 },
+  // Agent turns (SPEC-4-07): one JSON action per turn. Chosen by the recipe's eval (SPEC-4-09).
+  agent_quote_draft: { model: null, maxTokens: 600, temperature: 0.1 }
 };
 
 export function resolveTaskConfig(

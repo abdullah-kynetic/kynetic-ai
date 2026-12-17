@@ -54,6 +54,7 @@ import { registerWorker, scheduleRecurring } from './jobs';
 import { getSmsProvider, reconcileAllTenants } from './messaging';
 import { registerRunsWorkers, scheduleRunsJobs } from './runs/schedules';
 import { registerApprovalWorkers, scheduleApprovalJobs } from './approvals/schedules';
+import { registerAgentWorkers } from './agents/jobs';
 import { registerToolsHealthWorker, scheduleToolsHealth } from './tool-connections/health';
 import { handleBackupJob, type BackupJob } from './admin/backups';
 import { startWorkerHeartbeat } from './worker-heartbeat';
@@ -145,6 +146,8 @@ await registerRunsWorkers();
 await scheduleRunsJobs();
 await registerApprovalWorkers();
 await scheduleApprovalJobs();
+// SPEC-4-07: agent runs, and resuming them when their approvals are decided.
+await registerAgentWorkers();
 // SPEC-COMP section 6 (T4-B2): hourly provider check of active tool connections.
 await registerToolsHealthWorker();
 await scheduleToolsHealth();

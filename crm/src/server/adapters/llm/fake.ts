@@ -16,6 +16,13 @@ function defaultAnswer(r: LlmRequest): string {
       body: 'Hi, this is a sample draft from the stand-in model.'
     });
   }
+  if (r.task === 'agent_quote_draft') {
+    return JSON.stringify({
+      action: 'finish',
+      output: { note: 'The stand-in model drafts nothing.' },
+      reason: 'stub'
+    });
+  }
   return JSON.stringify({ headline: 'Sample brief from the stand-in model.', facts: [] });
 }
 

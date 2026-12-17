@@ -109,6 +109,11 @@ export const FLAG_META: Record<string, { owner: string; turnsOn: string }> = {
     turnsOn:
       'Set true for voice notes. Needs a transcription provider (Q-20); stub mode returns canned text.'
   },
+  AGENTS_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn:
+      'Set true to let approved agent recipes run (SPEC-4-07). Also needs LLM_ENABLED, a chosen model, a passing eval and a recipe approval. Agents never send; drafts wait for a person.'
+  },
   COMPOSIO_CALLBACK_ENABLED: {
     owner: 'Abdullah',
     turnsOn:
