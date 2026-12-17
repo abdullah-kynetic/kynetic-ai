@@ -120,6 +120,12 @@ export const SCOPE_GROUPS: {
     scopes: ['email:broadcasts:read']
   },
   {
+    id: 'email-templates',
+    label: 'Email templates (read only)',
+    hint: 'See your saved email templates by name and subject. Changing one stays in the portal.',
+    scopes: ['email:templates:read']
+  },
+  {
     id: 'notifications',
     label: 'Notifications',
     hint: 'See the owner notifications and mark them read.',

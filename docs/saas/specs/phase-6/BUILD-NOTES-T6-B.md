@@ -29,9 +29,12 @@ Branch `claude/project-thread-l40h75`. Migration `1380_email_templates_and_step_
 13. Part 2: at phone width the editor stacks into one column with each block in an open/close section, and the preview sits full width under the blocks instead of in a full-screen overlay. The Desktop/Phone switch changes the preview width on any screen.
 14. Part 2: the screens are reached by address (`/dashboard/email/templates`); there is no menu entry yet, the same as broadcasts, until the menu question from T6-D is answered.
 
+## Follow-ups (Phase 6 email follow-ups thread, 2026-12-17)
+- Read-only service route `GET /api/service/email/templates` (`kind`, `limit`), scope `email:templates:read` in its own group "Email templates (read only)", MCP tool `list_email_templates`. Names, subjects, preview text, version, block count and last change; no blocks. Archived templates are left out. Needs the `email_marketing` module. Test: `crm/tests/integration/email-templates-service.test.ts`.
+- `email:templates:write` is not added: like broadcasts (Q-9), saving or sending a template stays in the portal until Abdullah says otherwise.
+- Clicks older than 13 months are deleted by the daily retention purge (`crm/src/server/retention/purge.ts`, count `emailClicksDeleted`, recorded in the per-client `retention.purge` audit row).
+
 ## Not done
-- Service scopes `email:templates:read|write` and the MCP tool `list_email_templates`.
-- The 13-month click retention job (clicks are kept until then; no deletion yet).
 - An image upload block control (the image block takes a URL and required alt text today).
 - A message stuck in `queued` after a crash between saving and sending is retried as "in progress" forever (KI-055).
 
@@ -40,3 +43,4 @@ Branch `claude/project-thread-l40h75`. Migration `1380_email_templates_and_step_
 2. When a template is deleted while runs still use it, should the owner get a notification, or is the failed run on the automation screen enough?
 3. Should `consent.revoked` for SMS also stop email sequences (today it stops every run for the contact)?
 4. Should staff (not only the owner and admins) be able to change templates and send themselves a test?
+5. Should an agent ever be able to save or change a template over the API or MCP (`email:templates:write`)? Today it can only list them.
