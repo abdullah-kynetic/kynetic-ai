@@ -18,6 +18,9 @@ beforeAll(async () => {
   db = await createTestDatabase({ jobs: true });
   await seedTwoTenants(db.admin);
   // the seed gives each tenant a verified system domain; start from a clean slate for these tests
+  // the seed gives each tenant a broadcast that points at a sender (SPEC-6-02)
+  await db.admin`delete from email_broadcast_recipients`;
+  await db.admin`delete from email_broadcasts`;
   await db.admin`delete from email_senders`;
   await db.admin`delete from email_sending_domains`;
   process.env.APP_BASE_URL = 'http://localhost:3000';

@@ -453,3 +453,6 @@ Found 2026-12-16 by P0-01. Flow map rows C5, C6, D4, D5, E4, F4, G2, G3, L8 desc
 
 ### KI-049: Flow rows built but without a conformance test (medium)
 Found 2026-12-16 by P0-01. Flow map rows D2, D6, G1, G4, H2, H4, I3, I6, J3, J4, L1, L4, L10 (L6 proven by T1-F, 2026-12-16) have code but no test that walks the row. Each needs a test in `crm/tests/flow/` or the owning integration file; the registry in `crm/tests/flow/flow-registry.ts` lists them and must shrink as tests are added. J3 also overlaps KI-043 (retention test fails).
+
+### KI-050: Open PRs that add tests for pending ids fail spec-trace until they delete the line (low, 2026-12-17)
+Since T0-T, a test for an id listed in `docs/saas/specs/phase-<n>/TRACE-PENDING.txt` makes `spec-trace` fail ("now has a test: remove it"). PRs opened before T0-T merged (#342) need to delete their newly tested ids from the phase list when they rebase on main.

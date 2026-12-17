@@ -1231,7 +1231,9 @@ export const messages = pgTable(
     sourceRunId: uuid('source_run_id'),
     sourceRecipe: text('source_recipe'),
     // SPEC-O1 (migration 1300): the run that created the row.
-    runId: uuid('run_id')
+    runId: uuid('run_id'),
+    // SPEC-6-02 (migration 1245)
+    broadcastId: uuid('broadcast_id')
   },
   (table) => [
     index('messages_contact_idx').using(

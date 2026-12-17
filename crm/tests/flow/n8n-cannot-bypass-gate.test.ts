@@ -16,7 +16,7 @@ import { createTestDatabase, type TestDatabase } from '../helpers/db';
 const root = resolve(__dirname, '../..');
 const repo = resolve(root, '..');
 
-describe('A7 static: the route reaches providers only through the gated send functions', () => {
+describe('SPEC-4-S1-01-A7 static: the route reaches providers only through the gated send functions', () => {
   const src = readFileSync(resolve(root, 'src/server/service-api/messages-send.ts'), 'utf8');
   it('imports no adapter and never calls a provider directly', () => {
     expect(src).not.toMatch(/from '\.\.\/adapters/);
@@ -36,7 +36,7 @@ describe('A7 static: the route reaches providers only through the gated send fun
   });
 });
 
-describe('A7 recipes: client n8n recipes hold no Twilio, Resend or Gmail credential', () => {
+describe('SPEC-4-S1-01-A7 recipes: client n8n recipes hold no Twilio, Resend or Gmail credential', () => {
   const FORBIDDEN =
     /twilioApi|resendApi|n8n-nodes-base\.twilio|n8n-nodes-base\.resend|gmailOAuth2|n8n-nodes-base\.gmail\b|sendGridApi|mailgunApi/i;
   const walk = (dir: string): string[] =>
@@ -55,7 +55,7 @@ describe('A7 recipes: client n8n recipes hold no Twilio, Resend or Gmail credent
   });
 });
 
-describe('A7 behaviour: kill switch on, a fully scoped token still sends nothing', () => {
+describe('SPEC-4-S1-01-A7 behaviour: kill switch on, a fully scoped token still sends nothing', () => {
   let tdb: TestDatabase;
   let db: Db;
   let a: SeededTenant;

@@ -64,7 +64,7 @@ afterAll(async () => {
 });
 
 describe('SPEC-4-S1-03 recipe settings', () => {
-  it('A2: an unconfigured recipe is off and returns defaults; unknown recipe is 404', async () => {
+  it('SPEC-4-S1-03-A2: an unconfigured recipe is off and returns defaults; unknown recipe is 404', async () => {
     const t = await tok('A', ['settings:read']);
     const res = await get('quote_followup', t);
     expect(res.headers.get('cache-control')).toBe('no-store');
@@ -78,7 +78,7 @@ describe('SPEC-4-S1-03 recipe settings', () => {
     expect((await get('nope', t)).status).toBe(404);
   });
 
-  it('A4: stale ifMatchVersion is 409; a good PUT bumps the version and writes an audit row', async () => {
+  it('SPEC-4-S1-03-A4: stale ifMatchVersion is 409; a good PUT bumps the version and writes an audit row', async () => {
     const w = await tok('A', ['automation:write', 'settings:read']);
     expect((await put('quote_followup', { ifMatchVersion: 5, settings: {} }, w)).status).toBe(409);
     const ok = await put('quote_followup', { ifMatchVersion: 1, settings: { followUpDays: 4 } }, w);
@@ -93,7 +93,7 @@ describe('SPEC-4-S1-03 recipe settings', () => {
     expect((await put('quote_followup', { ifMatchVersion: 1, settings: {} }, w)).status).toBe(409);
   });
 
-  it('A7: a template with a link or unknown merge field is rejected', async () => {
+  it('SPEC-4-S1-03-A7: a template with a link or unknown merge field is rejected', async () => {
     const w = await tok('A', ['automation:write']);
     const bad = await put(
       'quote_followup',
@@ -109,7 +109,7 @@ describe('SPEC-4-S1-03 recipe settings', () => {
     expect(unknown.status).toBe(400);
   });
 
-  it('A6: enabled needs the recipe turned on and the module on', async () => {
+  it('SPEC-4-S1-03-A6: enabled needs the recipe turned on and the module on', async () => {
     const t = await tok('A', ['settings:read']);
     await tdb.admin`update automations set enabled = true where tenant_id = ${IDS.tenantA} and template_key = 'quote_followup'`;
     expect((await (await get('quote_followup', t)).json()).data.enabled).toBe(true);
@@ -117,7 +117,7 @@ describe('SPEC-4-S1-03 recipe settings', () => {
     expect((await (await get('quote_followup', t)).json()).data.enabled).toBe(false);
   });
 
-  it('A3: invalid stored config gives enabled:false, invalid_config and no partial values', async () => {
+  it('SPEC-4-S1-03-A3: invalid stored config gives enabled:false, invalid_config and no partial values', async () => {
     const t = await tok('A', ['settings:read']);
     await tdb.admin`update tenant_modules set enabled = true where tenant_id = ${IDS.tenantA} and module_key = 'quote_followup'`;
     await tdb.admin`update automations set config = '{"followUpDays": 999, "delayMinutes": 7}'::jsonb
@@ -127,7 +127,7 @@ describe('SPEC-4-S1-03 recipe settings', () => {
     expect(data.settings.delayMinutes).toBe(5);
   });
 
-  it('A5: tenant B reads its own settings, never tenant A', async () => {
+  it('SPEC-4-S1-03-A5: tenant B reads its own settings, never tenant A', async () => {
     const t = await tok('B', ['settings:read']);
     const { data } = await (await get('quote_followup', t)).json();
     expect(data).toMatchObject({ enabled: false, settingsVersion: 1 });

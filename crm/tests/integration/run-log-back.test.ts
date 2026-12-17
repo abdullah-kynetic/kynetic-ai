@@ -76,7 +76,7 @@ afterAll(async () => {
 });
 
 describe('SPEC-4-S1-04 run log-back', () => {
-  it('opens a run and is idempotent on the external ref; needs runs:write', async () => {
+  it('SPEC-4-S1-04-A8: opens a run and is idempotent on the external ref; needs runs:write', async () => {
     const wrong = (
       await issueServiceToken(ctx.ownerA(), { label: 'x', scopes: ['notes:write'] }, { db })
     ).token;
@@ -90,7 +90,7 @@ describe('SPEC-4-S1-04 run log-back', () => {
     expect((await second.json()).data.runId).toBe((await first.json()).data.runId);
   });
 
-  it('A1: a report adds steps; a repeat report adds nothing', async () => {
+  it('SPEC-4-S1-04-A1: a report adds steps; a repeat report adds nothing', async () => {
     const { data } = await (
       await open({ recipe: 'quote_followup', externalRef: 'exec-a1' })
     ).json();
@@ -104,7 +104,7 @@ describe('SPEC-4-S1-04 run log-back', () => {
     expect(row).toMatchObject({ recipe_key: 'quote_followup', settings_version: 2 });
   });
 
-  it('A2/A7: an unknown or foreign run id is 404 and writes nothing', async () => {
+  it('SPEC-4-S1-04-A2/A7: an unknown or foreign run id is 404 and writes nothing', async () => {
     const { data } = await (
       await open({ recipe: 'quote_followup', externalRef: 'exec-a2' })
     ).json();
@@ -114,7 +114,7 @@ describe('SPEC-4-S1-04 run log-back', () => {
     expect((await report('not-a-uuid', rep())).status).toBe(404);
   });
 
-  it('A3: secrets and message bodies never persist in a stored step', async () => {
+  it('SPEC-4-S1-04-A3: secrets and message bodies never persist in a stored step', async () => {
     const { data } = await (
       await open({ recipe: 'quote_followup', externalRef: 'exec-a3' })
     ).json();
@@ -139,7 +139,7 @@ describe('SPEC-4-S1-04 run log-back', () => {
     expect(stored).not.toContain('Hello private text');
   });
 
-  it('A4: status moves forward only and earlier steps cannot change', async () => {
+  it('SPEC-4-S1-04-A4: status moves forward only and earlier steps cannot change', async () => {
     const { data } = await (
       await open({ recipe: 'quote_followup', externalRef: 'exec-a4' })
     ).json();
@@ -162,7 +162,7 @@ describe('SPEC-4-S1-04 run log-back', () => {
     expect(r.status).toBe('ok');
   });
 
-  it('A5: a silent n8n run is marked no_report by the reaper', async () => {
+  it('SPEC-4-S1-04-A5: a silent n8n run is marked no_report by the reaper', async () => {
     const { data } = await (
       await open({ recipe: 'quote_followup', externalRef: 'exec-a5' })
     ).json();
@@ -172,7 +172,7 @@ describe('SPEC-4-S1-04 run log-back', () => {
     expect(r).toMatchObject({ status: 'failed', error: 'no_report' });
   });
 
-  it('A6: an oversize report is 413 and an oversize step too', async () => {
+  it('SPEC-4-S1-04-A6: an oversize report is 413 and an oversize step too', async () => {
     const { data } = await (
       await open({ recipe: 'quote_followup', externalRef: 'exec-a6' })
     ).json();
@@ -188,7 +188,7 @@ describe('SPEC-4-S1-04 run log-back', () => {
     expect(await stepCount(data.runId)).toBe(0);
   });
 
-  it('A7: tenant B cannot open or see tenant A runs with the same external ref', async () => {
+  it('SPEC-4-S1-04-A7: tenant B cannot open or see tenant A runs with the same external ref', async () => {
     const a = await (await open({ recipe: 'quote_followup', externalRef: 'shared-ref' })).json();
     const b = await (
       await open({ recipe: 'quote_followup', externalRef: 'shared-ref' }, tokB)

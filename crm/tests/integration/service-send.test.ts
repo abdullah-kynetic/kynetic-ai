@@ -99,7 +99,7 @@ describe('SPEC-4-S1-01 gated send', () => {
     expect((await post(email(), ok.token, null)).status).toBe(400);
   });
 
-  it('A4: with OUTBOUND_ENABLED=false the answer is denied outbound_disabled and nothing is sent', async () => {
+  it('SPEC-4-S1-01-A4: with OUTBOUND_ENABLED=false the answer is denied outbound_disabled and nothing is sent', async () => {
     const t = await token();
     const before = await sentRows();
     const res = await post(email(), t.token);
@@ -117,7 +117,7 @@ describe('SPEC-4-S1-01 gated send', () => {
     expect(await sentRows()).toBe(before);
   });
 
-  it('A1: a gate deny returns the rule code, calls no provider and writes the blocked activity', async () => {
+  it('SPEC-4-S1-01-A1: a gate deny returns the rule code, calls no provider and writes the blocked activity', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(MIDDAY);
     setOutbound(true);
@@ -138,7 +138,7 @@ describe('SPEC-4-S1-01 gated send', () => {
     expect(row.n).toBeGreaterThan(0);
   });
 
-  it('A2: the same key and body sends once and replays', async () => {
+  it('SPEC-4-S1-01-A2: the same key and body sends once and replays', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(MIDDAY);
     setOutbound(true);
@@ -156,14 +156,14 @@ describe('SPEC-4-S1-01 gated send', () => {
     expect(m.source_recipe).toBe('quote_followup');
   });
 
-  it('A3: the same key with a different body is a 409', async () => {
+  it('SPEC-4-S1-01-A3: the same key with a different body is a 409', async () => {
     const t = await token();
     const key = 'conflict-key-0001';
     expect((await post(email(), t.token, key)).status).toBe(200);
     expect((await post(email({ body: 'Different text' }), t.token, key)).status).toBe(409);
   });
 
-  it('A9: dryRun sends nothing and writes no blocked activity', async () => {
+  it('SPEC-4-S1-01-A9: dryRun sends nothing and writes no blocked activity', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(MIDDAY);
     setOutbound(true);
@@ -185,7 +185,7 @@ describe('SPEC-4-S1-01 gated send', () => {
     expect(b1.n).toBe(b0.n);
   });
 
-  it('A6: a token cannot send to another tenant contact', async () => {
+  it('SPEC-4-S1-01-A6: a token cannot send to another tenant contact', async () => {
     const t = await token();
     const before = await sentRows();
     const res = await post(email({ contactId: b.contactId }), t.token);
@@ -197,7 +197,7 @@ describe('SPEC-4-S1-01 gated send', () => {
     expect(r.n).toBe(0);
   });
 
-  it('A5: bad input is a 400 (crm module, replyToInbound, unknown field)', async () => {
+  it('SPEC-4-S1-01-A5: bad input is a 400 (crm module, replyToInbound, unknown field)', async () => {
     const t = await token();
     expect((await post(email({ module: 'crm' }), t.token)).status).toBe(400);
     expect((await post(sms({ replyToInbound: true }), t.token)).status).toBe(400);

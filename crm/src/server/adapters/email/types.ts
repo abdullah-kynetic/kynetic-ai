@@ -9,6 +9,10 @@ export type SendEmailInput = {
   html: string;
   text: string;
   idempotencyKey: string;
+  /** SPEC-6-04: List-Unsubscribe and List-Unsubscribe-Post for marketing mail. */
+  headers?: Record<string, string>;
+  /** SPEC-6-02: provider tags (ASCII letters, digits, underscore, dash; up to 256 chars). */
+  tags?: { name: string; value: string }[];
 };
 
 export type VerifiedEmailEvent = {

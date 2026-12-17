@@ -1,0 +1,57 @@
+# Phase 6 acceptance ids with no test yet, grouped by spec, each with the thread that owns it
+# ("unassigned" has no thread yet, "deferred" is parked in the phase plan). spec-trace.ts fails
+# when an id here gains a test (delete the line in the same PR) and when an untested Phase 6 id
+# is missing from this list. Only list an id here while no real test checks it.
+
+# SPEC-6-01 Sending domains
+SPEC-6-01-A8 unassigned
+
+# SPEC-6-02 Broadcasts
+SPEC-6-02-A1 T6-D
+SPEC-6-02-A2 T6-D
+SPEC-6-02-A3 T6-D
+SPEC-6-02-A4 T6-D
+SPEC-6-02-A5 T6-D
+SPEC-6-02-A6 T6-D
+SPEC-6-02-A7 T6-D
+SPEC-6-02-A8 T6-D
+SPEC-6-02-A9 T6-D
+SPEC-6-02-A10 T6-D
+SPEC-6-02-A11 T6-D
+SPEC-6-02-A12 T6-D
+SPEC-6-02-A14 T6-D
+SPEC-6-02-A15 T6-D
+
+# SPEC-6-03 Email sequences
+SPEC-6-03-A1 T6-B
+SPEC-6-03-A2 T6-B
+SPEC-6-03-A3 T6-B
+SPEC-6-03-A4 T6-B
+SPEC-6-03-A5 T6-B
+SPEC-6-03-A6 T6-B
+SPEC-6-03-A7 T6-B
+
+# SPEC-6-04 Unsubscribe and bounce handling
+SPEC-6-04-A7 T6-D
+
+# SPEC-6-05 Email editor
+SPEC-6-05-A1 T6-B
+SPEC-6-05-A2 T6-B
+SPEC-6-05-A3 T6-B
+SPEC-6-05-A4 T6-B
+SPEC-6-05-A5 T6-B
+SPEC-6-05-A6 T6-B
+SPEC-6-05-A7 T6-B
+SPEC-6-05-A8 T6-B
+SPEC-6-05-A9 T6-B
+SPEC-6-05-A10 T6-B
+SPEC-6-05-A11 T6-B
+
+# SPEC-6-06 Deliverability monitor
+SPEC-6-06-A8 unassigned
+
+# SPEC-6-07 PWA (installable app)
+SPEC-6-07-A9 T6-C
+
+# SPEC-6-08 Mobile field mode
+SPEC-6-08-A11 T6-C

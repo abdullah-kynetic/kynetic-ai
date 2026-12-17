@@ -52,11 +52,11 @@ describe('A-1 shop_ops is a module key', () => {
 
 describe('A-2 the migration is idempotent', () => {
   it('running 1097 again changes nothing and adds no second row', async () => {
-    // 1097 narrows the module_key check to its own list, so a later module (1220 added `forms`) must be
+    // 1097 narrows the module_key check to its own list, so later modules (1220 added `forms`, 1245 `email_marketing`) must be
     // out of the way while it re-runs and is put back by the later migration, as on a fresh database.
     const before = await db.admin`select count(*)::int as n from module_catalog`;
     await db.admin`alter table module_catalog no force row level security`;
-    await db.admin`delete from module_catalog where module_key in ('forms', 'surveys', 'sites', 'field_mode', 'quotes', 'invoices')`;
+    await db.admin`delete from module_catalog where module_key in ('forms', 'surveys', 'sites', 'field_mode', 'quotes', 'invoices', 'email_marketing')`;
     const one = readFileSync('drizzle/1097_shop_ops_module.sql', 'utf8').split(
       '--> statement-breakpoint'
     );
@@ -74,6 +74,8 @@ describe('A-2 the migration is idempotent', () => {
     );
     for (const statement of field.slice(0, 5)) await db.admin.unsafe(statement);
     for (const statement of later('1175_quotes')) await db.admin.unsafe(statement);
+    // 1245 is last in the journal and rebuilds the check from the keys already present.
+    for (const statement of later('1245_email_broadcasts')) await db.admin.unsafe(statement);
     const after = await db.admin`select count(*)::int as n from module_catalog`;
     expect(after[0]!.n).toBe(before[0]!.n);
     const force =

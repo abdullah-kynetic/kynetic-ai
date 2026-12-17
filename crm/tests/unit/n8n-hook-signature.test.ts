@@ -14,18 +14,18 @@ const ts = String(now);
 // SPEC-4-S1-02-A1
 describe('n8n hook v2 signature', () => {
   const sig = signN8nEventV2(body, ts, secret);
-  it('verifies a fresh request', () => {
+  it('SPEC-4-S1-02-A1: verifies a fresh request', () => {
     expect(sig.startsWith('sha256=')).toBe(true);
     expect(verifyN8nEventV2(body, ts, sig, secret, now + 10)).toBe(true);
   });
-  it('fails on a tampered body, wrong secret, wrong timestamp or missing header', () => {
+  it('SPEC-4-S1-02-A1: fails on a tampered body, wrong secret, wrong timestamp or missing header', () => {
     expect(verifyN8nEventV2(body + ' ', ts, sig, secret, now)).toBe(false);
     expect(verifyN8nEventV2(body, ts, sig, 'other', now)).toBe(false);
     expect(verifyN8nEventV2(body, String(now + 1), sig, secret, now)).toBe(false);
     expect(verifyN8nEventV2(body, ts, '', secret, now)).toBe(false);
     expect(verifyN8nEventV2(body, '', sig, secret, now)).toBe(false);
   });
-  it('fails on a stale timestamp (older than 300 seconds)', () => {
+  it('SPEC-4-S1-02-A1: fails on a stale timestamp (older than 300 seconds)', () => {
     expect(verifyN8nEventV2(body, ts, sig, secret, now + 301)).toBe(false);
     expect(verifyN8nEventV2(body, ts, sig, secret, now - 301)).toBe(false);
   });
@@ -33,7 +33,7 @@ describe('n8n hook v2 signature', () => {
 
 // SPEC-4-S1-02-A5
 describe('hook payloads are ids only', () => {
-  it('flags contact-detail fields at any depth', () => {
+  it('SPEC-4-S1-02-A5: flags contact-detail fields at any depth', () => {
     expect(payloadViolations({ contactId: 'x', source: 'form' })).toEqual([]);
     expect(payloadViolations({ contactId: 'x', phone: '+1555' })).toEqual(['phone']);
     expect(payloadViolations({ a: { b: { Email: 'x@y.z' } } })).toEqual(['a.b.Email']);

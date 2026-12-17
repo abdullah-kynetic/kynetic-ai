@@ -1,0 +1,42 @@
+# Phase 4 acceptance ids with no test yet, grouped by spec, each with the thread that owns it
+# ("unassigned" has no thread yet, "deferred" is parked in the phase plan). spec-trace.ts fails
+# when an id here gains a test (delete the line in the same PR) and when an untested Phase 4 id
+# is missing from this list. Only list an id here while no real test checks it.
+
+# SPEC-4-02: ids from PHASE-4-WORKFLOWS-AGENTS.md
+SPEC-4-02-A1 deferred
+
+# SPEC-4-04: ids from PHASE-4-WORKFLOWS-AGENTS.md
+SPEC-4-04-A1 deferred
+SPEC-4-04-A2 deferred
+
+# SPEC-4-07: Agent runtime
+SPEC-4-07-A1 T4-C2
+SPEC-4-07-A2 T4-C2
+SPEC-4-07-A3 T4-C2
+SPEC-4-07-A4 T4-C2
+SPEC-4-07-A5 T4-C2
+SPEC-4-07-A6 T4-C2
+SPEC-4-07-A7 T4-C2
+SPEC-4-07-A8 T4-C2
+SPEC-4-07-A9 T4-C2
+
+# SPEC-4-08: Human checkpoints
+SPEC-4-08-A1 T4-C2
+SPEC-4-08-A4 T4-C2
+SPEC-4-08-A6 T4-C2
+SPEC-4-08-A8 T4-C2
+
+# SPEC-4-09: Evaluation
+SPEC-4-09-A1 T4-C2
+SPEC-4-09-A2 T4-C2
+SPEC-4-09-A3 T4-C2
+SPEC-4-09-A4 T4-C2
+SPEC-4-09-A5 T4-C2
+SPEC-4-09-A6 T4-C2
+
+# SPEC-4-10: MCP and API parity
+SPEC-4-10-A2 T4-C2
+SPEC-4-10-A3 T4-C2
+SPEC-4-10-A4 T4-C2
+SPEC-4-10-A5 T4-C2

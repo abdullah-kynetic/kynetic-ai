@@ -1,0 +1,65 @@
+# Phase 7 acceptance ids with no test yet, grouped by spec, each with the thread that owns it
+# ("unassigned" has no thread yet, "deferred" is parked in the phase plan). spec-trace.ts fails
+# when an id here gains a test (delete the line in the same PR) and when an untested Phase 7 id
+# is missing from this list. Only list an id here while no real test checks it.
+
+# SPEC-7-01: ids from PHASE-7-PRODUCTIZE.md
+SPEC-7-01-A1 unassigned
+SPEC-7-01-A2 unassigned
+
+# SPEC-7-02: ids from PHASE-7-PRODUCTIZE.md
+SPEC-7-02-A1 unassigned
+
+# SPEC-7-03: ids from PHASE-7-PRODUCTIZE.md
+SPEC-7-03-A1 unassigned
+
+# SPEC-7-05: Custom domains
+SPEC-7-05-A1 T7-A
+SPEC-7-05-A2 T7-A
+SPEC-7-05-A3 T7-A
+SPEC-7-05-A4 T7-A
+SPEC-7-05-A5 T7-A
+SPEC-7-05-A6 T7-A
+SPEC-7-05-A7 T7-A
+SPEC-7-05-A8 T7-A
+SPEC-7-05-A9 T7-A
+SPEC-7-05-A10 T7-A
+SPEC-7-05-A11 T7-A
+SPEC-7-05-A12 T7-A
+SPEC-7-05-A13 T7-A
+SPEC-7-05-A14 T7-A
+SPEC-7-05-A15 T7-A
+
+# SPEC-7-08: Platform admin
+SPEC-7-08-A1 T7-B
+SPEC-7-08-A2 T7-B
+SPEC-7-08-A3 T7-B
+SPEC-7-08-A4 T7-B
+SPEC-7-08-A5 T7-B
+SPEC-7-08-A6 T7-B
+SPEC-7-08-A7 T7-B
+SPEC-7-08-A8 T7-B
+SPEC-7-08-A9 T7-B
+SPEC-7-08-A10 T7-B
+SPEC-7-08-A11 T7-B
+SPEC-7-08-A12 T7-B
+SPEC-7-08-A13 T7-B
+SPEC-7-08-A14 T7-B
+SPEC-7-08-A15 T7-B
+SPEC-7-08-A16 T7-B
+SPEC-7-08-A17 T7-B
+
+# SPEC-7-10: Scale and cost review
+SPEC-7-10-A1 T7-B
+SPEC-7-10-A2 T7-B
+SPEC-7-10-A3 T7-B
+SPEC-7-10-A4 T7-B
+SPEC-7-10-A5 T7-B
+SPEC-7-10-A6 T7-B
+SPEC-7-10-A7 T7-B
+SPEC-7-10-A8 T7-B
+SPEC-7-10-A9 T7-B
+SPEC-7-10-A10 T7-B
+SPEC-7-10-A11 T7-B
+SPEC-7-10-A12 T7-B
+SPEC-7-10-A13 T7-B

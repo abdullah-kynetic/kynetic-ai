@@ -27,6 +27,10 @@ export const FLAG_META: Record<string, { owner: string; turnsOn: string }> = {
     owner: 'Abdullah',
     turnsOn: 'Set true to let staff add and verify client sending domains with Resend (SPEC-6-01). Live change.'
   },
+  EMAIL_BROADCASTS_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn: 'Set true, with the email_marketing module on for a client and OUTBOUND_ENABLED, to let that client send email broadcasts (SPEC-6-02). Live change.'
+  },
   CALCOM_SYNC_ENABLED: {
     owner: 'Abdullah',
     turnsOn: 'Set true with CAL_API_KEY and CAL_EVENT_TYPE_ID. Live change.'

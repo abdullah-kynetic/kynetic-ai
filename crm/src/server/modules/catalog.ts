@@ -77,6 +77,11 @@ export const SYSTEM_CATALOG: Record<ModuleKey, { label: string; outcome: string 
   invoices: {
     label: 'Invoices and payments',
     outcome: 'Invoice a job, take deposits and milestone payments, and keep the books balanced.'
+  },
+  email_marketing: {
+    label: 'Email marketing',
+    outcome:
+      'Send one email to a group of customers who agreed to hear from you, with unsubscribe and bounce handling built in.'
   }
 };
 
