@@ -446,7 +446,8 @@ export async function replayMoneyWebhook(input: {
         .from(webhookEvents)
         .where(eq(webhookEvents.id, input.webhookEventId))
         .limit(1);
-      if (!row) return { replayed: false };
+      // Money events only: other sources keep their own replay (admin_replay_webhook).
+      if (!row || !row.source.startsWith('pay.')) return { replayed: false };
       const replayable = ['dead', 'failed', 'unrouted'].includes(row.status);
       if (!replayable && !(input.force && row.status === 'processed')) return { replayed: false };
       await tx

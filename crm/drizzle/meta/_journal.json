@@ -806,6 +806,13 @@
       "when": 1798155600000,
       "tag": "1240_email_sending_domains",
       "breakpoints": true
+    },
+    {
+      "idx": 115,
+      "version": "7",
+      "when": 1798159200000,
+      "tag": "1300_billing_daily",
+      "breakpoints": true
     }
   ]
 }
