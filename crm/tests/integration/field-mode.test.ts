@@ -345,7 +345,15 @@ describe('migration 1260', () => {
   it('is idempotent for the catalog row and the module check', async () => {
     const sqlText = readFileSync('drizzle/1260_field_mode.sql', 'utf8');
     const statements = sqlText.split('--> statement-breakpoint').slice(0, 5);
+    // 1260 narrows the check to its own list, so 1245's key is out of the way while it re-runs and is
+    // put back by 1245, which is later in the journal, as on a fresh database.
+    await tdb.admin`alter table module_catalog no force row level security`;
+    await tdb.admin`delete from module_catalog where module_key = 'email_marketing'`;
     for (const s of statements) await tdb.admin.unsafe(s);
+    const later = readFileSync('drizzle/1245_email_broadcasts.sql', 'utf8').split(
+      '--> statement-breakpoint'
+    );
+    for (const s of later.filter((st) => st.includes('module_catalog'))) await tdb.admin.unsafe(s);
     const rows =
       await tdb.admin`select count(*)::int as n from module_catalog where module_key = 'field_mode'`;
     expect(rows[0]!.n).toBe(1);
