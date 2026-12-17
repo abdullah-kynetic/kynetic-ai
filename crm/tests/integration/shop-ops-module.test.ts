@@ -55,18 +55,24 @@ describe('A-2 the migration is idempotent', () => {
     // 1097 narrows the module_key check to its own list, so a later module (1220 added `forms`) must be
     // out of the way while it re-runs and is put back by the later migration, as on a fresh database.
     const before = await db.admin`select count(*)::int as n from module_catalog`;
+    await db.admin`alter table module_catalog no force row level security`;
+    await db.admin`delete from module_catalog where module_key in ('forms', 'field_mode', 'quotes', 'invoices')`;
     const one = readFileSync('drizzle/1097_shop_ops_module.sql', 'utf8').split(
       '--> statement-breakpoint'
     );
-    await db.admin.unsafe(one[0]!);
-    await db.admin`delete from module_catalog where module_key in ('forms', 'quotes', 'invoices')`;
-    for (const statement of one.slice(1)) await db.admin.unsafe(statement);
-    // The later migrations that widen the key check put it back, in order, as on a fresh database.
-    for (const file of ['1220_forms_core', '1175_quotes']) {
-      const later = readFileSync(`drizzle/${file}.sql`, 'utf8').split('--> statement-breakpoint');
-      for (const statement of later.filter((st) => st.includes('module_catalog')))
-        await db.admin.unsafe(statement);
-    }
+    for (const statement of one) await db.admin.unsafe(statement);
+    // Later migrations widen the check again; put their widening back in journal order, as a full re-run would.
+    const later = (file: string, count?: number) =>
+      readFileSync(`drizzle/${file}.sql`, 'utf8')
+        .split('--> statement-breakpoint')
+        .filter((st) => st.includes('module_catalog'))
+        .slice(0, count);
+    for (const statement of later('1220_forms_core')) await db.admin.unsafe(statement);
+    const field = readFileSync('drizzle/1260_field_mode.sql', 'utf8').split(
+      '--> statement-breakpoint'
+    );
+    for (const statement of field.slice(0, 5)) await db.admin.unsafe(statement);
+    for (const statement of later('1175_quotes')) await db.admin.unsafe(statement);
     const after = await db.admin`select count(*)::int as n from module_catalog`;
     expect(after[0]!.n).toBe(before[0]!.n);
     const force =

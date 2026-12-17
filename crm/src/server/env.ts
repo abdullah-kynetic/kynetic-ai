@@ -84,6 +84,13 @@ export const envSchema = z.object({
   BOOKING_REMINDERS_ENABLED: booleanString.default(false),
   // SPEC-2-02. Public booking pages and their API. Off answers 404 on every public booking route.
   BOOKING_PUBLIC_ENABLED: booleanString.default(false),
+  // SPEC-6-07. Installable app: manifest and service worker. Off answers 404 for the manifest and serves a
+  // self-unregistering worker, so a bad worker can be removed from every phone.
+  PWA_ENABLED: booleanString.default(false),
+  // SPEC-6-08. Field screens and APIs. Off answers "Field mode is not on for your account." Voice has its
+  // own flag because it needs a transcription provider (Q-20).
+  FIELD_MODE_ENABLED: booleanString.default(false),
+  FIELD_VOICE_ENABLED: booleanString.default(false),
   // SPEC-5-01. Public hosted forms and their submit API. Off answers 503 with a static message.
   FORMS_PUBLIC_ENABLED: booleanString.default(false),
   // AU-28. Off until counsel approves the Terms and Privacy wording.

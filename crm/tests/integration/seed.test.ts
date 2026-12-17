@@ -17,10 +17,10 @@ const count = async (table: string) =>
   Number((await db.admin.unsafe(`select count(*)::int as n from ${table}`))[0]!.n);
 
 describe('M0-26 reference seed (migration 0012)', () => {
-  it('seeds the thirteen modules (ten sold, plus forms, quotes and invoices) with only platform always on', async () => {
+  it('seeds the fifteen modules (ten sold, plus forms, field mode, quotes and invoices) with only platform always on', async () => {
     const rows =
       await db.admin`select module_key, always_on from module_catalog order by module_key`;
-    expect(rows).toHaveLength(13);
+    expect(rows).toHaveLength(15);
     expect(rows.filter((r) => r.always_on).map((r) => r.module_key)).toEqual(['platform']);
   });
 

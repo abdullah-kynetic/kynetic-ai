@@ -55,6 +55,11 @@ export const SYSTEM_CATALOG: Record<ModuleKey, { label: string; outcome: string 
     outcome:
       'Public lead forms that store who agreed to be contacted, and exactly what they agreed to.'
   },
+  field_mode: {
+    label: 'Mobile field mode',
+    outcome:
+      'Technicians see their visits on a phone and add notes, photos, and a customer sign-off, even with a weak signal.'
+  },
   quotes: {
     label: 'Quotes',
     outcome: 'Build a quote, send a link, and get a recorded acceptance from the customer.'
