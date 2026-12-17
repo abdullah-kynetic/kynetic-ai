@@ -31,4 +31,3 @@ export async function busyBlocksForResource(
     );
   return rows.map((r) => ({ blocksFrom: new Date(r.s), blocksUntil: new Date(r.e) }));
 }
-

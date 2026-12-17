@@ -207,7 +207,9 @@ export async function pullConnection(
   }
 
   // Busy time only: opaque, not cancelled, and only the times are kept.
-  const busy = events.filter((e) => e.transparency === 'opaque' && !e.cancelled && e.endsAt > e.startsAt);
+  const busy = events.filter(
+    (e) => e.transparency === 'opaque' && !e.cancelled && e.endsAt > e.startsAt
+  );
   const keep = [...new Map(busy.map((e) => [e.externalEventId, e])).values()];
 
   return withTenant(
@@ -294,8 +296,7 @@ export async function runCalendarPullSweep(
   const out = { pulled: 0, failed: 0 };
   if (!deps.provider) return out;
   const db = deps.db ?? getWorkerDb();
-  const tenantIds =
-    deps.tenantIds ?? (await listScheduledTenants({ db })).map((t) => t.tenantId);
+  const tenantIds = deps.tenantIds ?? (await listScheduledTenants({ db })).map((t) => t.tenantId);
   for (const tenantId of tenantIds) {
     const ids = await withTenant(
       { tenantId, role: 'system' },

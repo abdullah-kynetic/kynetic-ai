@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ProviderError } from '@/server/adapters/errors';
 import { listServiceSlots } from '@/server/appointments/scheduling';
@@ -28,7 +29,7 @@ const NOW = new Date('2030-03-01T00:00:00Z');
 const DAY = { from: new Date('2030-03-04T00:00:00Z'), to: new Date('2030-03-05T00:00:00Z') };
 const TOKEN = 'ya29.synthetic-access-token-never-real';
 let n = 0;
-const sys = (tenantId = IDS.tenantA) => ({ tenantId, role: 'system' as const });
+const sys = (tenantId: string = IDS.tenantA) => ({ tenantId, role: 'system' as const });
 
 beforeAll(async () => {
   tdb = await createTestDatabase({ jobs: true });
@@ -121,8 +122,9 @@ describe('SPEC-2-05 external calendar busy time', () => {
       cancelled: true
     });
     const appts = async () =>
-      (await tdb.admin`select count(*)::int n from appointments where tenant_id = ${IDS.tenantA}`)[0]!
-        .n as number;
+      (
+        await tdb.admin`select count(*)::int n from appointments where tenant_id = ${IDS.tenantA}`
+      )[0]!.n as number;
     const apptsBefore = await appts();
 
     const r = await pullConnection(IDS.tenantA, id, { provider: cal, db: workerDb, now: NOW });
@@ -138,7 +140,9 @@ describe('SPEC-2-05 external calendar busy time', () => {
       await pullConnection(IDS.tenantA, id, { provider: cal, db: workerDb, now: NOW })
     ).toMatchObject({ status: 'synced', blocks: 1, changed: false });
     expect(
-      (await tdb.admin`select count(*)::int n from external_busy_blocks where connection_id = ${id}`)[0]!.n
+      (
+        await tdb.admin`select count(*)::int n from external_busy_blocks where connection_id = ${id}`
+      )[0]!.n
     ).toBe(1);
     cal.events.set(await calendarOf(id), []);
     await pullConnection(IDS.tenantA, id, { provider: cal, db: workerDb, now: NOW });
@@ -181,7 +185,10 @@ describe('SPEC-2-05 external calendar busy time', () => {
     const notes =
       await tdb.admin`select title, user_id from notifications where tenant_id = ${IDS.tenantA} order by created_at desc`;
     expect(notes.length - notesBefore).toBe(1);
-    expect(notes[0]).toMatchObject({ title: 'Sign in to Google again to keep syncing', user_id: IDS.ownerA });
+    expect(notes[0]).toMatchObject({
+      title: 'Sign in to Google again to keep syncing',
+      user_id: IDS.ownerA
+    });
 
     // The sweep skips it from now on: no retry loop, no second notice.
     const callsBefore = cal.calls.length;
@@ -189,7 +196,9 @@ describe('SPEC-2-05 external calendar busy time', () => {
     await pullConnection(IDS.tenantA, id, { provider: cal, db: workerDb, now: NOW });
     expect(cal.calls.length).toBe(callsBefore);
     expect(
-      (await tdb.admin`select count(*)::int n from notifications where tenant_id = ${IDS.tenantA}`)[0]!.n
+      (
+        await tdb.admin`select count(*)::int n from notifications where tenant_id = ${IDS.tenantA}`
+      )[0]!.n
     ).toBe(notesBefore + 1);
     // A calendar that needs a new sign-in stops blocking slots instead of using stale busy times.
     expect(await slots()).toContain('10:00');
@@ -209,7 +218,8 @@ describe('SPEC-2-05 external calendar busy time', () => {
       tenantIds: [IDS.tenantA]
     });
     expect(r).toEqual({ pulled: 0, failed: 1 });
-    const [row] = await tdb.admin`select status from external_calendar_connections where id = ${id}`;
+    const [row] =
+      await tdb.admin`select status from external_calendar_connections where id = ${id}`;
     expect(row!.status).toBe('active');
   });
 
@@ -218,10 +228,16 @@ describe('SPEC-2-05 external calendar busy time', () => {
     const cal = fake();
     const make = vi.fn(() => cal);
     expect(
-      resolveExternalCalendarProvider({ PROVIDER_MODE: 'stub', GOOGLE_CALENDAR_SYNC_ENABLED: true }, make)
+      resolveExternalCalendarProvider(
+        { PROVIDER_MODE: 'stub', GOOGLE_CALENDAR_SYNC_ENABLED: true },
+        make
+      )
     ).toBeNull();
     expect(
-      resolveExternalCalendarProvider({ PROVIDER_MODE: 'live', GOOGLE_CALENDAR_SYNC_ENABLED: false }, make)
+      resolveExternalCalendarProvider(
+        { PROVIDER_MODE: 'live', GOOGLE_CALENDAR_SYNC_ENABLED: false },
+        make
+      )
     ).toBeNull();
     expect(make).not.toHaveBeenCalled();
     // The worker's own path: the env in tests is stub, so the resolved provider is null.
@@ -245,7 +261,10 @@ describe('SPEC-2-05 external calendar busy time', () => {
     expect(make).not.toHaveBeenCalled();
     // Live mode with the flag on is the only way a provider is made.
     expect(
-      resolveExternalCalendarProvider({ PROVIDER_MODE: 'live', GOOGLE_CALENDAR_SYNC_ENABLED: true }, make)
+      resolveExternalCalendarProvider(
+        { PROVIDER_MODE: 'live', GOOGLE_CALENDAR_SYNC_ENABLED: true },
+        make
+      )
     ).toBe(cal);
   });
 
@@ -269,7 +288,12 @@ describe('SPEC-2-05 external calendar busy time', () => {
       expect(conn!.j).not.toContain(TOKEN);
 
       cal.failWith = new ProviderError('transient', 'server_error', `upstream said ${TOKEN}`);
-      await runCalendarPullSweep({ provider: cal, db: workerDb, now: NOW, tenantIds: [IDS.tenantA] });
+      await runCalendarPullSweep({
+        provider: cal,
+        db: workerDb,
+        now: NOW,
+        tenantIds: [IDS.tenantA]
+      });
       cal.failWith = new ProviderError('permanent', 'forbidden', `bad scope for ${TOKEN}`);
       expect(
         await pullConnection(IDS.tenantA, id, { provider: cal, db: workerDb, now: NOW })
@@ -299,18 +323,22 @@ describe('SPEC-2-05 external calendar busy time', () => {
       endsAt: new Date('2030-03-04T11:00:00Z')
     });
     // Tenant B's worker cannot see tenant A's connection, so the pull finds nothing to do.
-    expect(await pullConnection(IDS.tenantB, a, { provider: cal, db: workerDb, now: NOW })).toEqual({
-      status: 'skipped',
-      reason: 'not_found'
-    });
+    expect(await pullConnection(IDS.tenantB, a, { provider: cal, db: workerDb, now: NOW })).toEqual(
+      {
+        status: 'skipped',
+        reason: 'not_found'
+      }
+    );
     expect(cal.calls).toHaveLength(0);
     expect(
-      (await tdb.admin`select count(*)::int n from external_busy_blocks where connection_id = ${a}`)[0]!.n
+      (
+        await tdb.admin`select count(*)::int n from external_busy_blocks where connection_id = ${a}`
+      )[0]!.n
     ).toBe(0);
     await pullConnection(IDS.tenantA, a, { provider: cal, db: workerDb, now: NOW });
     const seenByB = await withTenant(
       sys(IDS.tenantB),
-      (tx) => tx.execute<{ n: number }>(`select count(*)::int n from external_busy_blocks` as never),
+      (tx) => tx.execute<{ n: number }>(sql`select count(*)::int n from external_busy_blocks`),
       { db: appDb }
     );
     expect(Number(Array.from(seenByB)[0]!.n)).toBe(0);
@@ -320,8 +348,8 @@ describe('SPEC-2-05 external calendar busy time', () => {
         sys(IDS.tenantB),
         (tx) =>
           tx.execute(
-            `insert into external_busy_blocks (tenant_id, connection_id, external_event_id, starts_at, ends_at)
-             values ('${IDS.tenantB}', '${a}', 'x', now(), now() + interval '1 hour')` as never
+            sql`insert into external_busy_blocks (tenant_id, connection_id, external_event_id, starts_at, ends_at)
+                values (${IDS.tenantB}, ${a}, 'x', now(), now() + interval '1 hour')`
           ),
         { db: appDb }
       )
