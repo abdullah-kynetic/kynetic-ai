@@ -150,12 +150,12 @@ describe('T4-D recipe SOP walk test', () => {
 
       it('names only recipe keys and modules that exist in the code', () => {
         const key = str(fm, 'recipe_key');
-        const module = str(fm, 'module');
+        const moduleKey = str(fm, 'module');
         if (key !== 'none') {
           expect(isRecipeKey(key), key).toBe(true);
-          if (isRecipeKey(key)) expect(module).toBe(RECIPES[key].moduleKey);
+          if (isRecipeKey(key)) expect(moduleKey).toBe(RECIPES[key].moduleKey);
         }
-        if (module !== 'none') expect(MODULE_KEYS as readonly string[]).toContain(module);
+        if (moduleKey !== 'none') expect(MODULE_KEYS as readonly string[]).toContain(moduleKey);
         for (const m of list(fm, 'send_modules')) {
           expect(MODULE_KEYS as readonly string[]).toContain(m);
         }
