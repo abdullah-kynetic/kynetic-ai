@@ -30,7 +30,8 @@ export const adminAreas: readonly Area[] = [
       { label: 'Archived', href: '/admin/clients/archived' },
       { label: 'Operations', href: '/admin/clients/operations' },
       { label: 'Health', href: '/admin/clients/health' },
-      { label: 'DB size', href: '/admin/clients/db-size' }
+      { label: 'DB size', href: '/admin/clients/db-size' },
+      { label: 'Cost', href: '/admin/clients/cost' }
     ]
   },
   {

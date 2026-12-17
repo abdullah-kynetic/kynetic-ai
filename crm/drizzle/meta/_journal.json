@@ -981,6 +981,13 @@
       "when": 1798814400000,
       "tag": "1401_tenant_delete",
       "breakpoints": true
+    },
+    {
+      "idx": 137,
+      "version": "7",
+      "when": 1798818000000,
+      "tag": "1402_scale_cost",
+      "breakpoints": true
     }
   ]
 }

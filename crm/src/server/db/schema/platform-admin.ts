@@ -1,5 +1,6 @@
 import {
   bigint,
+  boolean,
   index,
   integer,
   jsonb,
@@ -51,12 +52,13 @@ export const tenantDeletionRequests = pgTable('tenant_deletion_requests', {
   tenantId: uuid('tenant_id').notNull(),
   tenantSlug: text('tenant_slug').notNull(),
   tenantName: text('tenant_name').notNull(),
-  requestedBy: uuid('requested_by').notNull(),
+  // Null only on a synthetic load-test request (SPEC-7-10, migration 1402); a CHECK keeps real ones whole.
+  requestedBy: uuid('requested_by'),
   requestedAt: timestamp('requested_at', { withTimezone: true, mode: 'string' })
     .defaultNow()
     .notNull(),
-  backupRunId: uuid('backup_run_id').notNull(),
-  exportReadyAt: timestamp('export_ready_at', { withTimezone: true, mode: 'string' }).notNull(),
+  backupRunId: uuid('backup_run_id'),
+  exportReadyAt: timestamp('export_ready_at', { withTimezone: true, mode: 'string' }),
   recordingsWaiverNotedAt: timestamp('recordings_waiver_noted_at', {
     withTimezone: true,
     mode: 'string'
@@ -66,5 +68,27 @@ export const tenantDeletionRequests = pgTable('tenant_deletion_requests', {
   finishedAt: timestamp('finished_at', { withTimezone: true, mode: 'string' }),
   rowCounts: jsonb('row_counts'),
   errorCode: text('error_code'),
-  step: integer().default(0).notNull()
+  step: integer().default(0).notNull(),
+  synthetic: boolean().default(false).notNull()
 });
+
+/**
+ * SPEC-7-10: one row per load-test run on staging or a local database. Metrics only, no client data,
+ * so no tenant_id (the platform exception OQ-7-12). RLS is forced with a policy for kynetic_rollup only.
+ */
+export const scaleTestRuns = pgTable(
+  'scale_test_runs',
+  {
+    id: uuid().defaultRandom().primaryKey().notNull(),
+    runAt: timestamp('run_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+    gitSha: text('git_sha').notNull(),
+    environment: text().notNull(),
+    tenantCount: integer('tenant_count').notNull(),
+    scenario: text().notNull(),
+    durationSeconds: integer('duration_seconds').notNull(),
+    results: jsonb().notNull(),
+    passed: boolean().notNull(),
+    notes: text()
+  },
+  (table) => [index('scale_test_runs_run_at_idx').on(table.runAt.desc())]
+);
