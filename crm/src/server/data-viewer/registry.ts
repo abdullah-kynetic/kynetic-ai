@@ -151,6 +151,13 @@ export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
     sortable: ['created_at', 'updated_at', 'reason'],
     pii: ['address']
   }),
+  email_stream_stats: hidden(
+    'Aggregate counters with no row id; shown on the email health screen.'
+  ),
+  email_stream_state: hidden(
+    'One row per stream with no row id; shown on the email health screen.'
+  ),
+  email_platform_usage: hidden(GLOBAL),
   email_sending_domains: allow('Email sending domains', {
     clientSafe: true,
     defaultSort: 'created_at',
