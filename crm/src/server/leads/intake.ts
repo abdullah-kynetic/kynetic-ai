@@ -6,6 +6,7 @@ import {
   contacts,
   dealContacts,
   deals,
+  formFiles,
   formSubmissions,
   pipelineStages,
   pipelines,
@@ -339,6 +340,11 @@ export async function processLead(
               inArray(formSubmissions.status, ['received', 'failed'])
             )
           );
+        // SPEC-5-06 step 3: files sent with the form belong to the contact from now on.
+        await tx
+          .update(formFiles)
+          .set({ contactId })
+          .where(and(eq(formFiles.submissionId, lead.submissionId), isNull(formFiles.contactId)));
       }
 
       await recordActivity(tx, {
