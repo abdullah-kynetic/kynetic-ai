@@ -1,0 +1,14 @@
+A QUICK UPDATE
+
+Hi Sam,
+
+We wanted to let you know about something new at Acme Roofing.
+
+Write the details here: what changed, when, and what it means for them.
+
+Read more: https://www.example.com
+
+----
+
+Acme Roofing, 1 Main St, Springfield
+Unsubscribe: https://portal.example.test/u/token-abc

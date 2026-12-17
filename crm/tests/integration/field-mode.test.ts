@@ -368,8 +368,8 @@ describe('migration 1260', () => {
     );
     for (const s of collectionsSql.filter((st) => st.includes('module_catalog')))
       await tdb.admin.unsafe(s);
-    // 1373 adds `custom_domains` the same way, after 1371.
-    const domainsSql = readFileSync('drizzle/1373_tenant_hosts_phase7.sql', 'utf8').split(
+    // 1381 adds `custom_domains` the same way, after 1371.
+    const domainsSql = readFileSync('drizzle/1381_tenant_hosts_phase7.sql', 'utf8').split(
       '--> statement-breakpoint'
     );
     for (const s of domainsSql.filter((st) => st.includes('module_catalog')))

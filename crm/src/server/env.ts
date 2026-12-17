@@ -34,6 +34,8 @@ export const envSchema = z.object({
   OUTBOUND_ENABLED: booleanString.default(false),
   // SPEC-6-04. Signs unsubscribe links. Unset: marketing email refuses to send; the links still need it to verify.
   EMAIL_UNSUB_SECRET: z.string().min(32).optional(),
+  // SPEC-6-05 (Q-15). Signs click-tracking links. Unset: links in templated email stay direct (no tracking).
+  EMAIL_LINK_SECRET: z.string().min(32).optional(),
   // SPEC-1-09. A text blocked only by quiet hours is held and sent at the next open time. Off = blocked and dropped.
   HELD_SENDS_ENABLED: booleanString.default(false),
   // SPEC-1-10. Call recording needs counsel sign-off (KI-002) before any production value of true.

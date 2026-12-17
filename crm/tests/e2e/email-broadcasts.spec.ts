@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
+import { waitForStreamedContent } from './streaming';
 
 // SPEC-6-02 section 10: the broadcast screens. Tenant A has email marketing on, the shared draft
 // "Seed broadcast" (never test-sent, so its Review step shows blockers) and "Spring offer",
@@ -34,6 +35,7 @@ test('SPEC-6-02-A12 the broadcast list, builder steps and report render at 1280 
   const found: string[] = [];
 
   await page.goto('/dashboard/email/broadcasts');
+  await waitForStreamedContent(page);
   await expect(page.getByRole('heading', { name: 'Broadcasts', level: 1 })).toBeVisible();
   await expect(
     page.getByText('Sending is off in this environment. You can build and preview.')
@@ -48,27 +50,27 @@ test('SPEC-6-02-A12 the broadcast list, builder steps and report render at 1280 
   expect(draftHref).toBeTruthy();
 
   await page.goto(`${draftHref}?step=audience`);
+  await waitForStreamedContent(page);
   await expect(page.getByRole('navigation', { name: 'Broadcast steps' })).toBeVisible();
   await expect(page.getByLabel('Contacts with any of these tags')).toBeVisible();
   found.push(...(await scan(page, 'audience')));
 
   await page.goto(`${draftHref}?step=content`);
+  await waitForStreamedContent(page);
   await expect(page.getByLabel('Subject')).toBeVisible();
   found.push(...(await scan(page, 'content')));
 
   await page.goto(`${draftHref}?step=review`);
+  await waitForStreamedContent(page);
   await expect(page.getByRole('button', { name: 'Send test to me' })).toBeVisible();
-  // getByRole skips the hidden copy React keeps while a streamed section swaps in; getByLabel
-  // counts it and fails strict mode on a fast run (seen on main at 4dcac48).
-  await expect(
-    page.getByRole('checkbox', { name: 'These people agreed to hear from us.' })
-  ).toBeVisible();
+  await expect(page.getByLabel('These people agreed to hear from us.')).toBeVisible();
   // Blocked: no test email has been sent for the seeded draft.
   await expect(page.getByText('Send yourself a test email first.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Schedule' })).toBeDisabled();
   found.push(...(await scan(page, 'review')));
 
   await page.goto('/dashboard/email/broadcasts');
+  await waitForStreamedContent(page);
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.getByRole('link', { name: 'Spring offer' }).first().click();
   await expect(

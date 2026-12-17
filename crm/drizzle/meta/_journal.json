@@ -951,7 +951,14 @@
       "idx": 132,
       "version": "7",
       "when": 1798717200000,
-      "tag": "1373_tenant_hosts_phase7",
+      "tag": "1380_email_templates_and_step_links",
+      "breakpoints": true
+    },
+    {
+      "idx": 133,
+      "version": "7",
+      "when": 1798720800000,
+      "tag": "1381_tenant_hosts_phase7",
       "breakpoints": true
     }
   ]

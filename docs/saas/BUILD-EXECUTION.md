@@ -678,7 +678,7 @@ BRANCH: claude/t6-b
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: not started (thread T6-B in COORDINATOR-PLAN.md, after T6-D).
+Status: part 1 (backend) merged in #360 on 2026-12-17: templates, block renderer, tracked links, gated sequence email steps; SPEC-6-03-A1 to A7 and SPEC-6-05-A1 to A9 and A11 tested. Part 2 (editor screens, SPEC-6-05-A10) not started. Notes and open questions: `docs/saas/specs/phase-6/BUILD-NOTES-T6-B.md`.
 
 ### T6-C: PWA and mobile field mode
 
