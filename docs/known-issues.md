@@ -5,6 +5,9 @@
 > The portal in `crm/` is the source of truth for lead, client and call data. `CLAUDE.md` says Twenty is a frozen read-only safety copy; project memory says it was removed on 2026-11-15 and `crm.kyneticai.com` returns 502. Both values are recorded here and the mismatch is not resolved. The old `COMPLETION-PLAN.md` is historical evidence, not a plan.
 
 ## Open
+### KI-055: Custom domains are built but cannot be turned on yet (medium)
+Found 2026-12-17 by T7-A. SPEC-7-05 is built and tested with stub DNS and TLS behind `CUSTOM_DOMAINS_ENABLED=false`. Turning it on needs Abdullah's named yes on the edge (second public address or 443 open, OQ-7-01 option A), the `hosts.kyneticai.com` DNS record, the Caddy on-demand TLS block, `HOST_ASK_SECRET` and `CUSTOM_DOMAIN_PUBLIC_IPS`. Real DNS checks also follow `PROVIDER_MODE=live`. Steps: `docs/saas/specs/phase-7/BUILD-NOTES-T7-A.md`. The admin Domains tab and the `host_cert_failed` and `ask_flood` alerts are T7-B work.
+
 ### KI-054: Calendar week-view test can match two elements (low)
 Found 2026-12-17 by the T3-E/T6-D landing thread. In `crm/tests/e2e/calendar.spec.ts` (SPEC-2-04-A6), `getByText('Week view needs a wider screen.')` sometimes matches two elements and fails Playwright's strict mode; it passed on retry in CI run 50024138900. Fix is to scope the locator to one container or use `.first()` on a role locator. Not fixed (test outside this thread's work).
 
