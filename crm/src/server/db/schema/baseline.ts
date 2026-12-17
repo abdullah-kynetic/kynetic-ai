@@ -319,6 +319,10 @@ export const tenants = pgTable(
     deletionDueOn: date('deletion_due_on'),
     weeklyEmailEnabled: boolean('weekly_email_enabled').default(false).notNull(),
     reportEmailEnabled: boolean('report_email_enabled').default(false).notNull(),
+    /** SPEC-7-08 section 13: tenant deletion is refused while set. */
+    legalHoldAt: timestamp('legal_hold_at', { withTimezone: true, mode: 'string' }),
+    /** SPEC-7-08 A6: status before a platform suspend, restored by resume. */
+    suspendedPriorStatus: text('suspended_prior_status'),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
       .defaultNow()
       .notNull(),

@@ -101,3 +101,13 @@ describe('alert rules', () => {
     expect(alertDedupeKey('failed_jobs', new Date('2026-11-13T06:00:00Z'))).not.toBe(a);
   });
 });
+
+describe('size snapshot rule (SPEC-7-08 section 10)', () => {
+  it('fires only while snapshots are on and none is newer than 36 hours', () => {
+    expect(rules({})).toEqual([]);
+    expect(rules({ sizeSnapshotAgeHours: 30 })).toEqual([]);
+    expect(rules({ sizeSnapshotAgeHours: 36 })).toEqual([]);
+    expect(rules({ sizeSnapshotAgeHours: 37 })).toEqual(['size_snapshot_stale']);
+    expect(rules({ sizeSnapshotAgeHours: null })).toEqual(['size_snapshot_stale']);
+  });
+});

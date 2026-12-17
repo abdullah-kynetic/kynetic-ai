@@ -3,6 +3,8 @@ import { sql } from 'drizzle-orm';
 import type { EmailProvider } from '../adapters/email';
 import { emailAdmins } from '../admin/alerts';
 import { getWorkerDb, type Db } from '../db/client';
+import { getEnv } from '../env';
+import { lastSnapshotAt } from '../platform/size';
 import { withSystem } from '../tenancy';
 import { alertDedupeKey, evaluateRules, type Alert, type MonitoringFacts } from './rules';
 
@@ -80,9 +82,18 @@ export async function collectFacts(
     null
   );
 
+  // SPEC-7-08: only while the nightly size snapshot is switched on.
+  const sizeSnapshotAgeHours = getEnv().PLATFORM_SIZE_SNAPSHOT_ENABLED
+    ? await safe(async () => {
+        const at = await lastSnapshotAt({ db });
+        return at ? (Date.now() - at.getTime()) / 3_600_000 : null;
+      }, null)
+    : undefined;
+
   return {
     workerAgeSeconds,
     hookFailuresLastHour,
+    ...(sizeSnapshotAgeHours === undefined ? {} : { sizeSnapshotAgeHours }),
     failedJobsLast15Min,
     oldestWaitingJobSeconds,
     lastBackupOk: at('ok'),

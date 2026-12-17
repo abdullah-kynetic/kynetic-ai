@@ -106,7 +106,7 @@ export class R2Storage implements StorageAdapter {
 
   async list(prefix: string) {
     const path = `/${this.config.bucket}`;
-    const objects: { key: string; lastModified: Date }[] = [];
+    const objects: { key: string; lastModified: Date; size?: number }[] = [];
     let continuationToken: string | undefined;
     do {
       const params = new URLSearchParams({ 'list-type': '2', prefix });
@@ -127,12 +127,16 @@ export class R2Storage implements StorageAdapter {
       });
       if (!response.ok) this.fail('LIST', response.status);
       const xml = await response.text();
-      for (const match of xml.matchAll(
-        /<Contents>[\s\S]*?<Key>([^<]+)<\/Key>[\s\S]*?<LastModified>([^<]+)<\/LastModified>[\s\S]*?<\/Contents>/g
-      )) {
+      for (const match of xml.matchAll(/<Contents>([\s\S]*?)<\/Contents>/g)) {
+        const body = match[1]!;
+        const key = body.match(/<Key>([^<]+)<\/Key>/)?.[1];
+        const modified = body.match(/<LastModified>([^<]+)<\/LastModified>/)?.[1];
+        if (!key || !modified) continue;
+        const size = body.match(/<Size>(\d+)<\/Size>/)?.[1];
         objects.push({
-          key: decodeXml(match[1]!),
-          lastModified: new Date(match[2]!)
+          key: decodeXml(key),
+          lastModified: new Date(modified),
+          ...(size ? { size: Number(size) } : {})
         });
       }
       const next = xml.match(/<NextContinuationToken>([^<]+)<\/NextContinuationToken>/)?.[1];
