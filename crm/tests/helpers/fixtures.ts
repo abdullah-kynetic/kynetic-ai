@@ -24,9 +24,21 @@ type Sql = postgres.Sql;
 
 /** Context builders for the roles in the permission matrix. */
 export const ctx = {
-  ownerA: () => ({ tenantId: IDS.tenantA, userId: IDS.ownerA, role: 'owner' as const }),
-  staffA: () => ({ tenantId: IDS.tenantA, userId: IDS.staffA, role: 'staff' as const }),
-  ownerB: () => ({ tenantId: IDS.tenantB, userId: IDS.ownerB, role: 'owner' as const }),
+  ownerA: () => ({
+    tenantId: IDS.tenantA,
+    userId: IDS.ownerA,
+    role: 'owner' as const
+  }),
+  staffA: () => ({
+    tenantId: IDS.tenantA,
+    userId: IDS.staffA,
+    role: 'staff' as const
+  }),
+  ownerB: () => ({
+    tenantId: IDS.tenantB,
+    userId: IDS.ownerB,
+    role: 'owner' as const
+  }),
   /** A Kynetic admin viewing a client (view-as). */
   adminViewingA: () => ({
     tenantId: IDS.tenantA,
@@ -141,6 +153,9 @@ async function seedTenant(
   const [bcast] =
     await admin`insert into email_broadcasts (tenant_id, name, subject, sender_id) values (${t}, 'Seed broadcast', 'Seed subject', ${mktSender.id}) returning id`;
   await admin`insert into email_broadcast_recipients (tenant_id, broadcast_id, contact_id, address) values (${t}, ${bcast.id}, ${contact.id}, ${`recipient-${key}@example.test`})`;
+  // SPEC-6-05 (migration 1390): one template and one click row so the isolation tests cover them.
+  await admin`insert into email_templates (tenant_id, name, kind, subject, blocks) values (${t}, 'Seed template', 'marketing', 'Seed subject', '[{"type":"footer"}]'::jsonb)`;
+  await admin`insert into email_clicks (tenant_id, message_id, contact_id, url, user_agent_class) values (${t}, gen_random_uuid(), ${contact.id}, 'https://www.example.com', 'human')`;
   await admin`insert into consents (tenant_id, contact_id, channel, kind, source) values (${t}, ${contact.id}, 'sms', 'express_written', 'form')`;
   await admin`insert into dnc_entries (tenant_id, e164, source) values (${t}, ${`+1555555019${n}`}, 'staff')`;
   await admin`insert into webhook_events (source, external_id, tenant_id, payload) values ('fake', ${`evt-${key}`}, ${t}, '{}')`;
@@ -206,7 +221,7 @@ async function seedTenant(
   await admin`insert into consent_wordings (tenant_id, key, version, channel, text) values (${t}, 'fixture_sms', 1, 'sms', 'Fixture wording that is long enough to pass the check.')`;
   const [fxSub] =
     await admin`insert into form_submissions (tenant_id, form_id, form_version_id, idempotency_key, "values") values (${t}, ${fxForm!.id}, ${fxVer!.id}, ${`seed-sub-${key}`}, '{}'::jsonb) returning id`;
-  // SPEC-5-06 (migration 1380): one stored form file, its key under the tenant's own prefix.
+  // SPEC-5-06 (migration 1390): one stored form file, its key under the tenant's own prefix.
   await admin`insert into form_files (tenant_id, form_id, submission_id, field_key, storage_key, original_name,
       detected_type, size_bytes, sha256, scan_status, purge_after)
     values (${t}, ${fxForm!.id}, ${fxSub!.id}, 'photos', ${`${t}/forms/${fxForm!.id}/fixture.png`}, 'fixture.png',

@@ -66,7 +66,7 @@ export const formSubmissions = pgTable('form_submissions', {
   processedAt: ts('processed_at')
 });
 
-// Migration 1380 (SPEC-5-06). storage_key and original_name are null only on a purged tombstone.
+// Migration 1390 (SPEC-5-06). storage_key and original_name are null only on a purged tombstone.
 export const formFiles = pgTable('form_files', {
   id: uuid().defaultRandom().primaryKey(),
   tenantId: uuid('tenant_id').notNull(),

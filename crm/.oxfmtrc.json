@@ -21,6 +21,7 @@
     "**/*.mdc",
     "**/*.mdx",
     "**/*.yml",
-    "**/*.yaml"
+    "**/*.yaml",
+    "tests/**/__snapshots__/**"
   ]
 }

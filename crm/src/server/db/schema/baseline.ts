@@ -70,8 +70,14 @@ export const invitations = pgTable(
     role: text().notNull(),
     tokenHash: text('token_hash').notNull(),
     invitedBy: uuid('invited_by'),
-    expiresAt: timestamp('expires_at', { withTimezone: true, mode: 'string' }).notNull(),
-    acceptedAt: timestamp('accepted_at', { withTimezone: true, mode: 'string' }),
+    expiresAt: timestamp('expires_at', {
+      withTimezone: true,
+      mode: 'string'
+    }).notNull(),
+    acceptedAt: timestamp('accepted_at', {
+      withTimezone: true,
+      mode: 'string'
+    }),
     revokedAt: timestamp('revoked_at', { withTimezone: true, mode: 'string' }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
       .defaultNow()
@@ -113,11 +119,17 @@ export const impersonationSessions = pgTable(
     ip: inet(),
     userAgent: text('user_agent'),
     reason: text(),
-    lastSeenAt: timestamp('last_seen_at', { withTimezone: true, mode: 'string' })
+    lastSeenAt: timestamp('last_seen_at', {
+      withTimezone: true,
+      mode: 'string'
+    })
       .defaultNow()
       .notNull(),
     writeReason: text('write_reason'),
-    writeUntil: timestamp('write_until', { withTimezone: true, mode: 'string' }),
+    writeUntil: timestamp('write_until', {
+      withTimezone: true,
+      mode: 'string'
+    }),
     endedReason: text('ended_reason')
   },
   (table) => [
@@ -300,7 +312,10 @@ export const tenants = pgTable(
     twentyCompanyId: text('twenty_company_id'),
     monthlySpendCapCents: integer('monthly_spend_cap_cents'),
     llmMonthlyCapCents: integer('llm_monthly_cap_cents'),
-    offboardedAt: timestamp('offboarded_at', { withTimezone: true, mode: 'string' }),
+    offboardedAt: timestamp('offboarded_at', {
+      withTimezone: true,
+      mode: 'string'
+    }),
     deletionDueOn: date('deletion_due_on'),
     weeklyEmailEnabled: boolean('weekly_email_enabled').default(false).notNull(),
     reportEmailEnabled: boolean('report_email_enabled').default(false).notNull(),
@@ -349,7 +364,10 @@ export const users = pgTable(
     kyneticRole: text('kynetic_role'),
     twoFactorEnabled: boolean('two_factor_enabled').default(false).notNull(),
     disabledAt: timestamp('disabled_at', { withTimezone: true, mode: 'date' }),
-    lastLoginAt: timestamp('last_login_at', { withTimezone: true, mode: 'date' }),
+    lastLoginAt: timestamp('last_login_at', {
+      withTimezone: true,
+      mode: 'date'
+    }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).defaultNow().notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'date' }).defaultNow().notNull()
   },
@@ -434,7 +452,10 @@ export const backupRuns = pgTable(
     startedAt: timestamp('started_at', { withTimezone: true, mode: 'string' })
       .defaultNow()
       .notNull(),
-    finishedAt: timestamp('finished_at', { withTimezone: true, mode: 'string' }),
+    finishedAt: timestamp('finished_at', {
+      withTimezone: true,
+      mode: 'string'
+    }),
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
     sizeBytes: bigint('size_bytes', { mode: 'number' }),
     sha256: text(),
@@ -693,7 +714,10 @@ export const tasks = pgTable(
     contactId: uuid('contact_id'),
     dealId: uuid('deal_id'),
     priority: text().default('normal').notNull(),
-    completedAt: timestamp('completed_at', { withTimezone: true, mode: 'string' }),
+    completedAt: timestamp('completed_at', {
+      withTimezone: true,
+      mode: 'string'
+    }),
     completedBy: uuid('completed_by'),
     recurrence: text(),
     createdBy: uuid('created_by'),
@@ -762,10 +786,19 @@ export const contacts = pgTable(
     tags: text().array().default(['']).notNull(),
     ownerId: uuid('owner_id'),
     custom: jsonb().default({}).notNull(),
-    doNotCallAt: timestamp('do_not_call_at', { withTimezone: true, mode: 'string' }),
+    doNotCallAt: timestamp('do_not_call_at', {
+      withTimezone: true,
+      mode: 'string'
+    }),
     leadOrigin: text('lead_origin'),
-    aiPausedAt: timestamp('ai_paused_at', { withTimezone: true, mode: 'string' }),
-    aiContactStoppedAt: timestamp('ai_contact_stopped_at', { withTimezone: true, mode: 'string' }),
+    aiPausedAt: timestamp('ai_paused_at', {
+      withTimezone: true,
+      mode: 'string'
+    }),
+    aiContactStoppedAt: timestamp('ai_contact_stopped_at', {
+      withTimezone: true,
+      mode: 'string'
+    }),
     mergedIntoId: uuid('merged_into_id'),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
       .defaultNow()
@@ -1101,7 +1134,10 @@ export const calls = pgTable(
     provider: text().notNull(),
     providerCallId: text('provider_call_id').notNull(),
     direction: text().notNull(),
-    startedAt: timestamp('started_at', { withTimezone: true, mode: 'string' }).notNull(),
+    startedAt: timestamp('started_at', {
+      withTimezone: true,
+      mode: 'string'
+    }).notNull(),
     endedAt: timestamp('ended_at', { withTimezone: true, mode: 'string' }),
     durationS: integer('duration_s'),
     outcome: text(),
@@ -1112,13 +1148,19 @@ export const calls = pgTable(
     recordingBasis: text('recording_basis'),
     recordingProviderUrl: text('recording_provider_url'),
     // SPEC-1-10 (migration 1300): set when a stored recording is removed.
-    recordingDeletedAt: timestamp('recording_deleted_at', { withTimezone: true, mode: 'string' }),
+    recordingDeletedAt: timestamp('recording_deleted_at', {
+      withTimezone: true,
+      mode: 'string'
+    }),
     transcript: text(),
     transcriptSegments: jsonb('transcript_segments'),
     summary: text(),
     extracted: jsonb().default({}).notNull(),
     costCents: integer('cost_cents'),
-    purgeAfter: timestamp('purge_after', { withTimezone: true, mode: 'string' }),
+    purgeAfter: timestamp('purge_after', {
+      withTimezone: true,
+      mode: 'string'
+    }),
     flagged: boolean().default(false).notNull(),
     flaggedBy: uuid('flagged_by'),
     flaggedAt: timestamp('flagged_at', { withTimezone: true, mode: 'string' }),
@@ -1211,7 +1253,10 @@ export const messages = pgTable(
     errorCode: text('error_code'),
     errorMessage: text('error_message'),
     sentAt: timestamp('sent_at', { withTimezone: true, mode: 'string' }),
-    deliveredAt: timestamp('delivered_at', { withTimezone: true, mode: 'string' }),
+    deliveredAt: timestamp('delivered_at', {
+      withTimezone: true,
+      mode: 'string'
+    }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
       .defaultNow()
       .notNull(),
@@ -1233,7 +1278,12 @@ export const messages = pgTable(
     // SPEC-O1 (migration 1300): the run that created the row.
     runId: uuid('run_id'),
     // SPEC-6-02 (migration 1245)
-    broadcastId: uuid('broadcast_id')
+    broadcastId: uuid('broadcast_id'),
+    // SPEC-6-03 / 6-05 (migration 1380): the run step that sent it, its template and frozen link map.
+    automationRunId: uuid('automation_run_id'),
+    automationStepKey: text('automation_step_key'),
+    templateId: uuid('template_id'),
+    linkMap: jsonb('link_map')
   },
   (table) => [
     index('messages_contact_idx').using(
@@ -1326,8 +1376,14 @@ export const integrations = pgTable(
     tenantId: uuid('tenant_id').notNull(),
     kind: text().notNull(),
     status: text().default('ok').notNull(),
-    lastSuccessAt: timestamp('last_success_at', { withTimezone: true, mode: 'string' }),
-    lastErrorAt: timestamp('last_error_at', { withTimezone: true, mode: 'string' }),
+    lastSuccessAt: timestamp('last_success_at', {
+      withTimezone: true,
+      mode: 'string'
+    }),
+    lastErrorAt: timestamp('last_error_at', {
+      withTimezone: true,
+      mode: 'string'
+    }),
     lastError: text('last_error'),
     errorCount: integer('error_count').default(0).notNull()
   },
@@ -1360,12 +1416,18 @@ export const phoneNumbers = pgTable(
     providerSid: text('provider_sid').notNull(),
     purpose: text().notNull(),
     a2PStatus: text('a2p_status').default('not_registered').notNull(),
-    releasedAt: timestamp('released_at', { withTimezone: true, mode: 'string' }),
+    releasedAt: timestamp('released_at', {
+      withTimezone: true,
+      mode: 'string'
+    }),
     // SPEC-1-02 (migration 1116)
     subaccountId: uuid('subaccount_id'),
     capabilities: jsonb().default({ sms: true, mms: false, voice: false }).notNull(),
     status: text().default('active').notNull(),
-    purchasedAt: timestamp('purchased_at', { withTimezone: true, mode: 'string' }),
+    purchasedAt: timestamp('purchased_at', {
+      withTimezone: true,
+      mode: 'string'
+    }),
     monthlyCostCents: integer('monthly_cost_cents'),
     purchaseCostCents: integer('purchase_cost_cents'),
     lastError: text('last_error')
@@ -1435,7 +1497,10 @@ export const serviceTokens = pgTable(
     keyHash: text('key_hash').notNull(),
     label: text().notNull(),
     scopes: text().array().default(['']).notNull(),
-    lastUsedAt: timestamp('last_used_at', { withTimezone: true, mode: 'string' }),
+    lastUsedAt: timestamp('last_used_at', {
+      withTimezone: true,
+      mode: 'string'
+    }),
     revokedAt: timestamp('revoked_at', { withTimezone: true, mode: 'string' }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
       .defaultNow()
@@ -1463,8 +1528,14 @@ export const appointments = pgTable(
     tenantId: uuid('tenant_id').notNull(),
     contactId: uuid('contact_id'),
     dealId: uuid('deal_id'),
-    startsAt: timestamp('starts_at', { withTimezone: true, mode: 'string' }).notNull(),
-    endsAt: timestamp('ends_at', { withTimezone: true, mode: 'string' }).notNull(),
+    startsAt: timestamp('starts_at', {
+      withTimezone: true,
+      mode: 'string'
+    }).notNull(),
+    endsAt: timestamp('ends_at', {
+      withTimezone: true,
+      mode: 'string'
+    }).notNull(),
     address: jsonb().default({}).notNull(),
     status: text().default('scheduled').notNull(),
     bookedBy: text('booked_by').notNull(),
@@ -1480,10 +1551,19 @@ export const appointments = pgTable(
     // Migrations 1141 and 1142 (SPEC-2-01, SPEC-2-06). A BEFORE trigger fills defaults for legacy writers.
     resourceId: uuid('resource_id').notNull(),
     serviceId: uuid('service_id'),
-    blocksFrom: timestamp('blocks_from', { withTimezone: true, mode: 'string' }).notNull(),
-    blocksUntil: timestamp('blocks_until', { withTimezone: true, mode: 'string' }).notNull(),
+    blocksFrom: timestamp('blocks_from', {
+      withTimezone: true,
+      mode: 'string'
+    }).notNull(),
+    blocksUntil: timestamp('blocks_until', {
+      withTimezone: true,
+      mode: 'string'
+    }).notNull(),
     source: text().default('staff').notNull(),
-    statusChangedAt: timestamp('status_changed_at', { withTimezone: true, mode: 'string' }),
+    statusChangedAt: timestamp('status_changed_at', {
+      withTimezone: true,
+      mode: 'string'
+    }),
     statusChangedBy: uuid('status_changed_by')
   },
   (table) => [
@@ -1578,7 +1658,10 @@ export const automations = pgTable(
     configVersion: integer('config_version').default(1).notNull(),
     configHash: text('config_hash'),
     // T4-A2 (migration 1360): who changed the recipe settings last, for the settings screen.
-    configChangedAt: timestamp('config_changed_at', { withTimezone: true, mode: 'string' }),
+    configChangedAt: timestamp('config_changed_at', {
+      withTimezone: true,
+      mode: 'string'
+    }),
     configChangedBy: uuid('config_changed_by'),
     configChangedVia: text('config_changed_via'),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
@@ -1622,7 +1705,9 @@ export const automationSteps = pgTable(
     channel: text().notNull(),
     delayMinutes: integer('delay_minutes').default(0).notNull(),
     subject: text(),
-    body: text().default('').notNull()
+    body: text().default('').notNull(),
+    // SPEC-6-03 (migration 1380): typed step settings, e.g. an email step's template and stream.
+    config: jsonb().default({}).notNull()
   },
   (table) => [
     foreignKey({
@@ -1698,7 +1783,7 @@ export const automationRuns = pgTable(
     check('automation_runs_current_step_check', sql`current_step >= 1`),
     check(
       'automation_runs_status_check',
-      sql`status = ANY (ARRAY['active'::text, 'completed'::text, 'stopped_reply'::text, 'stopped_booked'::text, 'stopped_won_lost'::text, 'stopped_manual'::text, 'stopped_module_off'::text, 'failed'::text])`
+      sql`status = ANY (ARRAY['active'::text, 'completed'::text, 'stopped_reply'::text, 'stopped_booked'::text, 'stopped_won_lost'::text, 'stopped_manual'::text, 'stopped_module_off'::text, 'failed'::text, 'cancelled'::text])`
     ),
     check('automation_runs_check', sql`(status <> 'active'::text) OR (next_run_at IS NOT NULL)`)
   ]
@@ -1715,7 +1800,10 @@ export const reactivationBatches = pgTable(
     eligibleCount: integer('eligible_count').default(0).notNull(),
     enrolledCount: integer('enrolled_count').default(0).notNull(),
     blockedCount: integer('blocked_count').default(0).notNull(),
-    launchedAt: timestamp('launched_at', { withTimezone: true, mode: 'string' }),
+    launchedAt: timestamp('launched_at', {
+      withTimezone: true,
+      mode: 'string'
+    }),
     createdBy: uuid('created_by'),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
       .defaultNow()
@@ -1812,7 +1900,10 @@ export const importBatches = pgTable(
     rowsDuplicate: integer('rows_duplicate').default(0).notNull(),
     report: jsonb().default({}).notNull(),
     createdBy: uuid('created_by'),
-    committedAt: timestamp('committed_at', { withTimezone: true, mode: 'string' }),
+    committedAt: timestamp('committed_at', {
+      withTimezone: true,
+      mode: 'string'
+    }),
     undoneAt: timestamp('undone_at', { withTimezone: true, mode: 'string' }),
     undoneBy: uuid('undone_by'),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
@@ -1968,14 +2059,23 @@ export const webhookEvents = pgTable(
     receivedAt: timestamp('received_at', { withTimezone: true, mode: 'string' })
       .defaultNow()
       .notNull(),
-    processedAt: timestamp('processed_at', { withTimezone: true, mode: 'string' }),
+    processedAt: timestamp('processed_at', {
+      withTimezone: true,
+      mode: 'string'
+    }),
     attempts: integer().default(0).notNull(),
-    nextAttemptAt: timestamp('next_attempt_at', { withTimezone: true, mode: 'string' }),
+    nextAttemptAt: timestamp('next_attempt_at', {
+      withTimezone: true,
+      mode: 'string'
+    }),
     lastError: text('last_error'),
     eventType: text('event_type'),
     providerAccount: text('provider_account'),
     livemode: boolean().default(false).notNull(),
-    providerCreatedAt: timestamp('provider_created_at', { withTimezone: true, mode: 'string' }),
+    providerCreatedAt: timestamp('provider_created_at', {
+      withTimezone: true,
+      mode: 'string'
+    }),
     status: text().default('received').notNull(),
     deadAt: timestamp('dead_at', { withTimezone: true, mode: 'string' }),
     correlationId: uuid('correlation_id')
@@ -2042,7 +2142,10 @@ export const noteMentions = pgTable(
       foreignColumns: [memberships.tenantId, memberships.userId],
       name: 'note_mentions_tenant_id_user_id_fkey'
     }).onDelete('cascade'),
-    primaryKey({ columns: [table.noteId, table.userId], name: 'note_mentions_pkey' })
+    primaryKey({
+      columns: [table.noteId, table.userId],
+      name: 'note_mentions_pkey'
+    })
   ]
 );
 
@@ -2078,7 +2181,10 @@ export const dealContacts = pgTable(
       foreignColumns: [contacts.id, contacts.tenantId],
       name: 'deal_contacts_tenant_id_contact_id_fkey'
     }).onDelete('cascade'),
-    primaryKey({ columns: [table.dealId, table.contactId], name: 'deal_contacts_pkey' }),
+    primaryKey({
+      columns: [table.dealId, table.contactId],
+      name: 'deal_contacts_pkey'
+    }),
     check(
       'deal_contacts_role_check',
       sql`role = ANY (ARRAY['homeowner'::text, 'spouse'::text, 'tenant'::text, 'property_manager'::text, 'other'::text])`
@@ -2102,7 +2208,10 @@ export const modulePrices = pgTable(
       foreignColumns: [moduleCatalog.moduleKey],
       name: 'module_prices_module_key_fkey'
     }),
-    primaryKey({ columns: [table.moduleKey, table.tier, table.level], name: 'module_prices_pkey' }),
+    primaryKey({
+      columns: [table.moduleKey, table.tier, table.level],
+      name: 'module_prices_pkey'
+    }),
     check(
       'module_prices_tier_check',
       sql`tier = ANY (ARRAY['T1'::text, 'T2'::text, 'T3'::text, 'ALL'::text])`
@@ -2143,7 +2252,10 @@ export const alexPrompts = pgTable(
       foreignColumns: [tenants.id],
       name: 'alex_prompts_tenant_id_fkey'
     }).onDelete('restrict'),
-    primaryKey({ columns: [table.tenantId, table.version], name: 'alex_prompts_pkey' }),
+    primaryKey({
+      columns: [table.tenantId, table.version],
+      name: 'alex_prompts_pkey'
+    }),
     check('alex_prompts_version_check', sql`version >= 1`)
   ]
 );
@@ -2180,7 +2292,10 @@ export const tenantModules = pgTable(
       foreignColumns: [users.id],
       name: 'tenant_modules_changed_by_fkey'
     }).onDelete('set null'),
-    primaryKey({ columns: [table.tenantId, table.moduleKey], name: 'tenant_modules_pkey' }),
+    primaryKey({
+      columns: [table.tenantId, table.moduleKey],
+      name: 'tenant_modules_pkey'
+    }),
     check(
       'tenant_modules_level_check',
       sql`level = ANY (ARRAY[''::text, 'lite'::text, 'full'::text])`
@@ -2203,7 +2318,10 @@ export const metricsDaily = pgTable(
     bookedValueCents: bigint('booked_value_cents', { mode: 'number' }).default(0).notNull(),
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
     wonRevenueCents: bigint('won_revenue_cents', { mode: 'number' }).default(0).notNull(),
-    avgSpeedToLeadS: numeric('avg_speed_to_lead_s', { precision: 10, scale: 2 }),
+    avgSpeedToLeadS: numeric('avg_speed_to_lead_s', {
+      precision: 10,
+      scale: 2
+    }),
     speedToLeadSamples: integer('speed_to_lead_samples').default(0).notNull(),
     computedAt: timestamp('computed_at', { withTimezone: true, mode: 'string' })
       .defaultNow()
@@ -2215,7 +2333,10 @@ export const metricsDaily = pgTable(
       foreignColumns: [tenants.id],
       name: 'metrics_daily_tenant_id_fkey'
     }).onDelete('restrict'),
-    primaryKey({ columns: [table.tenantId, table.day], name: 'metrics_daily_pkey' }),
+    primaryKey({
+      columns: [table.tenantId, table.day],
+      name: 'metrics_daily_pkey'
+    }),
     check('metrics_daily_leads_check', sql`leads >= 0`),
     check('metrics_daily_calls_check', sql`calls >= 0`),
     check('metrics_daily_contacts_reached_check', sql`contacts_reached >= 0`),

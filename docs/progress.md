@@ -1,5 +1,9 @@
 # Progress
 
+## T6-B part 1: email templates, tracked links and sequence email steps (2026-12-17)
+
+Merged in #360, migration 1380, nothing deployed, `PROVIDER_MODE` and `OUTBOUND_ENABLED` untouched. Email templates are stored as typed blocks and rendered to HTML and plain text; links in sent mail go through signed `/l/` redirects that record clicks. Sequence email steps run from the worker and the send endpoint, and every step goes through the consent and send gate with unsubscribe honored; an unsubscribe or a consent revoke cancels the contact's running sequences. Fixed a bug where any duplicate-key error made a step report "sent". Also fixed the flaky broadcast screens browser test (it now waits for streamed content). Screens and SPEC-6-05-A10 are part 2. Open questions in `docs/saas/specs/phase-6/BUILD-NOTES-T6-B.md`.
+
 ## T2-E part 2: calendar, manage link, booking settings and review link screens (2026-12-17)
 
 Same branch, no migration, nothing deployed, `PROVIDER_MODE` and `OUTBOUND_ENABLED` untouched. Staff can drag appointments on the calendar with an overlap check, Undo and a stale-version reload; phones get the day view and agenda; view-as is read only (SPEC-2-04 A2, A4, A6, A7). Customers can reschedule or cancel from their `/b/<token>` link (SPEC-2-03 A6, A7). Owners get Settings > Booking (SPEC-2-01-A8) and a Google review link card on Reviews (SPEC-2-08 A1, A3); saving the link no longer disconnects a connected Google feed. Phase 2 now has only the Google calendar ids pending (KI-051). Details: `docs/saas/specs/phase-2/BUILD-NOTES.md`.

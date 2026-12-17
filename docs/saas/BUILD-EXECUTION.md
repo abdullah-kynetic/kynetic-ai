@@ -606,7 +606,7 @@ BRANCH: claude/t5-a
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: part 1 merged #329 (2026-12-16): migrations 1220 to 1223, forms module, consent record per submission. T5-C part 1 (2026-12-17): rest of 5-03 (A1 to A14), 5-02 A9 and A12 evidence export, 5-01 A10 embed origins. T5-C part 1 is PR #353. T5-C part 2 (2026-12-17): file uploads SPEC-5-06 A1 to A13, migration 1380, behind FORM_UPLOADS_ENABLED (off). Left: browser checks 5-01 A11, 5-02 A13 and 5-06 A14, builder and Submissions screens. See specs/phase-5/BUILD-NOTES.md.
+Status: part 1 merged #329 (2026-12-16): migrations 1220 to 1223, forms module, consent record per submission. T5-C part 1 (2026-12-17): rest of 5-03 (A1 to A14), 5-02 A9 and A12 evidence export, 5-01 A10 embed origins. T5-C part 1 is PR #353. T5-C part 2 (2026-12-17): file uploads SPEC-5-06 A1 to A13, migration 1390, behind FORM_UPLOADS_ENABLED (off). Left: browser checks 5-01 A11, 5-02 A13 and 5-06 A14, builder and Submissions screens. See specs/phase-5/BUILD-NOTES.md.
 
 ### T5-B: Surveys, landing pages, accessibility and performance
 
@@ -678,7 +678,7 @@ BRANCH: claude/t6-b
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: not started (thread T6-B in COORDINATOR-PLAN.md, after T6-D).
+Status: part 1 (backend) merged in #360 on 2026-12-17: templates, block renderer, tracked links, gated sequence email steps; SPEC-6-03-A1 to A7 and SPEC-6-05-A1 to A9 and A11 tested. Part 2 (editor screens, SPEC-6-05-A10) not started. Notes and open questions: `docs/saas/specs/phase-6/BUILD-NOTES-T6-B.md`.
 
 ### T6-C: PWA and mobile field mode
 

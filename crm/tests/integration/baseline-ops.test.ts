@@ -33,7 +33,7 @@ const EXTRA_TABLES = [
   'form_versions',
   'consent_wordings',
   'form_submissions',
-  // SPEC-5-06 form uploads, migration 1380 (T5-C)
+  // SPEC-5-06 form uploads, migration 1390 (T5-C)
   'form_files',
   // T5-B (migrations 1230-1232)
   'survey_templates',
