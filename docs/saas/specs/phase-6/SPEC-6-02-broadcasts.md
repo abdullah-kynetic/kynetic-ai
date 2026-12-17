@@ -25,7 +25,7 @@ New rows E-9..E-12:
 | E-12 Webhooks update recipient and message status | `applyEmailEvent` | same | Resend | signature | as 6-04 |
 
 ## 3. Data model
-Migration `1102_email_broadcasts.sql` (provisional).
+Migration `1245_email_broadcasts.sql` (built 2026-12-17; also adds the `email_marketing` module and `messages.broadcast_id`; the platform usage table is migration 1242).
 `email_broadcasts`
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
@@ -47,7 +47,7 @@ Migration `1102_email_broadcasts.sql` (provisional).
 | created_by | uuid | no | | |
 | created_at / updated_at | timestamptz | no | now() | |
 `email_broadcast_recipients`: id, tenant_id, broadcast_id, contact_id, address (lower), status check in ('queued','sent','delivered','bounced','complained','skipped','failed'), skip_reason (text, a gate or suppression reason), message_id (FK messages, nullable), sent_at; unique (broadcast_id, contact_id); index (broadcast_id, status). Merge fields allowed: first_name, business_name, unsubscribe_url only (whitelist).
-`messages` gets nullable `broadcast_id` (migration 1242) so `email_message_tenant()` attribution and webhooks work unchanged.
+`messages` gets nullable `broadcast_id` (migration 1245) so `email_message_tenant()` attribution and webhooks work unchanged.
 Platform plan limits (decided by Abdullah 2026-12-16): the spec is written against the Resend FREE tier: 3,000 emails per month, 100 per day, 3 domains, one Resend account shared by every tenant and both streams [confirmed from resend.com/pricing]. Nothing is purchased now; choosing Pro or Scale is Abdullah's call. So there is a platform-wide send budget, enforced before any tenant cap:
 - Env `EMAIL_PLATFORM_DAILY_LIMIT` (default 100) and `EMAIL_PLATFORM_MONTHLY_LIMIT` (default 3000), counted in UTC days and calendar months from `email_platform_usage` (new table in migration 1242: `day date primary key, system_sent int, marketing_sent int`; platform table, no tenant_id, readable by platform admin only, written by the worker role).
 - `EMAIL_SYSTEM_RESERVE_DAILY` (default 40): marketing never uses the last 40 of the day's 100, so sign-in links and confirmations always go out. System email is never blocked by marketing use.
@@ -78,7 +78,7 @@ Events: `email.broadcast_scheduled|started|paused|finished|failed` (broadcastId,
 Every recipient goes through `checkOutbound(ctx, {contactId, channel:'email', module:'email_marketing', purpose:'marketing'}, now)` inside the batch job, then `isEmailSuppressed(...,'marketing')`, then the 6-01 domain check, then the adapter. A deny becomes `skipped` with the reason, never silently dropped. `OutboundModule` and `MODULE_KEYS` gain `email_marketing` (T6-A). Segment membership is resolved at dispatch time, not at schedule time; count differences are logged (PHASE-6 failure mode). Contacts with no marketing consent are excluded from the segment automatically. A static grep test ensures no code path calls `provider.send` outside the gate-wrapped function.
 
 ## 8. Flags and kill switches
-`EMAIL_BROADCASTS_ENABLED` env (default false) AND module `email_marketing` AND `OUTBOUND_ENABLED` AND `PROVIDER_MODE=live` for real sends. Tenant `outbound_kill_switch` and global pause stop in-flight batches within one batch. Turned on per tenant by Abdullah/staff only.
+`EMAIL_BROADCASTS_ENABLED` env (default false; Q-13's rename to `EMAIL_MARKETING_ENABLED` is not made, the built name is the one in FLAG-REGISTRY) AND module `email_marketing` AND `OUTBOUND_ENABLED` AND `PROVIDER_MODE=live` for real sends. Tenant `outbound_kill_switch` and global pause stop in-flight batches within one batch. Turned on per tenant by Abdullah/staff only.
 
 ## 9. Provider contract
 Uses `EmailProvider.send` with new optional `headers` (List-Unsubscribe, List-Unsubscribe-Post) and `tags` (confirmed 2026-12-16: Resend send accepts a `headers` object and `tags` name/value pairs, ASCII letters, digits, underscores, dashes, up to 256 chars). Optionally `sendBatch` (Resend batch endpoint, up to 100 emails per call, `to` max 50, no attachments, confirmed); v1 uses single sends in a loop to keep per-recipient error mapping simple. Resend's default API limit is 10 requests per second per team, shared by all keys and all tenants (confirmed), so the worker uses one shared token bucket across tenants below 10/s (OPEN Q-1c); 429 carries `retry-after`. Timeouts 10 s; 429 -> transient with back-off and the broadcast slows to half rate for an hour; 5xx transient; 4xx permanent -> recipient `failed`. Stub: fake provider records sends, supports forced failures.
@@ -145,3 +145,6 @@ Order: migration 1242 -> deploy flags off -> staging run with fake provider and 
 
 ## 18. Open questions
 Q-7, Q-8, Q-9, Q-10 in OPEN-QUESTIONS.md. Blocking for approval: Q-7, Q-5.
+
+## Build notes (2026-12-17, thread T6-D/T6-B)
+Built in `crm/src/server/email/`: `segment.ts`, `render.ts`, `broadcasts.ts`, `broadcast-jobs.ts`; tests in `tests/integration/email-broadcast.test.ts` (A1-A11, A14, flag-off, module-off) and `tests/unit/email/broadcast-render.test.ts` (A13 guard). Choices to know: the segment's `stageIn` matches `contacts.status`; the audience excludes contacts with no recorded email consent at resolution and the gate re-checks each one at send; warm-up and the tenant cap count in UTC days (spec says tenant-local days, a follow-up); a send blocked by `global_pause`, a tenant kill switch, a suspended tenant or the module being off pauses the broadcast instead of skipping each person; `email_paused` (6-06) pauses it from `sendBatch` through `checkStreamAllowed`, so `gate.ts` is untouched. Not built yet: A12 (screens, e2e), A15 (the `email.upgrade_recommended` alert; `platformUsageView` already computes the reasons), the review-step finish-date estimate, MCP read tools.
