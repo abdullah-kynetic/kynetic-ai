@@ -69,10 +69,10 @@ Written for the coordinator that picks up the portal build from main. Facts only
 - #373: T5-C part 3: Forms tab screens and hosted form browser checks
 - #374: T7-B part 2: guarded client deletion (SPEC-7-08 A7-A12, A17)
 - #375: T7-B part 3: load test guard and per-client cost report (SPEC-7-10)
+- #367: Phase 4 to 6 leftovers: page images, weekly audit and waivers (migrations 1410, 1411, `PUBLIC_AUDIT_ENABLED` off), Settings > Email sending, client AI runs and admin Recipe quality screens (merged 22:47 UTC)
 
 ## Open PRs and why they are open
 
-- #367 Phase 4 to 6 leftovers (page images, weekly audit, waivers, Email sending settings, AI runs and Recipe quality screens). Its own thread is still working it: it was fully green twice, then each merge to main gave it new conflicts, which the thread cleared. After #375 merged at about 22:00 UTC it had conflicts with main again. Merge it once the latest commit is fully green with no conflicts.
 - #113, #265, #276, #277: older PRs that wait on Abdullah (see the last section). Leave them alone.
 - Closed: #372, a duplicate booking test fix, because #354 already carried it.
 
@@ -85,8 +85,8 @@ Written for the coordinator that picks up the portal build from main. Facts only
 | 2 | 102 | 95 | 7 | `docs/saas/specs/phase-2/TRACE-PENDING.txt` |
 | 3 | 95 | 85 | 10 | `docs/saas/specs/phase-3/TRACE-PENDING.txt` |
 | 4 | 76 | 73 | 3 | `docs/saas/specs/phase-4/TRACE-PENDING.txt` |
-| 5 | 88 | 83 | 5 | `docs/saas/specs/phase-5/TRACE-PENDING.txt` |
-| 6 | 83 | 78 | 5 | `docs/saas/specs/phase-6/TRACE-PENDING.txt` |
+| 5 | 88 | 88 | 0 | `docs/saas/specs/phase-5/TRACE-PENDING.txt` |
+| 6 | 83 | 81 | 2 | `docs/saas/specs/phase-6/TRACE-PENDING.txt` |
 | 7 | 49 | 41 | 8 | `docs/saas/specs/phase-7/TRACE-PENDING.txt` |
 
 ## Flags still off (each needs Abdullah's yes to turn on)
@@ -96,7 +96,7 @@ Written for the coordinator that picks up the portal build from main. Facts only
 - `COLLECTIONS_SEND_ENABLED`: waits on collections wording (OQ-3-05, lawyer).
 - `AGENTS_ENABLED`: waits on model choice, a passing eval and a recipe approval (T4-C2 questions).
 - `CUSTOM_DOMAINS_ENABLED`: waits on the Caddy on-demand TLS block, `HOST_ASK_SECRET` and DNS steps (T7-A).
-- `FORM_UPLOADS_ENABLED` (new in #354) `PLATFORM_SIZE_SNAPSHOT_ENABLED` (new in #368) and `TENANT_DELETE_ENABLED` (new in #374; turn on only while one approved deletion runs) also ship off.
+- `FORM_UPLOADS_ENABLED` (new in #354), `PUBLIC_AUDIT_ENABLED` (new in #367), `PLATFORM_SIZE_SNAPSHOT_ENABLED` (new in #368) and `TENANT_DELETE_ENABLED` (new in #374; turn on only while one approved deletion runs) also ship off.
 - Full list with owners: `docs/saas/FLAG-REGISTRY.md`.
 
 ## Where Abdullah's open questions are
