@@ -380,7 +380,10 @@ describe('SPEC-5-06 form file uploads', () => {
       ],
       { values: { name: 'Eli', phone } }
     );
-    const [bad, good] = await filesForPhone(phone);
+    // Both rows share one transaction time, so pick each by name rather than by row order.
+    const rows = await filesForPhone(phone);
+    const bad = rows.find((r) => r.original_name === 'bad.png');
+    const good = rows.find((r) => r.original_name === 'good.png');
     expect(bad!.scan_status).toBe('pending');
     const jobs =
       await db.admin`select data->>'fileId' as id from pgboss.job where name = 'formfile.scan' and data->>'tenantId' = ${IDS.tenantA}`;
