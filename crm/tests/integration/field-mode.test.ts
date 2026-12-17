@@ -345,7 +345,18 @@ describe('migration 1260', () => {
   it('is idempotent for the catalog row and the module check', async () => {
     const sqlText = readFileSync('drizzle/1260_field_mode.sql', 'utf8');
     const statements = sqlText.split('--> statement-breakpoint').slice(0, 5);
+    // 1260's own check swap names only the keys known to it, so it runs with the later quotes and
+    // invoices rows out of the way, and 1175 (which comes after it in the journal) puts the full list back.
+    await tdb.admin`alter table module_catalog no force row level security`;
+    const later =
+      await tdb.admin`delete from module_catalog where module_key in ('quotes', 'invoices') returning module_key, label`;
     for (const s of statements) await tdb.admin.unsafe(s);
+    const quotesSql = readFileSync('drizzle/1175_quotes.sql', 'utf8').split(
+      '--> statement-breakpoint'
+    );
+    for (const s of quotesSql.filter((st) => st.includes('module_catalog')))
+      await tdb.admin.unsafe(s);
+    expect(later.length).toBe(2);
     const rows =
       await tdb.admin`select count(*)::int as n from module_catalog where module_key = 'field_mode'`;
     expect(rows[0]!.n).toBe(1);
