@@ -28,7 +28,9 @@ export const adminAreas: readonly Area[] = [
       { label: 'Demo', href: '/admin/clients/demo' },
       { label: 'Churned', href: '/admin/clients/churned' },
       { label: 'Archived', href: '/admin/clients/archived' },
-      { label: 'Operations', href: '/admin/clients/operations' }
+      { label: 'Operations', href: '/admin/clients/operations' },
+      { label: 'Health', href: '/admin/clients/health' },
+      { label: 'DB size', href: '/admin/clients/db-size' }
     ]
   },
   {
