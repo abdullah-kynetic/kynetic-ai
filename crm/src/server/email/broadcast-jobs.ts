@@ -1,9 +1,10 @@
 import { inArray } from 'drizzle-orm';
 import { emailBroadcasts } from '../db/schema';
-import { enqueue, registerWorker } from '../jobs';
+import { enqueue, registerWorker, scheduleRecurring } from '../jobs';
 import { withTenant } from '../tenancy';
 import { dispatchBroadcast, sendBatch } from './broadcasts';
 import { getEnv } from '../env';
+import { runEmailUpgradeCheck } from './upgrade-alerts';
 
 // SPEC-6-02 section 6. Payloads carry ids only. One job per broadcast at a time (singleton key).
 
@@ -49,4 +50,15 @@ export async function registerBroadcastWorkers(): Promise<void> {
     const r = await sendBatch({ tenantId: job.tenantId, role: 'system' }, job.broadcastId);
     if (r.outcome === 'more' || r.outcome === 'slow') await enqueueBroadcastBatch(job, r.delaySec);
   });
+  // SPEC-6-02-A15: the usage-based upgrade alerts. Runs whatever the broadcast flag says: it only reads counts.
+  await registerWorker('email.upgrade_check', async () => {
+    await runEmailUpgradeCheck();
+  });
+  await scheduleRecurring(
+    'worker',
+    'email.upgrade_check',
+    '5 * * * *',
+    {},
+    'email-upgrade-check-hourly'
+  );
 }
