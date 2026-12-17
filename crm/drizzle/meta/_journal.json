@@ -810,13 +810,19 @@
     {
       "idx": 115,
       "version": "7",
+<<<<<<< HEAD
       "when": 1798159200000,
       "tag": "1230_surveys",
+=======
+      "when": 1798242000000,
+      "tag": "1242_email_platform_usage",
+>>>>>>> origin/main
       "breakpoints": true
     },
     {
       "idx": 116,
       "version": "7",
+<<<<<<< HEAD
       "when": 1798162800000,
       "tag": "1231_landing_pages",
       "breakpoints": true
@@ -826,6 +832,10 @@
       "version": "7",
       "when": 1798166400000,
       "tag": "1232_public_surface_checks",
+=======
+      "when": 1798328400000,
+      "tag": "1244_email_deliverability",
+>>>>>>> origin/main
       "breakpoints": true
     }
   ]

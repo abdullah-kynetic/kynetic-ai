@@ -128,6 +128,8 @@ async function seedTenant(
     values (${t}, ${contact.id}, 'sms', 'outbound', 'alex', '+15555550100', ${`+1555555010${n}`}, 'sent')`;
   await admin`insert into email_suppressions (tenant_id, address, reason) values (${t}, ${`bounced-${key}@example.test`}, 'bounced')`;
   await admin`insert into email_soft_bounces (tenant_id, address, code) values (${t}, ${`soft-${key}@example.test`}, 'Temporary')`;
+  await admin`insert into email_stream_stats (tenant_id, stream, day, sent) values (${t}, 'system', '2026-12-01', 1)`;
+  await admin`insert into email_stream_state (tenant_id, stream) values (${t}, 'system')`;
   const [sendDomain] =
     await admin`insert into email_sending_domains (tenant_id, stream, domain, status) values (${t}, 'system', ${`mail-${key}.example.test`}, 'verified') returning id`;
   await admin`insert into email_senders (tenant_id, stream, domain_id, from_name, local_part) values (${t}, 'system', ${sendDomain.id}, 'Seed sender', 'hello')`;
