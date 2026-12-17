@@ -175,6 +175,19 @@ export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
     sortable: ['occurred_at'],
     pii: ['address']
   }),
+  email_broadcasts: allow('Email broadcasts', {
+    clientSafe: true,
+    defaultSort: 'created_at',
+    sortable: ['created_at', 'status'],
+    search: ['name'],
+    hide: ['body_snapshot']
+  }),
+  email_broadcast_recipients: allow('Email broadcast recipients', {
+    clientSafe: true,
+    defaultSort: 'created_at',
+    sortable: ['created_at', 'status'],
+    pii: ['address']
+  }),
   contact_decisions: allow('Contact decisions', {
     clientSafe: true,
     defaultSort: 'created_at',

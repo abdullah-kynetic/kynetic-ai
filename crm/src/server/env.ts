@@ -55,6 +55,8 @@ export const envSchema = z.object({
   EMAIL_DELIVERABILITY_AUTOPAUSE: z.enum(['on', 'off']).default('on'),
   // SPEC-6-01. Sending-domain management. Off: createSendingDomain refuses and nothing calls Resend.
   EMAIL_DOMAINS_ENABLED: booleanString.default(false),
+  /** SPEC-6-02: broadcasts send nothing, and the batch job no-ops, unless this is on (and the gate allows). */
+  EMAIL_BROADCASTS_ENABLED: booleanString.default(false),
   // SPEC-6-01. Resend Free tier allows 3 domains across every tenant and stream.
   EMAIL_PLATFORM_DOMAIN_LIMIT: z.coerce.number().int().positive().default(3),
   // Phase 6 (KI-027). Calendar sync with Cal.com. Off unless this is true and both Cal.com values are
