@@ -56,8 +56,20 @@ export const SCOPE_GROUPS: {
   {
     id: 'run-logs',
     label: 'Run logs',
-    hint: 'Lets a workflow report what it did, so you can see it in one place.',
-    scopes: ['runs:write']
+    hint: 'Lets a workflow report what it did, so you can see it in one place, and lets a connection read the run log.',
+    scopes: ['runs:read', 'runs:write']
+  },
+  {
+    id: 'agents',
+    label: 'Agents',
+    hint: 'See agent runs and start an approved agent. An agent never sends anything; a person approves every money step and first message.',
+    scopes: ['agents:read', 'agents:run']
+  },
+  {
+    id: 'tools',
+    label: 'Connected tools',
+    hint: 'See your connected apps and turn read tools on or off. Write tools stay with the owner in the portal; send tools can never be turned on.',
+    scopes: ['tools:read', 'tools:write']
   },
   {
     id: 'calls',
@@ -172,10 +184,11 @@ export const SCOPE_PRESETS: {
       'contact-decisions:write'
     ]
   },
-  // `messages:send` is never part of a preset: the owner ticks it per connection (SPEC-4-S1-01).
+  // `messages:send` and `agents:run` are never part of a preset: the owner ticks them per connection
+  // (SPEC-4-S1-01; an agent run spends the client's AI allowance).
   {
     id: 'everything',
     label: 'Everything',
-    scopes: SERVICE_TOKEN_SCOPES.filter((s) => s !== 'messages:send')
+    scopes: SERVICE_TOKEN_SCOPES.filter((s) => s !== 'messages:send' && s !== 'agents:run')
   }
 ];
