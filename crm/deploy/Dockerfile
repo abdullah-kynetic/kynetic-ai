@@ -1,4 +1,5 @@
-# syntax=docker/dockerfile:1
+# No "# syntax=" line: it made BuildKit pull docker/dockerfile from Docker Hub on every build, and
+# nothing here needs a newer frontend than the one built into Docker.
 # Base images should be pinned by digest before production (SECURITY 6.3).
 ARG NODE_VERSION=22-slim
 # Registry prefix for base images. Default is Docker Hub (unchanged); CI overrides it to avoid Hub rate limits.
