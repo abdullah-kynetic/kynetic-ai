@@ -9,9 +9,6 @@ SPEC-6-01-A8 unassigned
 # SPEC-6-04 Unsubscribe and bounce handling
 SPEC-6-04-A7 T6-D
 
-# SPEC-6-05 Email editor
-SPEC-6-05-A10 T6-B
-
 # SPEC-6-06 Deliverability monitor
 SPEC-6-06-A8 unassigned
 
