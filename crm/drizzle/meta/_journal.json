@@ -859,7 +859,28 @@
     {
       "idx": 119,
       "version": "7",
-      "when": 1798587600000,
+      "when": 1798504800000,
+      "tag": "1175_quotes",
+      "breakpoints": true
+    },
+    {
+      "idx": 120,
+      "version": "7",
+      "when": 1798508400000,
+      "tag": "1176_invoices",
+      "breakpoints": true
+    },
+    {
+      "idx": 121,
+      "version": "7",
+      "when": 1798512000000,
+      "tag": "1177_payment_schedules",
+      "breakpoints": true
+    },
+    {
+      "idx": 122,
+      "version": "7",
+      "when": 1798598400000,
       "tag": "1245_email_broadcasts",
       "breakpoints": true
     }

@@ -70,6 +70,14 @@ export const SYSTEM_CATALOG: Record<ModuleKey, { label: string; outcome: string 
     outcome:
       'Technicians see their visits on a phone and add notes, photos, and a customer sign-off, even with a weak signal.'
   },
+  quotes: {
+    label: 'Quotes',
+    outcome: 'Build a quote, send a link, and get a recorded acceptance from the customer.'
+  },
+  invoices: {
+    label: 'Invoices and payments',
+    outcome: 'Invoice a job, take deposits and milestone payments, and keep the books balanced.'
+  },
   email_marketing: {
     label: 'Email marketing',
     outcome:

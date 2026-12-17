@@ -14,6 +14,8 @@ export const MODULE_KEYS = [
   'surveys',
   'sites',
   'field_mode',
+  'quotes',
+  'invoices',
   'email_marketing'
 ] as const;
 export type ModuleKey = (typeof MODULE_KEYS)[number];
