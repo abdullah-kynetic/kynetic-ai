@@ -10,12 +10,7 @@
 # SPEC-5-04 Surveys
 
 # SPEC-5-05 Landing pages
-SPEC-5-05-A5 T5-B
-SPEC-5-05-A11 T5-B
 
 # SPEC-5-06 File uploads
 
 # SPEC-5-07 Accessibility and performance
-SPEC-5-07-A9 unassigned
-SPEC-5-07-A10 unassigned
-SPEC-5-07-A11 unassigned

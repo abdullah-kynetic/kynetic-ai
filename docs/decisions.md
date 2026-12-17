@@ -283,6 +283,27 @@ Decided by the landing thread inside the draft Phase 3 specs; disagree and it ch
 
 Decided by the build thread inside the approved Phase 6 specs; disagree and it changes. (1) Migration 1380 adds `automation_steps.config` and a `cancelled` run status, which the spec assumed existed. (2) No new `email:send` scope: a template step over HTTP uses `messages:send` with a required idempotency key, `runId` and `stepKey`. (3) Marketing steps reuse `EMAIL_BROADCASTS_ENABLED` as the marketing switch until Q-13 names a flag. (4) A template's kind must match the step's stream. (5) `consent.revoked` cancels every active run for the contact. (6) A step still `queued` answers "in progress" and retries; it is never reported as sent. Full list in `docs/saas/specs/phase-6/BUILD-NOTES-T6-B.md`. Part 2 screens: (7) only the owner and admins edit templates or send a test, staff and VAs read; (8) no autosave, the chip shows the last save; (9) at phone width the preview sits under the blocks instead of in a full-screen overlay.
 
+## 2026-12-17: Phase 5 leftovers, image upload and weekly page audit (build thread, inside SPEC-5-05 and 5-07; disagree and it changes)
+(1) Landing page image upload refuses a wrong type with 400 `VALIDATION_FAILED` and a storage failure with 502 `PROVIDER_ERROR`, because the error code list is closed. (2) An upload is idempotent by content (asset id from page and image hash). (3) The weekly `public.audit` job renders pages in process with the `/p` loader and renderer instead of a loopback HTTP call. (4) `PUBLIC_AUDIT_ENABLED` defaults to false under the flags rule, though the spec says on. (5) No admin alert on a weekly fail yet. Notes: `docs/saas/specs/phase-5/BUILD-NOTES.md` (leftovers thread).
+Added the same day: (6) check waivers are one check on one page, by a Kynetic admin inside the business only, reason of 20 or more characters, at most 90 days, audited, no edit or delete; the failing result is still stored as `fail` with the waiver named. (7) In-page anchors such as `#quote` are now allowed in public page links, so the hero button reaches the form.
+
+## 2026-12-17: Phase 6 leftovers, Settings > Email sending
+
+Built the client domains page and health card (SPEC-6-01 section 10, SPEC-6-06 section 10) at
+`/dashboard/settings/email`. Departures: (1) every UI state is checked on a test-only state page
+`/dev/email-states` behind COMPONENT_GALLERY=1, which draws the same components; (2) with
+EMAIL_DOMAINS_ENABLED off the page lists domains read-only under the spec's flag-off notice; (3) no
+Remove button, because removing calls Resend's delete; (4) the admin read view and the admin health
+table with Resume are not built yet. Details in docs/saas/specs/phase-6/BUILD-NOTES-LEFTOVERS.md.
+
+## 2026-12-17: Phase 4 leftovers, AI runs and Recipe quality screens
+
+Built the client AI runs screens under Settings (SPEC-4-07 section 10) and Recipe quality under
+Admin > Settings (SPEC-4-09 section 10). Departures: the run page shows the checkpoint read-only,
+because the approve or decline screen and the send-approved-draft screen wait on Abdullah (T4-C2
+question 5); Approve and Revoke are for Kynetic admins only, a VA can look. Details in
+docs/saas/specs/phase-4/BUILD-NOTES-T4-C2.md.
+
 ## 2026-12-17: Phase 6 email follow-ups (build thread, inside SPEC-6-05; disagree and it changes)
 (1) SPEC-6-05 section 5 names scopes `email:templates:read|write`; only the read scope is built, with one read-only route and the MCP tool `list_email_templates`. The write scope waits for the same answer as broadcasts (Q-9). (2) The list returns no template blocks, only names, subjects, preview text, version and block count, so a token cannot read a template's full copy. (3) Click retention (13 months) runs inside the existing daily retention purge, measured from `clicked_at` in UTC calendar months.
 

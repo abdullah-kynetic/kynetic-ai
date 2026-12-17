@@ -54,23 +54,38 @@ describe('M4-09 Resend events', () => {
     );
   });
 
-  it('a complaint upgrades the suppression and opts the contact out of email', async () => {
+  it('SPEC-6-04-A7 a complaint suppresses scope all and revokes email consent for every matching contact', async () => {
     await sentMessage(IDS.tenantB, b.contactId, 'em_c1', 'angry@example.test');
+    // A second contact in the same business lists the address as an extra email, and was marketing-only suppressed.
+    const [other] = await db.admin`insert into contacts (tenant_id, first_name, emails)
+      values (${IDS.tenantB}, 'Second', ${['angry@example.test']}) returning id`;
+    await db.admin`insert into email_suppressions (tenant_id, address, reason, scope, source)
+      values (${IDS.tenantB}, 'angry@example.test', 'unsubscribed', 'marketing', 'unsubscribe_link')`;
     await applyEmailEvent(
       { providerId: 'em_c1', kind: 'complained', address: 'angry@example.test' },
       { db: workerDb }
     );
     const [s] =
-      await db.admin`select reason from email_suppressions where address = 'angry@example.test'`;
-    expect(s.reason).toBe('complained');
-    const d = await canContact(
-      { tenantId: IDS.tenantB, role: 'system' },
-      b.contactId,
-      'email',
-      new Date(),
-      { db: workerDb }
+      await db.admin`select reason, scope from email_suppressions where address = 'angry@example.test'`;
+    expect(s).toMatchObject({ reason: 'complained', scope: 'all' });
+    for (const contactId of [b.contactId, other!.id as string]) {
+      const d = await canContact(
+        { tenantId: IDS.tenantB, role: 'system' },
+        contactId,
+        'email',
+        new Date(),
+        { db: workerDb }
+      );
+      expect(d.allowed).toBe(false);
+    }
+    const revoked = await db.admin`select contact_id from consents
+      where tenant_id = ${IDS.tenantB} and channel = 'email' and kind = 'opt_out'
+        and contact_id in (${b.contactId}, ${other!.id})`;
+    expect(new Set(revoked.map((r) => r.contact_id))).toEqual(new Set([b.contactId, other!.id]));
+    // The other business is untouched.
+    expect(await isEmailSuppressed(IDS.tenantA, 'angry@example.test', { db: workerDb })).toBe(
+      false
     );
-    expect(d.allowed).toBe(false);
   });
 
   it('a later delivered never overwrites a bounce, and a bounce never downgrades a complaint', async () => {

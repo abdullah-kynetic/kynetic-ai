@@ -8,6 +8,7 @@ import { getEnv } from '../env';
 import { issueRenderToken, loadPublicForm, type PublicForm } from '../forms/public';
 import { requireModule } from '../modules';
 import { brandFor, renderLandingPage, type PageAsset } from '../public-render/page';
+import { activeWaivers } from './waivers';
 import { withSystem, withTenant, type TenantContextInput } from '../tenancy';
 import {
   blocksSchema,
@@ -20,6 +21,13 @@ import {
 } from './blocks';
 
 export * from './blocks';
+export {
+  processPageImage,
+  uploadPageAsset,
+  PAGE_ASSET_MAX_BYTES,
+  PAGE_ASSET_MAX_WIDTH
+} from './assets';
+export { addCheckWaiver, activeWaivers, WAIVER_MAX_DAYS } from './waivers';
 
 // SPEC-5-05 server actions and public lookup. Publishing runs the SPEC-5-07 checks on the rendered page.
 
@@ -247,11 +255,12 @@ export async function publishLandingPage(
           sql`select id, width, height, alt_text, size_bytes from page_assets where page_id = ${input.pageId}`
         )
       );
-      return { r, assets };
+      const waived = await activeWaivers(tx, { kind: 'page', id: input.pageId }, new Date());
+      return { r, assets, waived };
     },
     opts
   );
-  const { r, assets } = loaded;
+  const { r, assets, waived } = loaded;
   const blocks = blocksSchema.parse(r.blocks);
   const seoTitle = input.seoTitle ?? r.seo_title;
   const problems: PublishProblem[] = contentProblems(blocks).map((p) => ({
@@ -295,9 +304,11 @@ export async function publishLandingPage(
     heroBytes: Math.max(0, ...usedAssets.map((a) => a.size_bytes))
   });
   for (const c of report.results)
-    if (c.status === 'fail')
+    if (c.status === 'fail' && !waived.has(c.check))
       problems.push({ check: c.check, problem: JSON.stringify(c.detail).slice(0, 200) });
   // No switch turns the checks off: a failing check is fixed in the page, never loosened (SPEC-5-07).
+  // The one exception is a Kynetic admin's waiver for this check on this page, until it expires; the
+  // result is still stored as a fail, with the waiver named.
   if (problems.length) throw new PublishRefusedError(problems);
   return withTenant(
     ctx,
@@ -317,7 +328,8 @@ export async function publishLandingPage(
       for (const c of report.results)
         await tx.execute(
           sql`insert into page_check_results (tenant_id, surface_kind, surface_id, version_id, "check", status, detail)
-              values (${ctx.tenantId}, 'page', ${input.pageId}, ${r.vid}, ${c.check}, ${c.status}, ${JSON.stringify(c.detail)}::jsonb)`
+              values (${ctx.tenantId}, 'page', ${input.pageId}, ${r.vid}, ${c.check}, ${c.status},
+                      ${JSON.stringify(c.status === 'fail' && waived.has(c.check) ? { ...c.detail, waiverId: waived.get(c.check) } : c.detail)}::jsonb)`
         );
       await emitEvent(tx, {
         name: 'page.published',

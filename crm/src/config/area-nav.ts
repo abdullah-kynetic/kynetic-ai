@@ -90,7 +90,8 @@ export const adminAreas: readonly Area[] = [
       { label: 'Team', href: '/admin/settings/team' },
       { label: 'Integrations', href: '/admin/settings/integrations' },
       { label: 'Build', href: '/admin/settings/build' },
-      { label: 'System', href: '/admin/settings/system' }
+      { label: 'System', href: '/admin/settings/system' },
+      { label: 'Recipe quality', href: '/admin/settings/recipe-quality' }
     ]
   }
 ];
@@ -171,6 +172,8 @@ export const clientAreas: readonly Area[] = [
       { label: 'Custom fields', href: '/dashboard/settings/custom-fields' },
       { label: 'Alex', href: '/dashboard/settings/alex' },
       { label: 'Call recording', href: '/dashboard/settings/recording' },
+      { label: 'Email sending', href: '/dashboard/settings/email' },
+      { label: 'AI runs', href: '/dashboard/settings/ai-runs' },
       { label: 'Connected tools', href: '/dashboard/settings/tools' },
       { label: 'My systems', href: '/dashboard/settings/systems' }
     ]

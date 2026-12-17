@@ -14,7 +14,7 @@ import {
   shell,
   publicHeaders
 } from '../../src/lib/public-surface/html';
-import { SURFACES } from '../fixtures/public-surfaces';
+import { renderTemplate, SURFACES } from '../fixtures/public-surfaces';
 
 // SPEC-5-07-A5: each static check fails on a fixture that breaks it and passes on one that does not.
 
@@ -150,11 +150,24 @@ describe('html helpers', () => {
       'data:text/html,x',
       'http://x.test',
       '//evil.test/x',
-      ' JaVaScRiPt:1'
+      ' JaVaScRiPt:1',
+      '#',
+      '#"onclick=x'
     ])
       expect(safeHref(bad)).toBe('#');
-    for (const ok of ['https://a.test/x', 'tel:+15550100199', 'mailto:a@b.test', '/privacy'])
+    for (const ok of [
+      'https://a.test/x',
+      'tel:+15550100199',
+      'mailto:a@b.test',
+      '/privacy',
+      '#quote'
+    ])
       expect(safeHref(ok)).toBe(ok);
+  });
+  it('the hero button of a page with a form links to the form, not the top of the page', () => {
+    expect(renderTemplate('remodeler-lead').html).toContain(
+      '<a class="btn" href="#quote">Get a free quote</a>'
+    );
   });
   it('pins the stylesheet by hash and sets the specified headers', () => {
     const s = shell({ title: 'x', body: '<main><h1>x</h1></main>' });

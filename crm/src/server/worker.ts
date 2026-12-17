@@ -58,6 +58,7 @@ import { registerRunsWorkers, scheduleRunsJobs } from './runs/schedules';
 import { registerApprovalWorkers, scheduleApprovalJobs } from './approvals/schedules';
 import { registerAgentWorkers } from './agents/jobs';
 import { registerToolsHealthWorker, scheduleToolsHealth } from './tool-connections/health';
+import { registerPublicAuditWorker, schedulePublicAudit } from './pages/audit';
 import { handleBackupJob, type BackupJob } from './admin/backups';
 import { startWorkerHeartbeat } from './worker-heartbeat';
 import { processMissedCall } from './missed-call/service';
@@ -160,6 +161,9 @@ await registerAgentWorkers();
 // SPEC-COMP section 6 (T4-B2): hourly provider check of active tool connections.
 await registerToolsHealthWorker();
 await scheduleToolsHealth();
+// SPEC-5-07: weekly re-check of live landing pages (flag off by default, P0-11).
+await registerPublicAuditWorker();
+if (getEnv().PUBLIC_AUDIT_ENABLED) await schedulePublicAudit();
 // SPEC-7-05 (T7-A): custom domain DNS checks and certificate probes. No-op while the flag is off.
 await registerHostWorkers();
 await scheduleHostsSweep();

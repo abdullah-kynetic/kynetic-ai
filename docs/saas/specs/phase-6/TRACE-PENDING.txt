@@ -4,13 +4,10 @@
 # is missing from this list. Only list an id here while no real test checks it.
 
 # SPEC-6-01 Sending domains
-SPEC-6-01-A8 unassigned
 
 # SPEC-6-04 Unsubscribe and bounce handling
-SPEC-6-04-A7 T6-D
 
 # SPEC-6-06 Deliverability monitor
-SPEC-6-06-A8 unassigned
 
 # SPEC-6-07 PWA (installable app)
 SPEC-6-07-A9 T6-C
