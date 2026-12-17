@@ -56,7 +56,7 @@ describe('A-2 the migration is idempotent', () => {
     // out of the way while it re-runs and is put back by the later migration, as on a fresh database.
     const before = await db.admin`select count(*)::int as n from module_catalog`;
     await db.admin`alter table module_catalog no force row level security`;
-    await db.admin`delete from module_catalog where module_key in ('forms', 'field_mode', 'quotes', 'invoices')`;
+    await db.admin`delete from module_catalog where module_key in ('forms', 'surveys', 'sites', 'field_mode', 'quotes', 'invoices')`;
     const one = readFileSync('drizzle/1097_shop_ops_module.sql', 'utf8').split(
       '--> statement-breakpoint'
     );
@@ -68,6 +68,7 @@ describe('A-2 the migration is idempotent', () => {
         .filter((st) => st.includes('module_catalog'))
         .slice(0, count);
     for (const statement of later('1220_forms_core')) await db.admin.unsafe(statement);
+    for (const statement of later('1230_surveys')) await db.admin.unsafe(statement);
     const field = readFileSync('drizzle/1260_field_mode.sql', 'utf8').split(
       '--> statement-breakpoint'
     );

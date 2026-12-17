@@ -37,4 +37,5 @@ export * from './tool-connections';
 export * from './quotes-invoices';
 export * from './field';
 export * from './forms';
+export * from './public-surfaces';
 export * from './approvals';

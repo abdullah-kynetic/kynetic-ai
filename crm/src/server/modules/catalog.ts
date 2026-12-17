@@ -55,6 +55,16 @@ export const SYSTEM_CATALOG: Record<ModuleKey, { label: string; outcome: string 
     outcome:
       'Public lead forms that store who agreed to be contacted, and exactly what they agreed to.'
   },
+  surveys: {
+    label: 'Surveys',
+    outcome:
+      'A short after-job survey. Every customer still gets the review link, whatever they score.'
+  },
+  sites: {
+    label: 'Landing pages',
+    outcome:
+      'Fast, template-based landing pages that turn visitors into leads or booked appointments.'
+  },
   field_mode: {
     label: 'Mobile field mode',
     outcome:
