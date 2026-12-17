@@ -173,7 +173,7 @@ BRANCH: claude/t0-d
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: code part merged (2026-12-16): P0-17 line merge #279, #280, #283; P0-22 spend-cap clock #303 (migration 1100); FE-0 44px controls #307. PR #275 has no commit left that main lacks; closing it as superseded is coordinator thread D-2. blocked: P0-18 waits for Abdullah to make the repo private; P0-14 deploy waits for his named yes.
+Status: code part merged (2026-12-16): P0-17 line merge #279, #280, #283; P0-22 spend-cap clock #303 (migration 1100); FE-0 44px controls #307. PR #275 had no commit left that main lacks and was closed as superseded on 2026-12-17 (coordinator thread D-2). blocked: P0-18 waits for Abdullah to make the repo private; P0-14 deploy waits for his named yes.
 
 ### S1: Phase 1 module specs (spec thread, normal effort)
 
@@ -678,7 +678,7 @@ BRANCH: claude/t6-b
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: part 1 (backend) merged in #360 on 2026-12-17: templates, block renderer, tracked links, gated sequence email steps; SPEC-6-03-A1 to A7 and SPEC-6-05-A1 to A9 and A11 tested. Part 2 (template list, block editor, sandboxed preview) merged in #366 on 2026-12-17; SPEC-6-05-A10 tested. Still open: scopes `email:templates:read|write`, MCP `list_email_templates`, the 13-month click retention job, image upload. Notes and open questions: `docs/saas/specs/phase-6/BUILD-NOTES-T6-B.md`.
+Status: part 1 (backend) merged in #360 on 2026-12-17: templates, block renderer, tracked links, gated sequence email steps; SPEC-6-03-A1 to A7 and SPEC-6-05-A1 to A9 and A11 tested. Part 2 (template list, block editor, sandboxed preview) merged in #366 on 2026-12-17; SPEC-6-05-A10 tested. Follow-ups (2026-12-17): read scope `email:templates:read`, the read-only route and MCP `list_email_templates`, and the 13-month click retention in the daily purge (write scope not built, see decisions). Still open: image upload. Notes and open questions: `docs/saas/specs/phase-6/BUILD-NOTES-T6-B.md`.
 
 ### T6-C: PWA and mobile field mode
 
