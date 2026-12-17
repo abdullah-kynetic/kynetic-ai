@@ -283,14 +283,12 @@ describe('MCP tool definitions: safety rules', () => {
     expect((log.inputSchema.properties.outcome as { enum: string[] }).enum).not.toContain('dnc');
     // TODO(B1): the MCP tools for the C1 contact routes ship with the MCP server. When B1 lands,
     // bring this list back down to the original two routes.
-    // T4-A adds routes for client tokens that the owner's admin key must not use (send, run reports) or
-    // that get their tools in T4-C (SPEC-4-10: recipe settings). No consent or call route joins the list.
+    // T4-A adds routes for client tokens that the owner's admin key must not use (send, run reports).
+    // T4-C2 (SPEC-4-10) gave the recipe settings routes their tools. No consent or call route joins.
     expect(ROUTES_WITHOUT_TOOLS.map((r) => r.path)).toEqual([
       '/api/service/call-results',
       '/api/service/contact-decisions',
       '/api/service/messages/send',
-      '/api/service/recipes/{key}/settings',
-      '/api/service/recipes/{key}/settings',
       '/api/service/approvals',
       '/api/service/runs',
       '/api/service/runs/{runId}/report'
