@@ -24,6 +24,8 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { RatingTrend } from './rating-trend';
 import { RequestReview } from './request-review';
+import { ReviewLinkCard } from './review-link-card';
+import { saveReviewLinkAction } from './actions';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Reviews', robots: { index: false, follow: false } };
@@ -100,6 +102,13 @@ export default async function ReviewsPage({
       <p role='status' className='rounded border p-3 text-sm'>
         Review requests go out once live messaging is on.
       </p>
+
+      <ReviewLinkCard
+        url={data.profile.googleReviewUrl}
+        connectionStatus={data.profile.connectionStatus}
+        canEdit={shell.role === 'owner'}
+        save={saveReviewLinkAction}
+      />
 
       <div className='mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4'>
         {kpis.map(([label, value]) => (

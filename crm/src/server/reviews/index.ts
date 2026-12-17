@@ -11,6 +11,7 @@ import { calendarDateInTimeZone } from '../metrics';
 import { addCalendarDays } from '../metrics/formulas';
 import { withTenant, type TenantContextInput } from '../tenancy';
 import { listReviewItems, type ReviewItemRow } from './feed';
+import { getReviewProfile, type ReviewProfileView } from './profile';
 import { enqueueReviewSend } from './send';
 
 export * from './auto';
@@ -82,6 +83,8 @@ export type ReviewsData = {
   requests: ReviewRequestRow[];
   /** Google reviews as received, newest first. No rating filter exists (SPEC-2-08-A6). */
   reviews: ReviewItemRow[];
+  /** The Google review link and feed status for the settings card (SPEC-2-08 section 10). */
+  profile: ReviewProfileView;
   /** Live contacts the request form can pick, newest first. */
   contactOptions: {
     id: string;
@@ -224,6 +227,7 @@ export async function reviewSummary(
       .orderBy(desc(reviewRequests.requestedAt))
       .limit(20);
     const reviewRows = await listReviewItems(tx, { limit: 50 });
+    const profile = await getReviewProfile(tx);
     const [requestCount] = await tx.select({ n: sql<number>`count(*)::int` }).from(reviewRequests);
     const contactRows = await tx
       .select({
@@ -287,6 +291,7 @@ export async function reviewSummary(
         demo: demoIds.has(r.id)
       })),
       reviews: reviewRows,
+      profile,
       requests: requestRows.map((r) => ({
         id: r.id,
         contactId: r.contactId,

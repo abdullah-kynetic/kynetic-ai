@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createDb, type Db } from '@/server/db/client';
-import { getReviewLink } from '@/server/reviews';
+import { getReviewLink, getReviewProfile, saveReviewProfile } from '@/server/reviews';
 import { withTenant } from '@/server/tenancy';
 import { IDS, seedTwoTenants } from '../helpers/fixtures';
 import { createTestDatabase, type TestDatabase } from '../helpers/db';
@@ -89,5 +89,27 @@ describe('SPEC-2-08 review link profile', () => {
     // An unsafe legacy value is never returned as a link.
     await setLegacy(IDS.tenantA, 'javascript:alert(1)');
     expect(await linkOf(IDS.tenantA)).toBeNull();
+  });
+
+  it('SPEC-2-08-A3 saving the link again never disconnects a connected Google feed', async () => {
+    await tdb.admin`delete from review_profiles`;
+    const save = (url: string) =>
+      withTenant(sys(IDS.tenantA), (tx) => saveReviewProfile(tx, { googleReviewUrl: url }), {
+        db: appDb
+      });
+    const profile = () => withTenant(sys(IDS.tenantA), getReviewProfile, { db: appDb });
+    expect(await profile()).toEqual({ googleReviewUrl: null, connectionStatus: 'none' });
+    await save('https://g.page/r/first-example/review');
+    expect((await profile()).connectionStatus).toBe('link_only');
+    await tdb.admin`update review_profiles set connection_status = 'connected' where tenant_id = ${IDS.tenantA}`;
+    await save('https://g.page/r/second-example/review');
+    expect(await profile()).toEqual({
+      googleReviewUrl: 'https://g.page/r/second-example/review',
+      connectionStatus: 'connected'
+    });
+    expect(await save('http://g.page/r/not-https')).toEqual({
+      ok: false,
+      error: "That doesn't look like a Google review link."
+    });
   });
 });
