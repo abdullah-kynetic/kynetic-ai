@@ -24,7 +24,8 @@ export const ERROR_TEXT: Record<string, string> = {
   invalid_option: 'Choose one of the options.',
   invalid: 'Check this answer.',
   phone_or_email_required: 'Give us a phone number or an email address so we can reach you.',
-  stale_token: 'This page has been open for a while. Please reload it and send again.'
+  stale_token: 'This page has been open for a while. Please reload it and send again.',
+  unsupported_business_state: 'We cannot take requests for businesses in this state.'
 };
 
 export function errorText(code: string): string {
@@ -143,7 +144,10 @@ export function renderForm(
 export function postedToValues(
   def: FormDefinition,
   data: FormData
-): { values: Record<string, string | string[]>; consent: Record<string, boolean> } {
+): {
+  values: Record<string, string | string[]>;
+  consent: Record<string, boolean>;
+} {
   const values: Record<string, string | string[]> = {};
   for (const f of def.fields) {
     if (f.type === 'file') continue;

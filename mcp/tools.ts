@@ -498,6 +498,47 @@ export const TOOLS: ToolDefinition[] = [
     },
     required: []
   }),
+  // T5-C (SPEC-5-03): hosted form submissions and their replay.
+  read({
+    name: 'list_form_submissions',
+    title: 'List form submissions',
+    summary:
+      'Lists website form submissions, newest first, with status (received, processed, failed, spam_dropped, consent_error), the answers, attribution and the contact and deal they made.',
+    scope: 'forms:read',
+    route: { method: 'GET', path: '/api/service/form-submissions' },
+    pathParams: [],
+    queryParams: ['formId', 'status', 'from', 'to', 'before', 'limit'],
+    bodyParams: [],
+    freeText: ['values', 'attribution'],
+    inputs: {
+      formId: uuid('Only submissions of this form.'),
+      status: {
+        type: 'string',
+        enum: ['received', 'processed', 'failed', 'spam_dropped', 'consent_error']
+      },
+      from: instant('Only submissions at or after this time.'),
+      to: instant('Only submissions before this time.'),
+      before: instant('The createdAt of the last row of the previous page.'),
+      limit
+    },
+    required: []
+  }),
+  write({
+    name: 'replay_form_submission',
+    title: 'Replay a failed form submission',
+    summary:
+      'Queues one failed form submission again so it becomes a lead. Only a failed submission can be replayed.',
+    scope: 'forms:write',
+    route: { method: 'POST', path: '/api/service/form-submissions/{id}/replay' },
+    pathParams: ['id'],
+    queryParams: [],
+    bodyParams: [],
+    freeText: [],
+    inputs: { id: uuid('Form submission id.') },
+    required: ['id'],
+    repeat:
+      'A repeat, or a replay of a submission that is not failed, answers CONFLICT and makes no second lead.'
+  }),
   read({
     name: 'list_appointments',
     title: 'List appointments',

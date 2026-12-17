@@ -4,29 +4,10 @@
 # is missing from this list. Only list an id here while no real test checks it.
 
 # SPEC-5-01 Form builder
-SPEC-5-01-A10 T5-C
 SPEC-5-01-A11 T5-C
 
 # SPEC-5-02 Consent capture
-SPEC-5-02-A9 T5-C
-SPEC-5-02-A12 T5-C
 SPEC-5-02-A13 T5-C
-
-# SPEC-5-03 Submission pipeline
-SPEC-5-03-A1 T5-C
-SPEC-5-03-A2 T5-C
-SPEC-5-03-A3 T5-C
-SPEC-5-03-A4 T5-C
-SPEC-5-03-A5 T5-C
-SPEC-5-03-A6 T5-C
-SPEC-5-03-A7 T5-C
-SPEC-5-03-A8 T5-C
-SPEC-5-03-A9 T5-C
-SPEC-5-03-A10 T5-C
-SPEC-5-03-A11 T5-C
-SPEC-5-03-A12 T5-C
-SPEC-5-03-A13 T5-C
-SPEC-5-03-A14 T5-C
 
 # SPEC-5-04 Surveys
 SPEC-5-04-A8 T5-B

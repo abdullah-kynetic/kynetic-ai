@@ -96,6 +96,12 @@ export const SCOPE_GROUPS: {
     scopes: ['documents:read', 'documents:write']
   },
   {
+    id: 'forms',
+    label: 'Form submissions',
+    hint: 'See what visitors sent through your forms. Replay a submission that failed to become a lead.',
+    scopes: ['forms:read', 'forms:write']
+  },
+  {
     id: 'notifications',
     label: 'Notifications',
     hint: 'See the owner notifications and mark them read.',
@@ -143,7 +149,11 @@ const READ_ONLY = SERVICE_TOKEN_SCOPES.filter(
   (s) => s.endsWith(':read') || s === 'contact-policy:read' || s === 'send-state:read'
 );
 
-export const SCOPE_PRESETS: { id: string; label: string; scopes: ServiceTokenScope[] }[] = [
+export const SCOPE_PRESETS: {
+  id: string;
+  label: string;
+  scopes: ServiceTokenScope[];
+}[] = [
   { id: 'read-only', label: 'Read only', scopes: [...READ_ONLY] },
   {
     id: 'sales-agent',

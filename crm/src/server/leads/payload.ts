@@ -24,6 +24,20 @@ const businessStateSchema = z
 
 export const LEAD_BODY_MAX_BYTES = 16_000;
 
+/** The attribution keys a lead may carry (SPEC-5-03 section 3). */
+export const ATTRIBUTION_KEYS = [
+  'utm_source',
+  'utm_medium',
+  'utm_campaign',
+  'utm_term',
+  'utm_content',
+  'gclid',
+  'fbclid',
+  'referrer',
+  'landingUrl',
+  'pageUrl'
+] as const;
+
 /** US and Canada national numbers or full E.164. Anything else is refused rather than guessed. */
 export function normalizePhone(raw: string): string | null {
   const trimmed = raw.trim();
@@ -82,6 +96,14 @@ export const leadPayloadSchema = z
         ip: z.union([z.ipv4(), z.ipv6()]).optional(),
         channels: z.array(z.enum(CONSENT_CHANNELS)).min(1).max(3).default(['phone_call'])
       })
+      .optional(),
+    /** Campaign attribution (SPEC-5-03): UTM tags, referrer and page. Each value is capped. */
+    attribution: z
+      .strictObject(
+        Object.fromEntries(ATTRIBUTION_KEYS.map((k) => [k, z.string().max(500).optional()])) as {
+          [K in (typeof ATTRIBUTION_KEYS)[number]]: z.ZodOptional<z.ZodString>;
+        }
+      )
       .optional(),
     /** Set by the hosted form route only (SPEC-5-03): the submission this lead came from. */
     submissionId: z.uuid().optional(),

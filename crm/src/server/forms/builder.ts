@@ -11,6 +11,30 @@ import { latestWordingsByKey } from './wording';
 
 // SPEC-5-01 server actions: draft and publish. Only owner and admin write; staff `va` is read only.
 
+export const MAX_EMBED_ORIGINS = 10;
+
+/**
+ * An embed origin is `https://host[:port]` and nothing more: no path, query, wildcard or quote. It goes
+ * into a response header, so anything else is refused rather than cleaned.
+ */
+export function normalizeEmbedOrigin(raw: string): string | null {
+  if (typeof raw !== 'string' || raw.length > 200 || /[\s'";,*]/.test(raw)) return null;
+  try {
+    const u = new URL(raw);
+    if (u.protocol !== 'https:' || u.username || u.password) return null;
+    if (u.origin !== raw.replace(/\/$/, '').toLowerCase()) return null;
+    return u.origin;
+  } catch {
+    return null;
+  }
+}
+
+/** The `frame-ancestors` value for a hosted form: its declared origins, or 'none' when there are none. */
+export function frameAncestorsFor(origins: readonly string[]): string {
+  const ok = origins.map((o) => normalizeEmbedOrigin(o)).filter((o): o is string => o !== null);
+  return ok.length ? ok.join(' ') : "'none'";
+}
+
 function requireWriter(ctx: TenantContextInput) {
   if (!['owner', 'admin'].includes(ctx.role)) throw new AppError('FORBIDDEN');
 }
@@ -21,6 +45,8 @@ export type SaveDraftInput = {
   name?: string;
   definition: unknown;
   successMessage?: string;
+  /** SPEC-5-01-A10: sites allowed to embed the hosted form. Empty means none. */
+  allowedEmbedOrigins?: string[];
 };
 
 export async function saveFormDraft(
@@ -38,13 +64,26 @@ export async function saveFormDraft(
     throw new AppError('VALIDATION_FAILED', { fieldErrors });
   }
   const def = parsed.data;
+  let origins: string[] | undefined;
+  if (input.allowedEmbedOrigins !== undefined) {
+    const bad = input.allowedEmbedOrigins.filter((o) => normalizeEmbedOrigin(o) === null);
+    if (bad.length || input.allowedEmbedOrigins.length > MAX_EMBED_ORIGINS)
+      throw new AppError('VALIDATION_FAILED', {
+        fieldErrors: {
+          allowedEmbedOrigins: [bad.length ? 'invalid_origin' : 'too_many']
+        }
+      });
+    origins = [...new Set(input.allowedEmbedOrigins.map((o) => normalizeEmbedOrigin(o)!))];
+  }
   return withTenant(
     ctx,
     async (tx) => {
       let formId = input.formId;
       if (!formId) {
         if (!input.slug || !input.name)
-          throw new AppError('VALIDATION_FAILED', { fieldErrors: { slug: ['required'] } });
+          throw new AppError('VALIDATION_FAILED', {
+            fieldErrors: { slug: ['required'] }
+          });
         const [f] = await tx
           .insert(forms)
           .values({
@@ -52,16 +91,22 @@ export async function saveFormDraft(
             slug: input.slug,
             name: input.name,
             successMessage: input.successMessage ?? 'Thanks. We will be in touch.',
+            allowedEmbedOrigins: origins ?? [],
             createdBy: ctx.userId
           })
           .returning({ id: forms.id });
         formId = f!.id;
-      } else if (input.successMessage !== undefined || input.name !== undefined) {
+      } else if (
+        input.successMessage !== undefined ||
+        input.name !== undefined ||
+        origins !== undefined
+      ) {
         await tx
           .update(forms)
           .set({
             ...(input.successMessage !== undefined ? { successMessage: input.successMessage } : {}),
             ...(input.name !== undefined ? { name: input.name } : {}),
+            ...(origins !== undefined ? { allowedEmbedOrigins: origins } : {}),
             updatedAt: sql`now()`
           })
           .where(eq(forms.id, formId));
@@ -139,7 +184,9 @@ export async function publishForm(
         else if (w.channel !== b.channel) problems.push(`wording_channel:${b.wordingKey}`);
       }
       if (problems.length)
-        throw new AppError('VALIDATION_FAILED', { fieldErrors: { definition: problems } });
+        throw new AppError('VALIDATION_FAILED', {
+          fieldErrors: { definition: problems }
+        });
       const sha = createHash('sha256').update(JSON.stringify(def)).digest('hex');
       await tx
         .update(formVersions)
@@ -151,7 +198,11 @@ export async function publishForm(
         .where(eq(formVersions.id, v.id));
       await tx
         .update(forms)
-        .set({ publishedVersionId: v.id, status: 'published', updatedAt: sql`now()` })
+        .set({
+          publishedVersionId: v.id,
+          status: 'published',
+          updatedAt: sql`now()`
+        })
         .where(eq(forms.id, form.id));
       await emitEvent(tx, {
         name: 'form.published',
