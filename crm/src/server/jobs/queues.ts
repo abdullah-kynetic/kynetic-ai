@@ -89,6 +89,8 @@ export const QUEUES = {
   'email.broadcast.dispatch': { ...retrying, policy: 'short' },
   /** SPEC-6-02. Sends up to one batch of a broadcast, then queues the next one after the throttle delay. */
   'email.broadcast.send_batch': { ...retrying, policy: 'short' },
+  /** SPEC-6-02-A15. Hourly: raises the `email.upgrade_recommended` staff alert, once per reason a day. Never buys or changes anything. */
+  'email.upgrade_check': { ...retrying, policy: 'short' },
   /** SPEC-3-04/05/06. Hourly: expires quotes, makes date milestones due, sends the opt-in first reminder (gated, flag-off by default). */
   'money.sweep': { ...retrying, policy: 'short' },
   /** SPEC-3-08. Monthly on the 2nd: usage previews for clients with an active rule; no-ops unless USAGE_REBILL_ENABLED. */
