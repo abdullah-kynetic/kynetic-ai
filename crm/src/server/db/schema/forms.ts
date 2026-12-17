@@ -65,3 +65,23 @@ export const formSubmissions = pgTable('form_submissions', {
   createdAt: ts('created_at').notNull().defaultNow(),
   processedAt: ts('processed_at')
 });
+
+// Migration 1390 (SPEC-5-06). storage_key and original_name are null only on a purged tombstone.
+export const formFiles = pgTable('form_files', {
+  id: uuid().defaultRandom().primaryKey(),
+  tenantId: uuid('tenant_id').notNull(),
+  formId: uuid('form_id').notNull(),
+  submissionId: uuid('submission_id'),
+  contactId: uuid('contact_id'),
+  fieldKey: text('field_key').notNull(),
+  storageKey: text('storage_key'),
+  originalName: text('original_name'),
+  detectedType: text('detected_type').notNull(),
+  sizeBytes: integer('size_bytes').notNull(),
+  sha256: text().notNull(),
+  scanStatus: text('scan_status').notNull().default('pending'),
+  scannedAt: ts('scanned_at'),
+  createdAt: ts('created_at').notNull().defaultNow(),
+  purgeAfter: ts('purge_after').notNull(),
+  purgedAt: ts('purged_at')
+});

@@ -762,6 +762,20 @@ export const TOOLS: ToolDefinition[] = [
       'A repeat, or a replay of a submission that is not failed, answers CONFLICT and makes no second lead.'
   }),
   read({
+    name: 'get_form_file_link',
+    title: 'Get a form file link',
+    summary:
+      'Returns a signed link, valid for five minutes, to one file a visitor attached to a form. A file that has not passed the safety check answers CONFLICT.',
+    scope: 'files:read',
+    route: { method: 'GET', path: '/api/service/form-files/{id}/url' },
+    pathParams: ['id'],
+    queryParams: [],
+    bodyParams: [],
+    freeText: [],
+    inputs: { id: uuid('Form file id.') },
+    required: ['id']
+  }),
+  read({
     name: 'list_appointments',
     title: 'List appointments',
     summary: 'Lists appointments, newest start first, with start, end, status and who booked it.',

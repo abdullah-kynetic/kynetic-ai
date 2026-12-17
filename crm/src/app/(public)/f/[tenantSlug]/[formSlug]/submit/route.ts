@@ -1,11 +1,16 @@
 import { shell, esc, safeHref } from '@/lib/public-surface/html';
 import { AppError, RateLimitedError } from '@/server/errors';
 import {
+  filesFrom,
   FormsPausedError,
   frameAncestorsFor,
   issueRenderToken,
   loadPublicForm,
-  submitForm
+  parseFormBody,
+  readCappedBody,
+  submitForm,
+  uploadsEnabled,
+  UploadsPausedError
 } from '@/server/forms';
 import { postedToValues, renderForm } from '@/server/public-render/form';
 import { htmlResponse } from '@/server/public-render/respond';
@@ -30,7 +35,18 @@ export async function POST(
   if (!form)
     return page('Form not found', '<h1>Form not found</h1><p>This form is not available.</p>', 404);
   const frame = frameAncestorsFor(form.allowedEmbedOrigins);
-  const data = await request.formData().catch(() => null);
+  // SPEC-5-06 section 5: the body is read with a hard cap before anything parses it.
+  const body = await readCappedBody(request);
+  if (!body.ok && body.reason === 'too_large')
+    return page(
+      'Too large',
+      '<h1>That was too large to send</h1><p>Files can be up to 10 MB each and 25 MB together. Please go back and try again.</p>',
+      413,
+      frame
+    );
+  const data = body.ok
+    ? await parseFormBody(body.bytes, request.headers.get('content-type') ?? '')
+    : null;
   if (!data)
     return page(
       'Check your answers',
@@ -39,6 +55,7 @@ export async function POST(
       frame
     );
   const { values, consent } = postedToValues(form.definition, data);
+  const files = await filesFrom(data);
   const pageUrl = typeof data.get('pageUrl') === 'string' ? String(data.get('pageUrl')) : undefined;
   try {
     const r = await submitForm({
@@ -50,7 +67,8 @@ export async function POST(
       ip: clientIp(request),
       userAgent: request.headers.get('user-agent') ?? undefined,
       pageUrl,
-      attribution: pageUrl ? { landingUrl: pageUrl } : undefined
+      attribution: pageUrl ? { landingUrl: pageUrl } : undefined,
+      files
     });
     const next = r.redirectUrl
       ? `<p><a class="btn" href="${esc(safeHref(r.redirectUrl))}">Continue</a></p>`
@@ -76,8 +94,11 @@ export async function POST(
         429,
         frame
       );
-    if (e instanceof AppError && e.code === 'VALIDATION_FAILED') {
-      const errors = (e.fieldErrors ?? {}) as Record<string, string[]>;
+    const paused = e instanceof UploadsPausedError;
+    if (paused || (e instanceof AppError && e.code === 'VALIDATION_FAILED')) {
+      const errors = paused
+        ? { _files: ['uploads_paused'] }
+        : ((e.fieldErrors ?? {}) as Record<string, string[]>);
       const ticked = consent;
       const shown = shell({
         title: `Check your answers | ${form.name}`,
@@ -88,6 +109,7 @@ export async function POST(
             action: `/f/${tenantSlug}/${formSlug}/submit`,
             renderToken: issueRenderToken(form.formId),
             pageUrl: pageUrl ?? '',
+            uploads: uploadsEnabled(),
             state: { values, ticked, errors }
           }) +
           `</main>`
