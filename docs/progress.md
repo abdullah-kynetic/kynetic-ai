@@ -1,5 +1,9 @@
 # Progress
 
+## T4-D remodeler recipe SOPs (2026-12-17)
+
+Branch `claude/t4-d`, docs and one unit test only. `docs/saas/recipes/` holds the SOPs for S1, S3, S4, S5, S12 and S20 as ICM stage folders (setup, trigger, gate, act, record, plus test cases), with shared guardrails and a portal contract read from `main`. S1, S3, S4, S5 and S20 describe portal code that already exists; S12 is an n8n SOP that sends nothing until a send module is specified. `crm/tests/unit/recipe-sops.test.ts` is the SOP walk test. No n8n, Retell, ElevenLabs or production change. Open questions (S12 send module, commercial bid follow-up stage, S5 recipe key mismatch) are in `docs/saas/recipes/CONTEXT.md`.
+
 ## T5-A forms backend, consent capture, submissions (2026-12-16)
 
 Hosted lead forms now store one consent record per ticked wording: exact wording text from the pinned version, server time, IP, page URL and form version. Migrations 1220 to 1223, `crm/src/server/forms/`, `POST /api/public/forms/:formId/submit` (off behind `FORMS_PUBLIC_ENABLED`), and `ingestLead` shared with the signed webhook. Uploads, evidence export and screens are next. Details and deviations: `docs/saas/specs/phase-5/BUILD-NOTES.md`.
