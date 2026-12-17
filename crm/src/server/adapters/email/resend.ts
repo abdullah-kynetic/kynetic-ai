@@ -46,7 +46,9 @@ export class ResendEmailProvider implements EmailProvider {
           to: [i.to],
           subject: i.subject,
           html: i.html,
-          text: i.text
+          text: i.text,
+          ...(i.headers ? { headers: i.headers } : {}),
+          ...(i.tags?.length ? { tags: i.tags } : {})
         })
       });
     } catch {
