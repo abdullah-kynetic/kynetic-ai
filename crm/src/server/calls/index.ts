@@ -10,7 +10,7 @@ export {
   type VoiceProcessorDeps
 } from './process';
 export { getVoiceProvider, isVoiceProviderId } from './provider';
-export { getCallRecordingUrl, getCallRecordingUrlFor } from './recording';
+export { deleteCallRecording, getCallRecordingUrl, getCallRecordingUrlFor } from './recording';
 export {
   KILL_SWITCH_RECHECK_MS,
   MAX_LEAD_AGE_MS,
@@ -38,7 +38,9 @@ export {
   flagCallFor,
   getCallDetailFor,
   getCallDetail,
+  recordingStatusOf,
   transcriptLines,
   type CallDetail,
+  type RecordingStatus,
   type TranscriptLine
 } from './detail';

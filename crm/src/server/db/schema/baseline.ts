@@ -1111,6 +1111,8 @@ export const calls = pgTable(
     recordingKey: text('recording_key'),
     recordingBasis: text('recording_basis'),
     recordingProviderUrl: text('recording_provider_url'),
+    // SPEC-1-10 (migration 1300): set when a stored recording is removed.
+    recordingDeletedAt: timestamp('recording_deleted_at', { withTimezone: true, mode: 'string' }),
     transcript: text(),
     transcriptSegments: jsonb('transcript_segments'),
     summary: text(),
@@ -1121,6 +1123,8 @@ export const calls = pgTable(
     flaggedBy: uuid('flagged_by'),
     flaggedAt: timestamp('flagged_at', { withTimezone: true, mode: 'string' }),
     flagNote: text('flag_note'),
+    // SPEC-O1 (migration 1300): the run that created the row.
+    runId: uuid('run_id'),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
       .defaultNow()
       .notNull(),
@@ -1225,7 +1229,9 @@ export const messages = pgTable(
     clientKey: text('client_key'),
     // SPEC-4-S1-01 (migration 1191)
     sourceRunId: uuid('source_run_id'),
-    sourceRecipe: text('source_recipe')
+    sourceRecipe: text('source_recipe'),
+    // SPEC-O1 (migration 1300): the run that created the row.
+    runId: uuid('run_id')
   },
   (table) => [
     index('messages_contact_idx').using(

@@ -7,6 +7,7 @@ import { currentRate, estimateCostMicros } from './cost';
 import { sql } from 'drizzle-orm';
 import { checkOutbound, type OutboundGateOpts, type OutboundModule } from '../outbound';
 import { withTenant, type TenantContextInput } from '../tenancy';
+import { currentRun } from '../runs';
 
 // The single SMS dispatch (SEC-T-13): the only caller of an SmsProvider. A send passes
 // `checkOutbound` first, which denies `sms_not_approved` until an admin marks the tenant's number
@@ -79,7 +80,8 @@ export async function sendSms(
         toAddress: contact.phone,
         body: req.body,
         provider: 'twilio',
-        status: 'queued'
+        status: 'queued',
+        runId: currentRun()?.runId ?? null
       })
       .returning({ id: messages.id });
     // SPEC-1-11: store the estimate at insert; the receipt price replaces it later.

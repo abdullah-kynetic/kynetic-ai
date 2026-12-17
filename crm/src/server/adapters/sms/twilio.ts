@@ -102,58 +102,86 @@ export class TwilioSmsProvider implements SmsProvider {
   }
 
   private verified(headers: WebhookHeaders, rawBody: string, path: string): URLSearchParams {
-    const params = new URLSearchParams(rawBody);
-    const url = new URL(path, this.cfg.publicBaseUrl).toString();
-    const expected = twilioSignature(this.cfg.authToken, url, params);
-    if (!signatureMatches(expected, headers['x-twilio-signature'])) throw bad();
+    const params = verifyTwilioForm(
+      this.cfg.authToken,
+      this.cfg.publicBaseUrl,
+      path,
+      rawBody,
+      headers['x-twilio-signature']
+    );
+    if (!params) throw bad();
     return params;
   }
 
   parseStatusCallback(headers: WebhookHeaders, rawBody: string): VerifiedSmsStatus {
-    const p = this.verified(headers, rawBody, TWILIO_STATUS_PATH);
-    const providerId = p.get('MessageSid') ?? p.get('SmsSid');
-    const raw = p.get('MessageStatus') ?? p.get('SmsStatus');
-    if (!providerId || !raw)
-      throw new ProviderError('permanent', 'bad_payload', 'Missing status fields');
-    const status: VerifiedSmsStatus['status'] =
-      raw === 'delivered'
-        ? 'delivered'
-        : raw === 'failed'
-          ? 'failed'
-          : raw === 'undelivered'
-            ? 'undelivered'
-            : 'sent';
-    return {
-      providerId,
-      status,
-      errorCode: p.get('ErrorCode') ?? undefined,
-      fromE164: p.get('From') ?? undefined,
-      toE164: p.get('To') ?? undefined,
-      segments: p.get('NumSegments') ? Number(p.get('NumSegments')) : undefined
-    };
+    return twilioStatusFromForm(this.verified(headers, rawBody, TWILIO_STATUS_PATH));
   }
 
   parseInbound(headers: WebhookHeaders, rawBody: string): VerifiedInboundSms {
-    const p = this.verified(headers, rawBody, TWILIO_INBOUND_PATH);
-    const providerId = p.get('MessageSid') ?? p.get('SmsSid');
-    const fromE164 = p.get('From');
-    const toE164 = p.get('To');
-    if (!providerId || !fromE164 || !toE164) {
-      throw new ProviderError('permanent', 'bad_payload', 'Missing inbound fields');
-    }
-    const body = p.get('Body') ?? '';
-    return {
-      providerId,
-      fromE164,
-      toE164,
-      body,
-      isStop: isStopKeyword(body),
-      isHelp: isHelpKeyword(body),
-      isStart: isStartKeyword(body),
-      numMedia: Number(p.get('NumMedia') ?? 0) || 0,
-      mediaUrls: Array.from({ length: Number(p.get('NumMedia') ?? 0) || 0 }, (_, i) =>
-        p.get(`MediaUrl${i}`)
-      ).filter((u): u is string => Boolean(u))
-    };
+    return twilioInboundFromForm(this.verified(headers, rawBody, TWILIO_INBOUND_PATH));
   }
+}
+
+/**
+ * SPEC-1-04-A5: checks a Twilio form post against one auth token (the master account's, or a
+ * client subaccount's). Returns the verified form fields, or null when the signature does not match.
+ */
+export function verifyTwilioForm(
+  authToken: string,
+  publicBaseUrl: string,
+  path: string,
+  rawBody: string,
+  signature: string | undefined
+): URLSearchParams | null {
+  const params = new URLSearchParams(rawBody);
+  const url = new URL(path, publicBaseUrl).toString();
+  return signatureMatches(twilioSignature(authToken, url, params), signature) ? params : null;
+}
+
+/** Status callback fields from a verified form. */
+export function twilioStatusFromForm(p: URLSearchParams): VerifiedSmsStatus {
+  const providerId = p.get('MessageSid') ?? p.get('SmsSid');
+  const raw = p.get('MessageStatus') ?? p.get('SmsStatus');
+  if (!providerId || !raw)
+    throw new ProviderError('permanent', 'bad_payload', 'Missing status fields');
+  const status: VerifiedSmsStatus['status'] =
+    raw === 'delivered'
+      ? 'delivered'
+      : raw === 'failed'
+        ? 'failed'
+        : raw === 'undelivered'
+          ? 'undelivered'
+          : 'sent';
+  return {
+    providerId,
+    status,
+    errorCode: p.get('ErrorCode') ?? undefined,
+    fromE164: p.get('From') ?? undefined,
+    toE164: p.get('To') ?? undefined,
+    segments: p.get('NumSegments') ? Number(p.get('NumSegments')) : undefined
+  };
+}
+
+/** Inbound message fields from a verified form. */
+export function twilioInboundFromForm(p: URLSearchParams): VerifiedInboundSms {
+  const providerId = p.get('MessageSid') ?? p.get('SmsSid');
+  const fromE164 = p.get('From');
+  const toE164 = p.get('To');
+  if (!providerId || !fromE164 || !toE164) {
+    throw new ProviderError('permanent', 'bad_payload', 'Missing inbound fields');
+  }
+  const body = p.get('Body') ?? '';
+  return {
+    providerId,
+    fromE164,
+    toE164,
+    body,
+    isStop: isStopKeyword(body),
+    isHelp: isHelpKeyword(body),
+    isStart: isStartKeyword(body),
+    numMedia: Number(p.get('NumMedia') ?? 0) || 0,
+    mediaUrls: Array.from({ length: Number(p.get('NumMedia') ?? 0) || 0 }, (_, i) =>
+      p.get(`MediaUrl${i}`)
+    ).filter((u): u is string => Boolean(u))
+  };
 }
