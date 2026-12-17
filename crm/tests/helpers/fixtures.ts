@@ -204,7 +204,13 @@ async function seedTenant(
   const [fxVer] =
     await admin`insert into form_versions (tenant_id, form_id, version, definition) values (${t}, ${fxForm!.id}, 1, '{}'::jsonb) returning id`;
   await admin`insert into consent_wordings (tenant_id, key, version, channel, text) values (${t}, 'fixture_sms', 1, 'sms', 'Fixture wording that is long enough to pass the check.')`;
-  await admin`insert into form_submissions (tenant_id, form_id, form_version_id, idempotency_key, "values") values (${t}, ${fxForm!.id}, ${fxVer!.id}, ${`seed-sub-${key}`}, '{}'::jsonb)`;
+  const [fxSub] =
+    await admin`insert into form_submissions (tenant_id, form_id, form_version_id, idempotency_key, "values") values (${t}, ${fxForm!.id}, ${fxVer!.id}, ${`seed-sub-${key}`}, '{}'::jsonb) returning id`;
+  // SPEC-5-06 (migration 1350): one stored form file, its key under the tenant's own prefix.
+  await admin`insert into form_files (tenant_id, form_id, submission_id, field_key, storage_key, original_name,
+      detected_type, size_bytes, sha256, scan_status, purge_after)
+    values (${t}, ${fxForm!.id}, ${fxSub!.id}, 'photos', ${`${t}/forms/${fxForm!.id}/fixture.png`}, 'fixture.png',
+      'image/png', 1, ${'0'.repeat(64)}, 'skipped', '2101-01-01T00:00:00Z')`;
   // T5-B: one row in every survey, landing page and check table (fixed ids so versions can be published).
   const [fxSt] =
     await admin`insert into survey_templates (tenant_id, name) values (${t}, 'Fixture survey') returning id`;
