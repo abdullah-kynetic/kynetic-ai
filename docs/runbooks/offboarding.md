@@ -27,3 +27,5 @@ Running the action again does not move the dates and does not start a second exp
 ## Deletion is a separate decision
 
 When the date arrives, a person reviews the checklist above. Deleting the client, the database rows, or the stored zip is not part of this action. It needs Abdullah's explicit yes on that deletion, a backup taken first, and a change that names the client. Do not run a delete from this runbook.
+
+The portal has a guarded delete on the client's page under Clients > Health (SPEC-7-08, added 2026-12-17). It stays closed until `TENANT_DELETE_ENABLED` is turned on, and it refuses unless every check holds: not a protected client, no legal hold, offboarded, the date reached, a good backup since offboarding, the export downloaded, no open jobs, and a stored note that the client does not need their recordings and transcripts. Turn the flag on for one approved deletion and off again afterwards. Turning it off stops a running deletion before its next step. The request row stays as the deletion certificate.
