@@ -58,7 +58,11 @@ test('SPEC-6-02-A12 the broadcast list, builder steps and report render at 1280 
 
   await page.goto(`${draftHref}?step=review`);
   await expect(page.getByRole('button', { name: 'Send test to me' })).toBeVisible();
-  await expect(page.getByLabel('These people agreed to hear from us.')).toBeVisible();
+  // By role, so only the box a person can see counts: the page can also hold a hidden copy of the
+  // form while it streams in, and a label lookup counts hidden boxes too.
+  await expect(
+    page.getByRole('checkbox', { name: 'These people agreed to hear from us.' })
+  ).toBeVisible();
   // Blocked: no test email has been sent for the seeded draft.
   await expect(page.getByText('Send yourself a test email first.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Schedule' })).toBeDisabled();
