@@ -5,6 +5,9 @@
 > The portal in `crm/` is the source of truth for lead, client and call data. `CLAUDE.md` says Twenty is a frozen read-only safety copy; project memory says it was removed on 2026-11-15 and `crm.kyneticai.com` returns 502. Both values are recorded here and the mismatch is not resolved. The old `COMPLETION-PLAN.md` is historical evidence, not a plan.
 
 ## Open
+### KI-050: Google calendar sync has no Google adapter or connect screen (medium)
+Found 2026-12-17 by T2-D. Busy-time blocking is built and tested with a fake provider only. There is no Google Calendar adapter, OAuth connect flow, settings screen or push of portal appointments to Google (SPEC-2-05 A1, A2, A4, A6, A7, A10, A13 still pending). It needs the Google OAuth app (OQ-3, Abdullah). `GOOGLE_CALENDAR_SYNC_ENABLED` stays off until then.
+
 ### KI-044: MCP key not locked to the VPS address; support reply route has no integration test (low)
 Found 2026-11-23. The MCP server and a tool for every service route are in PRs #239 to #253. Nothing is hosted: B2 (hosting, DNS, Caddy for mcp.kyneticai.com) and a portal deploy are held for a yes. The admin key has not been created on the server, and `SERVICE_API_OWNER_EMAIL` is still unset there, so admin key pages refuse everyone (see STATUS). The staff support reply route (`POST /api/service/platform/support/{id}/reply`) used to fail on any object body because the portal function reads only a string; #253 accepts `{ "body": "..." }`, but no integration test covers that route yet.
 Update 2026-12-16 (project memory, not re-read here): the mcp-server container runs on the VPS and the Kynetic portal connector works. The admin key was issued without a CIDR lock to the VPS address (still pending). Whether `SERVICE_API_OWNER_EMAIL` is set and whether the support reply route has an integration test were not re-checked. The "not deployed" wording above is out of date.

@@ -1,5 +1,9 @@
 # Progress
 
+## T2-D Phase 2 backend gaps: calendar busy time and booking analytics (2026-12-17)
+
+Branch `claude/project-thread-0o9w2d`, migration 1310, nothing deployed, `PROVIDER_MODE` and `OUTBOUND_ENABLED` untouched. SPEC-2-05 busy time: staff Google busy time is copied into `external_busy_blocks` and blocks portal and booking page slots, never becoming an appointment; a revoked sign-in sets `needs_reauth` and notifies staff once. Only an in-memory fake provider exists; the Google adapter waits on OQ-3 and the new flag `GOOGLE_CALENDAR_SYNC_ENABLED` is off. SPEC-2-09: grouped booking report (source, week, service, resource) in the tenant timezone, first contact by outbound message or call, small groups flagged, `GET /api/service/reports/booking` and MCP tool `get_booking_report`. Tests cover SPEC-2-05 A3, A5, A8, A9, I5; SPEC-2-09 A1 to A7; SPEC-2-01-A9; SPEC-2-11 A5 and A8. Details: `docs/saas/specs/phase-2/BUILD-NOTES.md`.
+
 ## T4-D remodeler recipe SOPs (2026-12-17)
 
 Branch `claude/t4-d`, docs and one unit test only. `docs/saas/recipes/` holds the SOPs for S1, S3, S4, S5, S12 and S20 as ICM stage folders (setup, trigger, gate, act, record, plus test cases), with shared guardrails and a portal contract read from `main`. S1, S3, S4, S5 and S20 describe portal code that already exists; S12 is an n8n SOP that sends nothing until a send module is specified. `crm/tests/unit/recipe-sops.test.ts` is the SOP walk test. No n8n, Retell, ElevenLabs or production change. Open questions (S12 send module, commercial bid follow-up stage, S5 recipe key mismatch) are in `docs/saas/recipes/CONTEXT.md`.

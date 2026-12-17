@@ -335,7 +335,7 @@ BRANCH: claude/t2-a
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: merged #313, #320 (2026-12-16): SPEC-2-01, 2-03, 2-06, 2-10 host mapping, booking settings service and MCP tools. Left: 2-01-A9, 2-06-A2 and A7, 2-10-A10, settings screens (threads T2-D and T2-E).
+Status: merged #313, #320 (2026-12-16): SPEC-2-01, 2-03, 2-06, 2-10 host mapping, booking settings service and MCP tools. Left: 2-06-A2 and A7, 2-10-A10, settings screens (thread T2-E). 2-01-A9 tested by T2-D (2026-12-17).
 
 ### T2-B: Public booking page (also Kynetic's own audit-call page) and staff calendar UI
 
@@ -353,7 +353,7 @@ BRANCH: claude/t2-b
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: done for the booking UI (2026-12-16). Merged: staff calendar agenda view and status actions (#309), public booking page and API with migration 1145 (#321), browser and accessibility tests plus the close-call link with migration 1146 (#325). Open for a thread that owns agency pipeline code: the SPEC-2-11 subscriber (prospect match, deal to Audit pending), DNC suppression, Today tile count, Google busy time, staff close-link button. Nothing is turned on; `BOOKING_PUBLIC_ENABLED` is off. Status record #326. Checked 2026-12-17: SPEC-2-04 A2, A4 to A7, the `/b/<token>` manage page and Turnstile are still open (threads T2-D and T2-E in COORDINATOR-PLAN.md), and the SPEC-2-02-A11 axe test fails in main's e2e (thread C-2).
+Status: done for the booking UI (2026-12-16). Merged: staff calendar agenda view and status actions (#309), public booking page and API with migration 1145 (#321), browser and accessibility tests plus the close-call link with migration 1146 (#325). Open for a thread that owns agency pipeline code: the SPEC-2-11 subscriber (prospect match, deal to Audit pending), DNC suppression, Today tile count, Google busy time, staff close-link button. Nothing is turned on; `BOOKING_PUBLIC_ENABLED` is off. Status record #326. Checked 2026-12-17: SPEC-2-04 A2, A4 to A7, the `/b/<token>` manage page and Turnstile are still open (threads T2-D and T2-E in COORDINATOR-PLAN.md), and the SPEC-2-02-A11 axe test fails in main's e2e (thread C-2). Google busy time on the booking page (SPEC-2-11-A8) and the consent test (A5) were added by T2-D on 2026-12-17.
 
 ### T2-C: Reviews: requests to every customer, Google Business Profile link, booking analytics, external calendar sync
 
@@ -371,7 +371,7 @@ BRANCH: claude/t2-c
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: partly merged #310 (2026-12-16): SPEC-2-07 review requests, part of 2-08 and 2-09. Left: SPEC-2-05 external calendar sync (no code), 2-07 A6, A8, A11, 2-08 A3 to A6, 2-09 A3 to A7 (threads T2-D and T2-E).
+Status: partly merged #310 (2026-12-16): SPEC-2-07 review requests, part of 2-08 and 2-09. Left: 2-07 A6, A8, A11, 2-08 A3 to A6 (thread T2-E). T2-D (2026-12-17) built SPEC-2-05 busy time behind a fake provider (A3, A5, A8, A9, I5; the Google adapter, push and connect flow wait on OQ-3, KI-050) and SPEC-2-09 A1 to A7 with the booking report route.
 
 ### S3: Phase 3 module specs
 

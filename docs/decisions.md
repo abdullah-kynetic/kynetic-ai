@@ -247,3 +247,6 @@ Replaced: nothing.
 
 ## D-028: Restore the authenticator for staff (2026-12-16 PST, P0-07)
 Decided: Abdullah approved restoring the authenticator step for owner and partners (Phase 0 blocker 4, 12-16 02:50Z). Done: the `STAFF_EMAIL_LOGIN` bypass is removed from code; staff sign in with Google plus TOTP only (SECURITY 2.1 unchanged). Why: a mailbox takeover must not equal admin access. Effect starts at the next deploy; see KI-033.
+
+## 2026-12-17: T2-D build choices for calendar busy time and booking analytics
+Decided by the build thread inside the approved Phase 2 specs; disagree and it changes. (1) SPEC-2-05 ships busy time only, behind a fake provider and the off flag `GOOGLE_CALENDAR_SYNC_ENABLED`; pushing portal appointments to Google, conflicts, the webhook channel and the OAuth connect flow wait for the Google OAuth app (OQ-3). (2) SPEC-2-09 reads base tables and aggregates in code instead of the SQL views of migration 1147; a daily rollup table is the follow-up if it gets slow. (3) Booking numbers get their own read tool `get_booking_report` instead of extra fields on `get_kpi_summary`, so every service route keeps a tool. (4) The report has no module gate because there is no `booking` module key yet.
