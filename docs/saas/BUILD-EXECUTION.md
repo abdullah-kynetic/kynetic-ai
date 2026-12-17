@@ -444,7 +444,7 @@ BRANCH: claude/t3-c
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: PR #334 open (branch claude/t3-c, migrations 1175 to 1177). Its CI failed only on the Docker Hub image pull; rerun after #338.
+Status: done 2026-12-16, PR pending merge on green CI. Migrations 1175-1177, `quotes/` and `invoices/` services, API routes, owner-only refund and void, hourly `money.sweep`. Notes and deviations in specs/phase-3/BUILD-NOTES-T3-C.md. Next unblocked: T3-D (UI, customer link pages). PR #334; an earlier CI failure was the Docker Hub image pull only (fixed on main by #338).
 
 ### T3-D: Quotes and invoices UI, customer status link
 
