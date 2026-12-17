@@ -72,6 +72,21 @@ export const FLAG_META: Record<string, { owner: string; turnsOn: string }> = {
     turnsOn:
       'Set true after the Caddy on-demand TLS block and HOST_ASK_SECRET are in place (SPEC-2-10). Live change: needs a named yes.'
   },
+  PWA_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn:
+      'Set true to serve the app manifest and service worker (SPEC-6-07). Off serves a worker that removes itself from phones. Real-device test needs a named yes.'
+  },
+  FIELD_MODE_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn:
+      'Set true to open the /field screens and APIs (SPEC-6-08). Each business also needs the field_mode module. Sends nothing.'
+  },
+  FIELD_VOICE_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn:
+      'Set true for voice notes. Needs a transcription provider (Q-20); stub mode returns canned text.'
+  },
   FORMS_PUBLIC_ENABLED: {
     owner: 'Abdullah',
     turnsOn:

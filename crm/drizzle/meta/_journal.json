@@ -825,6 +825,13 @@
       "idx": 117,
       "version": "7",
       "when": 1798414800000,
+      "tag": "1260_field_mode",
+      "breakpoints": true
+    },
+    {
+      "idx": 118,
+      "version": "7",
+      "when": 1798501200000,
       "tag": "1245_email_broadcasts",
       "breakpoints": true
     }

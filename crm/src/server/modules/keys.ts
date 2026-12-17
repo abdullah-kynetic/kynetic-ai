@@ -11,6 +11,7 @@ export const MODULE_KEYS = [
   'crm',
   'shop_ops',
   'forms',
+  'field_mode',
   'email_marketing'
 ] as const;
 export type ModuleKey = (typeof MODULE_KEYS)[number];
