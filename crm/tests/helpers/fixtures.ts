@@ -133,6 +133,14 @@ async function seedTenant(
   const [sendDomain] =
     await admin`insert into email_sending_domains (tenant_id, stream, domain, status) values (${t}, 'system', ${`mail-${key}.example.test`}, 'verified') returning id`;
   await admin`insert into email_senders (tenant_id, stream, domain_id, from_name, local_part) values (${t}, 'system', ${sendDomain.id}, 'Seed sender', 'hello')`;
+  // SPEC-6-02 (migration 1245): a marketing sender with a business address, one broadcast and one recipient row.
+  const [mktDomain] =
+    await admin`insert into email_sending_domains (tenant_id, stream, domain, status) values (${t}, 'marketing', ${`news-${key}.example.test`}, 'verified') returning id`;
+  const [mktSender] =
+    await admin`insert into email_senders (tenant_id, stream, domain_id, from_name, local_part, business_address) values (${t}, 'marketing', ${mktDomain.id}, 'Seed marketing', 'news', '1 Test St, Austin, TX 78701') returning id`;
+  const [bcast] =
+    await admin`insert into email_broadcasts (tenant_id, name, subject, sender_id) values (${t}, 'Seed broadcast', 'Seed subject', ${mktSender.id}) returning id`;
+  await admin`insert into email_broadcast_recipients (tenant_id, broadcast_id, contact_id, address) values (${t}, ${bcast.id}, ${contact.id}, ${`recipient-${key}@example.test`})`;
   await admin`insert into consents (tenant_id, contact_id, channel, kind, source) values (${t}, ${contact.id}, 'sms', 'express_written', 'form')`;
   await admin`insert into dnc_entries (tenant_id, e164, source) values (${t}, ${`+1555555019${n}`}, 'staff')`;
   await admin`insert into webhook_events (source, external_id, tenant_id, payload) values ('fake', ${`evt-${key}`}, ${t}, '{}')`;
@@ -285,6 +293,41 @@ async function seedTenant(
     values (${t}, ${fxAppt.id}, ${contact.id}, ${owner}, ${`${t}/field/${fxAppt.id}/fixture.jpg`}, 'image/jpeg', 100, gen_random_uuid())`;
   await admin`insert into field_signoffs (tenant_id, appointment_id, contact_id, author_user_id, signer_name, statement_text, client_uuid)
     values (${t}, ${fxAppt.id}, ${contact.id}, ${owner}, 'Fixture Signer', 'Fixture statement', gen_random_uuid())`;
+  // T3-C (migrations 1175-1177): one row per new tenant table so the isolation tests cover them.
+  await admin`insert into doc_counters (tenant_id, kind, last_value) values (${t}, 'quote', 1), (${t}, 'invoice', 1)`;
+  const [fxQuote] =
+    await admin`insert into quotes (tenant_id, number, contact_id, title, subtotal_minor, total_minor)
+    values (${t}, 'Q-0001', ${contact.id}, 'Fixture quote', 10000, 10000) returning id`;
+  await admin`insert into quote_lines (tenant_id, quote_id, position, description, quantity, unit_price_minor, line_total_minor)
+    values (${t}, ${fxQuote.id}, 0, 'Fixture line', 1, 10000, 10000)`;
+  await admin`update quotes set status = 'accepted', terms_hash = ${'0'.repeat(64)}, sent_at = now(), accepted_at = now()
+    where id = ${fxQuote.id}`;
+  await admin`insert into quote_links (tenant_id, quote_id, token_hash, expires_at)
+    values (${t}, ${fxQuote.id}, ${`quote-hash-${key}`}, now() + interval '1 day')`;
+  await admin`insert into quote_acceptances (tenant_id, quote_id, accepted_name, terms_hash, total_minor_at_accept)
+    values (${t}, ${fxQuote.id}, 'Fixture Customer', ${'0'.repeat(64)}, 10000)`;
+  await admin`insert into quote_views (tenant_id, quote_id) values (${t}, ${fxQuote.id})`;
+  const [fxInv] =
+    await admin`insert into invoices (tenant_id, quote_id, contact_id, subtotal_minor, total_minor)
+    values (${t}, ${fxQuote.id}, ${contact.id}, 10000, 10000) returning id`;
+  await admin`insert into invoice_lines (tenant_id, invoice_id, position, description, quantity, unit_price_minor, line_total_minor)
+    values (${t}, ${fxInv.id}, 0, 'Fixture line', 1, 10000, 10000)`;
+  await admin`update invoices set status = 'partially_paid', number = 'INV-0001', amount_paid_minor = 2500, issued_at = now()
+    where id = ${fxInv.id}`;
+  const [fxPay] =
+    await admin`insert into payments (tenant_id, invoice_id, idempotency_key, amount_minor, method, verified, received_at)
+    values (${t}, ${fxInv.id}, ${`fixture-pay-${key}`}, 2500, 'cash', false, now()) returning id`;
+  await admin`insert into refunds (tenant_id, payment_id, invoice_id, amount_minor, reason, idempotency_key)
+    values (${t}, ${fxPay.id}, ${fxInv.id}, 500, 'Fixture refund', ${`fixture-ref-${key}`})`;
+  await admin`insert into invoice_deliveries (tenant_id, invoice_id, channel) values (${t}, ${fxInv.id}, 'email')`;
+  await admin`insert into invoice_views (tenant_id, invoice_id) values (${t}, ${fxInv.id})`;
+  await admin`insert into invoice_links (tenant_id, invoice_id, token_hash, expires_at)
+    values (${t}, ${fxInv.id}, ${`invoice-hash-${key}`}, now() + interval '1 day')`;
+  const [fxSched] =
+    await admin`insert into payment_schedules (tenant_id, quote_id, contact_id, total_minor)
+    values (${t}, ${fxQuote.id}, ${contact.id}, 10000) returning id`;
+  await admin`insert into schedule_milestones (tenant_id, schedule_id, position, label, amount_minor, trigger_kind, trigger_stage_id)
+    values (${t}, ${fxSched.id}, 0, 'Fixture milestone', 10000, 'on_stage', ${stage.id})`;
 
   return {
     tenantId: t,

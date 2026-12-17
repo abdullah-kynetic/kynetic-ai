@@ -55,6 +55,8 @@ export const envSchema = z.object({
   EMAIL_DELIVERABILITY_AUTOPAUSE: z.enum(['on', 'off']).default('on'),
   // SPEC-6-01. Sending-domain management. Off: createSendingDomain refuses and nothing calls Resend.
   EMAIL_DOMAINS_ENABLED: booleanString.default(false),
+  /** SPEC-6-02: broadcasts send nothing, and the batch job no-ops, unless this is on (and the gate allows). */
+  EMAIL_BROADCASTS_ENABLED: booleanString.default(false),
   // SPEC-6-01. Resend Free tier allows 3 domains across every tenant and stream.
   EMAIL_PLATFORM_DOMAIN_LIMIT: z.coerce.number().int().positive().default(3),
   // Phase 6 (KI-027). Calendar sync with Cal.com. Off unless this is true and both Cal.com values are
@@ -109,6 +111,10 @@ export const envSchema = z.object({
   PAYMENTS_WEBHOOKS_ENABLED: booleanString.default(false),
   PAYMENTS_LIVE_ALLOWED: booleanString.default(false),
   STRIPE_MODE: z.enum(['test']).default('test'),
+  // SPEC-3-04, 3-05. A human send of a quote or an invoice, and a human refund. Each default off.
+  QUOTES_SEND_ENABLED: booleanString.default(false),
+  INVOICES_SEND_ENABLED: booleanString.default(false),
+  REFUNDS_ENABLED: booleanString.default(false),
   STRIPE_WEBHOOK_SECRET: z.string().min(1).optional(),
   // Verified sending address for app email (ARCHITECTURE: Domain, DNS and email domain).
   EMAIL_FROM_ADDRESS: z.string().min(3).default('notifications@mail.kyneticai.com'),

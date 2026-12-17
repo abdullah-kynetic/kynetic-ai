@@ -10,7 +10,10 @@ export type OutboundModule =
   | 'reactivation'
   | 'opm'
   | 'crm'
-  | 'followup_bundle';
+  | 'followup_bundle'
+  | 'quotes'
+  | 'invoices'
+  | 'email_marketing';
 
 /** Who started the send. Existing callers are 'user' by default; the AI's own sends say 'ai' (SPEC-1-AUTO). */
 export type OutboundInitiator = 'user' | 'ai' | 'system';

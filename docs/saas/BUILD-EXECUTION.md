@@ -119,7 +119,7 @@ BRANCH: claude/t0-a
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: merged #301 (2026-12-16). P0-03 guards, P0-04 spec trace plus TRACE-PENDING.txt (Phase 0 ids only), P0-11 flag registry, P0-12 gate matrix.
+Status: merged #301 (2026-12-16). P0-03 guards, P0-04 spec trace plus TRACE-PENDING.txt (Phase 0 ids only; T0-T extended it to Phases 1 to 7 on 2026-12-17), P0-11 flag registry, P0-12 gate matrix.
 
 ### T0-B: Flow map ground truth and flow conformance suite, isolation completeness, agency and remodeler path proof
 
@@ -371,7 +371,7 @@ BRANCH: claude/t2-c
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: partly merged #310 (2026-12-16): SPEC-2-07 review requests, part of 2-08 and 2-09. Left: 2-07 A6, A8, A11, 2-08 A3 to A6 (thread T2-E). T2-D (2026-12-17) built SPEC-2-05 busy time behind a fake provider (A3, A5, A8, A9, I5; the Google adapter, push and connect flow wait on OQ-3, KI-050) and SPEC-2-09 A1 to A7 with the booking report route (PR #347).
+Status: partly merged #310 (2026-12-16): SPEC-2-07 review requests, part of 2-08 and 2-09. Left: 2-07 A6, A8, A11, 2-08 A3 to A6 (thread T2-E). T2-D (2026-12-17) built SPEC-2-05 busy time behind a fake provider (A3, A5, A8, A9, I5; the Google adapter, push and connect flow wait on OQ-3, KI-051) and SPEC-2-09 A1 to A7 with the booking report route (PR #347).
 
 ### S3: Phase 3 module specs
 
@@ -443,7 +443,7 @@ BRANCH: claude/t3-c
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: PR #334 open (branch claude/t3-c, migrations 1175 to 1177). Its CI failed only on the Docker Hub image pull; rerun after #338.
+Status: done 2026-12-16, PR pending merge on green CI. Migrations 1175-1177, `quotes/` and `invoices/` services, API routes, owner-only refund and void, hourly `money.sweep`. Notes and deviations in specs/phase-3/BUILD-NOTES-T3-C.md. Next unblocked: T3-D (UI, customer link pages). PR #334; an earlier CI failure was the Docker Hub image pull only (fixed on main by #338).
 
 ### T3-D: Quotes and invoices UI, customer status link
 
@@ -659,7 +659,7 @@ BRANCH: claude/t6-a
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: partly merged (2026-12-16): #304 suppression scope, unsubscribe and bounce (SPEC-6-04), #331 public unsubscribe routes, #336 sending domains and senders (SPEC-6-01, migrations 1240, 1241). PR #337 open for the email budget and deliverability monitor (6-02 budget, 6-06, migrations 1242, 1244). Broadcasts (6-02) not started (thread T6-D).
+Status: partly merged (2026-12-16): #304 suppression scope, unsubscribe and bounce (SPEC-6-04), #331 public unsubscribe routes, #336 sending domains and senders (SPEC-6-01, migrations 1240, 1241). #337 merged: email budget and deliverability monitor (6-02 budget, 6-06, migrations 1242, 1244). Broadcast backend (6-02, migration 1245, the `email_marketing` module, webhook feed into recipients and stream stats) built by the broadcasts thread 2026-12-17; its PR is the status line to update when it merges. Broadcast screens, the upgrade alert and MCP read tools are still open.
 
 ### T6-B: Email editor and sequences
 

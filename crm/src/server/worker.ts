@@ -1,3 +1,4 @@
+import { registerMoneySubscribers, registerMoneyWorker, scheduleMoneySweep } from './invoices';
 import { registerAgencyAuditBookedSubscriber } from './agency/audit-booked';
 import { registerOutboundCallSubscriber, registerOutboundCallWorker } from './calls';
 import { getEnv } from './env';
@@ -36,6 +37,7 @@ import { registerRetentionWorker, scheduleRetentionPurge } from './retention/pur
 import { registerScheduleWorkers, scheduleTenantJobs } from './schedules';
 import { registerUsageWorker } from './usage';
 import { registerReviewSendWorker } from './reviews';
+import { registerBroadcastWorkers } from './email/broadcast-jobs';
 import { registerWeeklyEmailWorker } from './reports/weekly-email';
 import { publishAdminDigest } from './admin/alerts';
 import { runMonitoringCheck } from './monitoring/run';
@@ -73,7 +75,9 @@ registerAppointmentSubscriber();
 registerBookingReminderSubscribers();
 registerAgencyAuditBookedSubscriber();
 await registerBookingReminderWorker();
+await registerMoneyWorker();
 registerReviewAutoSubscriber();
+registerMoneySubscribers();
 registerCalendarSyncSubscribers();
 await registerCalendarReconcileWorker();
 await registerCalendarPullWorker();
@@ -103,6 +107,7 @@ await scheduleRecurring(
 if (getEnv().CALCOM_SYNC_ENABLED) await scheduleCalendarReconcile();
 if (getEnv().GOOGLE_CALENDAR_SYNC_ENABLED) await scheduleCalendarPull();
 if (getEnv().BOOKING_REMINDERS_ENABLED) await scheduleBookingReminders();
+await scheduleMoneySweep();
 await registerAutomationWorker();
 await registerReportWorker();
 await registerScheduleWorkers();
@@ -110,6 +115,7 @@ await registerRetentionWorker();
 await registerUsageWorker();
 await registerWeeklyEmailWorker();
 await registerReviewSendWorker();
+await registerBroadcastWorkers();
 await registerTenantExportWorker();
 await registerWorker('admin.digest', async () => {
   await publishAdminDigest();

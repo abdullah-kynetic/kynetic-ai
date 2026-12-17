@@ -13,7 +13,10 @@ export const MODULE_KEYS = [
   'forms',
   'surveys',
   'sites',
-  'field_mode'
+  'field_mode',
+  'quotes',
+  'invoices',
+  'email_marketing'
 ] as const;
 export type ModuleKey = (typeof MODULE_KEYS)[number];
 

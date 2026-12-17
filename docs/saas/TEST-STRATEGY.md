@@ -32,9 +32,12 @@ A flow step with no test is shown as **UNPROVEN** in the flow map's status colum
 
 Every acceptance line in a spec has an id, `SPEC-<phase>-<nn>-A<k>`. The test names it in its title: `it('SPEC-1-03-A4: STOP from a number blocks later sends', ...)`. A script (`crm/scripts/spec-trace.ts`, built in Phase 0) reads the specs and the tests and fails when:
 
-- an acceptance id has no test, or
+- an acceptance id has no test and is not on its phase's pending list, or
 - a test names an id that does not exist, or
-- a spec is marked built or verified with an untested acceptance line.
+- a spec is marked built or verified with an untested acceptance line, or
+- a pending entry is stale: it now has a test, it is not an acceptance id of that phase, it is listed twice, or it sits under another spec's section.
+
+Pending lists hold the honest remainder: Phase 0 in `docs/saas/TRACE-PENDING.txt`, Phases 1 to 7 in `docs/saas/specs/phase-<n>/TRACE-PENDING.txt`, one `# SPEC-x` section per spec, one `<id> <owner thread>` line per untested id. A PR that adds a test for a pending id deletes that line in the same PR. List an id only while no real test checks it; a test whose title names an id must check what that acceptance line says. One title may cover several ids of one spec with shorthand (`SPEC-2-11-A1/A2`, `SPEC-O1-A2 and A11`). Unit, integration and Playwright (`*.spec.ts`) titles all count; skipped and todo tests do not. The script runs in `bun run verify` and in CI through `tests/guards/spec-trace.test.ts`.
 
 ## 4. Structural guards (run in CI as tests)
 

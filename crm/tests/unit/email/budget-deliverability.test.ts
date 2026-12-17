@@ -10,27 +10,29 @@ import {
   warmupCap
 } from '@/server/email';
 
+// The budget rules behind SPEC-6-02-A14 and A15. Those ids stay pending until a broadcast test runs
+// them end to end (these titles used to name A10 to A13, which the spec gives to other checks).
 describe('SPEC-6-02 platform budget (Resend Free tier)', () => {
-  it('SPEC-6-02-A10 marketing never uses the last 40 of the day, system email still goes', () => {
+  it('marketing never uses the last 40 of the day, system email still goes', () => {
     expect(marketingRemaining({ todayTotal: 0, monthTotal: 0 })).toBe(60);
     expect(marketingRemaining({ todayTotal: 60, monthTotal: 60 })).toBe(0);
     expect(systemRemaining({ todayTotal: 60, monthTotal: 60 })).toBe(40);
     expect(systemRemaining({ todayTotal: 100, monthTotal: 100 })).toBe(0);
   });
 
-  it('SPEC-6-02-A11 the monthly limit caps marketing too', () => {
+  it('the monthly limit caps marketing too', () => {
     expect(marketingRemaining({ todayTotal: 0, monthTotal: 2990 })).toBe(10);
     expect(marketingRemaining({ todayTotal: 0, monthTotal: 3000 })).toBe(0);
   });
 
-  it('SPEC-6-02-A12 the effective cap is the smallest of tenant, warm-up and platform', () => {
+  it('the effective cap is the smallest of tenant, warm-up and platform', () => {
     expect(effectiveCap(500, warmupCap(1), 60)).toBe(50);
     expect(effectiveCap(500, warmupCap(20), 60)).toBe(60);
     expect(effectiveCap(30, warmupCap(40, 30), 60)).toBe(30);
     expect(warmupCap(5)).toBe(150);
   });
 
-  it('SPEC-6-02-A13 the upgrade alert names its reasons and never buys anything', () => {
+  it('the upgrade alert names its reasons and never buys anything', () => {
     const base = {
       last7DaysTotals: [10, 20],
       monthTotal: 100,

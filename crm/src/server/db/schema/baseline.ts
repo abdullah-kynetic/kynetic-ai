@@ -469,7 +469,7 @@ export const moduleCatalog = pgTable(
   (table) => [
     check(
       'module_catalog_module_key_check',
-      sql`module_key = ANY (ARRAY['platform'::text, 'alex_core'::text, 'quote_followup'::text, 'after_hours'::text, 'missed_call_textback'::text, 'reactivation'::text, 'opm'::text, 'followup_bundle'::text, 'crm'::text, 'shop_ops'::text, 'forms'::text, 'surveys'::text, 'sites'::text])`
+      sql`module_key = ANY (ARRAY['platform'::text, 'alex_core'::text, 'quote_followup'::text, 'after_hours'::text, 'missed_call_textback'::text, 'reactivation'::text, 'opm'::text, 'followup_bundle'::text, 'crm'::text, 'shop_ops'::text, 'forms'::text, 'surveys'::text, 'sites'::text, 'field_mode'::text, 'quotes'::text, 'invoices'::text])`
     )
   ]
 );
@@ -1231,7 +1231,9 @@ export const messages = pgTable(
     sourceRunId: uuid('source_run_id'),
     sourceRecipe: text('source_recipe'),
     // SPEC-O1 (migration 1300): the run that created the row.
-    runId: uuid('run_id')
+    runId: uuid('run_id'),
+    // SPEC-6-02 (migration 1245)
+    broadcastId: uuid('broadcast_id')
   },
   (table) => [
     index('messages_contact_idx').using(

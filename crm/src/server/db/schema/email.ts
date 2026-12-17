@@ -186,3 +186,76 @@ export const emailStreamState = pgTable(
     }).onDelete('restrict')
   ]
 );
+
+// SPEC-6-02 (migration 1245): a broadcast and its per-contact recipient rows.
+export const emailBroadcasts = pgTable(
+  'email_broadcasts',
+  {
+    id: uuid().defaultRandom().primaryKey().notNull(),
+    tenantId: uuid('tenant_id').notNull(),
+    name: text().notNull(),
+    subject: text().notNull(),
+    preheader: text(),
+    templateId: uuid('template_id'),
+    bodySnapshot: jsonb('body_snapshot').default({}).notNull(),
+    senderId: uuid('sender_id').notNull(),
+    segment: jsonb().default({}).notNull(),
+    segmentCountPreview: integer('segment_count_preview'),
+    status: text().default('draft').notNull(),
+    pauseReason: text('pause_reason'),
+    scheduledAt: timestamp('scheduled_at', { withTimezone: true, mode: 'string' }),
+    throttlePerHour: integer('throttle_per_hour').default(500).notNull(),
+    testSentAt: timestamp('test_sent_at', { withTimezone: true, mode: 'string' }),
+    startedAt: timestamp('started_at', { withTimezone: true, mode: 'string' }),
+    finishedAt: timestamp('finished_at', { withTimezone: true, mode: 'string' }),
+    failedBatches: integer('failed_batches').default(0).notNull(),
+    counts: jsonb().default({}).notNull(),
+    createdBy: uuid('created_by'),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'string' })
+      .defaultNow()
+      .notNull()
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.tenantId],
+      foreignColumns: [tenants.id],
+      name: 'email_broadcasts_tenant_id_fkey'
+    }).onDelete('restrict'),
+    index('email_broadcasts_status_idx').on(t.tenantId, t.status, t.scheduledAt)
+  ]
+);
+
+export const emailBroadcastRecipients = pgTable(
+  'email_broadcast_recipients',
+  {
+    id: uuid().defaultRandom().primaryKey().notNull(),
+    tenantId: uuid('tenant_id').notNull(),
+    broadcastId: uuid('broadcast_id').notNull(),
+    contactId: uuid('contact_id').notNull(),
+    address: text().notNull(),
+    status: text().default('queued').notNull(),
+    skipReason: text('skip_reason'),
+    messageId: uuid('message_id'),
+    sentAt: timestamp('sent_at', { withTimezone: true, mode: 'string' }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
+      .defaultNow()
+      .notNull()
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.tenantId],
+      foreignColumns: [tenants.id],
+      name: 'email_broadcast_recipients_tenant_id_fkey'
+    }).onDelete('restrict'),
+    foreignKey({
+      columns: [t.broadcastId],
+      foreignColumns: [emailBroadcasts.id],
+      name: 'email_broadcast_recipients_broadcast_id_fkey'
+    }).onDelete('restrict'),
+    unique('email_broadcast_recipients_broadcast_id_contact_id_key').on(t.broadcastId, t.contactId),
+    index('email_broadcast_recipients_status_idx').on(t.broadcastId, t.status)
+  ]
+);

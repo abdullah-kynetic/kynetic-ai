@@ -5,8 +5,11 @@
 > The portal in `crm/` is the source of truth for lead, client and call data. `CLAUDE.md` says Twenty is a frozen read-only safety copy; project memory says it was removed on 2026-11-15 and `crm.kyneticai.com` returns 502. Both values are recorded here and the mismatch is not resolved. The old `COMPLETION-PLAN.md` is historical evidence, not a plan.
 
 ## Open
-### KI-050: Google calendar sync has no Google adapter or connect screen (medium)
+### KI-051: Google calendar sync has no Google adapter or connect screen (medium)
 Found 2026-12-17 by T2-D. Busy-time blocking is built and tested with a fake provider only. There is no Google Calendar adapter, OAuth connect flow, settings screen or push of portal appointments to Google (SPEC-2-05 A1, A2, A4, A6, A7, A10, A13 still pending). It needs the Google OAuth app (OQ-3, Abdullah). `GOOGLE_CALENDAR_SYNC_ENABLED` stays off until then.
+
+### KI-045: Quotes and invoices have no customer pages or MCP tools yet (low)
+Found 2026-12-16 (T3-C). The backend and `/api/public/...` routes exist; the pages at `/q/[token]` and `/i/[token]` are T3-D, and MCP tools and service-token scopes for quotes and invoices are not built. `payments` and `refunds` have no connection-table foreign key until T3-B's connection table exists. Senders stay off (`QUOTES_SEND_ENABLED`, `INVOICES_SEND_ENABLED`).
 
 ### KI-044: MCP key not locked to the VPS address; support reply route has no integration test (low)
 Found 2026-11-23. The MCP server and a tool for every service route are in PRs #239 to #253. Nothing is hosted: B2 (hosting, DNS, Caddy for mcp.kyneticai.com) and a portal deploy are held for a yes. The admin key has not been created on the server, and `SERVICE_API_OWNER_EMAIL` is still unset there, so admin key pages refuse everyone (see STATUS). The staff support reply route (`POST /api/service/platform/support/{id}/reply`) used to fail on any object body because the portal function reads only a string; #253 accepts `{ "body": "..." }`, but no integration test covers that route yet.
@@ -453,3 +456,6 @@ Found 2026-12-16 by P0-01. Flow map rows C5, C6, D4, D5, E4, F4, G2, G3, L8 desc
 
 ### KI-049: Flow rows built but without a conformance test (medium)
 Found 2026-12-16 by P0-01. Flow map rows D2, D6, G1, G4, H2, H4, I3, I6, J3, J4, L1, L4, L10 (L6 proven by T1-F, 2026-12-16) have code but no test that walks the row. Each needs a test in `crm/tests/flow/` or the owning integration file; the registry in `crm/tests/flow/flow-registry.ts` lists them and must shrink as tests are added. J3 also overlaps KI-043 (retention test fails).
+
+### KI-050: Open PRs that add tests for pending ids fail spec-trace until they delete the line (low, 2026-12-17)
+Since T0-T, a test for an id listed in `docs/saas/specs/phase-<n>/TRACE-PENDING.txt` makes `spec-trace` fail ("now has a test: remove it"). PRs opened before T0-T merged (#342) need to delete their newly tested ids from the phase list when they rebase on main.

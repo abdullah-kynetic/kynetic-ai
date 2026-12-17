@@ -27,6 +27,10 @@ export const FLAG_META: Record<string, { owner: string; turnsOn: string }> = {
     owner: 'Abdullah',
     turnsOn: 'Set true to let staff add and verify client sending domains with Resend (SPEC-6-01). Live change.'
   },
+  EMAIL_BROADCASTS_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn: 'Set true, with the email_marketing module on for a client and OUTBOUND_ENABLED, to let that client send email broadcasts (SPEC-6-02). Live change.'
+  },
   CALCOM_SYNC_ENABLED: {
     owner: 'Abdullah',
     turnsOn: 'Set true with CAL_API_KEY and CAL_EVENT_TYPE_ID. Live change.'
@@ -59,6 +63,18 @@ export const FLAG_META: Record<string, { owner: string; turnsOn: string }> = {
   PAYMENTS_LIVE_ALLOWED: {
     owner: 'Abdullah',
     turnsOn: 'Leave false. Live-mode money events and keys are refused until a named live approval.'
+  },
+  QUOTES_SEND_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn: 'Set true (and OUTBOUND_ENABLED) to let a person send a quote link to a customer (SPEC-3-04).'
+  },
+  INVOICES_SEND_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn: 'Set true (and OUTBOUND_ENABLED) to send invoice links, receipts and the first reminder (SPEC-3-05).'
+  },
+  REFUNDS_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn: 'Set true to let an owner issue a refund. Needs PAYMENTS_ENABLED for online refunds (SPEC-3-05).'
   },
   REVIEW_REQUESTS_ENABLED: {
     owner: 'Abdullah',

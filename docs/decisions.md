@@ -250,3 +250,7 @@ Decided: Abdullah approved restoring the authenticator step for owner and partne
 
 ## 2026-12-17: T2-D build choices for calendar busy time and booking analytics
 Decided by the build thread inside the approved Phase 2 specs; disagree and it changes. (1) SPEC-2-05 ships busy time only, behind a fake provider and the off flag `GOOGLE_CALENDAR_SYNC_ENABLED`; pushing portal appointments to Google, conflicts, the webhook channel and the OAuth connect flow wait for the Google OAuth app (OQ-3). (2) SPEC-2-09 reads base tables and aggregates in code instead of the SQL views of migration 1147; a daily rollup table is the follow-up if it gets slow. (3) Booking numbers get their own read tool `get_booking_report` instead of extra fields on `get_kpi_summary`, so every service route keeps a tool. (4) The report has no module gate because there is no `booking` module key yet.
+
+## 2026-12-16: T3-C money backend choices (build thread, pending Abdullah's confirmation)
+
+Public quote and invoice pages use a token resolver plus a system-role tenant context (the booking-link pattern). Module keys `quotes` and `invoices` were added to `module_catalog` so the outbound gate can check them per tenant. A milestone coming due only drafts an invoice and notifies the owner; issuing and sending stay a human action. Full list in `docs/saas/specs/phase-3/BUILD-NOTES-T3-C.md`.

@@ -1,0 +1,4 @@
+# Phase 1 acceptance ids with no test yet, grouped by spec, each with the thread that owns it
+# ("unassigned" has no thread yet, "deferred" is parked in the phase plan). spec-trace.ts fails
+# when an id here gains a test (delete the line in the same PR) and when an untested Phase 1 id
+# is missing from this list. Only list an id here while no real test checks it.
