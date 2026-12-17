@@ -35,7 +35,11 @@ export const RATE_LIMITS = {
   surveySubmitIp: { name: 'survey_submit_ip', limit: 20, windowSeconds: 60 },
   pageViewIp: { name: 'page_view_ip', limit: 300, windowSeconds: 60 },
   impersonationStart: { name: 'impersonation_start', limit: 20, windowSeconds: 3600 },
-  publicToken: { name: 'public_token', limit: 30, windowSeconds: 60 }
+  publicToken: { name: 'public_token', limit: 30, windowSeconds: 60 },
+  // SPEC-7-05 section 5: the Caddy ask endpoint per source, and the Domains screen actions.
+  hostAsk: { name: 'host_ask', limit: 60, windowSeconds: 60 },
+  hostAdd: { name: 'host_add', limit: 10, windowSeconds: 3600 },
+  hostRecheck: { name: 'host_recheck', limit: 6, windowSeconds: 3600 }
 } as const satisfies Record<string, RateLimitRule>;
 
 export type RateLimitResult = {

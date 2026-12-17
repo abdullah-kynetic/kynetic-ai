@@ -56,7 +56,7 @@ describe('A-2 the migration is idempotent', () => {
     // out of the way while it re-runs and is put back by the later migration, as on a fresh database.
     const before = await db.admin`select count(*)::int as n from module_catalog`;
     await db.admin`alter table module_catalog no force row level security`;
-    await db.admin`delete from module_catalog where module_key in ('forms', 'surveys', 'sites', 'field_mode', 'quotes', 'invoices', 'email_marketing', 'collections')`;
+    await db.admin`delete from module_catalog where module_key in ('forms', 'surveys', 'sites', 'field_mode', 'quotes', 'invoices', 'email_marketing', 'collections', 'custom_domains')`;
     const one = readFileSync('drizzle/1097_shop_ops_module.sql', 'utf8').split(
       '--> statement-breakpoint'
     );
@@ -78,6 +78,8 @@ describe('A-2 the migration is idempotent', () => {
     for (const statement of later('1245_email_broadcasts')) await db.admin.unsafe(statement);
     // 1371 adds `collections` the same way, after 1245.
     for (const statement of later('1371_collections')) await db.admin.unsafe(statement);
+    // 1381 adds `custom_domains` the same way, after 1371.
+    for (const statement of later('1381_tenant_hosts_phase7')) await db.admin.unsafe(statement);
     const after = await db.admin`select count(*)::int as n from module_catalog`;
     expect(after[0]!.n).toBe(before[0]!.n);
     const force =

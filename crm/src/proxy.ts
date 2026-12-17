@@ -7,6 +7,13 @@ import { decideAdminAccess } from '@/server/admin/guard';
 import { resolveViewAs, VIEW_AS_COOKIE } from '@/server/impersonation';
 import { isOriginAllowed } from '@/server/security/origin';
 import { isHtmlNavigation, safeNextPath } from '@/lib/return-path';
+import { resolveHost } from '@/server/hosts/service';
+import {
+  CUSTOM_HOST_NOT_FOUND_BODY,
+  decideCustomHost,
+  hostOnly,
+  isPortalHost
+} from '@/server/hosts/routing';
 
 // Runs before every page and API request: Origin check for state-changing requests (server
 // actions are POSTs to their page), then CSP nonce and security headers (SECURITY 2.1, 5.2).
@@ -15,11 +22,18 @@ export async function proxy(request: NextRequest) {
   const nonce = newNonce();
   const headers = securityHeaders(nonce, isDev);
 
+  // SPEC-7-05: a client's own hostname. With the flag off nothing changes for any host.
+  const env = getEnv();
+  const hostname = hostOnly(request.headers.get('host') ?? request.nextUrl.host);
+  if (env.CUSTOM_DOMAINS_ENABLED && !isPortalHost(hostname, env.APP_BASE_URL)) {
+    return customHostResponse(request, hostname, nonce, headers);
+  }
+
   const allowed = isOriginAllowed({
     method: request.method,
     pathname: request.nextUrl.pathname,
     origin: request.headers.get('origin'),
-    appOrigin: new URL(getEnv().APP_BASE_URL).origin
+    appOrigin: new URL(env.APP_BASE_URL).origin
   });
   if (!allowed) {
     return NextResponse.json(errorBody('FORBIDDEN', 'Request origin not allowed.'), {
@@ -90,6 +104,59 @@ export async function proxy(request: NextRequest) {
   // Public surfaces (/s, /p, /f) are script-free and set their own stricter headers (SPEC-5-07).
   if (/^\/(s|p|f)\//.test(path)) return response;
   for (const [name, value] of Object.entries(headers)) response.headers.set(name, value);
+  return response;
+}
+
+/**
+ * SPEC-7-05 section 5 (a) to (f). Unknown, pending and removed names, and every path outside the
+ * tenant's public pages, get the same bare 404. A served request carries no cookie in or out, and a
+ * post must come from the host's own https origin.
+ */
+async function customHostResponse(
+  request: NextRequest,
+  hostname: string,
+  nonce: string,
+  headers: Record<string, string>
+): Promise<NextResponse> {
+  const notFound = () =>
+    withSecurityHeaders(
+      new NextResponse(CUSTOM_HOST_NOT_FOUND_BODY, {
+        status: 404,
+        headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+      }),
+      headers
+    );
+  const decision = decideCustomHost(hostname, request.nextUrl, await resolveHost(hostname));
+  if (decision.kind === 'not_found') return notFound();
+  if (decision.kind === 'redirect')
+    return withSecurityHeaders(NextResponse.redirect(decision.location, 308), headers);
+  const path = request.nextUrl.pathname;
+  const allowed = isOriginAllowed({
+    method: request.method,
+    pathname: path,
+    origin: request.headers.get('origin'),
+    appOrigin: decision.origin
+  });
+  if (!allowed) {
+    return NextResponse.json(errorBody('FORBIDDEN', 'Request origin not allowed.'), {
+      status: 403,
+      headers: { ...headers, 'Cache-Control': 'no-store' }
+    });
+  }
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.delete('cookie'); // no session or view-as cookie is read on a custom host
+  requestHeaders.set('x-nonce', nonce);
+  requestHeaders.set('x-pathname', decision.rewriteTo ?? path);
+  requestHeaders.set('Content-Security-Policy', headers['Content-Security-Policy']);
+  const target = decision.rewriteTo ?? path;
+  const response = decision.rewriteTo
+    ? NextResponse.rewrite(new URL(`${decision.rewriteTo}${request.nextUrl.search}`, request.url), {
+        request: { headers: requestHeaders }
+      })
+    : NextResponse.next({ request: { headers: requestHeaders } });
+  if (!/^\/(s|p|f)\//.test(target))
+    for (const [name, value] of Object.entries(headers)) response.headers.set(name, value);
+  response.headers.delete('set-cookie');
   return response;
 }
 

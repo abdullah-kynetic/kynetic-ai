@@ -87,6 +87,10 @@ export const SYSTEM_CATALOG: Record<ModuleKey, { label: string; outcome: string 
     label: 'Collections',
     outcome:
       'Polite reminders for overdue invoices. You approve every reminder after the first, and a payment stops them.'
+  },
+  custom_domains: {
+    label: 'Custom domains',
+    outcome: 'Your booking page and forms can run on your own web address, like book.yourshop.com.'
   }
 };
 

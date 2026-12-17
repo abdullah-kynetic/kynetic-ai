@@ -96,7 +96,13 @@ export const QUEUES = {
   /** SPEC-3-08. Monthly on the 2nd: usage previews for clients with an active rule; no-ops unless USAGE_REBILL_ENABLED. */
   'rebill.close': { ...retrying, policy: 'short' },
   /** SPEC-3-09. Hourly: opens overdue cases, drafts reminders, sends approved ones through the gate (flag-off by default). */
-  'collections.daily': { ...retrying, policy: 'short' }
+  'collections.daily': { ...retrying, policy: 'short' },
+  /** SPEC-7-05. One DNS check of one custom host. Retries 3 times; no-ops unless CUSTOM_DOMAINS_ENABLED. */
+  'hosts.verify': { retryLimit: 3, retryDelay: 30, retryBackoff: true, policy: 'short' },
+  /** SPEC-7-05. One TLS handshake to a verified host; requeues itself every 2 minutes, at most 10 times. */
+  'hosts.probe': { retryLimit: 3, retryDelay: 30, retryBackoff: true, policy: 'short' },
+  /** SPEC-7-05. Every 5 minutes: checks the hosts that are due (waiting ones often, live ones daily). */
+  'hosts.sweep': { ...retrying, policy: 'short' }
 } as const satisfies Record<string, QueueDef>;
 
 export type QueueName = keyof typeof QUEUES;

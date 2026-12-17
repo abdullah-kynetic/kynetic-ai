@@ -732,7 +732,7 @@ BRANCH: claude/t7-a
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: not started (thread T7-A in COORDINATOR-PLAN.md).
+Status: done 2026-12-17, PR #364 (SPEC-7-05-A1 to A15 tested; flag off; Caddy, firewall and DNS steps wait for Abdullah, see docs/saas/specs/phase-7/BUILD-NOTES-T7-A.md).
 
 ### T7-B: Platform admin and scale and cost review
 
