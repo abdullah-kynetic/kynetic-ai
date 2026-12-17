@@ -298,6 +298,44 @@ describe('M4-05 call-end processing', () => {
     const [call] = await callsFor(ev.providerCallId);
     expect(call).toMatchObject({ direction: 'inbound', contact_id: a.contactId });
   });
+
+  it('SPEC-4-S1-02 catalog (T4-A2): an unanswered inbound call emits call.missed once; answered and outbound calls do not', async () => {
+    const provider = setup();
+    const missed = event({ kind: 'inbound', direction: 'inbound', outcome: 'no_answer' });
+    const answered = event({ kind: 'inbound', direction: 'inbound', outcome: 'booked' });
+    const outbound = event({ outcome: 'no_answer' });
+    for (const ev of [missed, answered, outbound]) {
+      await post(provider, ev);
+      await run(ev.externalId);
+    }
+    // Run again: the guard that writes call.completed once also writes call.missed once.
+    const [row] =
+      await db.admin`select id from webhook_events where source = 'elevenlabs' and external_id = ${missed.externalId}`;
+    await createVoiceProcessor({ provider, storage })({
+      id: row.id,
+      source: 'elevenlabs',
+      externalId: missed.externalId,
+      tenantId: null,
+      payload: missed
+    });
+    const count = async (providerCallId: string) => {
+      const [call] = await callsFor(providerCallId);
+      const [r] =
+        await db.admin`select count(*)::int as n from pgboss.job where name = 'event.dispatch' and data->>'name' = 'call.missed' and data->'payload'->>'callId' = ${call.id}`;
+      return r.n as number;
+    };
+    expect(await count(missed.providerCallId)).toBe(1);
+    expect(await count(answered.providerCallId)).toBe(0);
+    expect(await count(outbound.providerCallId)).toBe(0);
+    const [job] =
+      await db.admin`select data from pgboss.job where name = 'event.dispatch' and data->>'name' = 'call.missed'`;
+    expect(Object.keys(job.data.payload).sort()).toEqual([
+      'callId',
+      'contactId',
+      'outcome',
+      'startedAt'
+    ]);
+  });
 });
 
 describe('M4-05 recording access', () => {

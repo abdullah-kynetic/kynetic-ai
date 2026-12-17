@@ -318,6 +318,16 @@ export async function writeCallInTransaction(
         startedAt: startedAt.toISOString()
       }
     });
+    // T4-A2 (SPEC-4-S1-02 catalog): an inbound call nobody answered also emits `call.missed`, once,
+    // inside the same guard, so an n8n recipe can start from it without reading the outcome itself.
+    if (ev.direction === 'inbound' && (outcome === 'no_answer' || outcome === 'voicemail')) {
+      await emitEvent(tx, {
+        name: 'call.missed',
+        tenantId: ctx.tenantId,
+        actor: { type: 'system' },
+        payload: { callId, contactId, outcome, startedAt: startedAt.toISOString() }
+      });
+    }
     if (outcome === 'dnc') await honourDnc(ctx, tx, contactId, ev.counterpartE164);
   }
   return { callId, needsRecording: !existing?.recordingKey };
