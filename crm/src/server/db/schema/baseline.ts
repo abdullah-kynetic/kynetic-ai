@@ -1225,7 +1225,9 @@ export const messages = pgTable(
     clientKey: text('client_key'),
     // SPEC-4-S1-01 (migration 1191)
     sourceRunId: uuid('source_run_id'),
-    sourceRecipe: text('source_recipe')
+    sourceRecipe: text('source_recipe'),
+    // SPEC-6-02 (migration 1245)
+    broadcastId: uuid('broadcast_id')
   },
   (table) => [
     index('messages_contact_idx').using(

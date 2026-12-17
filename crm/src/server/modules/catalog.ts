@@ -54,6 +54,11 @@ export const SYSTEM_CATALOG: Record<ModuleKey, { label: string; outcome: string 
     label: 'Forms and consent capture',
     outcome:
       'Public lead forms that store who agreed to be contacted, and exactly what they agreed to.'
+  },
+  email_marketing: {
+    label: 'Email marketing',
+    outcome:
+      'Send one email to a group of customers who agreed to hear from you, with unsubscribe and bounce handling built in.'
   }
 };
 

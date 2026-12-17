@@ -133,6 +133,14 @@ async function seedTenant(
   const [sendDomain] =
     await admin`insert into email_sending_domains (tenant_id, stream, domain, status) values (${t}, 'system', ${`mail-${key}.example.test`}, 'verified') returning id`;
   await admin`insert into email_senders (tenant_id, stream, domain_id, from_name, local_part) values (${t}, 'system', ${sendDomain.id}, 'Seed sender', 'hello')`;
+  // SPEC-6-02 (migration 1245): a marketing sender with a business address, one broadcast and one recipient row.
+  const [mktDomain] =
+    await admin`insert into email_sending_domains (tenant_id, stream, domain, status) values (${t}, 'marketing', ${`news-${key}.example.test`}, 'verified') returning id`;
+  const [mktSender] =
+    await admin`insert into email_senders (tenant_id, stream, domain_id, from_name, local_part, business_address) values (${t}, 'marketing', ${mktDomain.id}, 'Seed marketing', 'news', '1 Test St, Austin, TX 78701') returning id`;
+  const [bcast] =
+    await admin`insert into email_broadcasts (tenant_id, name, subject, sender_id) values (${t}, 'Seed broadcast', 'Seed subject', ${mktSender.id}) returning id`;
+  await admin`insert into email_broadcast_recipients (tenant_id, broadcast_id, contact_id, address) values (${t}, ${bcast.id}, ${contact.id}, ${`recipient-${key}@example.test`})`;
   await admin`insert into consents (tenant_id, contact_id, channel, kind, source) values (${t}, ${contact.id}, 'sms', 'express_written', 'form')`;
   await admin`insert into dnc_entries (tenant_id, e164, source) values (${t}, ${`+1555555019${n}`}, 'staff')`;
   await admin`insert into webhook_events (source, external_id, tenant_id, payload) values ('fake', ${`evt-${key}`}, ${t}, '{}')`;
