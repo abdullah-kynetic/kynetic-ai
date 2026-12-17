@@ -561,3 +561,7 @@ Branch `claude/t2-a2-booking-settings`, repo only, no migration. Settings functi
 ### 2026-12-16 — T3-C quotes, invoices, deposits and milestones backend (Phase 3)
 
 Branch `claude/t3-c`, migrations 1175 to 1177, repo only. Quotes (versioned, accepted with evidence, terms hash), invoices (gapless numbers, append-only ledger postings, manual and verified payments, owner-only refund and void), deposits and milestone schedules (stage, date or acceptance triggered; a due milestone only drafts an invoice, never sends). Every customer send goes through the outbound gate; flags `QUOTES_SEND_ENABLED`, `INVOICES_SEND_ENABLED`, `REFUNDS_ENABLED` default off. Hourly `money.sweep` job. Deviations and questions: `docs/saas/specs/phase-3/BUILD-NOTES-T3-C.md`. No deploy, no provider call, no secret.
+
+### 2026-12-17 — T3-D quotes and invoices screens and customer link pages (Phase 3)
+
+Branch `claude/t3-d`, no migration, repo only. Public quote and invoice pages (accept form, pay link, return-from-processor check that only reads), staff quote, invoice and payment-schedule screens under `/dashboard/money`. Browser tests: 44 px controls and axe at 390 and 1280 px. Notes: `docs/saas/specs/phase-3/BUILD-NOTES-T3-D.md`. No deploy, no provider call, no secret.

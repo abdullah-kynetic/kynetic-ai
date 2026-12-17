@@ -461,7 +461,7 @@ BRANCH: claude/t3-d
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: not started (thread T3-D in COORDINATOR-PLAN.md, after #334).
+Status: done 2026-12-17, PR pending merge on green CI. Customer pages `/q/[token]` and `/i/[token]`, staff screens under `/dashboard/money`, read-only payment status route. Notes, the module key list rule and open items in specs/phase-3/BUILD-NOTES-T3-D.md. Next unblocked: T3-E.
 
 ### T3-E: Usage rebilling, collections, tax notes
 
