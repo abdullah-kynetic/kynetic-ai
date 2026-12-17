@@ -163,6 +163,11 @@ const EXTRA_TABLES = [
   'review_settings',
   'review_profiles',
   'approvals',
+  // T4-C2 agent runtime and evaluation, migration 1340.
+  'agent_runs',
+  'agent_steps',
+  'eval_reports',
+  'recipe_approvals',
   'event_hook_deliveries',
   'client_referrals',
   // Phase 2 staff-only archive of the Twenty planning records.

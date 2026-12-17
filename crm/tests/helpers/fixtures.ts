@@ -236,6 +236,10 @@ async function seedTenant(
     values (${t}, gen_random_uuid(), 'lead.created', 'n8n-lead-created', 'delivered')`;
   await admin`insert into approvals (tenant_id, kind, subject_type, subject_id, summary, required_role)
     values (${t}, 'money', 'fixture', gen_random_uuid(), 'Fixture approval', 'owner')`;
+  const [agentRun] =
+    await admin`insert into agent_runs (tenant_id, recipe_key, recipe_version, prompt_hash, max_steps, inputs)
+      values (${t}, 'quote_draft', 1, 'fixture', 6, '{}') returning id`;
+  await admin`insert into agent_steps (tenant_id, agent_run_id, seq, kind, status) values (${t}, ${agentRun.id}, 1, 'model', 'ok')`;
   await admin`insert into client_referrals (tenant_id, referrer_contact_id, referee_name) values (${t}, ${contact.id}, 'Fixture referee')`;
   await admin`insert into review_snapshots (tenant_id, source, captured_on, review_count, average_rating) values (${t}, 'Google', date '2020-01-01', 1, 4.00)`;
   const [auto] =
