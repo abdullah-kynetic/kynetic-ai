@@ -371,7 +371,7 @@ BRANCH: claude/t2-c
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: partly merged #310 (2026-12-16): SPEC-2-07 review requests, part of 2-08 and 2-09. Left: 2-07 A6, A8, A11, 2-08 A3 to A6 (thread T2-E). T2-D (2026-12-17) built SPEC-2-05 busy time behind a fake provider (A3, A5, A8, A9, I5; the Google adapter, push and connect flow wait on OQ-3, KI-050) and SPEC-2-09 A1 to A7 with the booking report route.
+Status: partly merged #310 (2026-12-16): SPEC-2-07 review requests, part of 2-08 and 2-09. Left: 2-07 A6, A8, A11, 2-08 A3 to A6 (thread T2-E). T2-D (2026-12-17) built SPEC-2-05 busy time behind a fake provider (A3, A5, A8, A9, I5; the Google adapter, push and connect flow wait on OQ-3, KI-050) and SPEC-2-09 A1 to A7 with the booking report route (PR #347).
 
 ### S3: Phase 3 module specs
 
