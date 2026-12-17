@@ -3,6 +3,7 @@ import type { Db } from '../db/client';
 import { contacts, emailSuppressions, tenants } from '../db/schema';
 import { revokeConsent } from '../consent';
 import { withTenant } from '../tenancy';
+import { emitAddressExit } from './exit-events';
 import { maskAddress, mergeSuppression, type SuppressionRow } from './suppression-rules';
 import { normalizeAddress, verifyUnsubscribeToken } from './unsubscribe-token';
 
@@ -68,6 +69,14 @@ export async function recordUnsubscribe(
           { tx }
         );
       }
+      // SPEC-6-03: cancels any email sequence still running for these contacts.
+      await emitAddressExit(tx, {
+        tenantId,
+        address,
+        name: 'email.unsubscribed',
+        reason: 'unsubscribed',
+        contactIds: matches.map((c) => c.id)
+      });
       return true;
     },
     { db: opts.db }

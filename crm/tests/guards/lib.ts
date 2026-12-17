@@ -22,6 +22,7 @@ export const SEND_ALLOWLIST: Record<string, string> = {
   'admin/alerts.ts': 'system email: staff failure alerts',
   'notifications/email.ts': 'system email: in-app notification mirrored to staff',
   'email/wire.ts': 'system email: auth and portal mail',
+  'email/templates.ts': 'system email: editor test send, only to the signed-in user own address',
   'reports/ready-email.ts': 'system email to the client account holder',
   'reports/weekly-email.ts': 'system email to the client account holder, gated by flags'
 };
@@ -64,7 +65,10 @@ export function unregisteredQueues(srcDir: string, registered: string[]): Findin
     const text = readFileSync(f, 'utf8');
     for (const m of text.matchAll(re)) {
       if (!registered.includes(m[1])) {
-        found.push({ file: relative(srcDir, f), detail: `queue ${m[1]} is not in QUEUES` });
+        found.push({
+          file: relative(srcDir, f),
+          detail: `queue ${m[1]} is not in QUEUES`
+        });
       }
     }
   }
@@ -88,7 +92,10 @@ export function piiInPayloads(srcDir: string): Finding[] {
     for (const m of readFileSync(f, 'utf8').matchAll(re)) {
       for (const field of m[2].matchAll(/(?:^|[;,\n])\s*(\w+)\??\s*:/g)) {
         if (PII_FIELD.test(field[1])) {
-          found.push({ file: relative(srcDir, f), detail: `${m[1]}.${field[1]}` });
+          found.push({
+            file: relative(srcDir, f),
+            detail: `${m[1]}.${field[1]}`
+          });
         }
       }
     }

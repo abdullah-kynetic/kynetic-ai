@@ -24,9 +24,21 @@ type Sql = postgres.Sql;
 
 /** Context builders for the roles in the permission matrix. */
 export const ctx = {
-  ownerA: () => ({ tenantId: IDS.tenantA, userId: IDS.ownerA, role: 'owner' as const }),
-  staffA: () => ({ tenantId: IDS.tenantA, userId: IDS.staffA, role: 'staff' as const }),
-  ownerB: () => ({ tenantId: IDS.tenantB, userId: IDS.ownerB, role: 'owner' as const }),
+  ownerA: () => ({
+    tenantId: IDS.tenantA,
+    userId: IDS.ownerA,
+    role: 'owner' as const
+  }),
+  staffA: () => ({
+    tenantId: IDS.tenantA,
+    userId: IDS.staffA,
+    role: 'staff' as const
+  }),
+  ownerB: () => ({
+    tenantId: IDS.tenantB,
+    userId: IDS.ownerB,
+    role: 'owner' as const
+  }),
   /** A Kynetic admin viewing a client (view-as). */
   adminViewingA: () => ({
     tenantId: IDS.tenantA,
@@ -141,6 +153,9 @@ async function seedTenant(
   const [bcast] =
     await admin`insert into email_broadcasts (tenant_id, name, subject, sender_id) values (${t}, 'Seed broadcast', 'Seed subject', ${mktSender.id}) returning id`;
   await admin`insert into email_broadcast_recipients (tenant_id, broadcast_id, contact_id, address) values (${t}, ${bcast.id}, ${contact.id}, ${`recipient-${key}@example.test`})`;
+  // SPEC-6-05 (migration 1380): one template and one click row so the isolation tests cover them.
+  await admin`insert into email_templates (tenant_id, name, kind, subject, blocks) values (${t}, 'Seed template', 'marketing', 'Seed subject', '[{"type":"footer"}]'::jsonb)`;
+  await admin`insert into email_clicks (tenant_id, message_id, contact_id, url, user_agent_class) values (${t}, gen_random_uuid(), ${contact.id}, 'https://www.example.com', 'human')`;
   await admin`insert into consents (tenant_id, contact_id, channel, kind, source) values (${t}, ${contact.id}, 'sms', 'express_written', 'form')`;
   await admin`insert into dnc_entries (tenant_id, e164, source) values (${t}, ${`+1555555019${n}`}, 'staff')`;
   await admin`insert into webhook_events (source, external_id, tenant_id, payload) values ('fake', ${`evt-${key}`}, ${t}, '{}')`;

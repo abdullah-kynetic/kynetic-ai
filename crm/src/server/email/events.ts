@@ -22,6 +22,7 @@ import { registerWebhookProcessor } from '../webhooks';
 import { withTenant } from '../tenancy';
 import { evaluateStream, recordStreamCounts, type StreamDelta } from './stream-health';
 import type { VerifiedEmailEvent } from '../adapters/email/types';
+import { emitAddressExit } from './exit-events';
 
 export const RESEND_SOURCE = 'resend';
 // An event with no bounce type keeps the pre-6-04 behavior: suppress at once.
@@ -120,6 +121,13 @@ export async function applyEmailEvent(
               updatedAt: now
             }
           });
+        // SPEC-6-03: a suppressed address ends any email sequence for its contacts.
+        await emitAddressExit(tx, {
+          tenantId,
+          address: evt.address,
+          name: 'email.suppressed',
+          reason: evt.kind
+        });
       }
 
       if (evt.kind === 'complained') {
@@ -222,7 +230,10 @@ export async function applyEmailEvent(
       db,
       now: when
     });
-    await evaluateStream({ tenantId, role: 'system' }, 'marketing', { db, now: when });
+    await evaluateStream({ tenantId, role: 'system' }, 'marketing', {
+      db,
+      now: when
+    });
   }
   return 'applied';
 }

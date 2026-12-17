@@ -87,8 +87,14 @@ export const emailSendingDomains = pgTable(
     status: text().default('pending').notNull(),
     records: jsonb().default([]).notNull(),
     dmarcPolicy: text('dmarc_policy'),
-    lastCheckedAt: timestamp('last_checked_at', { withTimezone: true, mode: 'string' }),
-    verifiedAt: timestamp('verified_at', { withTimezone: true, mode: 'string' }),
+    lastCheckedAt: timestamp('last_checked_at', {
+      withTimezone: true,
+      mode: 'string'
+    }),
+    verifiedAt: timestamp('verified_at', {
+      withTimezone: true,
+      mode: 'string'
+    }),
     lastError: text('last_error'),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
       .defaultNow()
@@ -203,11 +209,20 @@ export const emailBroadcasts = pgTable(
     segmentCountPreview: integer('segment_count_preview'),
     status: text().default('draft').notNull(),
     pauseReason: text('pause_reason'),
-    scheduledAt: timestamp('scheduled_at', { withTimezone: true, mode: 'string' }),
+    scheduledAt: timestamp('scheduled_at', {
+      withTimezone: true,
+      mode: 'string'
+    }),
     throttlePerHour: integer('throttle_per_hour').default(500).notNull(),
-    testSentAt: timestamp('test_sent_at', { withTimezone: true, mode: 'string' }),
+    testSentAt: timestamp('test_sent_at', {
+      withTimezone: true,
+      mode: 'string'
+    }),
     startedAt: timestamp('started_at', { withTimezone: true, mode: 'string' }),
-    finishedAt: timestamp('finished_at', { withTimezone: true, mode: 'string' }),
+    finishedAt: timestamp('finished_at', {
+      withTimezone: true,
+      mode: 'string'
+    }),
     failedBatches: integer('failed_batches').default(0).notNull(),
     counts: jsonb().default({}).notNull(),
     createdBy: uuid('created_by'),
@@ -257,5 +272,66 @@ export const emailBroadcastRecipients = pgTable(
     }).onDelete('restrict'),
     unique('email_broadcast_recipients_broadcast_id_contact_id_key').on(t.broadcastId, t.contactId),
     index('email_broadcast_recipients_status_idx').on(t.broadcastId, t.status)
+  ]
+);
+
+// SPEC-6-05 (migration 1380): reusable email templates (block list) and recorded link clicks.
+export const emailTemplates = pgTable(
+  'email_templates',
+  {
+    id: uuid().defaultRandom().primaryKey().notNull(),
+    tenantId: uuid('tenant_id').notNull(),
+    name: text().notNull(),
+    kind: text().default('marketing').notNull(),
+    subject: text().notNull(),
+    preheader: text(),
+    blocks: jsonb().default([]).notNull(),
+    version: integer().default(1).notNull(),
+    archivedAt: timestamp('archived_at', {
+      withTimezone: true,
+      mode: 'string'
+    }),
+    createdBy: uuid('created_by'),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'string' })
+      .defaultNow()
+      .notNull()
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.tenantId],
+      foreignColumns: [tenants.id],
+      name: 'email_templates_tenant_id_fkey'
+    }).onDelete('restrict'),
+    unique('email_templates_tenant_id_id_key').on(t.tenantId, t.id),
+    check('email_templates_kind_check', sql`kind IN ('marketing','system')`),
+    index('email_templates_updated_idx').on(t.tenantId, t.updatedAt)
+  ]
+);
+
+export const emailClicks = pgTable(
+  'email_clicks',
+  {
+    id: uuid().defaultRandom().primaryKey().notNull(),
+    tenantId: uuid('tenant_id').notNull(),
+    messageId: uuid('message_id').notNull(),
+    contactId: uuid('contact_id'),
+    url: text().notNull(),
+    clickedAt: timestamp('clicked_at', { withTimezone: true, mode: 'string' })
+      .defaultNow()
+      .notNull(),
+    userAgentClass: text('user_agent_class').notNull(),
+    ipHash: text('ip_hash')
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.tenantId],
+      foreignColumns: [tenants.id],
+      name: 'email_clicks_tenant_id_fkey'
+    }).onDelete('restrict'),
+    index('email_clicks_message_idx').on(t.tenantId, t.messageId),
+    index('email_clicks_clicked_idx').on(t.tenantId, t.clickedAt)
   ]
 );
