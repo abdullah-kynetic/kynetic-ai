@@ -609,3 +609,7 @@ Landing thread, branch `claude/project-thread-17qa25`, repo only, not deployed. 
 ### 2026-12-17: T7-A custom domains (Phase 7, SPEC-7-05)
 
 Branch `claude/project-thread-6qnts1`, migration 1381, repo only, not deployed, flag `CUSTOM_DOMAINS_ENABLED` off. DNS verification (TXT token, CNAME or our own address, private-address and CAA checks) with stub DNS and TLS, certificate probe, verify, probe and sweep jobs, custom-host routing in `proxy.ts` (own public pages only, same 404 otherwise, no cookies, 308 to the primary host), ask endpoint rate limit, and the Settings > Domains screen with every section 10 state. Tests SPEC-7-05-A1 to A15. Caddy, firewall and DNS steps for Abdullah and open questions: `docs/saas/specs/phase-7/BUILD-NOTES-T7-A.md`; runbook `docs/runbooks/custom-domains.md`.
+
+### 2026-12-17: T7-B platform admin part 1 (Phase 7, SPEC-7-08)
+
+Branch `claude/project-thread-mupdvh`, migration 1400, repo only, not deployed, flag `PLATFORM_SIZE_SNAPSHOT_ENABLED` off. Client health cards (usage against caps, last good backup, outbound stop, failed jobs and webhooks, web addresses, database size), DB size report with CSV, admin-only suspend and resume by typed slug, nightly size job and a stale-snapshot monitoring rule. Tests SPEC-7-08 A1 to A6, A13 to A16, I1 to I3. Questions: `docs/saas/specs/phase-7/BUILD-NOTES-T7-B.md`.

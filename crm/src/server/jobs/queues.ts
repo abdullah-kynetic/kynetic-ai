@@ -110,7 +110,9 @@ export const QUEUES = {
   /** SPEC-7-05. One TLS handshake to a verified host; requeues itself every 2 minutes, at most 10 times. */
   'hosts.probe': { retryLimit: 3, retryDelay: 30, retryBackoff: true, policy: 'short' },
   /** SPEC-7-05. Every 5 minutes: checks the hosts that are due (waiting ones often, live ones daily). */
-  'hosts.sweep': { ...retrying, policy: 'short' }
+  'hosts.sweep': { ...retrying, policy: 'short' },
+  /** SPEC-7-08. Nightly 03:15 UTC: no tenantId fans out one job per tenant; with one, counts that tenant. Retry 3; no-ops unless PLATFORM_SIZE_SNAPSHOT_ENABLED. */
+  'platform.size_snapshot': { retryLimit: 3, retryDelay: 60, retryBackoff: true, policy: 'short' }
 } as const satisfies Record<string, QueueDef>;
 
 export type QueueName = keyof typeof QUEUES;
