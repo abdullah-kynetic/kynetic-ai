@@ -138,10 +138,11 @@ describe('platform admin (SPEC-7-08)', () => {
       await t.admin`select actor_user_id, after from audit_log where action = 'platform.storage_export'`;
     expect(audits).toHaveLength(1);
     expect(audits[0]!.actor_user_id).toBe(IDS.admin);
-    expect(audits[0]!.after).toEqual({ rows: 2 });
+    // Tenant A's two new rows plus tenant B's shared fixture row (dated 2000-01-01).
+    expect(audits[0]!.after).toEqual({ rows: 3 });
     for (let i = 0; i < 4; i += 1) await exportStorageCsv(admin, { db });
     await expect(exportStorageCsv(admin, { db })).rejects.toMatchObject({ code: 'RATE_LIMITED' });
-    const report = await storageReport(admin, '2026-11-30', { db });
+    const report = await storageReport(admin, '1999-12-31', { db });
     expect(report.rows).toEqual([]);
     await expect(storageReport(admin, 'not-a-date', { db })).rejects.toMatchObject({
       code: 'VALIDATION_FAILED'
