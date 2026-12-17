@@ -1,5 +1,9 @@
 # Progress
 
+## T4-B2 Composio follow-ups (2026-12-17)
+
+The Composio connect callback (`/api/tools/connections/callback`) is built and off behind `COMPOSIO_CALLBACK_ENABLED`; its secret name `COMPOSIO_CALLBACK_SECRET` is in `env.ts` and the value is Abdullah's to set. An hourly `tools.health` job (migration 1320) flips broken connections to needs reconnect and tells the client. Client Settings has a Connected tools tab. SPEC-COMP-A11 to A13 tested. Stub provider only; nothing deployed.
+
 ## T1-G Phase 1 leftovers (2026-12-17)
 
 Closed the untested Phase 1 ids: quiet hours by state (1-09-A2), the shared text and call cap (1-11-A2, calls now count text spend too), A2P client wording (1-03-A6), inbound isolation and per-client Twilio signatures (1-04-A2, A5, off behind `TWILIO_SUBACCOUNTS_ENABLED`), delivery order (1-05-A2), recording disclosure, per-client recording retention and delete on request (1-10 A2, A3, A6, A7) with a Call recording settings page, and run ids on messages and calls (O-1 A11, A12). Migration 1300. Stub mode only; nothing deployed. Notes: `docs/saas/specs/phase-1/BUILD-NOTES-T1-G.md`.

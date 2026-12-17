@@ -52,6 +52,7 @@ Detail and the remaining threads: `docs/saas/COORDINATOR-PLAN.md`.
 9. P0-08: send the counsel package. Real texting and calls stay off until counsel answers.
 10. Which payment processor the first two remodeler clients use (DN-02 follow-up), so processor adapters (T3-B) can start.
 11. Branch triage: yes or no on the old PRs and merged branches (`docs/saas/BRANCH-TRIAGE-PROPOSAL.md`). Nothing is deleted without it.
+12. Composio callback secret (T4-B2): when the first client's tools are approved, set `COMPOSIO_CALLBACK_SECRET` (32 or more random characters) in the production environment file, then `COMPOSIO_CALLBACK_ENABLED=true`. Not needed for the first deploy; the flag is off and the code is stub only.
 
 ## Hard rules in force
 No live-system change without a named yes. No deploy without an explicit yes. No-touch: Nora, Emily, the live ElevenLabs Alex agent, Kynetic Restoration Demo records, `.env` and secrets. No feature that places AI cold calls, sends cold SMS at scale or drops ringless voicemail. Outreach is phone only by a human until three clients are signed. DNC scrub, stored consent and quiet hours are required. Full list: `CLAUDE.md`, `AGENTS.md`, `KYNETIC_CONTEXT.md`.
