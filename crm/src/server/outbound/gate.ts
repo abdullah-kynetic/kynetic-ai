@@ -14,7 +14,7 @@ import {
 } from '../db/schema';
 import { getEnv } from '../env';
 import { autonomyDecision, loadTenantWindow } from './autonomy';
-import { smsCapDecision } from '../messaging/cost';
+import { monthSmsSpendMicros, smsCapDecision } from '../messaging/cost';
 import { withRun } from '../runs';
 import { zonedMonthStart } from '../schedules/calendar';
 import { withTenant, type TenantContextInput } from '../tenancy';
@@ -113,10 +113,12 @@ async function configDecision(
     return deny('tenant_suspended');
   }
 
+  // SPEC-1-11-A2: the cap is shared, so a call is refused once calls and texts together reach it.
   if (
     req.channel === 'phone_call' &&
     tenant.monthlySpendCapCents != null &&
-    (await monthCallCostCents(tx, ctx.tenantId, now, tenant.timezone ?? 'UTC')) >=
+    (await monthCallCostCents(tx, ctx.tenantId, now, tenant.timezone ?? 'UTC')) +
+      Math.ceil((await monthSmsSpendMicros(tx, ctx.tenantId, now)) / 10_000) >=
       tenant.monthlySpendCapCents
   ) {
     await rememberSpendCap(tx, ctx.tenantId, now);

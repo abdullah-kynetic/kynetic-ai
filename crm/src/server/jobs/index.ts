@@ -105,6 +105,19 @@ export async function enqueue<T extends object>(
 }
 
 /**
+ * SPEC-O1-A11. Splits the correlation metadata that `enqueue` adds (`_corr`, `_run`) from the job's own
+ * payload. Handlers only ever get `data`, so the two keys never reach them or their payload types.
+ */
+export function stripRunMeta(payload: Record<string, unknown> | null | undefined): {
+  corr: unknown;
+  run: unknown;
+  data: Record<string, unknown>;
+} {
+  const { _corr, _run, ...data } = payload ?? {};
+  return { corr: _corr, run: _run, data };
+}
+
+/**
  * Registers a handler on the worker. A thrown error fails the attempt; the queue's retry policy
  * (exponential backoff) decides what happens next. Log ids only, never payloads.
  */
@@ -121,7 +134,7 @@ export async function registerWorker<T extends object>(
       if (!job) return;
       const configured = queue in QUEUES ? QUEUES[queue as QueueName].retryLimit : undefined;
       const limit = typeof configured === 'number' ? configured : 6;
-      const { _corr, _run, ...clean } = job.data as Record<string, unknown>;
+      const { corr: _corr, data: clean } = stripRunMeta(job.data as Record<string, unknown>);
       const data = clean as T;
       const tenant = (clean as { tenantId?: unknown }).tenantId;
       try {
@@ -137,7 +150,6 @@ export async function registerWorker<T extends object>(
             tenantId: isCorrelationId(tenant) ? tenant : null
           },
           async (run) => {
-            void _run;
             await run.step('handler', () =>
               handler(data, {
                 jobId: job.id,

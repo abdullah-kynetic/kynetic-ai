@@ -209,7 +209,7 @@ BRANCH: claude/t1-a
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: merged #311, #318, #319 (2026-12-16): SPEC-1-01 to 1-06 and 1-11 in stub mode, reconcile sweep. Left: SPEC-1-09 quiet hours (deferred, gate edit), untested 1-03-A6, 1-04-A2 and A5, 1-05-A2, 1-11-A2. Picked up by thread T1-G in COORDINATOR-PLAN.md.
+Status: merged #311, #318, #319 (2026-12-16): SPEC-1-01 to 1-06 and 1-11 in stub mode, reconcile sweep. Left: SPEC-1-09 quiet hours (deferred, gate edit), untested 1-03-A6, 1-04-A2 and A5, 1-05-A2, 1-11-A2. Picked up by thread T1-G in COORDINATOR-PLAN.md. T1-G (PR #346, 2026-12-17): SPEC-1-09-A2 quiet hours tested in the gate, 1-03-A6, 1-04-A2 and A5, 1-05-A2 and 1-11-A2 covered; the call cap now counts text spend.
 
 ### T1-C: Run recorder foundation: runs, run_steps, run_links tables, withRun wrapper, redact(), correlation id at webhook and job entry
 
@@ -227,7 +227,7 @@ BRANCH: claude/t1-c
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: merged #300, #314 (2026-12-16). Left: `messages.run_id`, `calls.run_id`, gate instrumentation, O-1-A11 and A12 (thread T1-G).
+Status: merged #300, #314 (2026-12-16). Left: `messages.run_id`, `calls.run_id`, gate instrumentation, O-1-A11 and A12 (thread T1-G). Closed by T1-G (PR #346, 2026-12-17): run ids on messages and calls, O-1-A11 and A12; gate steps were already on main.
 
 ### T1-B: Two-way inbox UI and Runs list and detail screens
 
@@ -263,7 +263,7 @@ BRANCH: claude/t1-d
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: merged #315, #322, #323 (2026-12-16): SPEC-1-08, autonomy settings, recording policy. Left: SPEC-1-10 A2, A3, A6, A7 and its screens (thread T1-G).
+Status: merged #315, #322, #323 (2026-12-16): SPEC-1-08, autonomy settings, recording policy. Left: SPEC-1-10 A2, A3, A6, A7 and its screens (thread T1-G). Closed by T1-G (PR #346, 2026-12-17): retention purge, delete on request and the Call recording settings screen.
 
 ### T1-E: History tab on records and the safe data viewer (registry, row drawer, audited CSV)
 

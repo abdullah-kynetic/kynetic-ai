@@ -165,6 +165,7 @@ export const clientAreas: readonly Area[] = [
       { label: 'Automations', href: '/dashboard/settings/automations' },
       { label: 'Custom fields', href: '/dashboard/settings/custom-fields' },
       { label: 'Alex', href: '/dashboard/settings/alex' },
+      { label: 'Call recording', href: '/dashboard/settings/recording' },
       { label: 'My systems', href: '/dashboard/settings/systems' }
     ]
   },
