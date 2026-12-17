@@ -2,7 +2,7 @@
 
 ## T3-F: Kynetic billing start, grace job, money replay route (2026-12-17)
 
-Branch `claude/t3-f`, migration 1300, nothing deployed, `PROVIDER_MODE` and `OUTBOUND_ENABLED` untouched, no Stripe key set. Admin-session billing routes (draft plan, start, client state, decide a proposed suspension), a Stripe test-mode start saga that resumes after a failure and refuses live keys (stub provider under `PROVIDER_MODE=stub`), `runBillingDaily` (past_due to grace to suspension_proposed, never suspended without an admin decision), service routes and MCP tools `create_billing_plan_draft` and `replay_money_webhook`. Every SPEC-3-01 and SPEC-3-02 test title now names its id. Still open: `billing.daily` queue and worker registration (OQ-T3A-1), go-live installments, billing events, admin screen, Abdullah's manual A10 run. Details: `docs/saas/specs/phase-3/BUILD-NOTES.md`.
+Branch `claude/t3-f`, migration 1301, nothing deployed, `PROVIDER_MODE` and `OUTBOUND_ENABLED` untouched, no Stripe key set. Admin-session billing routes (draft plan, start, client state, decide a proposed suspension), a Stripe test-mode start saga that resumes after a failure and refuses live keys (stub provider under `PROVIDER_MODE=stub`), `runBillingDaily` (past_due to grace to suspension_proposed, never suspended without an admin decision), service routes and MCP tools `create_billing_plan_draft` and `replay_money_webhook`. Every SPEC-3-01 and SPEC-3-02 test title now names its id. Still open: `billing.daily` queue and worker registration (OQ-T3A-1), go-live installments, billing events, admin screen, Abdullah's manual A10 run. Details: `docs/saas/specs/phase-3/BUILD-NOTES.md`.
 
 ## T1-G Phase 1 leftovers (2026-12-17)
 
