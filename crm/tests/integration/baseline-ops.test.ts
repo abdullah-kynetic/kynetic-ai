@@ -33,7 +33,7 @@ const EXTRA_TABLES = [
   'form_versions',
   'consent_wordings',
   'form_submissions',
-  // SPEC-5-06 form uploads, migration 1370 (T5-C)
+  // SPEC-5-06 form uploads, migration 1380 (T5-C)
   'form_files',
   // T5-B (migrations 1230-1232)
   'survey_templates',
@@ -183,7 +183,15 @@ const EXTRA_TABLES = [
   'tenant_sms_accounts',
   'a2p_registrations',
   'tenant_messaging_settings',
-  'messaging_rates'
+  'messaging_rates',
+  // Phase 3 T3-E: usage rebilling, collections, tax settings (migrations 1370 to 1372).
+  'rebill_rules',
+  'rebill_runs',
+  'rebill_lines',
+  'collection_policies',
+  'collection_cases',
+  'collection_actions',
+  'tenant_tax_settings'
 ];
 
 function entitiesFromDoc(): string[] {

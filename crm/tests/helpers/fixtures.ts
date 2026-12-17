@@ -206,7 +206,7 @@ async function seedTenant(
   await admin`insert into consent_wordings (tenant_id, key, version, channel, text) values (${t}, 'fixture_sms', 1, 'sms', 'Fixture wording that is long enough to pass the check.')`;
   const [fxSub] =
     await admin`insert into form_submissions (tenant_id, form_id, form_version_id, idempotency_key, "values") values (${t}, ${fxForm!.id}, ${fxVer!.id}, ${`seed-sub-${key}`}, '{}'::jsonb) returning id`;
-  // SPEC-5-06 (migration 1370): one stored form file, its key under the tenant's own prefix.
+  // SPEC-5-06 (migration 1380): one stored form file, its key under the tenant's own prefix.
   await admin`insert into form_files (tenant_id, form_id, submission_id, field_key, storage_key, original_name,
       detected_type, size_bytes, sha256, scan_status, purge_after)
     values (${t}, ${fxForm!.id}, ${fxSub!.id}, 'photos', ${`${t}/forms/${fxForm!.id}/fixture.png`}, 'fixture.png',
@@ -339,6 +339,24 @@ async function seedTenant(
     values (${t}, ${fxQuote.id}, ${contact.id}, 10000) returning id`;
   await admin`insert into schedule_milestones (tenant_id, schedule_id, position, label, amount_minor, trigger_kind, trigger_stage_id)
     values (${t}, ${fxSched.id}, 0, 'Fixture milestone', 10000, 'on_stage', ${stage.id})`;
+  // T3-E (migrations 1360 to 1362): one row per new tenant table, all inert. The rule is inactive, the
+  // run is an old skipped month, the case is closed and its reminder cancelled, and the tax note is not
+  // accepted, so no test of those features sees a live row it did not make.
+  const [fxRule] =
+    await admin`insert into rebill_rules (tenant_id, meter, mode, effective_from, effective_to)
+    values (${t}, 'llm', 'pass_through', '2000-01-01', '2000-02-01') returning id`;
+  const [fxRun] = await admin`insert into rebill_runs (tenant_id, period)
+    values (${t}, '2000-01') returning id`;
+  await admin`insert into rebill_lines (tenant_id, run_id, meter, units, cost_micros, billed_minor, rule_id, explanation)
+    values (${t}, ${fxRun.id}, 'llm', 0, 0, 0, ${fxRule.id}, 'Fixture line')`;
+  await admin`update rebill_runs set status = 'skipped' where id = ${fxRun.id}`;
+  await admin`insert into collection_policies (tenant_id) values (${t})`;
+  const [fxCase] =
+    await admin`insert into collection_cases (tenant_id, invoice_id, contact_id, status, closed_at)
+    values (${t}, ${fxInv.id}, ${contact.id}, 'closed', now()) returning id`;
+  await admin`insert into collection_actions (tenant_id, case_id, step, channel, body, status)
+    values (${t}, ${fxCase.id}, 1, 'email', 'Fixture reminder', 'cancelled')`;
+  await admin`insert into tenant_tax_settings (tenant_id) values (${t})`;
 
   return {
     tenantId: t,

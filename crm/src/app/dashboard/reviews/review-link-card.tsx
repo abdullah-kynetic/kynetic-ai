@@ -83,13 +83,7 @@ export function ReviewLinkCard({
           />
         </div>
         {canEdit ? (
-          // Hover uses the brand's derived hover color, which keeps the label at 4.5:1 or more.
-          // The default lighter mix drops white on a mid blue brand to 4.41:1 (WCAG 1.4.3).
-          <Button
-            type='submit'
-            className='hover:bg-[var(--primary-hover,var(--primary))]'
-            disabled={pending || !value.trim()}
-          >
+          <Button type='submit' disabled={pending || !value.trim()}>
             Save link
           </Button>
         ) : null}

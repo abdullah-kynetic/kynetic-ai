@@ -84,7 +84,7 @@ Written 2026-12-17 by build thread T5-C. Part 1 is the rest of the submission pi
 
 ## Built (part 2: file uploads, SPEC-5-06 A1 to A13)
 
-- Migration 1370 adds `form_files`: one row per stored file with the business, form, submission, contact, field, storage key, cleaned name, type found from the bytes, size, SHA-256, scan status and purge date. Row level security by business. Neither app role can delete rows; the worker can only change the scan, contact and purge columns. A purged row keeps its hash and size as a tombstone.
+- Migration 1380 adds `form_files`: one row per stored file with the business, form, submission, contact, field, storage key, cleaned name, type found from the bytes, size, SHA-256, scan status and purge date. Row level security by business. Neither app role can delete rows; the worker can only change the scan, contact and purge columns. A purged row keeps its hash and size as a tombstone.
 - Kill switch `FORM_UPLOADS_ENABLED` (default off). Off: hosted forms show no file input and a submission that carries files is refused with "Uploads are paused" (form page) or 503 (public API); forms without files still work.
 - Limits: 10 MB a file, 5 files and 25 MB a submission, a field can lower its own count (`maxFiles`). Types are read from the first bytes (JPEG, PNG, WebP, HEIC, PDF), and the file name's extension has to agree. PDF only on fields with `allowPdf`. Ten uploads per IP per 10 minutes.
 - Keys are `<business>/forms/<form>/<file id>.<ext>`; the visitor's name is cleaned and kept only in the row. Storage writes happen inside the submission's transaction and are removed again if anything fails, so an interrupted upload leaves nothing.

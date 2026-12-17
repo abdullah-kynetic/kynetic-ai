@@ -480,7 +480,7 @@ BRANCH: claude/t3-e
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: not started (thread T3-E in COORDINATOR-PLAN.md, after #334).
+Status: done 2026-12-17 (landing thread, branch claude/project-thread-17qa25), PR pending merge on green CI. Migrations 1370 to 1372. Usage rebilling preview, approval and Stripe test-mode invoice items behind `USAGE_REBILL_ENABLED` (off); collections module with drafts, owner approval and gate-checked sends behind `COLLECTIONS_SEND_ENABLED` (off); tax settings with the tax-note acknowledgement and pro rata tax reversal on refunds. No screens yet. Departures and open items in specs/phase-3/BUILD-NOTES-T3-E.md.
 
 ### S4: Phase 4 module specs
 
@@ -606,7 +606,7 @@ BRANCH: claude/t5-a
 DONE WHEN: all listed acceptance tests pass in `bun run verify`, the PR is merged on green CI, this thread's status line in docs/saas/BUILD-EXECUTION.md is updated, and the next unblocked thread is named to the coordinator.
 ```
 
-Status: part 1 merged #329 (2026-12-16): migrations 1220 to 1223, forms module, consent record per submission. T5-C part 1 (2026-12-17): rest of 5-03 (A1 to A14), 5-02 A9 and A12 evidence export, 5-01 A10 embed origins. T5-C part 1 is PR #353. T5-C part 2 (2026-12-17): file uploads SPEC-5-06 A1 to A13, migration 1370, behind FORM_UPLOADS_ENABLED (off). Left: browser checks 5-01 A11, 5-02 A13 and 5-06 A14, builder and Submissions screens. See specs/phase-5/BUILD-NOTES.md.
+Status: part 1 merged #329 (2026-12-16): migrations 1220 to 1223, forms module, consent record per submission. T5-C part 1 (2026-12-17): rest of 5-03 (A1 to A14), 5-02 A9 and A12 evidence export, 5-01 A10 embed origins. T5-C part 1 is PR #353. T5-C part 2 (2026-12-17): file uploads SPEC-5-06 A1 to A13, migration 1380, behind FORM_UPLOADS_ENABLED (off). Left: browser checks 5-01 A11, 5-02 A13 and 5-06 A14, builder and Submissions screens. See specs/phase-5/BUILD-NOTES.md.
 
 ### T5-B: Surveys, landing pages, accessibility and performance
 

@@ -136,6 +136,9 @@ export const envSchema = z.object({
   QUOTES_SEND_ENABLED: booleanString.default(false),
   INVOICES_SEND_ENABLED: booleanString.default(false),
   REFUNDS_ENABLED: booleanString.default(false),
+  // SPEC-3-08, 3-09. Usage rebilling month previews and collections reminder sends. Each default off.
+  USAGE_REBILL_ENABLED: booleanString.default(false),
+  COLLECTIONS_SEND_ENABLED: booleanString.default(false),
   STRIPE_WEBHOOK_SECRET: z.string().min(1).optional(),
   // SPEC-3-02. Kynetic's own Stripe test key, set by Abdullah by script. A live key is refused at use.
   STRIPE_SECRET_KEY: z.string().min(1).optional(),
