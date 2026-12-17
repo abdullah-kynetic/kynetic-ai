@@ -1,7 +1,7 @@
 'use server';
 
 import { createStorage } from '@/server/adapters/storage';
-import { flagCall, getCallRecordingUrl } from '@/server/calls';
+import { deleteCallRecording, flagCall, getCallRecordingUrl } from '@/server/calls';
 import { getEnv } from '@/server/env';
 import { toErrorResult } from '@/server/errors';
 import { describeLlmFailure } from '@/server/llm/messages';
@@ -52,5 +52,18 @@ export async function summarizeCallAction(callId: string): Promise<Result<object
   } catch (e) {
     const known = describeLlmFailure(e);
     return { ok: false, message: known ?? toErrorResult(e).body.error.message };
+  }
+}
+
+/** SPEC-1-10-A7. The client owner deletes one call's recording on request. Audited on the server. */
+export async function deleteRecordingAction(callId: string): Promise<Result<{ deleted: boolean }>> {
+  try {
+    const caller = await callerForRequest();
+    if (!caller) return { ok: false, message: 'Not signed in' };
+    const r = await deleteCallRecording(caller.ctx, callId, createStorage(getEnv()));
+    revalidatePath(`/dashboard/calls/${callId}`);
+    return { ok: true, deleted: r.deleted };
+  } catch (e) {
+    return { ok: false, message: toErrorResult(e).body.error.message };
   }
 }
