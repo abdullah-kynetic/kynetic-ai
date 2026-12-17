@@ -67,6 +67,7 @@ import { registerProviderProcessors } from './worker-boot';
 import { scanFormFile } from './forms/files';
 import { registerHostWorkers, scheduleHostsSweep } from './hosts/verify';
 import { registerSizeSnapshotWorker, scheduleSizeSnapshot } from './platform/size';
+import { registerTenantDeleteWorker } from './platform/delete';
 
 // Worker entry (kynetic_worker). Feature milestones register their subscribers and webhook
 // processors before this point; the fan-out workers below deliver to them.
@@ -168,6 +169,7 @@ await registerHostWorkers();
 await scheduleHostsSweep();
 // SPEC-7-08 (T7-B): nightly DB size per client snapshot. No-op while the flag is off.
 await registerSizeSnapshotWorker();
+await registerTenantDeleteWorker();
 await scheduleSizeSnapshot();
 await scheduleRecurring(
   'worker',

@@ -60,6 +60,8 @@ label,legend{display:block;font-weight:600;margin:1rem 0 .25rem}
 .hint{font-weight:400;font-size:.9rem;margin:0 0 .25rem}
 input[type=text],input[type=tel],input[type=email],textarea,select{width:100%;min-height:44px;padding:.5rem .75rem;font:inherit;color:inherit;background:#fff;border:2px solid ${brand.ink};border-radius:6px}
 textarea{min-height:7rem}
+input[type=file]{display:block;width:100%;min-height:44px;padding:.5rem 0;font:inherit}
+input[type=file]::file-selector-button{min-height:44px;margin-right:.75rem;padding:.5rem 1rem;font:inherit;font-weight:600;color:${brand.ink};background:#fff;border:2px solid ${brand.ink};border-radius:6px;cursor:pointer}
 fieldset{border:0;margin:1rem 0;padding:0}
 .opt{display:flex;align-items:center;gap:.6rem;min-height:44px;font-weight:400;margin:0}
 .opt input{width:1.5rem;height:1.5rem;flex:none;accent-color:${brand.accent}}

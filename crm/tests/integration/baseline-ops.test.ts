@@ -45,7 +45,7 @@ const EXTRA_TABLES = [
   'landing_page_versions',
   'page_assets',
   'page_check_results',
-  // Leftovers thread (migration 1402)
+  // Leftovers thread (migration 1403)
   'page_check_waivers',
   'runs',
   'run_steps',

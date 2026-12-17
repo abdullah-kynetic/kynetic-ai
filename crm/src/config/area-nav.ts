@@ -126,7 +126,8 @@ export const clientAreas: readonly Area[] = [
       { label: 'Pipeline', href: '/dashboard/leads/pipeline' },
       { label: 'Import', href: '/dashboard/leads/import' },
       { label: 'Companies', href: '/dashboard/leads/companies' },
-      { label: 'Tasks', href: '/dashboard/leads/tasks' }
+      { label: 'Tasks', href: '/dashboard/leads/tasks' },
+      { label: 'Forms', href: '/dashboard/leads/forms' }
     ]
   },
   {

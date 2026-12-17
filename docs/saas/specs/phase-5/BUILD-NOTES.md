@@ -112,15 +112,33 @@ Written 2026-12-17 by build thread T5-C. Part 1 is the rest of the submission pi
 - Keep form files 90 days? Per-business setting wanted?
 - Uploads stay off (`FORM_UPLOADS_ENABLED=false`) until you say so.
 
+## Built (part 3: browser checks and the Forms screens)
+
+- Browser checks in `tests/e2e/forms-public.spec.ts` for the hosted form at 390 and 1440 px: keyboard only fill and send (SPEC-5-01-A11), consent box unticked with its wording visible and naming the box (SPEC-5-02-A13), and the file field's focus, keyboard opening, limits text and error state (SPEC-5-06-A14). The file input now has a 44 px target and a visible button style.
+- A Forms tab under Leads (`/dashboard/leads/forms`): list of forms with status, live version, unsaved changes and 30-day submissions; a new form starts from the remodeler lead template with a free slug.
+- Form builder page: name, success message, fields (add, move, remove, type, label, mapping, required, options, file limits), consent blocks from saved wordings, allowed embed sites, Save draft and Publish. Publish problems show in plain words. Copy link and Copy embed code once live.
+- Submissions page per form: newest first with a status filter, the contact link, the files (opened through a five-minute link) and "Try again" on failed ones for owner and admin.
+- Server side in `src/server/forms/portal.ts`, tested in `tests/integration/forms-portal.test.ts`. Fixed the publish message for a forbidden label, which used a code the check never sends.
+
+## Deviations from the specs (part 3)
+
+1. The Forms screens live under Leads at `/dashboard/leads/forms`, because the client sidebar is capped at six areas.
+2. The builder does not edit show rules or spam settings yet; it keeps what is saved. Preview is the published hosted page, not a live side panel.
+3. SPEC-5-06-A14 asks for upload progress; hosted forms send no script (SPEC-5-07), so the browser's own progress is all there is. The test checks focus, keyboard, limits text and the error state.
+
+## Questions for Abdullah (part 3)
+
+- Is Leads the right home for Forms, or should it be its own sidebar area?
+
 # Phase 5 build notes (leftovers thread)
 
-Written 2026-12-17 by the Phase 4 to 6 leftovers thread. Picks up the T5-B items left in deviation 7 above. Migrations 1401 and 1402.
+Written 2026-12-17 by the Phase 4 to 6 leftovers thread. Picks up the T5-B items left in deviation 7 above. Migrations 1402 and 1403.
 
 ## Built
 
 - Image upload for landing pages (SPEC-5-05 step 2): `POST /api/pages/:pageId/assets` (multipart `file` and `altText`) and `uploadPageAsset()` in `src/server/pages/assets.ts`. JPEG, PNG or WebP only; the bytes are sniffed and must match the declared type and the file name; SVG and files over 3 MB are refused; the image is decoded, rotated, stripped and re-encoded at most 1600 px wide; only the derivative is stored, at `<tenant>/pages/<page>/<asset>.<ext>`. 30 uploads per business per hour. A failed store keeps no row.
-- Weekly `public.audit` job (SPEC-5-07 step 3): `src/server/pages/audit.ts`, Mondays 09:30 UTC, behind `PUBLIC_AUDIT_ENABLED`. Lists live pages through the system-only `public_audit_pages()` (1401, same rules as `public_page_by_slug`), renders each the way `/p` serves it, reruns the publish checks and appends results with `detail.source = 'weekly'`. Suspended and offboarded businesses are skipped. A page version that already has weekly results from the last 6 days is skipped, so a retry or a double fire writes nothing new. Retries once.
-- Check waivers (SPEC-5-07 failure table), migration 1402 `page_check_waivers`: `addCheckWaiver()` in `src/server/pages/waivers.ts`. Only a Kynetic admin working inside the business (role `admin`, enforced again by a restrictive insert policy) can waive one named check on one page, with a reason of at least 20 characters and an end date at most 90 days out. The waiver is written to `audit_log`, cannot be edited or deleted, and stops applying when it expires. Publish and the weekly audit still store the failing result as `fail`, with `detail.waiverId`, but it does not block publish or count as a failed page. There is no admin screen for it yet.
+- Weekly `public.audit` job (SPEC-5-07 step 3): `src/server/pages/audit.ts`, Mondays 09:30 UTC, behind `PUBLIC_AUDIT_ENABLED`. Lists live pages through the system-only `public_audit_pages()` (1402, same rules as `public_page_by_slug`), renders each the way `/p` serves it, reruns the publish checks and appends results with `detail.source = 'weekly'`. Suspended and offboarded businesses are skipped. A page version that already has weekly results from the last 6 days is skipped, so a retry or a double fire writes nothing new. Retries once.
+- Check waivers (SPEC-5-07 failure table), migration 1403 `page_check_waivers`: `addCheckWaiver()` in `src/server/pages/waivers.ts`. Only a Kynetic admin working inside the business (role `admin`, enforced again by a restrictive insert policy) can waive one named check on one page, with a reason of at least 20 characters and an end date at most 90 days out. The waiver is written to `audit_log`, cannot be edited or deleted, and stops applying when it expires. Publish and the weekly audit still store the failing result as `fail`, with `detail.waiverId`, but it does not block publish or count as a failed page. There is no admin screen for it yet.
 - The hero "Get a quote" button on a page with a form linked to `#` (the top of the page), because the link filter refused in-page anchors. It now links to `#quote`.
 - Tests: `tests/integration/page-assets.test.ts` (SPEC-5-05-A5), `public-checks.test.ts` (SPEC-5-07-A11), `tests/e2e/landing-pages.spec.ts` (SPEC-5-05-A11: every template at 390 and 1440 px with a screenshot attached for review, axe, and a keyboard path to the hero button), `public-audit-job.test.ts` (SPEC-5-07-A9), the ISO-5-07-results case in `isolation.test.ts` (SPEC-5-07-A10), `survey-invitation-gate.test.ts` (SPEC-5-04-A11), and the keyboard, clipping and target-size checks in `tests/e2e/public-a11y.spec.ts` (SPEC-5-07-A3, A8, A12).
 
