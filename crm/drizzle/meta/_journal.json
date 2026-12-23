@@ -1083,6 +1083,13 @@
     {
       "idx": 149,
       "version": "7",
+      "when": 1799271600000,
+      "tag": "1495_phase1_catalog_seed",
+      "breakpoints": true
+    },
+    {
+      "idx": 150,
+      "version": "7",
       "when": 1799354400000,
       "tag": "1550_payment_connections",
       "breakpoints": true
