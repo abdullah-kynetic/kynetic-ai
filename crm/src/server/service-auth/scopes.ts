@@ -29,6 +29,7 @@ export const SERVICE_TOKEN_SCOPES = [
   'reputation:read',
   'reputation:write',
   'referrals:write',
+  'referral_requests:write',
   'documents:read',
   'documents:write',
   'notifications:read',
