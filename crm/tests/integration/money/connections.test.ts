@@ -22,26 +22,26 @@ import { StubProcessor } from "../../helpers/stub-payments";
 
 // SPEC-3-03 (S3-14). Connections table and service, stub only: no processor is called.
 
-class ConnectableStub extends StubProcessor {
+const base = new StubProcessor();
+const stub = Object.assign(Object.create(base) as StubProcessor, {
   async connect() {
     return {
       authorizeUrl: "https://stub.pay.invalid/authorize",
       connection: {
         status: "pending" as const,
         externalAccountId: null,
-        capabilities: this.capabilities(),
+        capabilities: base.capabilities(),
       },
     };
-  }
+  },
   async completeConnect(_c: unknown, q: Record<string, string>) {
     return {
       status: "active" as const,
       externalAccountId: q.account ?? "acct_stub_1",
-      capabilities: this.capabilities(),
+      capabilities: base.capabilities(),
     };
-  }
-}
-const stub = new ConnectableStub();
+  },
+}) as unknown as PaymentProvider;
 const adapter = (id: string): PaymentProvider =>
   id === "stripe"
     ? stub
