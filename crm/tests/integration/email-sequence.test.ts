@@ -7,7 +7,12 @@ import { clearSubscribers, deliver, type EventEnvelope } from '@/server/events';
 import { createDb, type Db } from '@/server/db/client';
 import { resetEnvCacheForTests } from '@/server/env';
 import { stopJobs } from '@/server/jobs';
-import { EmailStepError, runEmailStep, stepOutcome } from '@/server/email/sequence-step';
+import {
+  EmailStepError,
+  runEmailStep,
+  stepOutcome,
+  sweepStuckQueuedSteps
+} from '@/server/email/sequence-step';
 import { saveTemplate } from '@/server/email/templates';
 import { STARTERS } from '@/server/email/starters';
 import { issueServiceToken } from '@/server/service-auth';
@@ -271,6 +276,17 @@ describe('SPEC-6-03 email steps', () => {
     });
     expect(stepOutcome(busy).kind).toBe('retry');
     expect(fake.sent).toHaveLength(1);
+
+    // KI-056 (S3-11): a row older than the limit is failed by the sweep; a fresh one is left alone
+    const staleRun = await newRun(p.id);
+    await tdb.admin`insert into messages (tenant_id, contact_id, channel, direction, actor_type, provider, status, from_address, to_address, body, automation_run_id, automation_step_key, created_at)
+      values (${IDS.tenantA}, ${p.id}, 'email', 'outbound', 'automation', 'resend', 'queued', 'a@example.test', ${p.email}, 'x', ${staleRun}, '1', now() - interval '30 minutes')`;
+    expect(await sweepStuckQueuedSteps({ db: workerDb })).toBe(1);
+    const swept = await runEmailStep(sysA, { ...input, runId: staleRun }, { provider: fake });
+    expect(swept).toMatchObject({ status: 'failed', errorCode: 'stuck_queued', replayed: true });
+    expect(stepOutcome(swept).kind).toBe('fail');
+    const stillBusy = await runEmailStep(sysA, { ...input, runId: busyRun }, { provider: fake });
+    expect(stillBusy.ruleCode).toBe('step_in_progress');
 
     // any other duplicate-key error is a real failure, not a silent "already sent"
     // (a plain fake restarts its provider ids, so a second one repeats an id already saved)

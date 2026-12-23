@@ -14,7 +14,7 @@ Branch `claude/project-thread-h4oqgn`, migration `1360_hook_replay`, repo only, 
 
 ## Open questions for Abdullah
 
-1. **`consent.changed` is in the hook catalog but nothing emits it.** The SMS side emits `consent.revoked` and `consent.restored`. Should `consent.changed` be dropped from the catalog, or emitted alongside them? Left as it is.
+1. **`consent.changed` is in the hook catalog but nothing emits it.** The SMS side emits `consent.revoked` and `consent.restored`. Should `consent.changed` be dropped from the catalog, or emitted alongside them? Answered 2026-12-23 (S3-12): emitted alongside them, payload `contactId`, `channel`, `change`.
 2. **"Send a test event" (ping) on the n8n connection screen is not built.** It would post to the client's n8n, and the spec's `ping` event is not in the catalog yet. Building it is small once you say a test push from the admin page is fine.
 3. **Delivery rows have no retention job.** Failed rows now hold an ids-only envelope. A 30-day clean-up of `event_hook_deliveries` would keep the table small; not built.
 4. The three recipe questions already on your list (S12 `project_updates` send type, bid follow-up only on "Quoted", where the S5 setting lives) stay open. The settings screen shows every recipe as the registry defines it today and changes nothing about them.

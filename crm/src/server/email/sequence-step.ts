@@ -1,7 +1,7 @@
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, eq, isNull, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import type { EmailProvider } from '../adapters/email';
-import type { Db } from '../db/client';
+import { getWorkerDb, type Db } from '../db/client';
 import { emailSenders, emailSendingDomains, emailTemplates, messages } from '../db/schema';
 import { getEnv } from '../env';
 import { emitEvent } from '../events';
@@ -9,7 +9,7 @@ import { describeBlock, sendEmailToContact, type ComposeBlockReason } from '../m
 import type { OutboundGateOpts, OutboundModule } from '../outbound';
 import type { OutboundInitiator } from '../outbound/types';
 import { GATE_RULES_VERSION } from '../outbound/types';
-import { withTenant, type TenantContextInput } from '../tenancy';
+import { withSystem, withTenant, type TenantContextInput } from '../tenancy';
 import { createLinkToken, trackedUrl } from './link-token';
 import { buildMarketingEnvelope } from './marketing-headers';
 import { parseTemplateBlocks, type TemplateKind } from './template-blocks';
@@ -424,4 +424,46 @@ export function stepOutcome(r: EmailStepResult): StepOutcome {
   const code = r.ruleCode ?? 'blocked';
   if (CANCEL_REASONS.has(code)) return { kind: 'cancel', reason: code };
   return { kind: 'fail', reason: `email_blocked:${code}` };
+}
+
+/** How long a sequence step may sit `queued` before the sweep fails it (KI-056). */
+export const STUCK_QUEUED_LIMIT_MS = 15 * 60_000;
+
+/**
+ * KI-056 (S3-11): fails sequence email rows left `queued` past the limit, so the run's next retry
+ * sees `failed` instead of "in progress" forever. Only rows that belong to an automation step are
+ * touched. Returns how many rows were failed.
+ */
+export async function sweepStuckQueuedSteps(
+  opts: { db?: Db; now?: Date; limitMs?: number } = {}
+): Promise<number> {
+  const now = opts.now ?? new Date();
+  const cutoff = new Date(now.getTime() - (opts.limitMs ?? STUCK_QUEUED_LIMIT_MS)).toISOString();
+  const db = opts.db ?? getWorkerDb();
+  const tenantIds = await withSystem(
+    async (tx) =>
+      (
+        await tx.execute<{ tenant_id: string }>(
+          sql`select tenant_id from stuck_queued_step_tenants(${cutoff}::timestamptz)`
+        )
+      ).map((r) => r.tenant_id),
+    { db }
+  );
+  let failed = 0;
+  for (const tenantId of tenantIds) {
+    const rows = (await withTenant(
+      { tenantId, role: 'system' },
+      (tx) =>
+        tx.execute(
+          sql`UPDATE messages SET status = 'failed', error_code = 'stuck_queued',
+                error_message = 'The step stayed queued and was failed by the sweep.'
+              WHERE tenant_id = ${tenantId} AND status = 'queued' AND automation_run_id IS NOT NULL
+                AND automation_step_key IS NOT NULL AND created_at < ${cutoff}::timestamptz
+              RETURNING id`
+        ),
+      { db }
+    )) as unknown as { id: string }[];
+    failed += rows.length;
+  }
+  return failed;
 }
