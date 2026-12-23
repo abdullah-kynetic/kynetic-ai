@@ -40,7 +40,8 @@ describe('SPEC-PR-01 pricing settings source', () => {
       'extraLocationMonthlyPercent',
       'termDiscount6Percent',
       'termDiscount12Percent',
-      'tenXMultiple'
+      'tenXMultiple',
+      'founderSlotReturnsOnCancel'
     ]) {
       expect(page).toContain(`'${name}'`);
       expect(actions).toContain(`${name}:`);

@@ -153,6 +153,15 @@ export default async function AgencyPricing() {
               />
             </label>
           ))}
+          <label htmlFor='pr-set-founderSlotReturnsOnCancel'>
+            <input
+              id='pr-set-founderSlotReturnsOnCancel'
+              name='founderSlotReturnsOnCancel'
+              type='checkbox'
+              defaultChecked={settings.founderSlotReturnsOnCancel}
+            />{' '}
+            A cancelled founder&apos;s slot returns to the pool
+          </label>
           <Button type='submit'>Save pricing rules</Button>
         </form>
       </section>

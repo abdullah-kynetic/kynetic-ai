@@ -24,7 +24,8 @@ export async function savePricingSettingsAction(form: FormData) {
     extraLocationMonthlyPercent: num(form, 'extraLocationMonthlyPercent'),
     termDiscount6Percent: num(form, 'termDiscount6Percent'),
     termDiscount12Percent: num(form, 'termDiscount12Percent'),
-    tenXMultiple: num(form, 'tenXMultiple')
+    tenXMultiple: num(form, 'tenXMultiple'),
+    founderSlotReturnsOnCancel: form.get('founderSlotReturnsOnCancel') === 'on'
   });
   revalidatePath('/admin/agency/pricing');
   revalidatePath('/admin/settings/pricing');
