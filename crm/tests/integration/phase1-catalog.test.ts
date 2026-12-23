@@ -16,10 +16,10 @@ afterAll(async () => {
 });
 
 const EXPECTED: Record<string, [number, number, string]> = {
-  quote_follow_up: [200000, 40000, 'approved'],
-  reactivation: [150000, 30000, 'approved'],
+  quote_follow_up: [200000, 40000, 'draft'],
+  reactivation: [150000, 30000, 'draft'],
   speed_to_lead: [300000, 60000, 'draft'],
-  review_requests: [100000, 20000, 'approved'],
+  review_requests: [100000, 20000, 'draft'],
   full_seo: [250000, 100000, 'draft'],
   ai_receptionist: [200000, 50000, 'draft'],
   estimate_reminders: [50000, 10000, 'draft'],

@@ -2,9 +2,16 @@
 // override needs a reason and is audited by the caller (see lines-service.ts).
 export const ESTIMATE_LINE =
   'Estimates only, based on your audit numbers and industry benchmarks. Not a guarantee. Results vary.';
+/** List prices are never the price a client pays; the audit sets that. */
+export const LIST_PRICE_NOTE =
+  'List prices are starting points. Each price is set from the client audit numbers.';
 export const FIRST_HALF_LINE = 'The first half of setup is non-refundable.';
 
-export type PricedInput = { key: string; setupCents: number; monthlyCents: number };
+export type PricedInput = {
+  key: string;
+  setupCents: number;
+  monthlyCents: number;
+};
 export type PriceOverride = {
   key: string;
   setupCents?: number;
@@ -64,7 +71,11 @@ export function buildProposalLines(input: {
   };
 }
 
-export type ScheduleItem = { label: string; cents: number; refundable: boolean };
+export type ScheduleItem = {
+  label: string;
+  cents: number;
+  refundable: boolean;
+};
 
 /** Half at signing (non-refundable), the rest at go-live. An odd cent goes to the go-live half. */
 export function paymentSchedule(setupCents: number): ScheduleItem[] {

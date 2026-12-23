@@ -22,6 +22,7 @@
     "demo": "bun tests/demo/serve.ts",
     "check": "bun run typecheck && bun run lint && bun run format:check && bun run test",
     "llm:eval": "bun scripts/llm-eval.ts",
+    "phase1:eval": "bun scripts/phase1-eval.ts",
     "scale:test": "bun scripts/scale-test.ts",
     "cost:report": "bun scripts/cost-report.ts",
     "verify": "bash scripts/verify.sh full",

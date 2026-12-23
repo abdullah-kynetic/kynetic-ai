@@ -10,6 +10,7 @@ import {
 } from '@/server/agency/pricing';
 import { readinessFor, readinessLabel } from '@/server/agency/catalog-readiness';
 import { CONSENT_LABEL } from '@/server/proposals/consent-flag';
+import { LIST_PRICE_NOTE } from '@/server/proposals/lines';
 import { agencyCaller } from '../caller';
 import { AgencyWorkspaceMissing } from '../workspace-missing';
 import {
@@ -175,6 +176,7 @@ export default async function AgencyPricing() {
       </section>
       <section className='agency-panel space-y-3'>
         <h2 className='font-medium'>Phase 1 systems</h2>
+        <p>{LIST_PRICE_NOTE}</p>
         {items.map((item) => (
           <article key={item.id} className='space-y-2'>
             <h3>
