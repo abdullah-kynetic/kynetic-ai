@@ -1093,6 +1093,13 @@
       "when": 1799354400000,
       "tag": "1550_payment_connections",
       "breakpoints": true
+    },
+    {
+      "idx": 151,
+      "version": "7",
+      "when": 1799440800000,
+      "tag": "1570_ai_receptionist",
+      "breakpoints": true
     }
   ]
 }

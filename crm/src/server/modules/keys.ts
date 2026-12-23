@@ -18,7 +18,8 @@ export const MODULE_KEYS = [
   'invoices',
   'email_marketing',
   'collections',
-  'custom_domains'
+  'custom_domains',
+  'ai_receptionist'
 ] as const;
 export type ModuleKey = (typeof MODULE_KEYS)[number];
 
