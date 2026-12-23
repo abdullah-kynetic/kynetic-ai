@@ -1072,6 +1072,13 @@
       "when": 1799181600000,
       "tag": "1481_client_roi_link",
       "breakpoints": true
+    },
+    {
+      "idx": 148,
+      "version": "7",
+      "when": 1799268000000,
+      "tag": "1500_stuck_queued_sweep",
+      "breakpoints": true
     }
   ]
 }
