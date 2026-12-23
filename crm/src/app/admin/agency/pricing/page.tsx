@@ -2,7 +2,12 @@ import PageContainer from '@/components/agency/page';
 import { AgencySubmitButton as Button } from '@/components/agency/motion';
 import { Input } from '@/components/ui/input';
 import { getAgencyWorkspace } from '@/server/agency';
-import { getPricingSettings, listPricingCatalog, type CatalogItem } from '@/server/agency/pricing';
+import {
+  ensurePhase1Catalog,
+  getPricingSettings,
+  listPricingCatalog,
+  type CatalogItem
+} from '@/server/agency/pricing';
 import { agencyCaller } from '../caller';
 import { AgencyWorkspaceMissing } from '../workspace-missing';
 import {
@@ -127,6 +132,7 @@ function ItemForm({ item }: { item?: CatalogItem }) {
 export default async function AgencyPricing() {
   const caller = await agencyCaller();
   if (!(await getAgencyWorkspace(caller))) return <AgencyWorkspaceMissing pageTitle='Pricing' />;
+  await ensurePhase1Catalog(caller);
   const [settings, items] = await Promise.all([
     getPricingSettings(caller),
     listPricingCatalog(caller)
