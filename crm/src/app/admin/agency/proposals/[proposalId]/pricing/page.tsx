@@ -236,7 +236,7 @@ export default async function ProposalPricingPage({
                 <th scope='row'>Subtotal</th>
                 <td>{usd(quote.subtotal.setupCents)}</td>
                 <td>{usd(quote.subtotal.monthlyCents)}</td>
-                <td />
+                <td>Before discounts</td>
               </tr>
             </tfoot>
           </table>
