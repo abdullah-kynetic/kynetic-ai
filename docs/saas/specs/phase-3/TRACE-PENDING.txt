@@ -13,7 +13,5 @@ SPEC-3-03-A3 unassigned
 SPEC-3-03-A4 unassigned
 SPEC-3-03-A5 unassigned
 SPEC-3-03-A6 unassigned
-SPEC-3-03-A7 unassigned
 SPEC-3-03-A8 unassigned
-SPEC-3-03-A9 unassigned
 
