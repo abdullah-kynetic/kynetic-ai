@@ -130,6 +130,7 @@ const EXTRA_TABLES = [
   'agency_proposals',
   'agency_alerts',
   'agency_prospects',
+  'agency_audit_inputs',
   'agency_dm_logs',
   'agency_message_drafts',
   'agency_campaign_progress',
@@ -202,7 +203,10 @@ const EXTRA_TABLES = [
   'tenant_size_snapshots',
   'tenant_deletion_requests',
   // Phase 7 T7-B part 3: load-test run log (migration 1402).
-  'scale_test_runs'
+  'scale_test_runs',
+  // S1-17 territory (migration 1445).
+  'territories',
+  'territory_settings'
 ];
 
 function entitiesFromDoc(): string[] {
