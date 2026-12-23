@@ -80,6 +80,8 @@ describe('A-2 the migration is idempotent', () => {
     for (const statement of later('1371_collections')) await db.admin.unsafe(statement);
     // 1381 adds `custom_domains` the same way, after 1371.
     for (const statement of later('1381_tenant_hosts_phase7')) await db.admin.unsafe(statement);
+    // 1600 adds `quote_calculator` the same way, after 1381.
+    for (const statement of later('1600_quote_calculator')) await db.admin.unsafe(statement);
     const after = await db.admin`select count(*)::int as n from module_catalog`;
     expect(after[0]!.n).toBe(before[0]!.n);
     const force =

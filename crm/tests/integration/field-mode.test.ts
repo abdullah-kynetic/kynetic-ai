@@ -374,7 +374,13 @@ describe('migration 1260', () => {
     );
     for (const s of domainsSql.filter((st) => st.includes('module_catalog')))
       await tdb.admin.unsafe(s);
-    expect(later.length).toBe(5);
+    // 1600 adds `quote_calculator` the same way, after 1381.
+    const calcSql = readFileSync('drizzle/1600_quote_calculator.sql', 'utf8').split(
+      '--> statement-breakpoint'
+    );
+    for (const s of calcSql.filter((st) => st.includes('module_catalog')))
+      await tdb.admin.unsafe(s);
+    expect(later.length).toBe(6);
     const rows =
       await tdb.admin`select count(*)::int as n from module_catalog where module_key = 'field_mode'`;
     expect(rows[0]!.n).toBe(1);
