@@ -25,7 +25,7 @@ Staff (agency admin) -> `priceFromAudit` -> reads `agency_audit_inputs` (latest 
    A system with no model (SEO, receptionist, and so on) prices at its anchor with ratio 1 and adds no lift.
 2. Ratio = the client's lift / the typical remodeler's lift for the same system. Price = anchor x ratio, raised to the **floor** (50%) and, only if the ratio-cap setting is set, limited by it. Default is **no cap**. Rounded to whole dollars.
 3. Extra locations: each adds the extra-location setup and monthly percent to every line (25 and 30).
-4. **10x check:** conservative six-month lift must be at least the ten-times multiple x six-month cost (setup + 6 x monthly). If not, every price is scaled down by the same factor (rounded down to whole dollars) until it is. When a scaled price is below its floor price, the result carries a **flag for Abdullah** (`below_floor_after_ten_x_check`) and one audit row is written.
+4. **10x check:** conservative six-month lift must be at least the ten-times multiple x six-month cost (setup + 6 x monthly) **of the price the client actually pays, after the founder and term discounts** (S4-F3, 2026-12-23; `paidBps` input, derived in the service from the founder flag and the chosen term). If not, every price is scaled down by the same factor (rounded down to whole dollars) until it is. When a scaled price is below its floor price, the result carries a **flag for Abdullah** (`below_floor_after_ten_x_check`) and one audit row is written.
 5. Scenarios: conservative (1x), expected (1.5x) and optimistic (2x) of the same lift, each with six-month cost, multiple and payback months (setup / (monthly lift - monthly fee)).
 
 Because the ratio is relative to the typical profile, the multiple stays near the typical figure while prices follow value; the scale-down only bites once the floor holds a price above its value. Typical remodeler (one location, all five systems: speed to lead, missed-call text-back, quote follow-up, reactivation, review requests) = $8,000 + $1,600/mo, about 18.8x conservative.
@@ -34,7 +34,7 @@ Because the ratio is relative to the typical profile, the multiple stays near th
 Migration `1421_pricing_value_assumptions.sql`: `pricing_value_assumptions(tenant_id, key, value integer, updated_by, updated_at)`, agency tenant RLS. Rows are created from `pricing_value_seed(tenant)`, whose defaults (rates in basis points, the typical profile, scenario multiples) are the only place the numbers live. `updateValueAssumption` is admin-only and audited. No edit screen in this step (the numbers are editable through the service); a screen is a follow-up.
 
 ## 5. Open question for Abdullah
-Which scenario the 10x check uses. Built on the conservative scenario (the stricter one; typical = 18.8x). The default rates are draft calibrations chosen to reproduce the typical $8,000 + $1,600 and 18.8x; edit them once real audit data exists.
+Which scenario the 10x check uses. Built on the conservative scenario (the stricter one; typical = 18.8x). Abdullah confirmed 2026-12-23: yes, conservative, run after founder and term discounts. Tests SPEC S4-F3-A1..A4. The default rates are draft calibrations chosen to reproduce the typical $8,000 + $1,600 and 18.8x; edit them once real audit data exists.
 
 ## 6. Acceptance
 | id | Criterion | Test |

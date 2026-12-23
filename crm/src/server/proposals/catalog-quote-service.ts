@@ -54,7 +54,7 @@ export async function buildCatalogQuote(
   if (caller.kyneticRole !== 'admin') throw new AppError('FORBIDDEN');
   const { systemKeys, overrides, term, consentOnFile, ...target } = parseInput(quoteInput, raw);
   const [priced, inputs, settings, catalog] = await Promise.all([
-    priceFromAudit(caller, { ...target, systemKeys }, opts),
+    priceFromAudit(caller, { ...target, systemKeys, term }, opts),
     getLatestAuditInputs(caller, target, opts),
     getPricingSettings(caller, opts),
     listPricingCatalog(caller, opts)
