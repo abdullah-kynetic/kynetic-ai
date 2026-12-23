@@ -4,6 +4,7 @@ import {
   check,
   integer,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   unique,
@@ -99,5 +100,25 @@ export const pricingCatalogItems = pgTable(
       sql`${t.anchorMonthlyCents} is null or ${t.anchorMonthlyCents} >= 0`
     ),
     check('pricing_catalog_items_status_check', sql`${t.status} in ('draft','approved')`)
+  ]
+);
+
+export const pricingValueAssumptions = pgTable(
+  'pricing_value_assumptions',
+  {
+    tenantId: uuid('tenant_id')
+      .notNull()
+      .references(() => agencyWorkspaces.tenantId, { onDelete: 'restrict' }),
+    key: text().notNull(),
+    value: integer().notNull(),
+    updatedBy: uuid('updated_by').references(() => users.id),
+    updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'string' })
+      .notNull()
+      .defaultNow()
+  },
+  (t) => [
+    primaryKey({ columns: [t.tenantId, t.key] }),
+    check('pricing_value_assumptions_key_check', sql`${t.key} ~ '^[a-z][a-z0-9_]{1,59}$'`),
+    check('pricing_value_assumptions_value_check', sql`${t.value} >= 0`)
   ]
 );
