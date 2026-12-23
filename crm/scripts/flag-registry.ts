@@ -192,6 +192,11 @@ export const FLAG_META: Record<string, { owner: string; turnsOn: string }> = {
     turnsOn:
       'Set true (and OUTBOUND_ENABLED) to send appointment confirmations, reminders and no-show follow-ups (SPEC-2-03).'
   },
+  ESTIMATE_REMINDERS_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn:
+      'Set true (and OUTBOUND_ENABLED, and the per-client setting) to send reminders for booked estimate visits (SPEC-ER-01).'
+  },
   TERMS_GATE_ENABLED: {
     owner: 'Abdullah',
     turnsOn: 'Set true after counsel approves the Terms and Privacy wording.'

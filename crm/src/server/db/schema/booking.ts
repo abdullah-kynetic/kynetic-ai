@@ -208,3 +208,29 @@ export const externalBusyBlocks = pgTable('external_busy_blocks', {
   transparency: text().notNull().default('opaque'),
   updatedAt: ts('updated_at').notNull().defaultNow()
 });
+
+// SPEC-ER-01 estimate reminders (migration 1580).
+export const estimateReminderSettings = pgTable('estimate_reminder_settings', {
+  tenantId: uuid('tenant_id').primaryKey(),
+  enabled: boolean().notNull().default(false),
+  serviceIds: uuid('service_ids').array().notNull().default([]),
+  offsetsMinutes: integer('offsets_minutes').array().notNull().default([1440, 120]),
+  channelPreference: text('channel_preference').notNull().default('sms_then_email'),
+  prepNote: text('prep_note'),
+  updatedAt: ts('updated_at').notNull().defaultNow()
+});
+
+export const estimateReminders = pgTable('estimate_reminders', {
+  id: uuid().defaultRandom().primaryKey(),
+  tenantId: uuid('tenant_id').notNull(),
+  appointmentId: uuid('appointment_id').notNull(),
+  dueAt: ts('due_at').notNull(),
+  status: text().notNull().default('pending'),
+  skipReason: text('skip_reason'),
+  channel: text(),
+  messageId: uuid('message_id'),
+  attempts: integer().notNull().default(0),
+  sentAt: ts('sent_at'),
+  createdAt: ts('created_at').notNull().defaultNow(),
+  updatedAt: ts('updated_at').notNull().defaultNow()
+});

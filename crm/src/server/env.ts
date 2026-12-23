@@ -114,6 +114,9 @@ export const envSchema = z.object({
     ),
   // SPEC-2-03. Appointment confirmations and reminders. Off writes skipped rows and calls no provider.
   BOOKING_REMINDERS_ENABLED: booleanString.default(false),
+  // SPEC-ER-01. Reminders for booked estimate visits. Off: nothing is sent; a tenant also needs its own
+  // setting on. Sends only through the outbound gate.
+  ESTIMATE_REMINDERS_ENABLED: booleanString.default(false),
   // SPEC-2-02. Public booking pages and their API. Off answers 404 on every public booking route.
   BOOKING_PUBLIC_ENABLED: booleanString.default(false),
   // SPEC-6-07. Installable app: manifest and service worker. Off answers 404 for the manifest and serves a

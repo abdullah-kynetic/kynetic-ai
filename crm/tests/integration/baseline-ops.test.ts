@@ -49,6 +49,9 @@ const EXTRA_TABLES = [
   'page_check_waivers',
   // SPEC-1-21 A2P tracking (migration 1460)
   'a2p_brand_tracking',
+  // SPEC-ER-01 estimate reminders (migration 1580)
+  'estimate_reminder_settings',
+  'estimate_reminders',
   // SPEC-3-03 payment connections (migration 1550)
   'payment_connections',
   // SPEC-S4-A2 AI receptionist (migration 1570)

@@ -441,6 +441,8 @@ export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
   messaging_rates: hidden(GLOBAL),
   booking_followup_settings: hidden(NO_KEY),
   booking_reminder_settings: hidden(NO_KEY),
+  estimate_reminder_settings: hidden(NO_KEY),
+  estimate_reminders: hidden(NO_KEY),
   service_resources: hidden(NO_KEY),
   // ---- Platform detail: staff only ----
   run_steps: redact('Run steps', {
