@@ -154,6 +154,7 @@ export const clientAreas: readonly Area[] = [
       { label: 'Overview', href: '/dashboard/reputation' },
       { label: 'Reviews', href: '/dashboard/reputation/reviews' },
       { label: 'Referrals', href: '/dashboard/reputation/referrals' },
+      { label: 'Referral requests', href: '/dashboard/reputation/referral-requests' },
       { label: 'Online presence', href: '/dashboard/reputation/presence' }
     ]
   },
@@ -274,4 +275,13 @@ export function clientSettingsArea(shopOps: boolean, domains = false): Area {
       ...(domains ? [{ label: 'Domains', href: DOMAINS_HREF }] : [])
     ]
   };
+}
+
+export const SEO_HREF = '/dashboard/reputation/seo';
+
+/** Reputation tabs for a client: SEO appears with the seo module (SPEC-SEO). */
+export function clientReputationArea(seo: boolean): Area {
+  const base = clientAreas.find((a) => a.title === 'Reputation')!;
+  if (!seo) return base;
+  return { ...base, tabs: [...base.tabs, { label: 'SEO', href: SEO_HREF }] };
 }

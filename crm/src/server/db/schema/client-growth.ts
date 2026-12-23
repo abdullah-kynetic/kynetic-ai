@@ -84,7 +84,9 @@ export const clientReferrals = pgTable(
       .notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'string' })
       .defaultNow()
-      .notNull()
+      .notNull(),
+    /** SPEC-RR-01: the referral request that prompted this referral, when linked. */
+    requestId: uuid('request_id')
   },
   (table) => [
     unique('client_referrals_tenant_id_id_key').on(table.tenantId, table.id),
@@ -157,3 +159,72 @@ export const reviewItems = pgTable('review_items', {
   publishedAt: timestamp('published_at', { withTimezone: true, mode: 'string' }).notNull(),
   fetchedAt: timestamp('fetched_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull()
 });
+
+/** SPEC-RR-01: per-tenant settings for referral requests. */
+export const referralRequestSettings = pgTable('referral_request_settings', {
+  tenantId: uuid('tenant_id')
+    .primaryKey()
+    .references(() => tenants.id, { onDelete: 'restrict' }),
+  minDaysSinceJob: integer('min_days_since_job').default(14).notNull(),
+  windowDays: integer('window_days').default(180).notNull(),
+  channelPreference: text('channel_preference').default('sms_then_email').notNull(),
+  messageTemplate: text('message_template'),
+  updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull()
+});
+
+/** SPEC-RR-01: contacts a staff user marked as happy past clients. A person decides; nothing infers it. */
+export const referralAudience = pgTable(
+  'referral_audience',
+  {
+    id: uuid().defaultRandom().primaryKey().notNull(),
+    tenantId: uuid('tenant_id')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'restrict' }),
+    contactId: uuid('contact_id').notNull(),
+    markedBy: uuid('marked_by').references(() => users.id, { onDelete: 'set null' }),
+    markedAt: timestamp('marked_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+    note: text().default('').notNull(),
+    removedAt: timestamp('removed_at', { withTimezone: true, mode: 'string' })
+  },
+  (table) => [
+    unique('referral_audience_tenant_id_id_key').on(table.tenantId, table.id),
+    foreignKey({
+      columns: [table.tenantId, table.contactId],
+      foreignColumns: [contacts.tenantId, contacts.id]
+    }).onDelete('restrict')
+  ]
+);
+
+export const REFERRAL_REQUEST_CHANNELS = ['sms', 'email'] as const;
+export const REFERRAL_REQUEST_STATUSES = ['queued', 'sent', 'completed', 'cancelled'] as const;
+
+/** SPEC-RR-01: one ask to one happy past client. Sent only through the outbound gate, flag off by default. */
+export const referralRequests = pgTable(
+  'referral_requests',
+  {
+    id: uuid().defaultRandom().primaryKey().notNull(),
+    tenantId: uuid('tenant_id')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'restrict' }),
+    contactId: uuid('contact_id').notNull(),
+    channel: text().notNull(),
+    status: text().default('queued').notNull(),
+    source: text().default('manual').notNull(),
+    requestedAt: timestamp('requested_at', { withTimezone: true, mode: 'string' })
+      .defaultNow()
+      .notNull(),
+    sendAfter: timestamp('send_after', { withTimezone: true, mode: 'string' }),
+    sentAt: timestamp('sent_at', { withTimezone: true, mode: 'string' }),
+    completedAt: timestamp('completed_at', { withTimezone: true, mode: 'string' }),
+    cancelReason: text('cancel_reason'),
+    consentId: uuid('consent_id'),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' })
+  },
+  (table) => [
+    unique('referral_requests_tenant_id_id_key').on(table.tenantId, table.id),
+    foreignKey({
+      columns: [table.tenantId, table.contactId],
+      foreignColumns: [contacts.tenantId, contacts.id]
+    }).onDelete('restrict')
+  ]
+);

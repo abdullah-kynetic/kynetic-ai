@@ -35,6 +35,9 @@ const EXTRA_TABLES = [
   'form_submissions',
   // SPEC-5-06 form uploads, migration 1390 (T5-C)
   'form_files',
+  // SPEC-S4-A5 quote calculator, migration 1600
+  'quote_calculators',
+  'quote_calculator_leads',
   // T5-B (migrations 1230-1232)
   'survey_templates',
   'survey_template_versions',
@@ -49,8 +52,21 @@ const EXTRA_TABLES = [
   'page_check_waivers',
   // SPEC-1-21 A2P tracking (migration 1460)
   'a2p_brand_tracking',
+  // SPEC-ER-01 estimate reminders (migration 1580)
+  'estimate_reminder_settings',
+  'estimate_reminders',
   // SPEC-3-03 payment connections (migration 1550)
   'payment_connections',
+  // SPEC-S4-A2 AI receptionist (migration 1570)
+  'receptionist_settings',
+  'receptionist_calls',
+  'receptionist_transcript_lines',
+  // SPEC-SEO full SEO (migration 1560)
+  'seo_checklist_items',
+  'seo_keywords',
+  'seo_rank_snapshots',
+  'seo_citations',
+  'seo_reports',
   'runs',
   'run_steps',
   'run_links',
@@ -204,6 +220,10 @@ const EXTRA_TABLES = [
   'collection_cases',
   'collection_actions',
   'tenant_tax_settings',
+  // S4-A4 referral requests (migration 1590).
+  'referral_request_settings',
+  'referral_audience',
+  'referral_requests',
   // Phase 7 T7-B: platform admin size snapshots and the deletion log (migration 1400).
   'tenant_size_snapshots',
   'tenant_deletion_requests',

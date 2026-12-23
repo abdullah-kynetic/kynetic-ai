@@ -1,6 +1,17 @@
+import { cookies, headers } from 'next/headers';
 import { AreaLayout } from '@/components/layout/area-layout';
-import { clientAreas } from '@/config/area-nav';
+import { clientReputationArea } from '@/config/area-nav';
+import { VIEW_AS_COOKIE } from '@/server/impersonation';
+import { loadShellContext } from '@/server/shell';
 
-export default function ReputationAreaLayout({ children }: { children: React.ReactNode }) {
-  return <AreaLayout area={clientAreas[3]!}>{children}</AreaLayout>;
+export default async function ReputationAreaLayout({ children }: { children: React.ReactNode }) {
+  const [cookieStore, requestHeaders] = await Promise.all([cookies(), headers()]);
+  const shell = await loadShellContext(
+    requestHeaders,
+    cookieStore.get('tenant_id')?.value,
+    undefined,
+    cookieStore.get(VIEW_AS_COOKIE)?.value
+  );
+  const seo = shell?.tenant ? shell.modules.keys.includes('seo') : false;
+  return <AreaLayout area={clientReputationArea(seo)}>{children}</AreaLayout>;
 }

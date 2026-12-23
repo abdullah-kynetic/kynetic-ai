@@ -89,6 +89,16 @@ export const FLAG_META: Record<string, { owner: string; turnsOn: string }> = {
     owner: 'Abdullah',
     turnsOn: 'Set true to let an owner issue a refund. Needs PAYMENTS_ENABLED for online refunds (SPEC-3-05).'
   },
+  AI_RECEPTIONIST_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn:
+      'Set true, with the ai_receptionist module and the client setting on, to let the stub receptionist answer inbound calls (SPEC-S4-A2). A real voice provider is a later live change.'
+  },
+  REFERRAL_REQUESTS_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn:
+      'Set true (and OUTBOUND_ENABLED, and the referral_requests module per client) to send queued referral requests to chosen happy past clients (SPEC-RR-01).'
+  },
   REVIEW_REQUESTS_ENABLED: {
     owner: 'Abdullah',
     turnsOn: 'Set true (and OUTBOUND_ENABLED) to send queued review requests.'
@@ -147,10 +157,20 @@ export const FLAG_META: Record<string, { owner: string; turnsOn: string }> = {
     turnsOn:
       'Set true to let visitors attach photos to hosted forms (SPEC-5-06). Real tenants only after his yes; PDFs stay off per form until a scanner is chosen (OQ-5-11).'
   },
+  SEO_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn:
+      'Set true to let a Kynetic admin run the SEO rank and listing checks (SPEC-SEO). Each business also needs the seo module. Only a stub provider exists, so nothing leaves the portal; sends nothing.'
+  },
   SURVEYS_PUBLIC_ENABLED: {
     owner: 'Abdullah',
     turnsOn:
       'Set true to serve survey links and the survey response API (SPEC-5-04). Each business also needs the surveys module. Sends nothing by itself.'
+  },
+  QUOTE_CALCULATOR_PUBLIC_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn:
+      'Set true to serve the instant quote calculator page and its API (SPEC-S4-A5). Each business also needs the quote_calculator module and a published calculator. Sends nothing.'
   },
   PAGES_PUBLIC_ENABLED: {
     owner: 'Abdullah',
@@ -176,6 +196,11 @@ export const FLAG_META: Record<string, { owner: string; turnsOn: string }> = {
     owner: 'Abdullah',
     turnsOn:
       'Set true (and OUTBOUND_ENABLED) to send appointment confirmations, reminders and no-show follow-ups (SPEC-2-03).'
+  },
+  ESTIMATE_REMINDERS_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn:
+      'Set true (and OUTBOUND_ENABLED, and the per-client setting) to send reminders for booked estimate visits (SPEC-ER-01).'
   },
   TERMS_GATE_ENABLED: {
     owner: 'Abdullah',

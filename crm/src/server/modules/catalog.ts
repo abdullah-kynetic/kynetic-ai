@@ -91,6 +91,26 @@ export const SYSTEM_CATALOG: Record<ModuleKey, { label: string; outcome: string 
   custom_domains: {
     label: 'Custom domains',
     outcome: 'Your booking page and forms can run on your own web address, like book.yourshop.com.'
+  },
+  ai_receptionist: {
+    label: 'AI receptionist',
+    outcome:
+      'Calls nobody picks up are answered with only what you allow, written down word for word, and handed to a person when it matters.'
+  },
+  referral_requests: {
+    label: 'Referral requests',
+    outcome:
+      'Happy past customers you pick, who agreed to hear from you, get one polite note asking if they know someone who needs help.'
+  },
+  seo: {
+    label: 'Full SEO',
+    outcome:
+      'A weekly SEO checklist, keyword rank checks, directory listing checks, and a monthly report you can read.'
+  },
+  quote_calculator: {
+    label: 'Instant quote calculator',
+    outcome:
+      'A calculator on your website gives a homeowner an estimate range at once and sends you the lead.'
   }
 };
 

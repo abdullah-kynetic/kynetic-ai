@@ -315,6 +315,10 @@ export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
   form_submissions: hidden(
     'Holds visitor-typed values and network identifiers; shown on the submissions screen.'
   ),
+  quote_calculators: hidden('Calculator pricing settings; shown on the calculator screen.'),
+  quote_calculator_leads: hidden(
+    'Visitor-typed inputs and network identifiers; shown with the lead they created.'
+  ),
   form_files: hidden(
     'Files from strangers; opened only through the five-minute link after the safety check (SPEC-5-06).'
   ),
@@ -338,8 +342,18 @@ export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
   landing_page_versions: hidden('Immutable page content; shown on the page editor.'),
   page_assets: hidden('Storage keys; shown on the page editor.'),
   page_check_results: hidden('Check results; shown on the page checks panel.'),
+  seo_checklist_items: hidden('SEO checklist; shown on the SEO screen.'),
+  seo_keywords: hidden('Tracked SEO keywords; shown on the SEO screen.'),
+  seo_rank_snapshots: hidden('SEO rank checks; shown on the SEO screen and reports.'),
+  seo_citations: hidden('Directory listing checks; shown on the SEO screen.'),
+  seo_reports: hidden('Monthly SEO reports; shown on the SEO screen.'),
   payment_connections: hidden('Which payment processor a client uses; secrets are never shown.'),
   a2p_brand_tracking: hidden('A2P brand and campaign status; shown on the client page and setup.'),
+  receptionist_settings: hidden('AI receptionist settings; shown on the receptionist screen.'),
+  receptionist_calls: hidden('Caller numbers and call outcomes; shown on the receptionist screen.'),
+  receptionist_transcript_lines: hidden(
+    'Caller speech, word for word; shown on the call transcript only.'
+  ),
   page_check_waivers: hidden('Admin waivers of one failing check; shown on the page checks panel.'),
   // ---- T3-A: money (ledger, billing, webhook replays). Money has its own screens; none is browsable here ----
   ledger_transactions: hidden(
@@ -384,6 +398,15 @@ export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
   collection_actions: hidden(
     'Reminder drafts with customer message text; shown on the collections screen.'
   ),
+  referral_request_settings: hidden(
+    'One row per client, keyed by tenant; edited on the referral requests screen.'
+  ),
+  referral_audience: hidden(
+    'Contacts marked as happy past clients; shown on the referral requests screen.'
+  ),
+  referral_requests: hidden(
+    'Referral asks and their send state; shown on the referral requests screen.'
+  ),
   tenant_tax_settings: hidden(
     'One row per client, keyed by tenant; may hold a tax id; edited on Settings, Tax.'
   ),
@@ -422,6 +445,8 @@ export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
   messaging_rates: hidden(GLOBAL),
   booking_followup_settings: hidden(NO_KEY),
   booking_reminder_settings: hidden(NO_KEY),
+  estimate_reminder_settings: hidden(NO_KEY),
+  estimate_reminders: hidden(NO_KEY),
   service_resources: hidden(NO_KEY),
   // ---- Platform detail: staff only ----
   run_steps: redact('Run steps', {

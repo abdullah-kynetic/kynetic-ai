@@ -19,10 +19,10 @@ describe('SPEC-PR-03 catalog readiness', () => {
     for (const k of NINE) expect(readinessFor(k), k).not.toBeNull();
   });
 
-  it('SPEC-PR-03-A2 four are existing and five are catalog only; existing ones name real modules', () => {
+  it('SPEC-PR-03-A2 five are existing and four are catalog only; existing ones name real modules', () => {
     const rows = NINE.map((k) => readinessFor(k)!);
-    expect(rows.filter((r) => r.status === 'existing')).toHaveLength(4);
-    expect(rows.filter((r) => r.status === 'catalog_only')).toHaveLength(5);
+    expect(rows.filter((r) => r.status === 'existing')).toHaveLength(5);
+    expect(rows.filter((r) => r.status === 'catalog_only')).toHaveLength(4);
     for (const r of rows.filter((x) => x.status === 'existing')) {
       expect(r.modules.length).toBeGreaterThan(0);
       for (const m of r.modules) expect(MODULE_KEYS as readonly string[]).toContain(m);
