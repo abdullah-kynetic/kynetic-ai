@@ -1055,7 +1055,14 @@
     {
       "idx": 146,
       "version": "7",
-      "when": 1799260800000,
+      "when": 1799178000000,
+      "tag": "1421_pricing_value_assumptions",
+      "breakpoints": true
+    },
+    {
+      "idx": 147,
+      "version": "7",
+      "when": 1799347200000,
       "tag": "1495_phase1_catalog_seed",
       "breakpoints": true
     }
