@@ -251,6 +251,10 @@ async function seedTenant(
     values (${t}, 'page', ${fxLp!.id}, ${fxLp!.id}, 'weight', 'pass')`;
   await admin`insert into page_check_waivers (tenant_id, surface_kind, surface_id, "check", reason, expires_at, created_by)
     values (${t}, 'page', ${fxLp!.id}, 'weight', 'Fixture waiver with a reason long enough.', now() + interval '30 days', ${owner})`;
+  const [fxQc] =
+    await admin`insert into quote_calculators (tenant_id, slug, name, config, disclaimer) values (${t}, 'fixture-calc', 'Fixture calculator', '{}'::jsonb, 'Estimates only. Not a guarantee. Results vary.') returning id`;
+  await admin`insert into quote_calculator_leads (tenant_id, calculator_id, idempotency_key, inputs, estimate_low, estimate_high)
+    values (${t}, ${fxQc!.id}, ${`seed-calc-${key}`}, '{}'::jsonb, 1000, 2000)`;
   await admin`insert into metrics_daily (tenant_id, day) values (${t}, current_date)`;
   await admin`insert into reports (tenant_id, kind, period_start, status) values (${t}, 'monthly_roi', date '2026-09-01', 'ready')`;
   await admin`insert into reactivation_batches (tenant_id, audience_filter, status) values (${t}, '{}', 'completed')`;

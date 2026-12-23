@@ -160,7 +160,8 @@ describe('SPEC-S4-A5 public calculator', () => {
         params()
       );
       expect(r.status).toBe(503);
-      const [n] = await db.admin`select count(*)::int as n from quote_calculator_leads`;
+      const [n] =
+        await db.admin`select count(*)::int as n from quote_calculator_leads where idempotency_key not like 'seed-calc-%'`;
       expect(n!.n).toBe(0);
     } finally {
       setFlag(true);
@@ -333,7 +334,9 @@ describe('SPEC-S4-A5 public calculator', () => {
   });
 
   it('SPEC-S4-A5-A9 a honeypot, a forged token or a stale token stores nothing', async () => {
-    const before = (await db.admin`select count(*)::int as n from quote_calculator_leads`)[0]!.n;
+    const before = (
+      await db.admin`select count(*)::int as n from quote_calculator_leads where idempotency_key not like 'seed-calc-%'`
+    )[0]!.n;
     const base = { projectType: 'roof', finish: 'standard', phone: phone() };
     const hp = await apiLead(json({ ...base, _hp: 'bot', _t: oldToken() }), params());
     expect(hp.status).toBe(200);
@@ -349,9 +352,11 @@ describe('SPEC-S4-A5 public calculator', () => {
     expect(stale.status).toBe(400);
     const fast = await apiLead(json({ ...base, _t: issueCalcToken(calcA, new Date()) }), params());
     expect(fast.status).toBe(200);
-    expect((await db.admin`select count(*)::int as n from quote_calculator_leads`)[0]!.n).toBe(
-      before
-    );
+    expect(
+      (
+        await db.admin`select count(*)::int as n from quote_calculator_leads where idempotency_key not like 'seed-calc-%'`
+      )[0]!.n
+    ).toBe(before);
   });
 
   it('SPEC-S4-A5-A11 the server ignores a client-sent estimate', async () => {
@@ -389,8 +394,9 @@ describe('SPEC-S4-A5 public calculator', () => {
       await tx`select set_config('app.tenant_id', ${IDS.tenantB}, true)`;
       await tx`select set_config('app.role', 'owner', true)`;
       return {
-        calcs: await tx`select slug from quote_calculators`,
-        leads: await tx`select id from quote_calculator_leads`
+        calcs: await tx`select slug from quote_calculators where slug <> 'fixture-calc'`,
+        leads:
+          await tx`select id from quote_calculator_leads where idempotency_key not like 'seed-calc-%'`
       };
     });
     expect(own.calcs.map((r) => r.slug)).toEqual(['tenant-b-calc']);
