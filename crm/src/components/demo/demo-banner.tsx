@@ -9,7 +9,7 @@ export function DemoBanner() {
     <div
       role='status'
       data-testid='demo-banner'
-      className='border-b border-amber-300 bg-amber-100 px-4 py-2 text-center text-sm font-medium text-amber-950'
+      className='text-foreground border-b bg-[color-mix(in_oklch,var(--warning)_18%,var(--card))] px-4 py-2 text-center text-sm font-medium'
     >
       {BANNER_TEXT}
     </div>

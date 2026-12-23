@@ -6,6 +6,7 @@ import { MessageLogFilters } from '@/components/messages/message-log-filters';
 import { listMessageLog, messageLogQuerySchema, type MessageLogPage } from '@/server/messaging';
 import { ModuleDisabledError } from '@/server/modules';
 import { loadShellContext } from '@/server/shell';
+import { isSampleDemoSlug } from '@/server/demo/sample-remodeling';
 import { cookies, headers } from 'next/headers';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -91,7 +92,7 @@ export async function MessageLogView({ searchParams }: { searchParams: SearchPar
         />
       ) : (
         <>
-          <MessageLogTable rows={page.rows} />
+          <MessageLogTable rows={page.rows} demo={isSampleDemoSlug(shell.tenant.slug)} />
           {page.nextCursor && (
             <div className='mt-4 flex justify-center'>
               <Link

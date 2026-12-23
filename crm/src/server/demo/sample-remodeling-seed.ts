@@ -43,6 +43,14 @@ const nameFor = (variant: DemoVariant) => (variant === 'before' ? SAMPLE_BEFORE_
 
 const ymd = (d: Date) => d.toISOString().slice(0, 10);
 
+const consentFor = (c: SampleContact): { channel: 'sms' | 'email'; key: string }[] => {
+  if (!c.consented) return [];
+  return [
+    ...(c.phone ? [{ channel: 'sms' as const, key: `${c.key}:sms` }] : []),
+    ...(c.email ? [{ channel: 'email' as const, key: `${c.key}:email` }] : [])
+  ];
+};
+
 /** Dry run unless `apply`. Creates the sample tenant if it is missing; writes only to that tenant. */
 export async function seedSampleRemodeling(sql: Sql, opts: SeedOptions = {}): Promise<SeedResult> {
   const variant = opts.variant ?? 'after';
@@ -172,13 +180,6 @@ async function seedTenant(
     for (const c of chunk) track('contacts', contactId(c.key));
     count += chunk.length;
   }
-  const consentFor = (c: SampleContact): { channel: 'sms' | 'email'; key: string }[] => {
-    if (!c.consented) return [];
-    return [
-      ...(c.phone ? [{ channel: 'sms' as const, key: `${c.key}:sms` }] : []),
-      ...(c.email ? [{ channel: 'email' as const, key: `${c.key}:email` }] : [])
-    ];
-  };
   const consents = data.contacts.flatMap((c) => consentFor(c).map((x) => ({ c, ...x })));
   for (let i = 0; i < consents.length; i += BATCH) {
     const chunk = consents.slice(i, i + BATCH);
@@ -505,7 +506,7 @@ export async function guardedSeed(
     const variants: DemoVariant[] =
       args.variant === 'both' || !args.variant ? ['after', 'before'] : [args.variant];
     const out: (SeedResult | RemoveResult)[] = [];
-    for (const variant of args.remove ? [...variants].reverse() : variants)
+    for (const variant of args.remove ? variants.toReversed() : variants)
       out.push(
         args.remove
           ? await removeSampleRemodeling(sql, { variant, apply: args.apply })

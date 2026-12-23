@@ -158,7 +158,9 @@ export const SAMPLE_MODULES = [
   'missed_call_textback',
   'quote_followup',
   'reactivation',
-  'quotes'
+  'quotes',
+  // Owns the reviews screens (review requests and the review link).
+  'opm'
 ] as const;
 
 export function renderTemplate(body: string, vars: Record<string, string>): string {
@@ -323,6 +325,7 @@ const HEROES = [
 ] as const;
 const HERO_NAMES = new Set(HEROES.map(([f, l]) => `${f} ${l}`));
 
+const hero = (n: string) => `hero-${n.toLowerCase()}`;
 const pad = (n: number, w = 2) => String(n).padStart(w, '0');
 
 /**
@@ -364,7 +367,6 @@ export function buildSampleData(_anchor: Date, variant: DemoVariant): SampleData
   };
 
   // Hero people first, in the order of the spec table.
-  const hero = (n: string) => `hero-${n.toLowerCase()}`;
   const heroDefs: Record<string, { created: number; source: string; consented: boolean }> = {
     Priya: { created: 0, source: 'web_form', consented: true },
     Marcus: { created: 1, source: 'phone', consented: true },

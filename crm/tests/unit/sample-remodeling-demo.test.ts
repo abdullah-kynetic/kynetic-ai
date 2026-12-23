@@ -1,3 +1,5 @@
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   BANNER_TEXT,
@@ -210,5 +212,49 @@ describe('SPEC-DEMO-A12 estimate', () => {
     expect(ESTIMATE_DISCLAIMER).toBe(
       'Estimates only, based on your audit numbers and industry benchmarks. Not a guarantee. Results vary.'
     );
+  });
+});
+
+describe('SPEC-DEMO-A13 and A14 hygiene', () => {
+  const walk = (dir: string): string[] =>
+    readdirSync(dir).flatMap((n: string) =>
+      statSync(join(dir, n)).isDirectory() ? walk(join(dir, n)) : [join(dir, n)]
+    );
+  const demoFiles = [
+    ...walk('src/server/demo'),
+    ...walk('src/app/dashboard/demo'),
+    ...walk('src/components/demo'),
+    'src/server/db/seed/sample-remodeling-cli.ts',
+    'src/config/demo-nav.ts',
+    'tests/unit/sample-remodeling-demo.test.ts',
+    'tests/integration/sample-remodeling-seed.test.ts',
+    'tests/integration/sample-remodeling-views.test.ts',
+    'tests/e2e/sample-demo.spec.ts',
+    '../docs/saas/specs/demo/SPEC-DEMO.md'
+  ];
+  // Built from pieces so this file does not trip its own scan.
+  const publicNames = ['Kitchens' + ' Alive', 'Manta' + ' Construction', '123' + ' Remodeling'];
+  const protectedNames = ['No' + 'ra', 'Em' + 'ily', 'Restor' + 'ation', 'agent_' + '[0-9a-z]{10}'];
+  const read = (f: string) => readFileSync(f, 'utf8');
+
+  it('SPEC-DEMO-A13 no real-looking business name from the existing seeds appears in the demo', () => {
+    for (const f of demoFiles)
+      for (const name of publicNames) expect(read(f), `${f}: ${name}`).not.toContain(name);
+  });
+  it('SPEC-DEMO-A13 a private list of names, when supplied locally, is not found anywhere in the demo files', () => {
+    const file = process.env.DEMO_PRIVATE_NAMES_FILE;
+    if (!file || !existsSync(file)) return;
+    const names = read(file)
+      .split('\n')
+      .map((l: string) => l.trim())
+      .filter(Boolean);
+    for (const f of demoFiles)
+      for (const n of names)
+        expect(read(f).toLowerCase(), `${f}: private name`).not.toContain(n.toLowerCase());
+  });
+  it('SPEC-DEMO-A14 the demo never references the protected agents or the Restoration demo', () => {
+    for (const f of demoFiles.filter((x) => !x.endsWith('.md') && !x.includes('unit/sample')))
+      for (const name of protectedNames)
+        expect(read(f), `${f}: ${name}`).not.toMatch(new RegExp(name));
   });
 });
