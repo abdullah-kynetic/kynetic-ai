@@ -315,6 +315,10 @@ export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
   form_submissions: hidden(
     'Holds visitor-typed values and network identifiers; shown on the submissions screen.'
   ),
+  quote_calculators: hidden('Calculator pricing settings; shown on the calculator screen.'),
+  quote_calculator_leads: hidden(
+    'Visitor-typed inputs and network identifiers; shown with the lead they created.'
+  ),
   form_files: hidden(
     'Files from strangers; opened only through the five-minute link after the safety check (SPEC-5-06).'
   ),

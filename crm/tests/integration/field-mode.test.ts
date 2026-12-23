@@ -349,7 +349,7 @@ describe('migration 1260', () => {
     // invoices rows out of the way, and 1175 (which comes after it in the journal) puts the full list back.
     await tdb.admin`alter table module_catalog no force row level security`;
     const later =
-      await tdb.admin`delete from module_catalog where module_key in ('quotes', 'invoices', 'email_marketing', 'collections', 'custom_domains', 'ai_receptionist', 'referral_requests', 'seo') returning module_key, label`;
+      await tdb.admin`delete from module_catalog where module_key in ('quotes', 'invoices', 'email_marketing', 'collections', 'custom_domains', 'ai_receptionist', 'referral_requests', 'seo', 'quote_calculator') returning module_key, label`;
     for (const s of statements) await tdb.admin.unsafe(s);
     const quotesSql = readFileSync('drizzle/1175_quotes.sql', 'utf8').split(
       '--> statement-breakpoint'
@@ -388,7 +388,13 @@ describe('migration 1260', () => {
     // 1560 adds `seo` last, the same way.
     const seoSql = readFileSync('drizzle/1560_seo.sql', 'utf8').split('--> statement-breakpoint');
     for (const s of seoSql.filter((st) => st.includes('module_catalog'))) await tdb.admin.unsafe(s);
-    expect(later.length).toBe(8);
+    // 1600 adds `quote_calculator` last, the same way.
+    const calcSql = readFileSync('drizzle/1600_quote_calculator.sql', 'utf8').split(
+      '--> statement-breakpoint'
+    );
+    for (const s of calcSql.filter((st) => st.includes('module_catalog')))
+      await tdb.admin.unsafe(s);
+    expect(later.length).toBe(9);
     const rows =
       await tdb.admin`select count(*)::int as n from module_catalog where module_key = 'field_mode'`;
     expect(rows[0]!.n).toBe(1);

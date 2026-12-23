@@ -106,6 +106,11 @@ export const SYSTEM_CATALOG: Record<ModuleKey, { label: string; outcome: string 
     label: 'Full SEO',
     outcome:
       'A weekly SEO checklist, keyword rank checks, directory listing checks, and a monthly report you can read.'
+  },
+  quote_calculator: {
+    label: 'Instant quote calculator',
+    outcome:
+      'A calculator on your website gives a homeowner an estimate range at once and sends you the lead.'
   }
 };
 
