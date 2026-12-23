@@ -345,6 +345,11 @@ export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
   seo_reports: hidden('Monthly SEO reports; shown on the SEO screen.'),
   payment_connections: hidden('Which payment processor a client uses; secrets are never shown.'),
   a2p_brand_tracking: hidden('A2P brand and campaign status; shown on the client page and setup.'),
+  receptionist_settings: hidden('AI receptionist settings; shown on the receptionist screen.'),
+  receptionist_calls: hidden('Caller numbers and call outcomes; shown on the receptionist screen.'),
+  receptionist_transcript_lines: hidden(
+    'Caller speech, word for word; shown on the call transcript only.'
+  ),
   page_check_waivers: hidden('Admin waivers of one failing check; shown on the page checks panel.'),
   // ---- T3-A: money (ledger, billing, webhook replays). Money has its own screens; none is browsable here ----
   ledger_transactions: hidden(
@@ -388,6 +393,15 @@ export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
   collection_cases: hidden('Overdue invoice cases; shown on the collections screen.'),
   collection_actions: hidden(
     'Reminder drafts with customer message text; shown on the collections screen.'
+  ),
+  referral_request_settings: hidden(
+    'One row per client, keyed by tenant; edited on the referral requests screen.'
+  ),
+  referral_audience: hidden(
+    'Contacts marked as happy past clients; shown on the referral requests screen.'
+  ),
+  referral_requests: hidden(
+    'Referral asks and their send state; shown on the referral requests screen.'
   ),
   tenant_tax_settings: hidden(
     'One row per client, keyed by tenant; may hold a tax id; edited on Settings, Tax.'

@@ -98,6 +98,12 @@ async function seedTenant(
   await admin`insert into a2p_registrations (tenant_id, subaccount_id, status) select ${t}, id, 'rejected' from tenant_sms_accounts where tenant_id = ${t}`;
   await admin`insert into tenant_messaging_settings (tenant_id) values (${t})`;
   await admin`insert into a2p_brand_tracking (tenant_id) values (${t})`;
+  await admin`insert into receptionist_settings (tenant_id) values (${t})`;
+  const [fixtureCall] =
+    await admin`insert into receptionist_calls (tenant_id, provider_call_id, started_at, outcome)
+    values (${t}, ${'fixture-' + t.slice(0, 8)}, now(), 'answered') returning id`;
+  await admin`insert into receptionist_transcript_lines (tenant_id, call_id, seq, speaker, body)
+    values (${t}, ${fixtureCall!.id}, 0, 'assistant', 'Fixture line')`;
   await admin`insert into onboarding_steps (tenant_id, step_key, title) values (${t}, 'kickoff', 'Kickoff')`;
   await admin`insert into tenant_documents (tenant_id, kind, title, file_key) values (${t}, 'agreement', 'Agreement', ${`${t}/agreement.pdf`})`;
   await admin`insert into audit_log (tenant_id, action, entity) values (${t}, 'fixture.seed', 'tenant')`;
@@ -385,6 +391,11 @@ async function seedTenant(
   await admin`insert into collection_actions (tenant_id, case_id, step, channel, body, status)
     values (${t}, ${fxCase.id}, 1, 'email', 'Fixture reminder', 'cancelled')`;
   await admin`insert into tenant_tax_settings (tenant_id) values (${t})`;
+  // S4-A4 referral requests (migration 1590).
+  await admin`insert into referral_request_settings (tenant_id) values (${t})`;
+  await admin`insert into referral_audience (tenant_id, contact_id, note) values (${t}, ${contact.id}, 'Fixture')`;
+  await admin`insert into referral_requests (tenant_id, contact_id, channel, status, cancel_reason)
+    values (${t}, ${contact.id}, 'email', 'cancelled', 'fixture')`;
   // S1-17 territory (migration 1445): staff-only, seeded released so claim tests start clean.
   await admin`insert into territories (tenant_id, niche, center_lat, center_lng, status, released_at, release_reason)
     values (${t}, 'fixture', 33, -97, 'released', now(), 'fixture')`;

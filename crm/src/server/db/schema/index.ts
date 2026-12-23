@@ -45,3 +45,4 @@ export * from './agents';
 export * from './platform-admin';
 export * from './pricing';
 export * from './seo';
+export * from './ai-receptionist';
