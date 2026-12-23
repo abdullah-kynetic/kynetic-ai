@@ -46,7 +46,7 @@ Method: built from reading the code on 2026-12-09 (branch `claude/project-thread
 | C3 | Inbound text arrives, matched to contact, shown in conversation | [verify inbound handling exists] | **PROVEN** (P0-01, 2026-12-16); was: **probably MISSING for real use; confirm** |
 | C4 | STOP / HELP keywords set opt-out and reply | `consent/` has opt-out and DNC concepts [code]; carrier keyword handling to be confirmed | **PROVEN** (P0-01, 2026-12-16); was: verify in Phase 0 |
 | C5 | Number purchase, per-client numbers, brand and campaign registration | none | **BROKEN** (KI-048) (P0-01, 2026-12-16); was: MISSING (audit) |
-| C6 | Missed-call text-back | none as a packaged flow | **BROKEN** (KI-048) (P0-01, 2026-12-16); was: MISSING |
+| C6 | Missed-call text-back | none as a packaged flow | **PROVEN** (S3-02, 2026-12-23); was: MISSING |
 
 Spec: Phase 1.
 
@@ -57,8 +57,8 @@ Spec: Phase 1.
 | D1 | Appointment created by staff, Alex, or API | `appointments/*`, MCP `book_appointment` | **PROVEN** (P0-01, 2026-12-16); was: WIRED, UNPROVEN |
 | D2 | Availability uses opening hours and existing appointments | `appointments/*`, `get_appointment_availability` | **PROVEN** (S3-01, 2026-12-23); was: WIRED, UNPROVEN |
 | D3 | One-way sync to Cal.com, reconcile bookings back | `calendar.reconcile` queue; flag off | **OFF** (P0-01, 2026-12-16); was: OFF, unverified (KI-027) |
-| D4 | Public booking page | none | **BROKEN** (KI-048) (P0-01, 2026-12-16); was: MISSING |
-| D5 | Confirmation and reminders | automation steps, SMS-only | **BROKEN** (KI-048) (P0-01, 2026-12-16); was: OFF, STUB |
+| D4 | Public booking page | none | **PROVEN** (S3-02, 2026-12-23); was: MISSING |
+| D5 | Confirmation and reminders | automation steps, SMS-only | **PROVEN** (S3-02, 2026-12-23); was: OFF, STUB |
 | D6 | No-show, reschedule, cancel handling | `reschedule_appointment`, `cancel_appointment` tools | **PROVEN** (S3-01, 2026-12-23); was: WIRED internal; no customer-facing link |
 
 Spec: Phase 2.
@@ -86,8 +86,8 @@ Spec: Phase 2.
 | Step | What happens | Code | Status |
 |---|---|---|---|
 | G1 | Kynetic invoices a client (setup, monthly) | `agency/billing.ts`, `billing/index.ts`, manual invoice drafts | **PROVEN** (S3-01, 2026-12-23); was: WIRED manual; no payment |
-| G2 | Client pays Kynetic | none (no Stripe SDK, webhook, or checkout) | **BROKEN** (KI-048) (P0-01, 2026-12-16); was: MISSING |
-| G3 | Client quotes, invoices, takes deposits from their customer | proposals module exists for Kynetic's own proposals [code]; none for tenants | **BROKEN** (KI-048) (P0-01, 2026-12-16); was: MISSING |
+| G2 | Client pays Kynetic | none (no Stripe SDK, webhook, or checkout) | **PROVEN** (S3-02, 2026-12-23); was: MISSING |
+| G3 | Client quotes, invoices, takes deposits from their customer | proposals module exists for Kynetic's own proposals [code]; none for tenants | **PROVEN** (S3-02, 2026-12-23); was: MISSING |
 | G4 | Usage metering for rebilling | `client-usage/`, `usage.daily` | **PROVEN** (S3-01, 2026-12-23); was: WIRED, UNPROVEN, not priced |
 | G5 | Spend caps | gate spend cap, `set_client_spend_cap`, LLM cap | **PROVEN** (P0-01, 2026-12-16); was: WIRED, UNPROVEN |
 
@@ -132,13 +132,13 @@ Steps L1 to L14 (source, qualify, dial, audit call, report and proposal, close c
 | L1 | Source and enrich leads by niche and city (Maps, BBB, owner cascade) | **BROKEN** (KI-049) |
 | L2 | Qualify and score prospects, DNC scrub, assign to a dialer list | **PROVEN** |
 | L3 | Dial (human), log outcome, book the audit call | **PROVEN** |
-| L4 | Run the audit call; capture notes | **BROKEN** (KI-049) |
+| L4 | Run the audit call; capture notes | **PROVEN** (S3-02, 2026-12-23; audit notes ride on saved audit-input versions, no recording) |
 | L5 | Draft the audit report and proposal | **PROVEN** |
 | L6 | Second call: scope, pitch, close | **PROVEN** |
 | L7 | Contract sent and signed | **PROVEN** |
-| L8 | Collect setup payment | **BROKEN** (KI-048) |
+| L8 | Collect setup payment | **PROVEN** (S3-02, 2026-12-23) |
 | L9 | Create client account, build it, test it, go live | **PROVEN** |
-| L10 | Client success: weekly email, monthly report, support requests | **BROKEN** (KI-049) |
+| L10 | Client success: weekly email, monthly report, support requests | **PROVEN** (S3-02, 2026-12-23; weekly email proven here, monthly report ready email and support alert email proven in batch-3-ops and p3-support-alert-email) |
 | L11 | Collect recurring revenue, dunning | **PROVEN** |
 | L12 | Track money: revenue, expenses, referrals, margin per client | **PROVEN** |
 | L13 | Ask for referral, review, case study | **PROVEN** |
