@@ -385,7 +385,7 @@ Update 2026-12-16: still open and unchanged. Phase 0 task P0-07 records the deci
 Found 2026-11-13. n8n drafts in `n8n/drafts/alex-lead-to-booking/` were never imported or opened in n8n (connector unreachable), so the check that n8n shows nothing active was not run. No admin button yet for `provisionClientAutomations`. Docker build, VPS and any real provider not verified.
 
 ### KI-043: deploy needs the full sha; retention test fails (low)
-Found 2026-11-20. `portal-new-deploy deploy` accepts only a full 40-character sha; short shas exit 2 with `bad sha` before changing anything, so do not roll back on that error. Separately, `tests/integration/portal-ops.test.ts` "retention purge" expects `importFilesDeleted` 1 and gets 0 on `1d02d4d`; no `src/server` change caused it and the cause is not found.
+Found 2026-11-20. `portal-new-deploy deploy` accepts only a full 40-character sha; short shas exit 2 with `bad sha` before changing anything, so do not roll back on that error. Separately, `tests/integration/portal-ops.test.ts` "retention purge" expects `importFilesDeleted` 1 and gets 0 on `1d02d4d`; no `src/server` change caused it and the cause is not found. Re-checked 2026-12-23 (S1-22): the test passes on current main, so the retention part is closed.
 
 ## Gotchas
 - Cloud sessions deny hosts not in the environment's allowed domains. Firecrawl returned 403 until `api.firecrawl.dev` was allowed (2026-10-19). A scrape of Facebook, BBB, the Texas Comptroller and similar sites needs those domains allowed too.

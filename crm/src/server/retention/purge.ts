@@ -1,15 +1,26 @@
-import { and, isNotNull, lt, or, sql } from 'drizzle-orm';
-import { getStorage, keyBelongsToTenant, type StorageAdapter } from '../adapters/storage';
-import { audit } from '../audit';
-import { getWorkerDb, type Db, type Tx } from '../db/client';
-import { readFormIpRetentionDays } from '../env';
-import { calls, emailClicks, importBatches, messages, tenantRecordingPolicy } from '../db/schema';
-import { registerWorker, scheduleRecurring } from '../jobs';
-import { purgeFormFiles } from '../forms/files';
-import { listRetentionTenants } from '../schedules';
-import { withSystem, withTenant } from '../tenancy';
+import { and, eq, isNotNull, lt, or, sql } from "drizzle-orm";
+import {
+  getStorage,
+  keyBelongsToTenant,
+  type StorageAdapter,
+} from "../adapters/storage";
+import { audit } from "../audit";
+import { getWorkerDb, type Db, type Tx } from "../db/client";
+import { readFormIpRetentionDays } from "../env";
+import {
+  calls,
+  emailClicks,
+  importBatches,
+  messages,
+  tenantRecordingPolicy,
+  tenants,
+} from "../db/schema";
+import { registerWorker, scheduleRecurring } from "../jobs";
+import { purgeFormFiles } from "../forms/files";
+import { listRetentionTenants } from "../schedules";
+import { withSystem, withTenant } from "../tenancy";
 
-export const RETENTION_CRON = '30 4 * * *';
+export const RETENTION_CRON = "30 4 * * *";
 const DAY_MS = 86_400_000;
 
 export function retentionCutoffs(now: Date) {
@@ -25,7 +36,7 @@ export function retentionCutoffs(now: Date) {
     consentsBefore,
     emailClicksBefore,
     importsBefore: new Date(now.getTime() - 30 * DAY_MS),
-    webhooksBefore: new Date(now.getTime() - 30 * DAY_MS)
+    webhooksBefore: new Date(now.getTime() - 30 * DAY_MS),
   };
 }
 
@@ -48,17 +59,36 @@ export type RetentionCounts = {
 async function purgeTenant(
   tenantId: string,
   now: Date,
-  opts: { db?: Db }
-): Promise<Omit<RetentionCounts, 'webhookPayloadsCleared'>> {
+  opts: { db?: Db },
+): Promise<Omit<RetentionCounts, "webhookPayloadsCleared">> {
   const cutoff = retentionCutoffs(now);
   const db = opts.db ?? getWorkerDb();
   return withTenant(
-    { tenantId, role: 'system' },
+    { tenantId, role: "system" },
     async (tx) => {
+      // SPEC-7-08 section 13 (S1-22): a tenant under legal hold keeps everything, so the purge
+      // does nothing for it until the hold is lifted.
+      const [held] = await tx
+        .select({ legalHoldAt: tenants.legalHoldAt })
+        .from(tenants)
+        .where(eq(tenants.id, tenantId))
+        .limit(1);
+      if (held?.legalHoldAt) {
+        return {
+          callsCleared: 0,
+          recordingsCleared: 0,
+          messagesDeleted: 0,
+          consentsDeleted: 0,
+          importFilesDeleted: 0,
+          submissionIpsCleared: 0,
+          formFilesPurged: 0,
+          emailClicksDeleted: 0,
+        };
+      }
       const dueCalls = await tx
         .select({
           id: calls.id,
-          recordingKey: calls.recordingKey
+          recordingKey: calls.recordingKey,
         })
         .from(calls)
         .where(
@@ -69,9 +99,9 @@ async function purgeTenant(
               isNotNull(calls.recordingKey),
               isNotNull(calls.recordingProviderUrl),
               isNotNull(calls.transcript),
-              isNotNull(calls.transcriptSegments)
-            )
-          )
+              isNotNull(calls.transcriptSegments),
+            ),
+          ),
         );
       let storage: StorageAdapter | null = null;
       const removeKey = async (key: string | null) => {
@@ -88,9 +118,14 @@ async function purgeTenant(
             recordingProviderUrl: null,
             transcript: null,
             transcriptSegments: null,
-            updatedAt: now.toISOString()
+            updatedAt: now.toISOString(),
           })
-          .where(and(isNotNull(calls.purgeAfter), lt(calls.purgeAfter, now.toISOString())));
+          .where(
+            and(
+              isNotNull(calls.purgeAfter),
+              lt(calls.purgeAfter, now.toISOString()),
+            ),
+          );
       }
 
       // SPEC-1-10-A6: a client with a recording policy keeps recordings only for its own number of
@@ -102,10 +137,15 @@ async function purgeTenant(
         .limit(1);
       let recordingsCleared = 0;
       if (policy) {
-        const before = new Date(now.getTime() - policy.days * DAY_MS).toISOString();
+        const before = new Date(
+          now.getTime() - policy.days * DAY_MS,
+        ).toISOString();
         const old = and(
           lt(sql`coalesce(${calls.endedAt}, ${calls.startedAt})`, before),
-          or(isNotNull(calls.recordingKey), isNotNull(calls.recordingProviderUrl))
+          or(
+            isNotNull(calls.recordingKey),
+            isNotNull(calls.recordingProviderUrl),
+          ),
         );
         const dueRecordings = await tx
           .select({ id: calls.id, recordingKey: calls.recordingKey })
@@ -119,7 +159,7 @@ async function purgeTenant(
               recordingKey: null,
               recordingProviderUrl: null,
               recordingDeletedAt: now.toISOString(),
-              updatedAt: now.toISOString()
+              updatedAt: now.toISOString(),
             })
             .where(old);
         }
@@ -132,9 +172,11 @@ async function purgeTenant(
         .returning({ id: messages.id });
 
       const consentRows = await tx.execute<{ purge_expired_consents: number }>(
-        sql`select purge_expired_consents(${tenantId}::uuid, ${cutoff.consentsBefore.toISOString()}::timestamptz)`
+        sql`select purge_expired_consents(${tenantId}::uuid, ${cutoff.consentsBefore.toISOString()}::timestamptz)`,
       );
-      const consentsDeleted = Number(consentRows[0]?.purge_expired_consents ?? 0);
+      const consentsDeleted = Number(
+        consentRows[0]?.purge_expired_consents ?? 0,
+      );
 
       const dueFiles = await tx
         .select({ id: importBatches.id, fileKey: importBatches.fileKey })
@@ -143,8 +185,8 @@ async function purgeTenant(
           and(
             isNotNull(importBatches.committedAt),
             lt(importBatches.committedAt, cutoff.importsBefore.toISOString()),
-            isNotNull(importBatches.fileKey)
-          )
+            isNotNull(importBatches.fileKey),
+          ),
         );
       for (const file of dueFiles) await removeKey(file.fileKey);
       if (dueFiles.length) {
@@ -155,8 +197,8 @@ async function purgeTenant(
             and(
               isNotNull(importBatches.committedAt),
               lt(importBatches.committedAt, cutoff.importsBefore.toISOString()),
-              isNotNull(importBatches.fileKey)
-            )
+              isNotNull(importBatches.fileKey),
+            ),
           );
       }
 
@@ -165,12 +207,14 @@ async function purgeTenant(
         tx,
         tenantId,
         now,
-        () => (storage ??= getStorage())
+        () => (storage ??= getStorage()),
       );
 
       const removedClicks = await tx
         .delete(emailClicks)
-        .where(lt(emailClicks.clickedAt, cutoff.emailClicksBefore.toISOString()))
+        .where(
+          lt(emailClicks.clickedAt, cutoff.emailClicksBefore.toISOString()),
+        )
         .returning({ id: emailClicks.id });
 
       const counts = {
@@ -181,19 +225,19 @@ async function purgeTenant(
         importFilesDeleted: dueFiles.length,
         submissionIpsCleared,
         formFilesPurged,
-        emailClicksDeleted: removedClicks.length
+        emailClicksDeleted: removedClicks.length,
       };
       if (Object.values(counts).some((count) => count > 0)) {
         await audit(tx, {
-          action: 'retention.purge',
-          entity: 'tenant',
+          action: "retention.purge",
+          entity: "tenant",
           entityId: tenantId,
-          after: counts
+          after: counts,
         });
       }
       return counts;
     },
-    { db }
+    { db },
   );
 }
 
@@ -221,7 +265,10 @@ export async function purgeSubmissionIps(tx: Tx, now: Date): Promise<number> {
   return Number(rows[0]?.n ?? 0);
 }
 
-async function purgeWebhookPayloads(now: Date, opts: { db?: Db }): Promise<number> {
+async function purgeWebhookPayloads(
+  now: Date,
+  opts: { db?: Db },
+): Promise<number> {
   const cutoff = retentionCutoffs(now).webhooksBefore.toISOString();
   const db = opts.db ?? getWorkerDb();
   return withSystem(
@@ -241,20 +288,20 @@ async function purgeWebhookPayloads(now: Date, opts: { db?: Db }): Promise<numbe
       const cleared = Number(rows[0]?.n ?? 0);
       if (cleared > 0) {
         await audit(tx, {
-          action: 'retention.webhook_payload',
-          entity: 'webhook_event',
-          after: { cleared }
+          action: "retention.webhook_payload",
+          entity: "webhook_event",
+          after: { cleared },
         });
       }
       return cleared;
     },
-    { db }
+    { db },
   );
 }
 
 /** Idempotent. A second run in the same window finds nothing left to clear. */
 export async function runRetentionPurge(
-  opts: { db?: Db; now?: Date } = {}
+  opts: { db?: Db; now?: Date } = {},
 ): Promise<RetentionCounts> {
   const now = opts.now ?? new Date();
   const totals: RetentionCounts = {
@@ -266,7 +313,7 @@ export async function runRetentionPurge(
     submissionIpsCleared: 0,
     formFilesPurged: 0,
     emailClicksDeleted: 0,
-    webhookPayloadsCleared: 0
+    webhookPayloadsCleared: 0,
   };
   for (const tenant of await listRetentionTenants(opts)) {
     const counts = await purgeTenant(tenant.tenantId, now, opts);
@@ -284,11 +331,17 @@ export async function runRetentionPurge(
 }
 
 export async function registerRetentionWorker(): Promise<void> {
-  await registerWorker('retention.purge', async () => {
+  await registerWorker("retention.purge", async () => {
     await runRetentionPurge();
   });
 }
 
 export async function scheduleRetentionPurge(): Promise<void> {
-  await scheduleRecurring('worker', 'retention.purge', RETENTION_CRON, {}, 'retention-purge-daily');
+  await scheduleRecurring(
+    "worker",
+    "retention.purge",
+    RETENTION_CRON,
+    {},
+    "retention-purge-daily",
+  );
 }
