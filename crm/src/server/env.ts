@@ -77,6 +77,8 @@ export const envSchema = z.object({
   AI_RECEPTIONIST_ENABLED: booleanString.default(false),
   // Phase 3. Review requests a client queued are sent only when this is on (and OUTBOUND_ENABLED).
   REVIEW_REQUESTS_ENABLED: booleanString.default(false),
+  // SPEC-RR-01. Referral requests are sent only when this is on (and OUTBOUND_ENABLED and the module).
+  REFERRAL_REQUESTS_ENABLED: booleanString.default(false),
   // Phase 3. Emails a client when Kynetic replies to a support request. Also needs the person's own
   // email setting for that notice, which is off by default.
   SUPPORT_ALERT_EMAIL_ENABLED: booleanString.default(false),

@@ -1999,6 +1999,39 @@ export const TOOLS: ToolDefinition[] = [
     },
     required: ['q']
   }),
+  read({
+    name: 'list_referral_requests',
+    title: 'List referral requests',
+    summary:
+      'Lists referral requests (asks sent to chosen happy past clients) for this client, newest first, optionally filtered by status.',
+    scope: 'referral_requests:write',
+    route: { method: 'GET', path: '/api/service/referral-requests' },
+    pathParams: [],
+    queryParams: ['status'],
+    bodyParams: [],
+    freeText: [],
+    inputs: {
+      status: { type: 'string', enum: ['queued', 'sent', 'completed', 'cancelled'], description: 'Request status to filter by.' }
+    },
+    required: []
+  }),
+  write({
+    name: 'request_referrals',
+    title: 'Ask happy past clients for referrals',
+    summary:
+      'Queues a referral request for each named contact (at most 25). A contact must be a marked happy past client with documented consent; each contact gets its own outcome. Nothing sends while the send flag is off.',
+    scope: 'referral_requests:write',
+    route: { method: 'POST', path: '/api/service/referral-requests' },
+    pathParams: [],
+    queryParams: [],
+    bodyParams: ['contactIds'],
+    freeText: [],
+    inputs: {
+      contactIds: { type: 'array', items: uuid('Contact to ask.'), minItems: 1, maxItems: 25, description: 'Contacts to ask, at most 25.' }
+    },
+    required: ['contactIds'],
+    repeat: 'A repeat inside the window queues nothing new; the contact is refused as already asked.'
+  }),
   write({
     name: 'create_referral',
     title: 'Create a referral',

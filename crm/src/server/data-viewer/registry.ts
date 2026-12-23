@@ -389,6 +389,15 @@ export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
   collection_actions: hidden(
     'Reminder drafts with customer message text; shown on the collections screen.'
   ),
+  referral_request_settings: hidden(
+    'One row per client, keyed by tenant; edited on the referral requests screen.'
+  ),
+  referral_audience: hidden(
+    'Contacts marked as happy past clients; shown on the referral requests screen.'
+  ),
+  referral_requests: hidden(
+    'Referral asks and their send state; shown on the referral requests screen.'
+  ),
   tenant_tax_settings: hidden(
     'One row per client, keyed by tenant; may hold a tax id; edited on Settings, Tax.'
   ),

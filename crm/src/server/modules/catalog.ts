@@ -96,6 +96,11 @@ export const SYSTEM_CATALOG: Record<ModuleKey, { label: string; outcome: string 
     label: 'AI receptionist',
     outcome:
       'Calls nobody picks up are answered with only what you allow, written down word for word, and handed to a person when it matters.'
+  },
+  referral_requests: {
+    label: 'Referral requests',
+    outcome:
+      'Happy past customers you pick, who agreed to hear from you, get one polite note asking if they know someone who needs help.'
   }
 };
 

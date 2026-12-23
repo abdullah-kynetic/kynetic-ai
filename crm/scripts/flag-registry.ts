@@ -94,6 +94,11 @@ export const FLAG_META: Record<string, { owner: string; turnsOn: string }> = {
     turnsOn:
       'Set true, with the ai_receptionist module and the client setting on, to let the stub receptionist answer inbound calls (SPEC-S4-A2). A real voice provider is a later live change.'
   },
+  REFERRAL_REQUESTS_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn:
+      'Set true (and OUTBOUND_ENABLED, and the referral_requests module per client) to send queued referral requests to chosen happy past clients (SPEC-RR-01).'
+  },
   REVIEW_REQUESTS_ENABLED: {
     owner: 'Abdullah',
     turnsOn: 'Set true (and OUTBOUND_ENABLED) to send queued review requests.'

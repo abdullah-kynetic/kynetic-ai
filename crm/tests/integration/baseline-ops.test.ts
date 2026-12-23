@@ -208,6 +208,10 @@ const EXTRA_TABLES = [
   'collection_cases',
   'collection_actions',
   'tenant_tax_settings',
+  // S4-A4 referral requests (migration 1590).
+  'referral_request_settings',
+  'referral_audience',
+  'referral_requests',
   // Phase 7 T7-B: platform admin size snapshots and the deletion log (migration 1400).
   'tenant_size_snapshots',
   'tenant_deletion_requests',

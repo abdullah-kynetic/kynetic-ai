@@ -154,6 +154,7 @@ export const clientAreas: readonly Area[] = [
       { label: 'Overview', href: '/dashboard/reputation' },
       { label: 'Reviews', href: '/dashboard/reputation/reviews' },
       { label: 'Referrals', href: '/dashboard/reputation/referrals' },
+      { label: 'Referral requests', href: '/dashboard/reputation/referral-requests' },
       { label: 'Online presence', href: '/dashboard/reputation/presence' }
     ]
   },
