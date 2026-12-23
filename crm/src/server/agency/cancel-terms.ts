@@ -1,10 +1,10 @@
-// S1-14: target go-live date and early-cancel fee. Pure date math, no I/O. All dates are calendar dates
+// S1-14, reworked in S4-F1 (Abdullah 2026-12-23): fee-free cancel only when the client is 60+ days past the
+// target go-live date and still not live. A handoff date alone does not count. Target go-live date and early-cancel fee. Pure date math, no I/O. All dates are calendar dates
 // (YYYY-MM-DD) so a time zone never moves a boundary day.
 export const FEE_FREE_DAYS_PAST_TARGET = 60;
 
 export type CancelInput = {
   targetGoLive: string | null;
-  handoffAt: string | null;
   goLiveAt: string | null;
   termStart: string | null;
   termMonths: number | null;
@@ -21,7 +21,7 @@ export type CancelResult =
   | {
       feeFree: false;
       owedCents: number | null;
-      reason: 'within_window' | 'no_handoff' | 'no_target' | 'already_live' | 'no_term';
+      reason: 'within_window' | 'no_target' | 'already_live' | 'no_term';
       daysPastTarget: number | null;
       monthsOwed: number | null;
     };
@@ -55,7 +55,6 @@ export function earlyCancel(i: CancelInput): CancelResult {
   let days: number | null = null;
   let free: CancelResult['reason'] | null = null;
   if (!i.targetGoLive) free = 'no_target';
-  else if (!i.handoffAt || daysBetween(i.handoffAt, i.cancelDate) < 0) free = 'no_handoff';
   else if (i.goLiveAt && daysBetween(i.goLiveAt, i.cancelDate) >= 0) free = 'already_live';
   if (i.targetGoLive) days = daysBetween(i.targetGoLive, i.cancelDate);
   if (!free && days !== null) {

@@ -16,6 +16,7 @@ import {
   type CatalogQuoteResult
 } from '@/server/proposals/catalog-quote-service';
 import { CONSENT_LABEL } from '@/server/proposals/consent-flag';
+import { LIST_PRICE_NOTE } from '@/server/proposals/lines';
 import { isViewingAs } from '../../../../view-as-guard';
 import { recordOverridesAction } from './actions';
 import { readQuoteForm } from './quote-params';
@@ -274,6 +275,7 @@ export default async function ProposalPricingPage({
               </li>
             ))}
           </ul>
+          <p>{LIST_PRICE_NOTE}</p>
           <p>{quote.firstHalfLine}</p>
           <p>{quote.estimateLine}</p>
           {quote.overridden.length > 0 ? (

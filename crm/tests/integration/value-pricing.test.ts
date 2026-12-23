@@ -30,8 +30,14 @@ const items = [
   ['missed_call_textback', 1500, 300],
   ['quote_followup', 2000, 400],
   ['reactivation', 1500, 300],
-  ['review_requests', 1000, 200]
+  ['review_requests', 1000, 200],
+  ['full_seo', 2500, 1000],
+  ['ai_receptionist', 2000, 500],
+  ['estimate_reminders', 500, 100],
+  ['referral_requests', 1000, 200],
+  ['quote_calculator', 2500, 300]
 ] as const;
+const fiveKeys = items.slice(0, 5).map((i) => i[0]);
 let n = 0;
 const prospect = async () => {
   n += 1;
@@ -81,11 +87,7 @@ describe('value pricing service', () => {
       { db }
     );
     await saveAuditInputs(agencyAdmin, { ...typicalAudit, prospectId: id }, { db });
-    const q = await priceFromAudit(
-      agencyAdmin,
-      { prospectId: id, systemKeys: items.map((i) => i[0]) },
-      { db }
-    );
+    const q = await priceFromAudit(agencyAdmin, { prospectId: id, systemKeys: fiveKeys }, { db });
     expect(q.auditVersion).toBe(2);
     expect(q.totals).toEqual({ setupCents: 800_000, monthlyCents: 160_000 });
     expect(q.flag).toBeNull();
@@ -147,5 +149,40 @@ describe('value pricing service', () => {
     await expect(
       updateValueAssumption(agencyAdmin, { key: 'no_such_key', value: 1 }, { db })
     ).rejects.toMatchObject({ code: 'NOT_FOUND' });
+  });
+
+  it('SPEC-PR-12-A22 the catalog speed-to-lead row is priced on the bundle, so missed calls count', async () => {
+    const id = await prospect();
+    await saveAuditInputs(
+      agencyAdmin,
+      { ...typicalAudit, prospectId: id, missedCallsPerMonth: 24 },
+      { db }
+    );
+    const q = await priceFromAudit(
+      agencyAdmin,
+      { prospectId: id, systemKeys: ['speed_to_lead'] },
+      { db }
+    );
+    // Typical: speed 3.6 jobs + text-back 3.6 jobs. Double the missed calls: 3.6 + 7.2 = 1.5x of typical.
+    expect(q.lines[0]!.key).toBe('speed_to_lead');
+    expect(q.lines[0]!.ratioBps).toBe(15_000);
+    expect(q.totals).toEqual({ setupCents: 300_000, monthlyCents: 60_000 });
+  });
+
+  it('SPEC-PR-12-A23 the five new catalog systems have a value model and price from the audit', async () => {
+    const id = await prospect();
+    await saveAuditInputs(
+      agencyAdmin,
+      { ...typicalAudit, prospectId: id, newLeadsPerMonth: 60 },
+      { db }
+    );
+    const keys = items.slice(5).map((i) => i[0]);
+    const q = await priceFromAudit(agencyAdmin, { prospectId: id, systemKeys: keys }, { db });
+    expect(q.lines.every((l) => l.hasValueModel)).toBe(true);
+    const by = Object.fromEntries(q.lines.map((l) => [l.key, l.ratioBps]));
+    expect(by.full_seo).toBe(20_000);
+    expect(by.quote_calculator).toBe(20_000);
+    expect(by.referral_requests).toBe(20_000);
+    expect(by.ai_receptionist).toBe(10_000);
   });
 });
