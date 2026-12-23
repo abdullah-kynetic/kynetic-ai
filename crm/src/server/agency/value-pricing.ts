@@ -31,6 +31,11 @@ export type ValuePricingInput = {
   systems: PricedSystem[];
   settings: ValueSettings;
   assumptions: Record<string, number>;
+  /**
+   * Share of the formula price the client actually pays after founder and term discounts, in basis points
+   * (10000 = no discount). The ten-times check runs on this paid price, not the list price.
+   */
+  paidBps?: { setup: number; monthly: number };
 };
 
 export type Scenario = {
@@ -58,6 +63,8 @@ export type PricedLine = {
 export type ValuePricingResult = {
   lines: PricedLine[];
   totals: { setupCents: number; monthlyCents: number };
+  /** Totals after founder and term discounts: what the client pays, and what the ten-times check used. */
+  paid: { setupCents: number; monthlyCents: number };
   scaleBps: number;
   scenarios: {
     conservative: Scenario;
@@ -195,7 +202,17 @@ export function computeValuePricing(input: ValuePricingInput): ValuePricingResul
     return 0;
   };
   const lift6 = draft.reduce((t, d) => t + (d.value ?? 0) - overlapOf(d.s.key, d.value), 0);
-  const baseCost6 = draft.reduce((t, d) => t + d.baseSetup + 6 * d.baseMonthly, 0);
+  const paidSetupBps = input.paidBps?.setup ?? BPS;
+  const paidMonthlyBps = input.paidBps?.monthly ?? BPS;
+  // The ten-times check runs on the price the client pays, after founder and term discounts.
+  const paidOf = (setup: number, monthly: number) => ({
+    setupCents: Math.round((setup * paidSetupBps) / BPS),
+    monthlyCents: Math.round((monthly * paidMonthlyBps) / BPS)
+  });
+  const baseCost6 = draft.reduce((t, d) => {
+    const p = paidOf(d.baseSetup, d.baseMonthly);
+    return t + p.setupCents + 6 * p.monthlyCents;
+  }, 0);
   const scale = baseCost6 === 0 ? 1 : Math.min(1, lift6 / (settings.tenXMultiple * baseCost6));
   const scaled = scale < 1;
   const down = (c: number) => (scaled ? Math.floor((c * scale) / DOLLAR) * DOLLAR : c);
@@ -220,7 +237,8 @@ export function computeValuePricing(input: ValuePricingInput): ValuePricingResul
     setupCents: lines.reduce((t, l) => t + l.setupCents, 0),
     monthlyCents: lines.reduce((t, l) => t + l.monthlyCents, 0)
   };
-  const cost6 = totals.setupCents + 6 * totals.monthlyCents;
+  const paid = paidOf(totals.setupCents, totals.monthlyCents);
+  const cost6 = paid.setupCents + 6 * paid.monthlyCents;
   const scenario = (multBps: number): Scenario => {
     const lift = Math.round((lift6 * multBps) / BPS);
     const monthlyLift = lift / 6;
@@ -229,14 +247,15 @@ export function computeValuePricing(input: ValuePricingInput): ValuePricingResul
       costSixMonthCents: cost6,
       multiple: cost6 === 0 ? 0 : lift / cost6,
       paybackMonths:
-        monthlyLift > totals.monthlyCents
-          ? Math.round((totals.setupCents / (monthlyLift - totals.monthlyCents)) * 100) / 100
+        monthlyLift > paid.monthlyCents
+          ? Math.round((paid.setupCents / (monthlyLift - paid.monthlyCents)) * 100) / 100
           : null
     };
   };
   return {
     lines,
     totals,
+    paid,
     scaleBps: Math.floor(scale * BPS),
     scenarios: {
       conservative: scenario(BPS),

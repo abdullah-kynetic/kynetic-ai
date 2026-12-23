@@ -309,3 +309,37 @@ describe('SPEC-PR-12 value formula', () => {
     expect(line.overlapSixMonthCents).toBe(9_000_000);
   });
 });
+
+// S4-F3: the ten-times check runs on the price the client pays, after founder and term discounts.
+describe('S4-F3 ten-times check after discounts', () => {
+  const founder12 = { setup: 7_000, monthly: 6_300 }; // 30% founder, 10% twelve-month term
+  it('S4-F3-A1 a client who clears 10x only after discounts is not scaled down', () => {
+    const list = run({ avgJobRevenueCents: 560_000 });
+    const paid = run({ avgJobRevenueCents: 560_000 }, { paidBps: founder12 });
+    expect(list.scaleBps).toBeLessThan(10_000);
+    expect(paid.scaleBps).toBe(10_000);
+    expect(paid.flag).toBeNull();
+    expect(paid.scenarios.conservative.multiple).toBeGreaterThanOrEqual(10);
+    expect(paid.totals).toEqual({ setupCents: 400_000, monthlyCents: 80_000 });
+  });
+  it('S4-F3-A2 the paid totals and the conservative multiple use the discounted price (founder + 12 months)', () => {
+    const r = run({ avgJobRevenueCents: 700_000 }, { paidBps: founder12 });
+    expect(r.paid).toEqual({ setupCents: 280_000, monthlyCents: 50_400 });
+    const c = r.scenarios.conservative;
+    expect(c.costSixMonthCents).toBe(280_000 + 6 * 50_400);
+    expect(c.multiple).toBeCloseTo(c.liftSixMonthCents / c.costSixMonthCents, 6);
+  });
+  it('S4-F3-A3 a low-value client is scaled until the paid price is 10x, and flagged below the floor', () => {
+    const r = run({ avgJobRevenueCents: 300_000 }, { paidBps: founder12 });
+    expect(r.scaleBps).toBeLessThan(10_000);
+    expect(r.scenarios.conservative.multiple).toBeGreaterThanOrEqual(10);
+    expect(r.scenarios.conservative.multiple).toBeLessThan(10.1);
+    expect(r.flag?.reason).toBe('below_floor_after_ten_x_check');
+  });
+  it('S4-F3-A4 no discount reproduces the list-price result', () => {
+    const a = run({ avgJobRevenueCents: 400_000 });
+    const b = run({ avgJobRevenueCents: 400_000 }, { paidBps: { setup: 10_000, monthly: 10_000 } });
+    expect(b).toEqual(a);
+    expect(a.paid).toEqual(a.totals);
+  });
+});

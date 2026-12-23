@@ -3,7 +3,6 @@ import { earlyCancel, monthsOwed, FEE_FREE_DAYS_PAST_TARGET } from '@/server/age
 
 const base = {
   targetGoLive: '2027-01-01',
-  handoffAt: '2026-12-01',
   goLiveAt: null,
   termStart: '2026-12-01',
   termMonths: 6,
@@ -32,21 +31,27 @@ describe('S1-14 fee-free cancel boundary', () => {
       feeFree: true
     });
   });
-  it('S1-14-A4 missing handoff date is never fee-free', () => {
+  it('S4-F1-A1 a handoff date alone never makes a cancel fee-free, however old it is', () => {
     const r = earlyCancel({
       ...base,
-      handoffAt: null,
-      cancelDate: '2027-06-01'
-    });
-    expect(r).toMatchObject({ feeFree: false, reason: 'no_handoff' });
+      handoffAt: '2026-12-01',
+      cancelDate: '2027-02-01'
+    } as never);
+    expect(r).toMatchObject({ feeFree: false, reason: 'within_window' });
   });
-  it('S1-14-A5 cancelling before handoff is not fee-free', () => {
-    const r = earlyCancel({
-      ...base,
-      handoffAt: '2027-04-01',
-      cancelDate: '2027-03-10'
+  it('S4-F1-A2 past target and not live is fee-free even with no handoff date', () => {
+    expect(earlyCancel({ ...base, cancelDate: '2027-06-01' })).toMatchObject({
+      feeFree: true,
+      owedCents: 0
     });
-    expect(r).toMatchObject({ feeFree: false, reason: 'no_handoff' });
+  });
+  it('S4-F1-A3 cancelling before the target date owes the rest of the term', () => {
+    const r = earlyCancel({ ...base, cancelDate: '2026-12-20' });
+    expect(r).toMatchObject({
+      feeFree: false,
+      reason: 'within_window',
+      daysPastTarget: -12
+    });
   });
   it('S1-14-A6 a client already live is not fee-free', () => {
     const r = earlyCancel({

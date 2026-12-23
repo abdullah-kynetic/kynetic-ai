@@ -23,7 +23,8 @@ const subject = z
     systemKeys: z
       .array(z.string().regex(/^[a-z][a-z0-9_]{1,59}$/))
       .min(1)
-      .max(50)
+      .max(50),
+    term: z.enum(['minimum', '6', '12']).default('minimum')
   })
   .refine((v) => Boolean(v.dealId) !== Boolean(v.prospectId), {
     message: 'exactly_one_of_deal_or_prospect',
@@ -110,7 +111,7 @@ export async function priceFromAudit(
   opts: Options = {}
 ): Promise<ValuePricingQuote> {
   requireAdmin(caller);
-  const { systemKeys, ...target } = parseInput(subject, raw);
+  const { systemKeys, term, ...target } = parseInput(subject, raw);
   const inputs = await getLatestAuditInputs(caller, target, opts);
   if (!inputs) throw new AppError('NOT_FOUND');
   const [settings, catalog, assumptions] = await Promise.all([
@@ -123,7 +124,19 @@ export async function priceFromAudit(
     if (!item) throw new AppError('NOT_FOUND');
     return item;
   });
+  // Founder and term discounts come off before the ten-times check, so it runs on the price the client pays.
+  const founder = (inputs.founder ? settings.founderPercent : null) ?? 0;
+  const termOff =
+    (term === '6'
+      ? settings.termDiscount6Percent
+      : term === '12'
+        ? settings.termDiscount12Percent
+        : null) ?? 0;
   const result = computeValuePricing({
+    paidBps: {
+      setup: (100 - founder) * 100,
+      monthly: (100 - founder) * (100 - termOff)
+    },
     audit: {
       newLeadsPerMonth: inputs.newLeadsPerMonth,
       leadToJobRateBps: inputs.leadToJobRateBps,
