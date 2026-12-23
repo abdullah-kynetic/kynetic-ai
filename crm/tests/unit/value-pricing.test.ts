@@ -1,7 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { computeValuePricing, type ValuePricingInput } from '@/server/agency/value-pricing';
+import {
+  computeValuePricing,
+  VALUE_MODEL_KEYS,
+  type ValuePricingInput
+} from '@/server/agency/value-pricing';
 
 // Fixtures mirror the migration seed (DN-19 is open; the numbers live only in the database).
 const settings = {
@@ -19,6 +23,13 @@ const assumptions: Record<string, number> = {
   review_requests_uplift_bps: 300,
   scenario_expected_bps: 15000,
   scenario_optimistic_bps: 20000,
+  seo_lead_uplift_bps: 800,
+  seo_effective_months: 3,
+  ai_receptionist_recovery_bps: 3000,
+  estimate_noshow_rate_bps: 1500,
+  estimate_reminder_cut_bps: 3000,
+  referral_request_uplift_bps: 400,
+  quote_calculator_lead_uplift_bps: 500,
   typical_new_leads: 30,
   typical_lead_to_job_bps: 2500,
   typical_missed_calls: 12,
@@ -185,6 +196,117 @@ describe('SPEC-PR-12 value formula', () => {
     expect(
       readFileSync(join(root, 'drizzle/1421_pricing_value_assumptions.sql'), 'utf8')
     ).toContain('speed_to_lead_uplift_bps');
+  });
+
+  const nine = [
+    ...five.slice(0, 1),
+    ...five.slice(2),
+    { key: 'full_seo', anchorSetupCents: 250_000, anchorMonthlyCents: 100_000 },
+    {
+      key: 'ai_receptionist',
+      anchorSetupCents: 200_000,
+      anchorMonthlyCents: 50_000
+    },
+    {
+      key: 'estimate_reminders',
+      anchorSetupCents: 50_000,
+      anchorMonthlyCents: 10_000
+    },
+    {
+      key: 'referral_requests',
+      anchorSetupCents: 100_000,
+      anchorMonthlyCents: 20_000
+    },
+    {
+      key: 'quote_calculator',
+      anchorSetupCents: 250_000,
+      anchorMonthlyCents: 30_000
+    }
+  ];
+  const value = (keys: string[], audit: Partial<typeof typical> = {}) =>
+    run(audit, { systems: nine.filter((x) => keys.includes(x.key)) });
+  const only = (key: string, audit: Partial<typeof typical> = {}) => value([key], audit).lines[0]!;
+
+  it('SPEC-PR-12-A16 each new system has a golden six-month value for the typical remodeler', () => {
+    expect(only('full_seo').valueSixMonthCents).toBe(4_500_000);
+    expect(only('ai_receptionist').valueSixMonthCents).toBe(13_500_000);
+    expect(only('estimate_reminders').valueSixMonthCents).toBe(2_362_500);
+    expect(only('referral_requests').valueSixMonthCents).toBe(4_500_000);
+    expect(only('quote_calculator').valueSixMonthCents).toBe(5_625_000);
+  });
+
+  it('SPEC-PR-12-A17 every system has a value model and typical numbers price at list', () => {
+    const keys = [...VALUE_MODEL_KEYS];
+    for (const k of [
+      'full_seo',
+      'ai_receptionist',
+      'estimate_reminders',
+      'referral_requests',
+      'quote_calculator'
+    ])
+      expect(keys).toContain(k);
+    const r = run({}, { systems: nine });
+    expect(r.lines.every((l) => l.hasValueModel)).toBe(true);
+    expect(r.lines.every((l) => l.ratioBps === 10_000)).toBe(true);
+    expect(r.totals.setupCents).toBe(nine.reduce((t, x) => t + x.anchorSetupCents, 0));
+  });
+
+  it('SPEC-PR-12-A18 the new systems stop pricing at list when the audit numbers differ', () => {
+    // Double the leads: SEO, referrals and the calculator double; missed calls and quotes drive the others.
+    const big = {
+      newLeadsPerMonth: 60,
+      missedCallsPerMonth: 24,
+      quotesPerMonth: 20
+    };
+    expect(only('full_seo', big).ratioBps).toBe(20_000);
+    expect(only('referral_requests', big).ratioBps).toBe(20_000);
+    expect(only('quote_calculator', big).ratioBps).toBe(20_000);
+    expect(only('ai_receptionist', big).ratioBps).toBe(20_000);
+    expect(only('estimate_reminders', big).ratioBps).toBe(20_000);
+    const small = {
+      newLeadsPerMonth: 15,
+      missedCallsPerMonth: 6,
+      quotesPerMonth: 5
+    };
+    expect(only('full_seo', small).ratioBps).toBe(5000);
+  });
+
+  const bundle = {
+    key: 'speed_to_lead_bundle',
+    anchorSetupCents: 300_000,
+    anchorMonthlyCents: 60_000
+  };
+  const textBack = five[1]!;
+  const priced = (systems: ValuePricingInput['systems']) => run({}, { systems });
+
+  it('SPEC-PR-12-A19 the bundle value is the speed value plus the missed-call value', () => {
+    const speed = priced([five[0]!]).lines[0]!.valueSixMonthCents;
+    const missed = priced([textBack]).lines[0]!.valueSixMonthCents;
+    const b = priced([bundle]).lines[0]!;
+    expect(speed).toBe(9_000_000);
+    expect(missed).toBe(9_000_000);
+    expect(b.valueSixMonthCents).toBe(speed + missed);
+    expect(b.ratioBps).toBe(10_000);
+  });
+
+  it('SPEC-PR-12-A20 a separate text-back row next to the bundle adds no lift', () => {
+    const alone = priced([bundle]);
+    const both = priced([bundle, textBack]);
+    expect(both.lines[1]!.overlapSixMonthCents).toBe(both.lines[1]!.valueSixMonthCents);
+    expect(both.scenarios.conservative.liftSixMonthCents).toBe(
+      alone.scenarios.conservative.liftSixMonthCents
+    );
+  });
+
+  it('SPEC-PR-12-A21 the receptionist only adds what text-back does not already recover', () => {
+    const rec = nine.find((x) => x.key === 'ai_receptionist')!;
+    const recOnly = priced([rec]).scenarios.conservative.liftSixMonthCents;
+    const withTextBack = priced([textBack, rec]).scenarios.conservative.liftSixMonthCents;
+    // 13.5M receptionist, 9.0M text-back, overlap 9.0M: the pair lifts 13.5M, not 22.5M.
+    expect(recOnly).toBe(13_500_000);
+    expect(withTextBack).toBe(13_500_000);
+    const line = priced([textBack, rec]).lines[1]!;
+    expect(line.overlapSixMonthCents).toBe(9_000_000);
   });
 });
 
