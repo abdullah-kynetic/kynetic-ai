@@ -400,6 +400,7 @@ describe('module and roles', () => {
 describe('isolation', () => {
   it('SPEC-RR-01-A13 tenant B sees none of tenant A, and the three tables are hidden in the data viewer', async () => {
     await reset();
+    await tdb.admin`delete from referral_audience`;
     const c = await contact();
     await ask([c.id]);
     await saveReferralSettings(

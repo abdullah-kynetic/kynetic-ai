@@ -49,6 +49,7 @@ beforeAll(async () => {
     APP_ENCRYPTION_KEY: 'integration-only-encryption-key-not-real'
   });
   (globalThis as typeof globalThis & { __kyneticDb?: Db }).__kyneticDb = db;
+  await tdb.admin`delete from referral_requests`; // the seed fixture's own row
   await tdb.admin`insert into tenant_modules (tenant_id, module_key, enabled) values (${IDS.tenantA}, 'referral_requests', true)
     on conflict (tenant_id, module_key) do update set enabled = true`;
   const [c] =
