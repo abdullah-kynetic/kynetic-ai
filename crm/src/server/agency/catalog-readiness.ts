@@ -2,7 +2,7 @@
 // catalog line only. No price lives here. Pure, so the pricing screen can import it.
 export type Readiness = {
   status: 'existing' | 'catalog_only';
-  /** Module keys (src/server/modules/keys.ts) that deliver it. Empty when catalog only. */
+  /** Module keys (src/server/modules/keys.ts) that deliver it. Empty when catalog only, or when the system has no module key of its own (estimate_reminders). */
   modules: string[];
   note: string;
 };
@@ -34,24 +34,24 @@ export const CATALOG_READINESS: Record<string, Readiness> = {
     note: 'Full SEO module: checklist, rank and listing checks, monthly report (flag off)'
   },
   ai_receptionist: {
-    status: 'catalog_only',
-    modules: [],
-    note: 'Not built yet, inbound calls only'
+    status: 'existing',
+    modules: ['ai_receptionist'],
+    note: 'AI receptionist module: inbound calls only, stub voice provider (flag off)'
   },
   estimate_reminders: {
-    status: 'catalog_only',
+    status: 'existing',
     modules: [],
-    note: 'Not built yet'
+    note: 'Estimate reminders ride on booking; no module key of its own, a per-client setting turns it on (flag off)'
   },
   referral_requests: {
-    status: 'catalog_only',
-    modules: [],
-    note: 'Not built yet'
+    status: 'existing',
+    modules: ['referral_requests'],
+    note: 'Referral requests module: happy past clients with documented consent (flag off)'
   },
   quote_calculator: {
-    status: 'catalog_only',
-    modules: [],
-    note: 'Not built yet'
+    status: 'existing',
+    modules: ['quote_calculator'],
+    note: 'Quote calculator module: embeddable estimate page (flag off)'
   }
 };
 
