@@ -18,6 +18,7 @@ import {
   type ThreadKey,
   type ThreadPage
 } from '@/server/inbox';
+import { getEnv } from '@/server/env';
 import { getComposeState } from '@/server/messaging';
 import { ModuleDisabledError } from '@/server/modules';
 import { loadShellContext } from '@/server/shell';
@@ -232,7 +233,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Sea
                 members={members}
               />
               <div className='flex-1 overflow-y-auto'>
-                <ThreadView messages={thread.messages} />
+                <ThreadView messages={thread.messages} mediaViewing={getEnv().MMS_VIEW_ENABLED} />
               </div>
               <ReplyBox
                 threadKey={selectedKey}

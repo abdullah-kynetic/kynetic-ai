@@ -7,6 +7,7 @@ import {
   removeBuildSystem,
   saveBuildSystem
 } from '@/server/admin/build-systems';
+import { setClientPhase, setSystemPaused, setSystemPhase } from '@/server/admin/client-phases';
 import { isLifecycleStage, moveClientLifecycle } from '@/server/admin/client-lifecycle';
 import { AppError } from '@/server/errors';
 import { headers } from 'next/headers';
@@ -66,5 +67,30 @@ export async function moveStageAction(tenantId: string, formData: FormData) {
   const stage = String(formData.get('stage'));
   if (!isLifecycleStage(stage)) throw new AppError('VALIDATION_FAILED');
   await moveClientLifecycle(await admin(), tenantId, stage);
+  refresh(tenantId);
+}
+
+/** Pausing is open to a VA for Phase 2 and 3 systems; the database refuses a VA on Phase 1. */
+async function staff() {
+  const access = await decideAdminAccess(await headers());
+  if (access.kind !== 'ok' || (await isViewingAs(access.user)))
+    throw new AppError('FORBIDDEN', {
+      message: 'Only Kynetic staff can change phases.'
+    });
+  return { userId: access.user.id, role: access.role };
+}
+
+export async function setClientPhaseAction(tenantId: string, formData: FormData) {
+  await setClientPhase(await admin(), tenantId, Number(formData.get('phase')));
+  refresh(tenantId);
+}
+
+export async function setSystemPhaseAction(tenantId: string, key: string, formData: FormData) {
+  await setSystemPhase(await admin(), tenantId, key, Number(formData.get('phase')));
+  refresh(tenantId);
+}
+
+export async function setSystemPausedAction(tenantId: string, key: string, paused: boolean) {
+  await setSystemPaused(await staff(), tenantId, key, paused);
   refresh(tenantId);
 }
