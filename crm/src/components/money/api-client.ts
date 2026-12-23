@@ -3,7 +3,7 @@
 /** One JSON call to a money route. Returns the server's error sentence so the screen can show it and keep the entries. */
 export async function callApi<T = unknown>(
   path: string,
-  method: 'POST' | 'PATCH',
+  method: 'POST' | 'PATCH' | 'PUT',
   body?: unknown,
   headers?: Record<string, string>
 ): Promise<{ ok: true; data: T } | { ok: false; message: string }> {

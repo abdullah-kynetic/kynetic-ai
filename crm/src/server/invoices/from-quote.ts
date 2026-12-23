@@ -102,7 +102,7 @@ export async function convertAcceptedQuote(tx: Tx, quoteId: string, _opts: { onA
   const drafted = await draftOnAcceptMilestonesTx(tx, quoteId);
   if (drafted > 0) return;
   const cfg = await moduleConfig(tx, 'quotes');
-  if (cfg.auto_convert === true) {
+  if (cfg.auto_convert !== false) {
     await convertQuoteTx(tx, quoteId, { actor: { type: 'system' } });
   }
 }

@@ -10,7 +10,9 @@ export default function MoneyLayout({ children }: { children: React.ReactNode })
         <nav aria-label='Quotes and invoices pages' className='flex gap-1 border-b'>
           {[
             ['Quotes', '/dashboard/money/quotes'],
-            ['Invoices', '/dashboard/money/invoices']
+            ['Invoices', '/dashboard/money/invoices'],
+            ['Overdue reminders', '/dashboard/money/collections'],
+            ['Tax', '/dashboard/money/tax']
           ].map(([label, href]) => (
             <Link
               key={href}
