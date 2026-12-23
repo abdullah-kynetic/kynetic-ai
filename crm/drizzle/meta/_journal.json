@@ -1037,6 +1037,13 @@
       "when": 1799084400000,
       "tag": "1445_territories",
       "breakpoints": true
+    },
+    {
+      "idx": 144,
+      "version": "7",
+      "when": 1799170800000,
+      "tag": "1495_phase1_catalog_seed",
+      "breakpoints": true
     }
   ]
 }

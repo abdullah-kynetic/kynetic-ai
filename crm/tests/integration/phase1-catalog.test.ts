@@ -1,0 +1,72 @@
+import { beforeAll, afterAll, describe, it, expect } from 'vitest';
+import { setupAgency, agencyAdmin as caller } from '../helpers/agency';
+import {
+  ensurePhase1Catalog,
+  listPricingCatalog,
+  setCatalogItemStatus,
+  updateCatalogItem
+} from '@/server/agency/pricing';
+
+let a: Awaited<ReturnType<typeof setupAgency>>;
+beforeAll(async () => {
+  a = await setupAgency();
+});
+afterAll(async () => {
+  await a?.close();
+});
+
+const EXPECTED: Record<string, [number, number, string]> = {
+  quote_follow_up: [200000, 40000, 'approved'],
+  reactivation: [150000, 30000, 'approved'],
+  speed_to_lead: [300000, 60000, 'draft'],
+  review_requests: [100000, 20000, 'approved'],
+  full_seo: [250000, 100000, 'draft'],
+  ai_receptionist: [200000, 50000, 'draft'],
+  estimate_reminders: [50000, 10000, 'draft'],
+  referral_requests: [100000, 20000, 'draft'],
+  quote_calculator: [250000, 30000, 'draft']
+};
+
+describe('SPEC-PR-02 Phase 1 catalog seed', () => {
+  it('SPEC-PR-02-A1 seeds nine rows with the exact prices and draft marks', async () => {
+    expect(await ensurePhase1Catalog(caller, { db: a.db })).toBe(9);
+    const items = await listPricingCatalog(caller, { db: a.db });
+    const rows = items.filter((i) => i.key in EXPECTED);
+    expect(rows).toHaveLength(9);
+    for (const i of rows) {
+      const [setup, monthly, status] = EXPECTED[i.key]!;
+      expect([i.setupCents, i.monthlyCents, i.status, i.phase]).toEqual([setup, monthly, status, 1]);
+    }
+  });
+
+  it('SPEC-PR-02-A2 reactivation requires documented consent and no other system does', async () => {
+    const items = await listPricingCatalog(caller, { db: a.db });
+    expect(items.filter((i) => i.needsConsent).map((i) => i.key)).toEqual(['reactivation']);
+  });
+
+  it('SPEC-PR-02-A3 a second run adds nothing and keeps an edited price', async () => {
+    const [seo] = (await listPricingCatalog(caller, { db: a.db })).filter((i) => i.key === 'full_seo');
+    await updateCatalogItem(caller, { id: seo!.id, setupCents: 123400 }, { db: a.db });
+    expect(await ensurePhase1Catalog(caller, { db: a.db })).toBe(0);
+    const again = (await listPricingCatalog(caller, { db: a.db })).find((i) => i.key === 'full_seo');
+    expect(again!.setupCents).toBe(123400);
+  });
+
+  it('SPEC-PR-02-A4 every seeded row is editable and a draft can be approved', async () => {
+    const items = (await listPricingCatalog(caller, { db: a.db })).filter((i) => i.key in EXPECTED);
+    for (const i of items) {
+      const u = await updateCatalogItem(caller, { id: i.id, monthlyCents: i.monthlyCents + 100 }, { db: a.db });
+      expect(u.monthlyCents).toBe(i.monthlyCents + 100);
+    }
+    const draft = items.find((i) => i.status === 'draft')!;
+    const ok = await setCatalogItemStatus(caller, { id: draft.id, status: 'approved' }, { db: a.db });
+    expect(ok.status).toBe('approved');
+  });
+
+  it('SPEC-PR-02-A5 the seed writes one audit row', async () => {
+    const rows = await a.test.admin.unsafe(
+      `select after from audit_log where action = 'pricing.catalog.seed'`
+    );
+    expect(rows).toHaveLength(1);
+  });
+});

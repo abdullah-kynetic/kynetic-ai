@@ -332,3 +332,38 @@ export async function setCatalogItemStatus(
     opts
   );
 }
+
+/**
+ * SPEC-PR-02: make sure the nine Phase 1 systems exist for this workspace. The rows come from the
+ * database function in migration 1495; this code holds no price. Existing rows are never overwritten,
+ * so an edit survives. Returns how many rows were added.
+ */
+export async function ensurePhase1Catalog(
+  caller: StaffCaller,
+  opts: Options = {}
+): Promise<number> {
+  requireAdmin(caller);
+  return inAgency(
+    caller,
+    async (tx, tenantId) => {
+      const [{ n: before }] = await tx.execute<{ n: number }>(
+        sql`select count(*)::int as n from pricing_catalog_items where tenant_id=${tenantId}`
+      );
+      await tx.execute(sql`select seed_phase1_catalog(${tenantId}::uuid)`);
+      const [{ n: after }] = await tx.execute<{ n: number }>(
+        sql`select count(*)::int as n from pricing_catalog_items where tenant_id=${tenantId}`
+      );
+      const added = after! - before!;
+      if (added > 0) {
+        await audit(tx, {
+          action: 'pricing.catalog.seed',
+          entity: 'pricing_catalog_items',
+          entityId: tenantId,
+          after: { added }
+        });
+      }
+      return added;
+    },
+    opts
+  );
+}
