@@ -37,7 +37,9 @@ const assumptionPatch = z.strictObject({
 
 /** Catalog keys spelled differently from the value model keys (SPEC-PR-05). The result keeps the catalog key. */
 const MODEL_KEY_ALIAS: Record<string, string> = {
-  quote_follow_up: 'quote_followup'
+  quote_follow_up: 'quote_followup',
+  // The catalog row is "Speed to lead with missed-call text-back", so it is priced on the bundle value.
+  speed_to_lead: 'speed_to_lead_bundle'
 };
 
 function requireAdmin(caller: StaffCaller) {

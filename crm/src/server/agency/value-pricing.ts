@@ -44,6 +44,8 @@ export type PricedLine = {
   key: string;
   hasValueModel: boolean;
   valueSixMonthCents: number;
+  /** Part of the value another chosen system already counts (text-back inside the bundle, receptionist vs text-back). */
+  overlapSixMonthCents: number;
   ratioBps: number;
   /** Price before the ten-times scale-down. */
   baseSetupCents: number;
@@ -86,13 +88,33 @@ function sixMonthValue(key: string, n: Numbers, a: Record<string, number>): numb
   const quote = n.quotes * (1 - n.close / BPS) * ((a.quote_followup_recovery_bps ?? 0) / BPS) * 6;
   const react = n.past * ((a.reactivation_rate_bps ?? 0) / BPS);
   const review = jobsPerMonthFromLeads * ((a.review_requests_uplift_bps ?? 0) / BPS) * 6;
+  // Conservative: SEO only counts the months it has been working (seo_effective_months of the six).
+  const seo =
+    n.leads * ((a.seo_lead_uplift_bps ?? 0) / BPS) * (n.ltj / BPS) * (a.seo_effective_months ?? 0);
+  const receptionist = n.missed * ((a.ai_receptionist_recovery_bps ?? 0) / BPS) * (n.ltj / BPS) * 6;
+  // Estimate appointments are about one per quote; reminders save a share of the no-shows, and a saved
+  // appointment only becomes a job at the quote close rate.
+  const reminders =
+    n.quotes *
+    ((a.estimate_noshow_rate_bps ?? 0) / BPS) *
+    ((a.estimate_reminder_cut_bps ?? 0) / BPS) *
+    (n.close / BPS) *
+    6;
+  const referral = jobsPerMonthFromLeads * ((a.referral_request_uplift_bps ?? 0) / BPS) * 6;
+  const calculator =
+    n.leads * ((a.quote_calculator_lead_uplift_bps ?? 0) / BPS) * (n.ltj / BPS) * 6;
   const jobs: Record<string, number> = {
     speed_to_lead: speed,
     missed_call_textback: missed,
     speed_to_lead_bundle: speed + missed,
     quote_followup: quote,
     reactivation: react,
-    review_requests: review
+    review_requests: review,
+    full_seo: seo,
+    ai_receptionist: receptionist,
+    estimate_reminders: reminders,
+    referral_requests: referral,
+    quote_calculator: calculator
   };
   return key in jobs ? jobs[key]! * n.job : null;
 }
@@ -103,8 +125,18 @@ export const VALUE_MODEL_KEYS = [
   'speed_to_lead_bundle',
   'quote_followup',
   'reactivation',
-  'review_requests'
+  'review_requests',
+  'full_seo',
+  'ai_receptionist',
+  'estimate_reminders',
+  'referral_requests',
+  'quote_calculator'
 ] as const;
+
+/** The missed-call part of a bundled or separate text-back system, in cents (six months). */
+function missedValue(n: Numbers, a: Record<string, number>): number {
+  return sixMonthValue('missed_call_textback', n, a) ?? 0;
+}
 
 const wholeDollars = (cents: number) => Math.round(cents / DOLLAR) * DOLLAR;
 
@@ -152,7 +184,17 @@ export function computeValuePricing(input: ValuePricingInput): ValuePricingResul
     };
   });
 
-  const lift6 = draft.reduce((t, d) => t + (d.value ?? 0), 0);
+  // No double counting in the lift: text-back inside the bundle is counted once, and the AI receptionist
+  // only adds what the text-back systems do not already recover. Prices still use each system's own value.
+  const keys = new Set(systems.map((s) => s.key));
+  const textBack = keys.has('speed_to_lead_bundle') || keys.has('missed_call_textback');
+  const overlapOf = (key: string, value: number | null): number => {
+    if (value === null) return 0;
+    if (key === 'missed_call_textback' && keys.has('speed_to_lead_bundle')) return value;
+    if (key === 'ai_receptionist' && textBack) return Math.min(value, missedValue(n, a));
+    return 0;
+  };
+  const lift6 = draft.reduce((t, d) => t + (d.value ?? 0) - overlapOf(d.s.key, d.value), 0);
   const baseCost6 = draft.reduce((t, d) => t + d.baseSetup + 6 * d.baseMonthly, 0);
   const scale = baseCost6 === 0 ? 1 : Math.min(1, lift6 / (settings.tenXMultiple * baseCost6));
   const scaled = scale < 1;
@@ -165,6 +207,7 @@ export function computeValuePricing(input: ValuePricingInput): ValuePricingResul
       key: d.s.key,
       hasValueModel: d.value !== null,
       valueSixMonthCents: Math.round(d.value ?? 0),
+      overlapSixMonthCents: Math.round(overlapOf(d.s.key, d.value)),
       ratioBps: Math.round(d.ratioBps),
       baseSetupCents: d.baseSetup,
       baseMonthlyCents: d.baseMonthly,
