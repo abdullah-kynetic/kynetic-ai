@@ -55,11 +55,11 @@ Spec: Phase 1.
 | Step | What happens | Code | Status |
 |---|---|---|---|
 | D1 | Appointment created by staff, Alex, or API | `appointments/*`, MCP `book_appointment` | **PROVEN** (P0-01, 2026-12-16); was: WIRED, UNPROVEN |
-| D2 | Availability uses opening hours and existing appointments | `appointments/*`, `get_appointment_availability` | **BROKEN** (KI-049) (P0-01, 2026-12-16); was: WIRED, UNPROVEN |
+| D2 | Availability uses opening hours and existing appointments | `appointments/*`, `get_appointment_availability` | **PROVEN** (S3-01, 2026-12-23); was: WIRED, UNPROVEN |
 | D3 | One-way sync to Cal.com, reconcile bookings back | `calendar.reconcile` queue; flag off | **OFF** (P0-01, 2026-12-16); was: OFF, unverified (KI-027) |
 | D4 | Public booking page | none | **BROKEN** (KI-048) (P0-01, 2026-12-16); was: MISSING |
 | D5 | Confirmation and reminders | automation steps, SMS-only | **BROKEN** (KI-048) (P0-01, 2026-12-16); was: OFF, STUB |
-| D6 | No-show, reschedule, cancel handling | `reschedule_appointment`, `cancel_appointment` tools | **BROKEN** (KI-049) (P0-01, 2026-12-16); was: WIRED internal; no customer-facing link |
+| D6 | No-show, reschedule, cancel handling | `reschedule_appointment`, `cancel_appointment` tools | **PROVEN** (S3-01, 2026-12-23); was: WIRED internal; no customer-facing link |
 
 Spec: Phase 2.
 
@@ -85,10 +85,10 @@ Spec: Phase 2.
 
 | Step | What happens | Code | Status |
 |---|---|---|---|
-| G1 | Kynetic invoices a client (setup, monthly) | `agency/billing.ts`, `billing/index.ts`, manual invoice drafts | **BROKEN** (KI-049) (P0-01, 2026-12-16); was: WIRED manual; no payment |
+| G1 | Kynetic invoices a client (setup, monthly) | `agency/billing.ts`, `billing/index.ts`, manual invoice drafts | **PROVEN** (S3-01, 2026-12-23); was: WIRED manual; no payment |
 | G2 | Client pays Kynetic | none (no Stripe SDK, webhook, or checkout) | **BROKEN** (KI-048) (P0-01, 2026-12-16); was: MISSING |
 | G3 | Client quotes, invoices, takes deposits from their customer | proposals module exists for Kynetic's own proposals [code]; none for tenants | **BROKEN** (KI-048) (P0-01, 2026-12-16); was: MISSING |
-| G4 | Usage metering for rebilling | `client-usage/`, `usage.daily` | **BROKEN** (KI-049) (P0-01, 2026-12-16); was: WIRED, UNPROVEN, not priced |
+| G4 | Usage metering for rebilling | `client-usage/`, `usage.daily` | **PROVEN** (S3-01, 2026-12-23); was: WIRED, UNPROVEN, not priced |
 | G5 | Spend caps | gate spend cap, `set_client_spend_cap`, LLM cap | **PROVEN** (P0-01, 2026-12-16); was: WIRED, UNPROVEN |
 
 Spec: Phase 3.
@@ -98,9 +98,9 @@ Spec: Phase 3.
 | Step | What happens | Code | Status |
 |---|---|---|---|
 | H1 | Daily metrics rollup per tenant | `metrics.fanout`, `metrics.daily` | **PROVEN** (P0-01, 2026-12-16); was: WIRED, UNPROVEN |
-| H2 | Monthly report | `report.fanout`, `report.monthly` | **BROKEN** (KI-049) (P0-01, 2026-12-16); was: WIRED, UNPROVEN |
+| H2 | Monthly report | `report.fanout`, `report.monthly` | **PROVEN** (S3-01, 2026-12-23); was: WIRED, UNPROVEN |
 | H3 | Monday client email | `client.weekly_fanout`, `client.weekly_email`; no-op unless both email flags on | **OFF** (P0-01, 2026-12-16); was: OFF |
-| H4 | Admin daily digest | `admin.digest`; email off unless `ADMIN_ALERT_EMAIL_ENABLED` | **BROKEN** (KI-049) (P0-01, 2026-12-16); was: WIRED in-app |
+| H4 | Admin daily digest | `admin.digest`; email off unless `ADMIN_ALERT_EMAIL_ENABLED` | **PROVEN** (S3-01, 2026-12-23); was: WIRED in-app |
 
 ## Flow I: Account lifecycle
 
@@ -108,10 +108,10 @@ Spec: Phase 3.
 |---|---|---|---|
 | I1 | Proposal-stage client account created | `admin/onboarding.ts` (account made at Proposal, migration 1099 [memory]) | **PROVEN** (P0-01, 2026-12-16); was: WIRED, not deployed [memory 2026-11-26] |
 | I2 | Building, Testing, Live stages; build checklist | migration 1098 `client_build_systems`; `go_live_client` | **PROVEN** (P0-01, 2026-12-16); was: WIRED, not deployed |
-| I3 | Owner invite, one-time link, 7-day expiry (`INVITE_TTL_MS`) | `admin/onboarding.ts`; sends only on click, needs mailer | **BROKEN** (KI-049) (P0-01, 2026-12-16); was: WIRED |
+| I3 | Owner invite, one-time link, 7-day expiry (`INVITE_TTL_MS`) | `admin/onboarding.ts`; sends only on click, needs mailer | **PROVEN** (S3-01, 2026-12-23); was: WIRED |
 | I4 | Modules turned on per tenant | `tenant_modules`, `modules/catalog.ts`, `requireModule` 403 `MODULE_DISABLED` | **PROVEN** (P0-01, 2026-12-16); was: WIRED |
 | I5 | Industry template and snapshot applied | `admin/account-templates.ts` (config only, no content such as workflows, forms, pipelines beyond config) | **PROVEN** (P0-01, 2026-12-16); was: PARTIAL |
-| I6 | Suspend, offboard, export | `client-lifecycle`, queue for zip export, runbook `offboarding.md` | **BROKEN** (KI-049) (P0-01, 2026-12-16); was: WIRED, UNPROVEN |
+| I6 | Suspend, offboard, export | `client-lifecycle`, queue for zip export, runbook `offboarding.md` | **PROVEN** (S3-01, 2026-12-23); was: WIRED, UNPROVEN |
 
 ## Flow J: Operations and safety
 
@@ -119,8 +119,8 @@ Spec: Phase 3.
 |---|---|---|---|
 | J1 | Nightly backup to R2 at 02:00 UTC | `backup.run` | **PROVEN** (P0-01, 2026-12-16); was: WORKING [memory 2026-11-25]; restore drill passed 2026-11-14 [memory] |
 | J2 | Monitoring and alerts (dead worker, backups, disk, queue) | `monitor.check`, one notice per rule per six hours | **PROVEN** (P0-01, 2026-12-16); was: WIRED, UNPROVEN |
-| J3 | Retention purge (tenant-scoped; legal-hold skip is a follow-up) | `retention.purge` | **BROKEN** (KI-049) (P0-01, 2026-12-16); was: WIRED, gap noted [memory] |
-| J4 | Rate-limit counter cleanup | `security.rate_limit_purge` | **BROKEN** (KI-049) (P0-01, 2026-12-16); was: WIRED |
+| J3 | Retention purge (tenant-scoped; legal-hold skip is a follow-up) | `retention.purge` | **PROVEN** (S3-01, 2026-12-23); was: WIRED, gap noted [memory] |
+| J4 | Rate-limit counter cleanup | `security.rate_limit_purge` | **PROVEN** (S3-01, 2026-12-23); was: WIRED |
 | J5 | Service API and MCP (178 tools; 40 scopes; admin keys) | `service-api/`, `service-auth/scopes.ts`, `/opt/mcp-server` | **PROVEN** (P0-01, 2026-12-16); was: WORKING per memory; MCP cannot toggle modules, apply templates, create custom fields (gap) |
 
 ## Flow L: Agency operating loop (Kynetic as tenant zero)
