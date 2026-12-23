@@ -13,7 +13,13 @@ const STATUS: Record<string, string> = {
   received: 'Received'
 };
 
-export function ThreadView({ messages }: { messages: ThreadMessage[] }) {
+export function ThreadView({
+  messages,
+  mediaViewing = false
+}: {
+  messages: ThreadMessage[];
+  mediaViewing?: boolean;
+}) {
   if (messages.length === 0)
     return <p className='text-muted-foreground p-4 text-sm'>No messages yet.</p>;
   return (
@@ -36,7 +42,19 @@ export function ThreadView({ messages }: { messages: ThreadMessage[] }) {
             >
               <span className='sr-only'>{out ? 'You: ' : 'Them: '}</span>
               {m.body}
-              {m.hasMedia && (
+              {m.hasMedia && mediaViewing && (
+                <span className='mt-1 flex flex-wrap gap-1'>
+                  {m.media.map((t, i) => (
+                    <span
+                      key={i}
+                      className='border-border bg-background text-foreground rounded border px-2 py-1 text-xs'
+                    >
+                      {t.label} (preview not stored yet)
+                    </span>
+                  ))}
+                </span>
+              )}
+              {m.hasMedia && !mediaViewing && (
                 <em className='mt-1 block text-xs'>
                   Picture received. Viewing pictures is not available yet.
                 </em>

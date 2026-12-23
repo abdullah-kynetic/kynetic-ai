@@ -97,6 +97,7 @@ async function seedTenant(
   await admin`insert into tenant_sms_accounts (tenant_id, friendly_name) values (${t}, ${'seed-' + t.slice(0, 8)})`;
   await admin`insert into a2p_registrations (tenant_id, subaccount_id, status) select ${t}, id, 'rejected' from tenant_sms_accounts where tenant_id = ${t}`;
   await admin`insert into tenant_messaging_settings (tenant_id) values (${t})`;
+  await admin`insert into a2p_brand_tracking (tenant_id) values (${t})`;
   await admin`insert into onboarding_steps (tenant_id, step_key, title) values (${t}, 'kickoff', 'Kickoff')`;
   await admin`insert into tenant_documents (tenant_id, kind, title, file_key) values (${t}, 'agreement', 'Agreement', ${`${t}/agreement.pdf`})`;
   await admin`insert into audit_log (tenant_id, action, entity) values (${t}, 'fixture.seed', 'tenant')`;
@@ -279,6 +280,7 @@ async function seedTenant(
   await admin`insert into support_request_messages (tenant_id, request_id, author_user_id, author_side, body) values (${t}, ${request.id}, ${owner}, 'client', 'Synthetic support message.')`;
   await admin`insert into system_requests (tenant_id, module_key, requested_by) values (${t}, 'quote_followup', ${owner})`;
   await admin`insert into client_build_systems (tenant_id, system_key, name, stage) values (${t}, 'fixture_system', 'Fixture system', 'building')`;
+  await admin`insert into client_phase_map (tenant_id, phase) values (${t}, 1)`;
   await admin`insert into client_tool_connections (tenant_id, composio_user_id, toolkit) values (${t}, ${'kyn_' + t}, 'fixture_toolkit')`;
   await admin`insert into client_allowed_tools (tenant_id, toolkit, tool_slug, access) values (${t}, 'fixture_toolkit', 'FIXTURE_READ', 'read')`;
   await admin`insert into tool_call_usage (tenant_id, day, calls) values (${t}, current_date, 1)`;
@@ -376,6 +378,9 @@ async function seedTenant(
   await admin`insert into collection_actions (tenant_id, case_id, step, channel, body, status)
     values (${t}, ${fxCase.id}, 1, 'email', 'Fixture reminder', 'cancelled')`;
   await admin`insert into tenant_tax_settings (tenant_id) values (${t})`;
+  // S1-17 territory (migration 1445): staff-only, seeded released so claim tests start clean.
+  await admin`insert into territories (tenant_id, niche, center_lat, center_lng, status, released_at, release_reason)
+    values (${t}, 'fixture', 33, -97, 'released', now(), 'fixture')`;
   // Phase 7 T7-B platform admin (migration 1400): staff-only tables, seeded so isolation checks cover them.
   await admin`insert into tenant_size_snapshots (tenant_id, taken_at, table_name, row_count, approx_bytes)
     values (${t}, '2000-01-01', 'contacts', 1, 1)`;

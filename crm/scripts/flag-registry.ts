@@ -162,6 +162,11 @@ export const FLAG_META: Record<string, { owner: string; turnsOn: string }> = {
     turnsOn:
       'Set true to schedule the weekly re-check of live landing pages (SPEC-5-07 `public.audit`). Reads our own pages only; writes check results. The spec says default on; kept off by the flags rule (P0-11).'
   },
+  MMS_VIEW_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn:
+      'Set true to show message pictures as stub tiles in the inbox (SPEC-S3-07). The portal never loads the provider media address; real storage and scanning wait for OQ-1-07-1.'
+  },
   BOOKING_PUBLIC_ENABLED: {
     owner: 'Abdullah',
     turnsOn:
