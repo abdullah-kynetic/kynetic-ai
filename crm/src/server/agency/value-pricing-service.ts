@@ -35,6 +35,11 @@ const assumptionPatch = z.strictObject({
   value: z.number().int().min(0).max(100_000_000)
 });
 
+/** Catalog keys spelled differently from the value model keys (SPEC-PR-05). The result keeps the catalog key. */
+const MODEL_KEY_ALIAS: Record<string, string> = {
+  quote_follow_up: 'quote_followup'
+};
+
 function requireAdmin(caller: StaffCaller) {
   if (caller.kyneticRole !== 'admin') throw new AppError('FORBIDDEN');
 }
@@ -128,13 +133,18 @@ export async function priceFromAudit(
       locations: inputs.locations
     },
     systems: picked.map((p) => ({
-      key: p.key,
+      key: MODEL_KEY_ALIAS[p.key] ?? p.key,
       anchorSetupCents: p.anchorSetupCents ?? p.setupCents,
       anchorMonthlyCents: p.anchorMonthlyCents ?? p.monthlyCents
     })),
     settings,
     assumptions
   });
+  const back = new Map(picked.map((p) => [MODEL_KEY_ALIAS[p.key] ?? p.key, p.key]));
+  result.lines = result.lines.map((l) => ({
+    ...l,
+    key: back.get(l.key) ?? l.key
+  }));
   if (result.flag) {
     await inAgency(
       caller,

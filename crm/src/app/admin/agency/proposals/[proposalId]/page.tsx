@@ -47,6 +47,12 @@ export default async function ProposalPage({
           Preview saved draft
         </Link>
         <Link
+          href={`/admin/sales/proposals/${proposalId}/pricing`}
+          className='inline-flex min-h-11 items-center underline'
+        >
+          Price the systems
+        </Link>
+        <Link
           href={`/admin/sales/contracts?deal=${data.proposal.dealId}`}
           className='inline-flex min-h-11 items-center underline'
         >
