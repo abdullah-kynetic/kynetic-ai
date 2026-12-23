@@ -22,6 +22,7 @@ const nextConfig: NextConfig = {
       ['/admin/agency/proposals', '/admin/sales/proposals'],
       ['/admin/agency/proposals/:proposalId', '/admin/sales/proposals/:proposalId'],
       ['/admin/agency/proposals/:proposalId/preview', '/admin/sales/proposals/:proposalId/preview'],
+      ['/admin/agency/proposals/:proposalId/pricing', '/admin/sales/proposals/:proposalId/pricing'],
       ['/admin/agency/contracts', '/admin/sales/contracts'],
       ['/admin/agency/finance', '/admin/money/finance'],
       ['/admin/agency/billing', '/admin/money/billing'],

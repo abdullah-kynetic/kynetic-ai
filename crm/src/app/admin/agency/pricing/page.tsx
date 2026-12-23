@@ -8,6 +8,8 @@ import {
   listPricingCatalog,
   type CatalogItem
 } from '@/server/agency/pricing';
+import { readinessFor, readinessLabel } from '@/server/agency/catalog-readiness';
+import { CONSENT_LABEL } from '@/server/proposals/consent-flag';
 import { agencyCaller } from '../caller';
 import { AgencyWorkspaceMissing } from '../workspace-missing';
 import {
@@ -178,6 +180,10 @@ export default async function AgencyPricing() {
             <h3>
               {item.name} · {item.status === 'approved' ? 'Approved' : 'Draft'}
             </h3>
+            <p>
+              Readiness: {readinessLabel(readinessFor(item.key))}
+              {item.needsConsent ? ` · ${CONSENT_LABEL}` : ''}
+            </p>
             <ItemForm item={item} />
             <form action={setCatalogStatusAction}>
               <input type='hidden' name='id' value={item.id} />
