@@ -338,6 +338,7 @@ export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
   landing_page_versions: hidden('Immutable page content; shown on the page editor.'),
   page_assets: hidden('Storage keys; shown on the page editor.'),
   page_check_results: hidden('Check results; shown on the page checks panel.'),
+  a2p_brand_tracking: hidden('A2P brand and campaign status; shown on the client page and setup.'),
   page_check_waivers: hidden('Admin waivers of one failing check; shown on the page checks panel.'),
   // ---- T3-A: money (ledger, billing, webhook replays). Money has its own screens; none is browsable here ----
   ledger_transactions: hidden(

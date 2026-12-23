@@ -6,6 +6,8 @@ import { AppError } from '@/server/errors';
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
+import { A2pCard } from '../a2p-card';
+import { getA2pTracking } from '@/server/messaging';
 import { GoLiveButton, RegenerateButton, StepRow } from './checklist-rows';
 
 export const metadata: Metadata = { title: 'Setup checklist' };
@@ -27,6 +29,7 @@ export default async function ChecklistPage({ params }: { params: Promise<{ tena
       notFound();
     throw err;
   }
+  const a2p = await getA2pTracking({ tenantId, userId: user.id, role });
   const applicable = checklist.steps.filter((s) => s.status !== 'n/a');
   const done = applicable.filter((s) => s.status === 'done').length;
   const percent = applicable.length === 0 ? 100 : Math.round((done / applicable.length) * 100);
@@ -46,6 +49,7 @@ export default async function ChecklistPage({ params }: { params: Promise<{ tena
             </>
           )}
         </p>
+        <A2pCard tenantId={tenantId} tracking={a2p} canEdit={role === 'admin'} />
         <ul aria-label='Checklist steps'>
           {checklist.steps.map((s) => (
             <StepRow key={s.stepKey} tenantId={tenantId} step={s} currentUserId={user.id} />

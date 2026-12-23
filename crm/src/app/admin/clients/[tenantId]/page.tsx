@@ -14,6 +14,8 @@ import { forbidden, notFound } from 'next/navigation';
 import { GuaranteeForm } from './guarantee-form';
 import { saveLlmCapAction, saveSpendCapAction } from './spend-cap-action';
 import { PipelineFunnel } from './pipeline-funnel';
+import { A2pCard } from './a2p-card';
+import { getA2pTracking } from '@/server/messaging';
 
 export const metadata: Metadata = { title: 'Client' };
 export const dynamic = 'force-dynamic';
@@ -34,6 +36,11 @@ export default async function ClientOverviewPage({
     throw error;
   }
   const { tenant } = overview;
+  const a2p = await getA2pTracking({
+    tenantId: tenant.id,
+    userId: access.user.id,
+    role: access.role
+  });
   const progress = guaranteeProgress({
     baseline: overview.guarantee.baselineOverride ?? overview.guarantee.measuredBaseline,
     startDate: overview.guarantee.startDate,
@@ -115,6 +122,7 @@ export default async function ClientOverviewPage({
         )}
       </nav>
       <div className='grid gap-4 lg:grid-cols-2 [&>section]:min-w-0'>
+        <A2pCard tenantId={tenant.id} tracking={a2p} canEdit={access.role === 'admin'} />
         <section className='bg-card rounded-[var(--radius-card)] border p-4 sm:p-5'>
           <h2 className='text-lg font-medium'>Profile</h2>
           <dl className='mt-3 space-y-2 text-sm'>

@@ -95,6 +95,7 @@ async function seedTenant(
   await admin`insert into tenant_sms_accounts (tenant_id, friendly_name) values (${t}, ${'seed-' + t.slice(0, 8)})`;
   await admin`insert into a2p_registrations (tenant_id, subaccount_id, status) select ${t}, id, 'rejected' from tenant_sms_accounts where tenant_id = ${t}`;
   await admin`insert into tenant_messaging_settings (tenant_id) values (${t})`;
+  await admin`insert into a2p_brand_tracking (tenant_id) values (${t})`;
   await admin`insert into onboarding_steps (tenant_id, step_key, title) values (${t}, 'kickoff', 'Kickoff')`;
   await admin`insert into tenant_documents (tenant_id, kind, title, file_key) values (${t}, 'agreement', 'Agreement', ${`${t}/agreement.pdf`})`;
   await admin`insert into audit_log (tenant_id, action, entity) values (${t}, 'fixture.seed', 'tenant')`;
