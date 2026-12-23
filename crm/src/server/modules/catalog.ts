@@ -91,6 +91,11 @@ export const SYSTEM_CATALOG: Record<ModuleKey, { label: string; outcome: string 
   custom_domains: {
     label: 'Custom domains',
     outcome: 'Your booking page and forms can run on your own web address, like book.yourshop.com.'
+  },
+  seo: {
+    label: 'Full SEO',
+    outcome:
+      'A weekly SEO checklist, keyword rank checks, directory listing checks, and a monthly report you can read.'
   }
 };
 
