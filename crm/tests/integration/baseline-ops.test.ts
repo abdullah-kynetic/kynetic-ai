@@ -154,6 +154,7 @@ const EXTRA_TABLES = [
   'system_requests',
   // Systems being built for a client (Building, Testing, Live stages).
   'client_build_systems',
+  'client_phase_map',
   // Per-client tool connections (migration 1205, SPEC-COMP).
   'client_tool_connections',
   'client_allowed_tools',
