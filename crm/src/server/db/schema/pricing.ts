@@ -105,26 +105,6 @@ export const pricingCatalogItems = pgTable(
   ]
 );
 
-export const pricingValueAssumptions = pgTable(
-  'pricing_value_assumptions',
-  {
-    tenantId: uuid('tenant_id')
-      .notNull()
-      .references(() => agencyWorkspaces.tenantId, { onDelete: 'restrict' }),
-    key: text().notNull(),
-    value: integer().notNull(),
-    updatedBy: uuid('updated_by').references(() => users.id),
-    updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'string' })
-      .notNull()
-      .defaultNow()
-  },
-  (t) => [
-    primaryKey({ columns: [t.tenantId, t.key] }),
-    check('pricing_value_assumptions_key_check', sql`${t.key} ~ '^[a-z][a-z0-9_]{1,59}$'`),
-    check('pricing_value_assumptions_value_check', sql`${t.value} >= 0`)
-  ]
-);
-
 export const founderClients = pgTable(
   'founder_clients',
   {
@@ -146,4 +126,24 @@ export const founderClients = pgTable(
     releasedBy: uuid('released_by').references(() => users.id)
   },
   (t) => [unique('founder_clients_tenant_id_client_tenant_id_key').on(t.tenantId, t.clientTenantId)]
+);
+
+export const pricingValueAssumptions = pgTable(
+  'pricing_value_assumptions',
+  {
+    tenantId: uuid('tenant_id')
+      .notNull()
+      .references(() => agencyWorkspaces.tenantId, { onDelete: 'restrict' }),
+    key: text().notNull(),
+    value: integer().notNull(),
+    updatedBy: uuid('updated_by').references(() => users.id),
+    updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'string' })
+      .notNull()
+      .defaultNow()
+  },
+  (t) => [
+    primaryKey({ columns: [t.tenantId, t.key] }),
+    check('pricing_value_assumptions_key_check', sql`${t.key} ~ '^[a-z][a-z0-9_]{1,59}$'`),
+    check('pricing_value_assumptions_value_check', sql`${t.value} >= 0`)
+  ]
 );
