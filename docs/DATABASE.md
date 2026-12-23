@@ -37,6 +37,7 @@ Retention and classification are per table. Retention values are the PRD decisio
 | --- | --- | --- | --- | --- | --- | --- |
 | tenants | One client business: plan, tier, branding, hours, Alex transfer number, baseline, guarantee | Tenant (Kynetic creates) | Life of tenant. Offboarding delete is Later (Later) | Internal | M0 | platform |
 | client_lifecycle | Staff-managed lifecycle stage for the client board (migration 1092) | Kynetic admin | Life of tenant | Internal | Design 1092 | platform |
+| client_engagement_terms | Per-client target go-live, handoff date and contract term for the fee-free cancel rule (S1-14, migration 1435); staff-only via admin_client_terms_get/set | Kynetic admin | Life of tenant | Internal | S1-14 | platform |
 | admin_api_keys | Owner-only admin keys for the service API and MCP: hashed secret, address list, revoke (migration 1095) | Portal owner only | Until revoked | Internal | Design 1095 | platform |
 | service_api_control | One-row stop-all switch for every service API key (migration 1095) | Portal owner only | Life of platform | Internal | Design 1095 | platform |
 | agency_prospects | Synthetic prospects moving through enrichment before they become Sales deals (migration 1093) | Kynetic admin | Life of the agency workspace | Internal | Design 1093 | platform |

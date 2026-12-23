@@ -82,6 +82,8 @@ async function seedTenant(
     (${t}, ${'tenant-' + key}, ${'Tenant ' + key.toUpperCase()}, 'founding', 'America/Los_Angeles')`;
   await admin`insert into client_lifecycle (tenant_id, stage, updated_by)
     values (${t}, 'building', ${owner})`;
+  await admin`insert into client_engagement_terms (tenant_id, target_go_live, term_months, monthly_cents)
+    values (${t}, '2027-01-01', 6, 100000)`;
   await admin`insert into memberships (tenant_id, user_id, role) values (${t}, ${owner}, 'owner')`;
   if (staff)
     await admin`insert into memberships (tenant_id, user_id, role) values (${t}, ${staff}, 'staff')`;

@@ -507,6 +507,7 @@ export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
   deal_contacts: hidden(NO_KEY),
   note_mentions: hidden(NO_KEY),
   client_lifecycle: hidden(NO_KEY),
+  client_engagement_terms: hidden(NO_KEY),
   run_links: hidden(NO_KEY),
   alex_configs: hidden(NO_KEY),
   alex_prompts: hidden('Prompt text is edited on its own screen.'),
