@@ -47,11 +47,15 @@ afterAll(async () => {
   await tdb?.drop();
 });
 
+// The shared fixture seeds one fixture call and line per tenant; these counts leave them out.
 const count = async (table: string, tenant: string) =>
   Number(
     (
       await tdb.admin.unsafe(
-        `select count(*)::int as n from ${table} where tenant_id = '${tenant}'`
+        table === 'receptionist_calls'
+          ? `select count(*)::int as n from receptionist_calls where tenant_id = '${tenant}' and provider_call_id not like 'fixture-%'`
+          : `select count(*)::int as n from receptionist_transcript_lines l join receptionist_calls c on c.id = l.call_id
+             where l.tenant_id = '${tenant}' and c.provider_call_id not like 'fixture-%'`
       )
     )[0]!.n
   );
@@ -196,7 +200,9 @@ describe('SPEC-S4-A2 AI receptionist service', () => {
     await tdb.admin`insert into tenant_modules (tenant_id, module_key, enabled) values (${IDS.tenantB}, 'ai_receptionist', true)`;
     expect(await listCallsNeedingPerson(ctx.ownerB(), db)).toEqual([]);
     expect((await getReceptionistSettings(ctx.ownerB(), db)).enabled).toBe(false);
-    const callId = (await tdb.admin`select id from receptionist_calls limit 1`)[0]!.id as string;
+    const callId = (
+      await tdb.admin`select id from receptionist_calls where tenant_id = ${IDS.tenantA} limit 1`
+    )[0]!.id as string;
     expect(await getCallTranscript(ctx.ownerB(), callId, db)).toEqual([]);
     await expect(
       tdb.app`delete from receptionist_calls where tenant_id = ${IDS.tenantA}`

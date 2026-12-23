@@ -44,3 +44,4 @@ export * from './money-ops';
 export * from './agents';
 export * from './platform-admin';
 export * from './pricing';
+export * from './ai-receptionist';
