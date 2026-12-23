@@ -29,11 +29,17 @@ If a migration fails, the app and worker are untouched and the exit is 1. Read `
 
 ## After it says `deploy ok`
 
-1. `https://portal.kyneticai.com/api/health` returns 200 with `"status":"ok"`, `database: ok` and `worker: ok`. A stale worker shows `worker: stale` and a 503 (the worker beats every 30 seconds and counts as dead after 180).
-2. `portal-new-deploy status` shows the new tag and commit.
-3. Confirm the pre-deploy dump exists and is not empty: `ssh kynetic-vps "ls -l /var/backups | tail -3"`.
-4. Sign in as staff (Google plus authenticator) and open `/admin/operations`. No new failed-job notice.
-5. Record the deploy in `docs/progress.md` and `docs/STATUS.md` (commit, date, migrations).
+Run the nine checks (read-only, never deploys or rolls back):
+
+```sh
+APPLIED_CMD='<prints the count of rows in the applied-migrations table>' \
+FAILED_JOBS_CMD='<prints the count of failed jobs since the deploy started>' \
+scripts/verify-deploy.sh <sha>
+```
+
+`APPLIED_CMD` and `FAILED_JOBS_CMD` have no default because they need a database query on the VPS; the script fails checks 6 and 9 if they are unset. The checks: 1 health 200 `status ok`; 2 `database: ok`; 3 `worker: ok` (a stale worker is a 503; it beats every 30 seconds and counts as dead after 180); 4 `portal-new-deploy status` shows the target sha; 5 the newest pre-deploy dump in `/var/backups` exists and is not empty; 6 applied migrations equal the repo journal; 7 `PROVIDER_MODE=stub` and `OUTBOUND_ENABLED=false` in `/opt/portal-new/runtime.env`; 8 `/sign-in` and `/admin/operations` respond; 9 no new failed jobs. It prints PASS or FAIL per check and exits 1 on any FAIL. CI runs `scripts/verify-deploy.sh --rehearsal` against a local fake stack.
+
+Then record the deploy in `docs/progress.md` and `docs/STATUS.md` (commit, date, migrations). A staff sign-in and a look at `/admin/operations` for a failed-job notice is still worth doing once.
 
 If any check fails, follow [rollback.md](rollback.md).
 

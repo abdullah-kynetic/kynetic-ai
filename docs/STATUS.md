@@ -16,7 +16,7 @@ A fully productized back end that Kynetic runs for each client, in place of tool
 - `https://portal.kyneticai.com/api/health` returned `status: ok`, database ok, worker ok and **commit `9574f06a652e84085fcc6e963e0161386a41f320`**. That commit is now an ancestor of `main` (the release line was merged in P0-17), so the Dec 11 line mismatch is resolved.
 - Production migrations stop at `1099`. Main has 42 more (1100 to 1241). None of the Phase 0 to 6 code is live. The first deploy (P0-14) applies all of them and needs Abdullah's named yes on an exact commit.
 - `PROVIDER_MODE=stub` and `OUTBOUND_ENABLED=false` were last recorded as set. Not re-read here. Both stay as they are until Abdullah says otherwise.
-- `scripts/verify-deploy.sh` does not exist. The deploy process is `docs/runbooks/deploy.md` plus `portal-new-deploy` on the VPS.
+- `scripts/verify-deploy.sh` exists (S1-01, 9 post-deploy checks, `--rehearsal` in CI); the 9-check list awaits Abdullah's confirmation. The deploy process is `docs/runbooks/deploy.md` plus `portal-new-deploy` on the VPS.
 
 ## Build state (main `d88a10a`, 2026-12-17)
 | Phase | Built on main | Open PR |
