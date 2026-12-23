@@ -320,11 +320,18 @@ describe('estimate reminders isolation, wording and flag (SPEC-ER-01)', () => {
     const id = await appt(await contact());
     await plan(id);
     const asB = await withTenant({ tenantId: IDS.tenantB, role: 'system' }, async (tx) => ({
-      s: await tx.execute(`select 1 from estimate_reminder_settings`),
-      r: await tx.execute(`select 1 from estimate_reminders`)
+      s: await tx.execute(`select tenant_id from estimate_reminder_settings`),
+      r: await tx.execute(`select tenant_id, appointment_id from estimate_reminders`)
     }));
-    expect((asB.s as unknown as unknown[]).length).toBe(0);
-    expect((asB.r as unknown as unknown[]).length).toBe(0);
+    for (const rowset of [asB.s, asB.r] as unknown as {
+      tenant_id: string;
+      appointment_id?: string;
+    }[][]) {
+      expect(rowset.every((x) => x.tenant_id === IDS.tenantB)).toBe(true);
+    }
+    expect(
+      (asB.r as unknown as { appointment_id: string }[]).some((x) => x.appointment_id === id)
+    ).toBe(false);
   });
 
   it('SPEC-ER-01-A11 only whitelisted variables are filled', () => {
