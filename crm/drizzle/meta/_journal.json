@@ -544,488 +544,495 @@
     {
       "idx": 77,
       "version": "7",
-      "when": 1796301600000,
-      "tag": "1115_tenant_sms_accounts",
-      "breakpoints": true
-    },
-    {
-      "idx": 78,
-      "version": "7",
-      "when": 1796388000000,
-      "tag": "1116_phone_numbers_provisioning",
-      "breakpoints": true
-    },
-    {
-      "idx": 79,
-      "version": "7",
-      "when": 1796474400000,
-      "tag": "1117_a2p_registrations",
-      "breakpoints": true
-    },
-    {
-      "idx": 80,
-      "version": "7",
-      "when": 1796560800000,
-      "tag": "1118_messages_inbound_receipt_fields",
-      "breakpoints": true
-    },
-    {
-      "idx": 81,
-      "version": "7",
-      "when": 1796647200000,
-      "tag": "1119_tenant_messaging_settings",
-      "breakpoints": true
-    },
-    {
-      "idx": 82,
-      "version": "7",
-      "when": 1796733600000,
-      "tag": "1120_messaging_rates",
-      "breakpoints": true
-    },
-    {
-      "idx": 83,
-      "version": "7",
-      "when": 1797180000000,
-      "tag": "1125_inbox",
-      "breakpoints": true
-    },
-    {
-      "idx": 84,
-      "version": "7",
-      "when": 1797266400000,
-      "tag": "1126_admin_runs_functions",
-      "breakpoints": true
-    },
-    {
-      "idx": 85,
-      "version": "7",
-      "when": 1797082800000,
-      "tag": "1130_autonomy_settings",
-      "breakpoints": true
-    },
-    {
-      "idx": 86,
-      "version": "7",
-      "when": 1797086400000,
-      "tag": "1131_quiet_hours_held_sends",
-      "breakpoints": true
-    },
-    {
-      "idx": 87,
-      "version": "7",
-      "when": 1797090000000,
-      "tag": "1132_missed_call_textback",
-      "breakpoints": true
-    },
-    {
-      "idx": 88,
-      "version": "7",
-      "when": 1797093600000,
-      "tag": "1133_recording_policy",
-      "breakpoints": true
-    },
-    {
-      "idx": 89,
-      "version": "7",
       "when": 1796128800000,
       "tag": "1135_history_indexes_audit_fn",
       "breakpoints": true
     },
     {
-      "idx": 90,
+      "idx": 78,
       "version": "7",
       "when": 1796215200000,
       "tag": "1136_data_viewer_views",
       "breakpoints": true
     },
     {
-      "idx": 91,
+      "idx": 79,
       "version": "7",
       "when": 1796301600000,
       "tag": "1137_data_viewer_sort_indexes",
       "breakpoints": true
     },
     {
-      "idx": 92,
-      "version": "7",
-      "when": 1796820000000,
-      "tag": "1140_services_resources_availability",
-      "breakpoints": true
-    },
-    {
-      "idx": 93,
-      "version": "7",
-      "when": 1796906400000,
-      "tag": "1141_appointments_resource_exclusion",
-      "breakpoints": true
-    },
-    {
-      "idx": 94,
-      "version": "7",
-      "when": 1796992800000,
-      "tag": "1142_booking_reminders_links",
-      "breakpoints": true
-    },
-    {
-      "idx": 95,
-      "version": "7",
-      "when": 1797079200000,
-      "tag": "1143_tenant_hosts",
-      "breakpoints": true
-    },
-    {
-      "idx": 96,
-      "version": "7",
-      "when": 1797270000000,
-      "tag": "1145_public_booking_page",
-      "breakpoints": true
-    },
-    {
-      "idx": 97,
-      "version": "7",
-      "when": 1797273600000,
-      "tag": "1146_booking_close_links",
-      "breakpoints": true
-    },
-    {
-      "idx": 98,
+      "idx": 80,
       "version": "7",
       "when": 1796128800000,
       "tag": "1150_review_requests_auto",
       "breakpoints": true
     },
     {
-      "idx": 99,
+      "idx": 81,
       "version": "7",
       "when": 1796215200000,
       "tag": "1151_review_profiles",
       "breakpoints": true
     },
     {
-      "idx": 100,
+      "idx": 79,
       "version": "7",
-      "when": 1797532800000,
-      "tag": "1160_webhook_events_money",
+      "when": 1796301600000,
+      "tag": "1115_tenant_sms_accounts",
       "breakpoints": true
     },
     {
-      "idx": 101,
+      "idx": 80,
       "version": "7",
-      "when": 1797619200000,
-      "tag": "1162_ledger",
+      "when": 1796388000000,
+      "tag": "1116_phone_numbers_provisioning",
       "breakpoints": true
     },
     {
-      "idx": 102,
+      "idx": 81,
       "version": "7",
-      "when": 1797705600000,
-      "tag": "1163_kynetic_billing",
+      "when": 1796474400000,
+      "tag": "1117_a2p_registrations",
       "breakpoints": true
     },
     {
-      "idx": 103,
+      "idx": 82,
       "version": "7",
-      "when": 1798504800000,
-      "tag": "1175_quotes",
+      "when": 1796560800000,
+      "tag": "1118_messages_inbound_receipt_fields",
       "breakpoints": true
     },
     {
-      "idx": 104,
+      "idx": 83,
       "version": "7",
-      "when": 1798508400000,
-      "tag": "1176_invoices",
+      "when": 1796647200000,
+      "tag": "1119_tenant_messaging_settings",
       "breakpoints": true
     },
     {
-      "idx": 105,
+      "idx": 84,
       "version": "7",
-      "when": 1798512000000,
-      "tag": "1177_payment_schedules",
+      "when": 1796733600000,
+      "tag": "1120_messaging_rates",
       "breakpoints": true
     },
     {
-      "idx": 106,
+      "idx": 85,
       "version": "7",
-      "when": 1798054800000,
-      "tag": "1190_recipe_config_version",
+      "when": 1796820000000,
+      "tag": "1140_services_resources_availability",
       "breakpoints": true
     },
     {
-      "idx": 107,
+      "idx": 86,
       "version": "7",
-      "when": 1798058400000,
-      "tag": "1191_messages_source_run",
+      "when": 1796906400000,
+      "tag": "1141_appointments_resource_exclusion",
       "breakpoints": true
     },
     {
-      "idx": 108,
+      "idx": 87,
       "version": "7",
-      "when": 1798062000000,
-      "tag": "1192_event_hook_deliveries",
+      "when": 1796992800000,
+      "tag": "1142_booking_reminders_links",
       "breakpoints": true
     },
     {
-      "idx": 109,
+      "idx": 88,
       "version": "7",
-      "when": 1798065600000,
-      "tag": "1193_runs_recipe",
+      "when": 1797079200000,
+      "tag": "1143_tenant_hosts",
       "breakpoints": true
     },
     {
-      "idx": 110,
+      "idx": 89,
       "version": "7",
-      "when": 1798069200000,
-      "tag": "1194_approvals",
+      "when": 1797082800000,
+      "tag": "1130_autonomy_settings",
       "breakpoints": true
     },
     {
-      "idx": 111,
+      "idx": 90,
+      "version": "7",
+      "when": 1797086400000,
+      "tag": "1131_quiet_hours_held_sends",
+      "breakpoints": true
+    },
+    {
+      "idx": 91,
+      "version": "7",
+      "when": 1797090000000,
+      "tag": "1132_missed_call_textback",
+      "breakpoints": true
+    },
+    {
+      "idx": 92,
+      "version": "7",
+      "when": 1797093600000,
+      "tag": "1133_recording_policy",
+      "breakpoints": true
+    },
+    {
+      "idx": 93,
+      "version": "7",
+      "when": 1797180000000,
+      "tag": "1125_inbox",
+      "breakpoints": true
+    },
+    {
+      "idx": 94,
+      "version": "7",
+      "when": 1797266400000,
+      "tag": "1126_admin_runs_functions",
+      "breakpoints": true
+    },
+    {
+      "idx": 95,
+      "version": "7",
+      "when": 1797270000000,
+      "tag": "1145_public_booking_page",
+      "breakpoints": true
+    },
+    {
+      "idx": 96,
+      "version": "7",
+      "when": 1797273600000,
+      "tag": "1146_booking_close_links",
+      "breakpoints": true
+    },
+    {
+      "idx": 97,
       "version": "7",
       "when": 1797360000000,
       "tag": "1205_tool_connections",
       "breakpoints": true
     },
     {
-      "idx": 112,
-      "version": "7",
-      "when": 1797792000000,
-      "tag": "1220_forms_core",
-      "breakpoints": true
-    },
-    {
-      "idx": 113,
-      "version": "7",
-      "when": 1797878400000,
-      "tag": "1221_consent_wordings",
-      "breakpoints": true
-    },
-    {
-      "idx": 114,
-      "version": "7",
-      "when": 1797964800000,
-      "tag": "1222_form_submissions",
-      "breakpoints": true
-    },
-    {
-      "idx": 115,
-      "version": "7",
-      "when": 1798051200000,
-      "tag": "1223_public_form_functions",
-      "breakpoints": true
-    },
-    {
-      "idx": 116,
-      "version": "7",
-      "when": 1798159200000,
-      "tag": "1230_surveys",
-      "breakpoints": true
-    },
-    {
-      "idx": 117,
-      "version": "7",
-      "when": 1798162800000,
-      "tag": "1231_landing_pages",
-      "breakpoints": true
-    },
-    {
-      "idx": 118,
-      "version": "7",
-      "when": 1798166400000,
-      "tag": "1232_public_surface_checks",
-      "breakpoints": true
-    },
-    {
-      "idx": 119,
-      "version": "7",
-      "when": 1798155600000,
-      "tag": "1240_email_sending_domains",
-      "breakpoints": true
-    },
-    {
-      "idx": 120,
+      "idx": 98,
       "version": "7",
       "when": 1797446400000,
       "tag": "1241_email_suppression_scope",
       "breakpoints": true
     },
     {
-      "idx": 121,
+      "idx": 99,
+      "version": "7",
+      "when": 1797532800000,
+      "tag": "1160_webhook_events_money",
+      "breakpoints": true
+    },
+    {
+      "idx": 100,
+      "version": "7",
+      "when": 1797619200000,
+      "tag": "1162_ledger",
+      "breakpoints": true
+    },
+    {
+      "idx": 101,
+      "version": "7",
+      "when": 1797705600000,
+      "tag": "1163_kynetic_billing",
+      "breakpoints": true
+    },
+    {
+      "idx": 102,
+      "version": "7",
+      "when": 1797792000000,
+      "tag": "1220_forms_core",
+      "breakpoints": true
+    },
+    {
+      "idx": 103,
+      "version": "7",
+      "when": 1797878400000,
+      "tag": "1221_consent_wordings",
+      "breakpoints": true
+    },
+    {
+      "idx": 104,
+      "version": "7",
+      "when": 1797964800000,
+      "tag": "1222_form_submissions",
+      "breakpoints": true
+    },
+    {
+      "idx": 105,
+      "version": "7",
+      "when": 1798051200000,
+      "tag": "1223_public_form_functions",
+      "breakpoints": true
+    },
+    {
+      "idx": 109,
+      "version": "7",
+      "when": 1798054800000,
+      "tag": "1190_recipe_config_version",
+      "breakpoints": true
+    },
+    {
+      "idx": 110,
+      "version": "7",
+      "when": 1798058400000,
+      "tag": "1191_messages_source_run",
+      "breakpoints": true
+    },
+    {
+      "idx": 111,
+      "version": "7",
+      "when": 1798062000000,
+      "tag": "1192_event_hook_deliveries",
+      "breakpoints": true
+    },
+    {
+      "idx": 112,
+      "version": "7",
+      "when": 1798065600000,
+      "tag": "1193_runs_recipe",
+      "breakpoints": true
+    },
+    {
+      "idx": 113,
+      "version": "7",
+      "when": 1798069200000,
+      "tag": "1194_approvals",
+      "breakpoints": true
+    },
+    {
+      "idx": 114,
+      "version": "7",
+      "when": 1798155600000,
+      "tag": "1240_email_sending_domains",
+      "breakpoints": true
+    },
+    {
+      "idx": 115,
+      "version": "7",
+      "when": 1798159200000,
+      "tag": "1230_surveys",
+      "breakpoints": true
+    },
+    {
+      "idx": 116,
+      "version": "7",
+      "when": 1798162800000,
+      "tag": "1231_landing_pages",
+      "breakpoints": true
+    },
+    {
+      "idx": 117,
+      "version": "7",
+      "when": 1798166400000,
+      "tag": "1232_public_surface_checks",
+      "breakpoints": true
+    },
+    {
+      "idx": 118,
       "version": "7",
       "when": 1798242000000,
       "tag": "1242_email_platform_usage",
       "breakpoints": true
     },
     {
-      "idx": 122,
+      "idx": 119,
       "version": "7",
       "when": 1798328400000,
       "tag": "1244_email_deliverability",
       "breakpoints": true
     },
     {
-      "idx": 123,
-      "version": "7",
-      "when": 1798598400000,
-      "tag": "1245_email_broadcasts",
-      "breakpoints": true
-    },
-    {
-      "idx": 124,
+      "idx": 117,
       "version": "7",
       "when": 1798414800000,
       "tag": "1260_field_mode",
       "breakpoints": true
     },
     {
-      "idx": 125,
+      "idx": 118,
       "version": "7",
       "when": 1798501200000,
       "tag": "1300_run_ids_recording_deleted",
       "breakpoints": true
     },
     {
-      "idx": 126,
+      "idx": 119,
       "version": "7",
-      "when": 1798609200000,
-      "tag": "1301_billing_daily",
+      "when": 1798504800000,
+      "tag": "1175_quotes",
       "breakpoints": true
     },
     {
-      "idx": 127,
+      "idx": 120,
+      "version": "7",
+      "when": 1798508400000,
+      "tag": "1176_invoices",
+      "breakpoints": true
+    },
+    {
+      "idx": 121,
+      "version": "7",
+      "when": 1798512000000,
+      "tag": "1177_payment_schedules",
+      "breakpoints": true
+    },
+    {
+      "idx": 122,
+      "version": "7",
+      "when": 1798598400000,
+      "tag": "1245_email_broadcasts",
+      "breakpoints": true
+    },
+    {
+      "idx": 123,
       "version": "7",
       "when": 1798602000000,
       "tag": "1310_external_calendars",
       "breakpoints": true
     },
     {
-      "idx": 128,
+      "idx": 124,
       "version": "7",
       "when": 1798605600000,
       "tag": "1320_tools_health",
       "breakpoints": true
     },
     {
-      "idx": 129,
+      "idx": 125,
+      "version": "7",
+      "when": 1798609200000,
+      "tag": "1301_billing_daily",
+      "breakpoints": true
+    },
+    {
+      "idx": 126,
       "version": "7",
       "when": 1798612800000,
       "tag": "1330_review_feed",
       "breakpoints": true
     },
     {
-      "idx": 130,
+      "idx": 127,
       "version": "7",
       "when": 1798699200000,
       "tag": "1340_agent_runtime",
       "breakpoints": true
     },
     {
-      "idx": 131,
+      "idx": 128,
       "version": "7",
       "when": 1798702800000,
       "tag": "1360_hook_replay",
       "breakpoints": true
     },
     {
-      "idx": 132,
+      "idx": 129,
       "version": "7",
       "when": 1798706400000,
       "tag": "1370_usage_rebill",
       "breakpoints": true
     },
     {
-      "idx": 133,
+      "idx": 130,
       "version": "7",
       "when": 1798710000000,
       "tag": "1371_collections",
       "breakpoints": true
     },
     {
-      "idx": 134,
+      "idx": 131,
       "version": "7",
       "when": 1798713600000,
       "tag": "1372_tax_settings",
       "breakpoints": true
     },
     {
-      "idx": 135,
+      "idx": 132,
       "version": "7",
       "when": 1798717200000,
       "tag": "1380_email_templates_and_step_links",
       "breakpoints": true
     },
     {
-      "idx": 136,
+      "idx": 133,
       "version": "7",
       "when": 1798720800000,
       "tag": "1381_tenant_hosts_phase7",
       "breakpoints": true
     },
     {
-      "idx": 137,
+      "idx": 134,
       "version": "7",
       "when": 1798807200000,
       "tag": "1390_form_files",
       "breakpoints": true
     },
     {
-      "idx": 138,
+      "idx": 135,
       "version": "7",
       "when": 1798810800000,
       "tag": "1400_platform_admin",
       "breakpoints": true
     },
     {
-      "idx": 139,
+      "idx": 136,
       "version": "7",
       "when": 1798814400000,
       "tag": "1401_tenant_delete",
       "breakpoints": true
     },
     {
-      "idx": 140,
+      "idx": 137,
       "version": "7",
       "when": 1798818000000,
       "tag": "1402_scale_cost",
       "breakpoints": true
     },
     {
-      "idx": 141,
+      "idx": 138,
       "version": "7",
       "when": 1798821600000,
       "tag": "1410_public_audit",
       "breakpoints": true
     },
     {
-      "idx": 142,
+      "idx": 139,
       "version": "7",
       "when": 1798825200000,
       "tag": "1411_page_check_waivers",
       "breakpoints": true
     },
     {
-      "idx": 143,
+      "idx": 140,
       "version": "7",
       "when": 1798828800000,
       "tag": "1420_pricing_settings",
       "breakpoints": true
     },
     {
-      "idx": 144,
+      "idx": 141,
       "version": "7",
       "when": 1798832400000,
       "tag": "1430_agency_audit_inputs",
       "breakpoints": true
     },
     {
-      "idx": 145,
+      "idx": 142,
       "version": "7",
       "when": 1798911600000,
       "tag": "1435_client_engagement_terms",
       "breakpoints": true
     },
     {
-      "idx": 146,
+      "idx": 143,
+      "version": "7",
+      "when": 1798915200000,
+      "tag": "1440_founder_pricing",
+      "breakpoints": true
+    },
+    {
+      "idx": 142,
       "version": "7",
       "when": 1798998000000,
       "tag": "1480_onboarding_speed",
