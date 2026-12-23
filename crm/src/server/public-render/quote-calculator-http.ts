@@ -22,7 +22,8 @@ import { htmlResponse } from './respond';
 // SPEC-S4-A5 hosted pages. Unknown, draft, archived and module-off calculators return the same 404.
 
 export type Params = { tenantSlug: string; slug: string };
-const base = (p: Params) => `/q/${encodeURIComponent(p.tenantSlug)}/${encodeURIComponent(p.slug)}`;
+const base = (p: Params) =>
+  `/calc/${encodeURIComponent(p.tenantSlug)}/${encodeURIComponent(p.slug)}`;
 const MAX_BODY = 16_000;
 
 const notFound = (status: number) =>

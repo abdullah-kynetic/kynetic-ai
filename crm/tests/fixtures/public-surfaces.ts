@@ -227,13 +227,13 @@ function quoteCalculatorSurfaces() {
     {
       name: 'quote-calc',
       kind: 'form' as const,
-      html: page(renderCalculatorInputs(c, '/q/example/instant-quote/estimate'))
+      html: page(renderCalculatorInputs(c, '/calc/example/instant-quote/estimate'))
     },
     {
       name: 'quote-calc-errors',
       kind: 'form' as const,
       html: page(
-        renderCalculatorInputs(c, '/q/example/instant-quote/estimate', {
+        renderCalculatorInputs(c, '/calc/example/instant-quote/estimate', {
           projectType: 'kitchen',
           size: '5',
           errors: { size: ['out_of_range'], finish: ['invalid_option'] }
@@ -244,14 +244,14 @@ function quoteCalculatorSurfaces() {
       name: 'quote-calc-result',
       kind: 'form' as const,
       html: page(
-        renderCalculatorResult(c, est, '/q/example/instant-quote/lead', '1700000000000.sig')
+        renderCalculatorResult(c, est, '/calc/example/instant-quote/lead', '1700000000000.sig')
       )
     },
     {
       name: 'quote-calc-result-errors',
       kind: 'form' as const,
       html: page(
-        renderCalculatorResult(c, est, '/q/example/instant-quote/lead', '1700000000000.sig', {
+        renderCalculatorResult(c, est, '/calc/example/instant-quote/lead', '1700000000000.sig', {
           values: { firstName: 'Dana' },
           errors: {
             _contact: ['phone_or_email_required'],

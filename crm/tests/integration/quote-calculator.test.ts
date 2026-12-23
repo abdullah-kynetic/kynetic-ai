@@ -1,9 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { POST as apiEstimate } from '@/app/api/public/quote-calculator/[tenantSlug]/[slug]/estimate/route';
 import { POST as apiLead } from '@/app/api/public/quote-calculator/[tenantSlug]/[slug]/lead/route';
-import { GET as getPage } from '@/app/(public)/q/[tenantSlug]/[slug]/route';
-import { POST as postEstimate } from '@/app/(public)/q/[tenantSlug]/[slug]/estimate/route';
-import { POST as postLead } from '@/app/(public)/q/[tenantSlug]/[slug]/lead/route';
+import { GET as getPage } from '@/app/(public)/calc/[tenantSlug]/[slug]/route';
+import { POST as postEstimate } from '@/app/(public)/calc/[tenantSlug]/[slug]/estimate/route';
+import { POST as postLead } from '@/app/(public)/calc/[tenantSlug]/[slug]/lead/route';
 import { createDb } from '@/server/db/client';
 import { resetEnvCacheForTests } from '@/server/env';
 import { stopJobs } from '@/server/jobs';

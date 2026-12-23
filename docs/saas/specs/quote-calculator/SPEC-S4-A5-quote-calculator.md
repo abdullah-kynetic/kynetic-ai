@@ -37,7 +37,7 @@ every request; a client-sent estimate is never read.
 
 ## 4. Public surface
 
-Page `GET /q/:tenantSlug/:slug`, estimate `POST /q/:tenantSlug/:slug/estimate`, lead `POST /q/:tenantSlug/:slug/lead`,
+Page `GET /calc/:tenantSlug/:slug`, estimate `POST /calc/:tenantSlug/:slug/estimate`, lead `POST /calc/:tenantSlug/:slug/lead`,
 JSON `POST /api/public/quote-calculator/:tenantSlug/:slug/estimate` and `/lead`. Unknown, draft, archived,
 module-off and suspended answer the same 404. Flag off answers 503. Every result shows the line
 "Estimates only, based on your audit numbers and industry benchmarks. Not a guarantee. Results vary."
