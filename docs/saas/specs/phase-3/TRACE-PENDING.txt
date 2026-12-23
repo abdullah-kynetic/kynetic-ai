@@ -6,9 +6,3 @@
 # SPEC-3-02: Kynetic billing its clients (Stripe, test mode)
 SPEC-3-02-A10 T3-F
 
-# SPEC-3-03: Payment adapters (processor-agnostic)
-SPEC-3-03-A2 unassigned
-SPEC-3-03-A3 unassigned
-SPEC-3-03-A4 unassigned
-SPEC-3-03-A6 unassigned
-

@@ -1079,6 +1079,13 @@
       "when": 1799268000000,
       "tag": "1500_stuck_queued_sweep",
       "breakpoints": true
+    },
+    {
+      "idx": 149,
+      "version": "7",
+      "when": 1799354400000,
+      "tag": "1550_payment_connections",
+      "breakpoints": true
     }
   ]
 }
