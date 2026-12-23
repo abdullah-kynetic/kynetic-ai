@@ -314,6 +314,34 @@ async function seedTenant(
     count++;
   }
 
+  // ---- D09: the public consultation service for the sample booking page. Sample hours, no Sunday.
+  await sql`insert into resources (id, tenant_id, kind, name)
+    values (${id('resource:calendar')}, ${tenantId}, 'calendar', 'Sample calendar')`;
+  track('resources', id('resource:calendar'));
+  await sql`insert into services
+    (id, tenant_id, slug, name, description, duration_minutes, min_notice_minutes, slot_step_minutes, public, intake_questions)
+    values (${id('service:design-consultation')}, ${tenantId}, 'design-consultation',
+      'In-home design consultation', 'Sample service. We visit, listen and talk through your project.',
+      90, 60, 30, true,
+      (${JSON.stringify([{ id: 'project', label: 'What are you planning?', type: 'short_text', required: true }])}::text)::jsonb)`;
+  track('services', id('service:design-consultation'));
+  // service_resources has no id of its own: it goes with its service when the batch is removed.
+  await sql`insert into service_resources (tenant_id, service_id, resource_id)
+    values (${tenantId}, ${id('service:design-consultation')}, ${id('resource:calendar')})`;
+  // 1 = Monday ... 7 = Sunday. Mon to Fri 7am to 5pm, Saturday 8am to noon, Sunday closed.
+  for (const [weekday, from, to] of [
+    [1, '07:00', '17:00'],
+    [2, '07:00', '17:00'],
+    [3, '07:00', '17:00'],
+    [4, '07:00', '17:00'],
+    [5, '07:00', '17:00'],
+    [6, '08:00', '12:00']
+  ] as const) {
+    await sql`insert into availability_rules (id, tenant_id, resource_id, weekday, start_time, end_time)
+      values (${id(`availability:${weekday}`)}, ${tenantId}, ${id('resource:calendar')}, ${weekday}, ${from}, ${to})`;
+    track('availability_rules', id(`availability:${weekday}`));
+  }
+
   // ---- tasks and consultation appointments
   for (const t of data.tasks) {
     await sql`insert into tasks (id, tenant_id, title, contact_id, due_at, priority)
@@ -439,6 +467,9 @@ const CHILD_FIRST = [
   'tasks',
   'messages',
   'appointments',
+  'availability_rules',
+  'services',
+  'resources',
   'calls',
   'consents',
   'deal_contacts',
@@ -479,6 +510,8 @@ export async function removeSampleRemodeling(
         continue;
       }
       const ids = mine.map((r) => r.record_id as string);
+      if (table === 'services')
+        await tx`delete from service_resources where tenant_id = ${tenantId} and service_id = any(${ids}::uuid[])`;
       for (let i = 0; i < ids.length; i += 500)
         await tx.unsafe(`delete from "${table}" where tenant_id = $1 and id = any($2::uuid[])`, [
           tenantId,

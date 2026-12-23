@@ -12,7 +12,10 @@ const PAGES = [
   '/dashboard/demo/lead',
   '/dashboard/demo/followups',
   '/dashboard/demo/reactivation',
-  '/dashboard/demo/estimate'
+  '/dashboard/demo/estimate',
+  '/dashboard/demo/audit',
+  '/dashboard/demo/audit-board',
+  '/dashboard/demo/systems'
 ];
 
 // The checks share one seeded tenant and some of them change it (Stop, simulate a lead), so they run in order.
@@ -127,6 +130,59 @@ test.describe('sample remodeler demo', () => {
           line.evaluate((e) => getComputedStyle(e).fontSize)
         ]);
         expect(fd).toBe(fn);
+      });
+
+      test(`SPEC-DEMO-D08 the audit numbers form shows eight sample inputs and no price at ${size.name}`, async ({
+        samplePage
+      }) => {
+        await samplePage.goto('/dashboard/demo/audit');
+        await expect(samplePage.getByTestId('audit-fields').locator('input')).toHaveCount(8);
+        await expect(samplePage.getByTestId('audit-note')).toContainText('Sample values');
+        await expect(samplePage.locator('#audit-newLeads')).toHaveValue('40');
+        await expect(samplePage.getByTestId('audit-field-newLeads')).toContainText('(sample)');
+        const text = (await samplePage.locator('main').innerText()).toLowerCase();
+        expect(text).not.toMatch(/setup|monthly|\/mo\b|founder|discount/);
+        await samplePage.goto('/dashboard/demo/audit?blank=1');
+        await expect(samplePage.locator('#audit-newLeads')).toHaveValue('');
+        await expect(samplePage.getByTestId('audit-note')).toContainText('Blank form');
+        await expect(samplePage.getByText('(sample)')).toHaveCount(0);
+      });
+
+      test(`SPEC-DEMO-D12 the audit board lists seven gaps for Remodeler X at ${size.name}`, async ({
+        samplePage
+      }) => {
+        await samplePage.goto('/dashboard/demo/audit-board');
+        await expect(samplePage.getByRole('heading', { name: /Remodeler X/ })).toBeVisible();
+        await expect(samplePage.getByTestId('audit-gaps').getByRole('listitem')).toHaveCount(7);
+        await expect(samplePage.getByTestId('audit-gap-G7')).toContainText('Not Phase 1');
+        await expect(samplePage.getByTestId('audit-unknowns')).toContainText('eight audit numbers');
+      });
+
+      test(`SPEC-DEMO-D13 the overview shows the five systems with links to their screens at ${size.name}`, async ({
+        samplePage
+      }) => {
+        await samplePage.goto('/dashboard/demo/systems');
+        await expect(samplePage.getByTestId('systems-overview').getByRole('listitem')).toHaveCount(
+          5
+        );
+        await samplePage
+          .getByTestId('system-quote_followup')
+          .getByRole('link', { name: /See it/ })
+          .click();
+        await expect(samplePage).toHaveURL(/\/dashboard\/demo\/followups/);
+      });
+
+      test(`SPEC-DEMO-D09 the sample booking page shows the consultation and the demo label at ${size.name}`, async ({
+        samplePage
+      }) => {
+        await samplePage.goto('/book/sample-remodeling');
+        await expect(samplePage.getByTestId('demo-banner')).toHaveText(
+          'Sample data. Demo only. Sending is off.'
+        );
+        await expect(samplePage.getByText('In-home design consultation').first()).toBeVisible();
+        await expect(samplePage.getByRole('heading', { level: 1 })).toContainText(
+          'Sample Remodeling Co.'
+        );
       });
 
       test(`SPEC-DEMO-A2 demo screens are a 404 for any other client at ${size.name}`, async ({

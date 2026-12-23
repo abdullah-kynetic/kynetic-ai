@@ -29,7 +29,7 @@ A demo tenant is recognised by its slug only (`sample-remodeling`, `sample-remod
 4. "Simulate a form lead" asks the real outbound gate with outbound forced off. It denies, records `blocked: ...` in the contact history, and the drafted text stays `queued`.
 5. The remove script deletes the tenant's data rows and ledger rows. It leaves the tenant shell, pipeline and module rows so a reseed is quick.
 6. The guarantee card is hidden for demo tenants. Whether to remove it for everyone is Abdullah's call (Demo-Spec D01).
-7. Nothing for D08 (audit numbers form), D09 (booking page), D12 and D13 (slides) is built here; D09 needs `BOOKING_PUBLIC_ENABLED` on staging only.
+7. D08 (audit numbers form), D09 (booking page), D12 (public-info audit board) and D13 (five systems overview) are built as static demo screens and seed rows (T-S4-B1). D08, D12 and D13 are server-rendered pages under `/dashboard/demo/` with no stored data and no price. D12 uses only the redacted findings and the name "Remodeler X". D09 is the existing public booking page for the sample tenants, fed by a seeded consultation service (90 minutes, the sample hours); it only shows when `BOOKING_PUBLIC_ENABLED` is on, which is a local or staging setting and never production. Booking itself is not exercised: no Cal.com sync, no calendar, no provider call.
 
 ## Acceptance
 
@@ -50,3 +50,7 @@ A demo tenant is recognised by its slug only (`sample-remodeling`, `sample-remod
 | SPEC-DEMO-A13 | No real business name in demo code, seed or screenshots. The public repo holds only a check for names already public in this repo; the real list stays local (`DEMO_PRIVATE_NAMES_FILE`) | unit |
 | SPEC-DEMO-A14 | Nora, Emily, the live Alex agent and the Kynetic Restoration Demo are not referenced or changed | unit, diff check |
 | SPEC-DEMO-A15 | `bun run verify` passes; PR left unmerged; nothing deployed | run by hand |
+| SPEC-DEMO-D08 | The audit numbers page has the eight inputs, sample values labelled sample or blank, nothing saved, and no price | unit, e2e |
+| SPEC-DEMO-D09 | The sample tenants have a public 90-minute consultation service with the sample hours and no Sunday slots; seed then remove leaves none; the public page shows it with a sample label | integration, e2e |
+| SPEC-DEMO-D12 | The audit board lists seven gaps, each mapped to a system or marked not Phase 1, says "Remodeler X", and carries no identifying detail | unit, e2e |
+| SPEC-DEMO-D13 | The overview lists the five Phase 1 systems as sample activity with no claimed results, each linking to its demo screen | unit, e2e |

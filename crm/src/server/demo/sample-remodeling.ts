@@ -142,12 +142,12 @@ export const STAGES = [
 ] as const;
 
 export const SAMPLE_HOURS = {
-  mon: [['07:00', '17:00']],
-  tue: [['07:00', '17:00']],
-  wed: [['07:00', '17:00']],
-  thu: [['07:00', '17:00']],
-  fri: [['07:00', '17:00']],
-  sat: [['08:00', '12:00']],
+  mon: [{ open: '07:00', close: '17:00' }],
+  tue: [{ open: '07:00', close: '17:00' }],
+  wed: [{ open: '07:00', close: '17:00' }],
+  thu: [{ open: '07:00', close: '17:00' }],
+  fri: [{ open: '07:00', close: '17:00' }],
+  sat: [{ open: '08:00', close: '12:00' }],
   sun: []
 };
 

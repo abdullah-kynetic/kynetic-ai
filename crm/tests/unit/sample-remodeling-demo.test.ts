@@ -230,6 +230,8 @@ describe('SPEC-DEMO-A13 and A14 hygiene', () => {
     'tests/integration/sample-remodeling-seed.test.ts',
     'tests/integration/sample-remodeling-views.test.ts',
     'tests/e2e/sample-demo.spec.ts',
+    'tests/unit/sample-remodeling-content.test.ts',
+    'tests/integration/sample-remodeling-booking.test.ts',
     '../docs/saas/specs/demo/SPEC-DEMO.md'
   ];
   // Built from pieces so this file does not trip its own scan.
