@@ -1030,6 +1030,13 @@
       "when": 1798998000000,
       "tag": "1480_onboarding_speed",
       "breakpoints": true
+    },
+    {
+      "idx": 143,
+      "version": "7",
+      "when": 1799084400000,
+      "tag": "1445_territories",
+      "breakpoints": true
     }
   ]
 }

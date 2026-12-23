@@ -569,7 +569,9 @@ export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
   pricing_settings: hidden(AGENCY),
   tenant_size_snapshots: hidden('Platform size counts; shown on the admin Database size screen.'),
   tenant_deletion_requests: hidden('Platform deletion log; staff only, no tenant access.'),
-  scale_test_runs: hidden('Load-test run metrics; platform data with no client rows.')
+  scale_test_runs: hidden('Load-test run metrics; platform data with no client rows.'),
+  territories: hidden('Territory claims; platform data read only through staff functions.'),
+  territory_settings: hidden('Territory radius settings; platform data, staff only.')
 };
 
 /** Names a column must never reach a viewer under. Allowed tables must hide or redact each match. */
