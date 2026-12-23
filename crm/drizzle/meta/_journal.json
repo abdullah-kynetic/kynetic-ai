@@ -1025,6 +1025,13 @@
       "breakpoints": true
     },
     {
+      "idx": 143,
+      "version": "7",
+      "when": 1798915200000,
+      "tag": "1440_founder_pricing",
+      "breakpoints": true
+    },
+    {
       "idx": 142,
       "version": "7",
       "when": 1798998000000,
@@ -1062,7 +1069,21 @@
     {
       "idx": 147,
       "version": "7",
-      "when": 1799347200000,
+      "when": 1799181600000,
+      "tag": "1481_client_roi_link",
+      "breakpoints": true
+    },
+    {
+      "idx": 148,
+      "version": "7",
+      "when": 1799268000000,
+      "tag": "1500_stuck_queued_sweep",
+      "breakpoints": true
+    },
+    {
+      "idx": 149,
+      "version": "7",
+      "when": 1799271600000,
       "tag": "1495_phase1_catalog_seed",
       "breakpoints": true
     }

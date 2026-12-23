@@ -3,6 +3,7 @@ import { withPlatform, type PlatformContext } from '../tenancy';
 import { audit } from '../audit';
 import { AppError } from '../errors';
 import type { Db } from '../db/client';
+import { releaseFounderLock } from '../agency/founder';
 
 export const LIFECYCLE_STAGES = [
   'proposal',
@@ -65,7 +66,7 @@ export async function moveClientLifecycle(
   if (!isLifecycleStage(stage))
     throw new AppError('VALIDATION_FAILED', { message: 'Unknown client stage.' });
   try {
-    return await withPlatform(
+    const moved = await withPlatform(
       ctx,
       async (tx) => {
         const prior =
@@ -90,6 +91,14 @@ export async function moveClientLifecycle(
       },
       opts
     );
+    // S1-16: a cancelled client ends its founder lock (the slot returns only if the setting says so).
+    if (stage === 'churned' && ctx.role === 'admin')
+      await releaseFounderLock(
+        { id: ctx.userId, kyneticRole: 'admin' },
+        { clientTenantId: tenantId },
+        opts
+      );
+    return moved;
   } catch (error) {
     const message = String(
       (error as { cause?: { message?: string }; message?: string })?.cause?.message ??

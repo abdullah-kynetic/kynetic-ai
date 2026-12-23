@@ -36,6 +36,7 @@ const SINGLE_WORKSPACE_TABLES = new Set([
   'agency_case_studies',
   'pricing_settings',
   'pricing_catalog_items',
+  'founder_clients',
   'pricing_value_assumptions'
 ]);
 // T1-D (SPEC-1-10): a recording policy row means "this client chose a policy", and call processing

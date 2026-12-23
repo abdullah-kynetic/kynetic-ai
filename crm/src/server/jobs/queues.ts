@@ -101,6 +101,8 @@ export const QUEUES = {
   'email.broadcast.send_batch': { ...retrying, policy: 'short' },
   /** SPEC-6-02-A15. Hourly: raises the `email.upgrade_recommended` staff alert, once per reason a day. Never buys or changes anything. */
   'email.upgrade_check': { ...retrying, policy: 'short' },
+  /** KI-056. Every 15 minutes: fails sequence email steps left `queued` too long. */
+  'email.stuck_queued_sweep': { ...retrying, policy: 'short' },
   /** SPEC-3-04/05/06. Hourly: expires quotes, makes date milestones due, sends the opt-in first reminder (gated, flag-off by default). */
   'money.sweep': { ...retrying, policy: 'short' },
   /** SPEC-3-08. Monthly on the 2nd: usage previews for clients with an active rule; no-ops unless USAGE_REBILL_ENABLED. */

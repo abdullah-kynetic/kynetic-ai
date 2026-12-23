@@ -276,6 +276,40 @@ describe('P3-3 a STOP reply ends messaging', () => {
     expect(thread.some((t) => t.direction === 'inbound' && t.body === 'STOP')).toBe(true);
   });
 
+  it('S3-12: STOP and START emit consent.changed next to consent.revoked and consent.restored', async () => {
+    const lead = await newContact();
+    const run = createTwilioProcessor({ provider: sms, db: workerDb, gate });
+    const inbound = (body: string, isStop: boolean, isStart: boolean) =>
+      run({
+        id: crypto.randomUUID(),
+        source: 'twilio',
+        externalId: `${body}-${lead.id}`,
+        tenantId: null,
+        payload: {
+          kind: 'inbound',
+          event: {
+            providerId: `SM${body}-${lead.id}`,
+            fromE164: lead.phone,
+            toE164: A_NUMBER,
+            body,
+            isStop,
+            isStart,
+            isHelp: false
+          }
+        }
+      } as never);
+    const changes = async () =>
+      (
+        await tdb.admin`select data->'payload'->>'change' as change from pgboss.job
+          where name = 'event.dispatch' and data->>'name' = 'consent.changed'
+            and data->'payload'->>'contactId' = ${lead.id} order by created_on`
+      ).map((r) => r.change);
+    await inbound('STOP', true, false);
+    expect(await changes()).toEqual(['revoked']);
+    await inbound('START', false, true);
+    expect(await changes()).toEqual(['revoked', 'restored']);
+  });
+
   it('a staff revoke stops later messages with the withdrawn wording', async () => {
     const lead = await newContact();
     await revokeConsent(

@@ -9,13 +9,13 @@
 Found 2026-12-17 by T7-A. SPEC-7-05 is built and tested with stub DNS and TLS behind `CUSTOM_DOMAINS_ENABLED=false`. Turning it on needs Abdullah's named yes on the edge (second public address or 443 open, OQ-7-01 option A), the `hosts.kyneticai.com` DNS record, the Caddy on-demand TLS block, `HOST_ASK_SECRET` and `CUSTOM_DOMAIN_PUBLIC_IPS`. Real DNS checks also follow `PROVIDER_MODE=live`. Steps: `docs/saas/specs/phase-7/BUILD-NOTES-T7-A.md`. The admin Domains tab and the `host_cert_failed` and `ask_flood` alerts are T7-B work.
 
 ### KI-054: Calendar week-view test can match two elements (low)
-Found 2026-12-17 by the T3-E/T6-D landing thread. In `crm/tests/e2e/calendar.spec.ts` (SPEC-2-04-A6), `getByText('Week view needs a wider screen.')` sometimes matches two elements and fails Playwright's strict mode; it passed on retry in CI run 50024138900. Fix is to scope the locator to one container or use `.first()` on a role locator. Not fixed (test outside this thread's work).
+Locator already scoped to `#main-content` in 350e1c1; S3-09 confirms it. Found 2026-12-17 by the T3-E/T6-D landing thread. In `crm/tests/e2e/calendar.spec.ts` (SPEC-2-04-A6), `getByText('Week view needs a wider screen.')` sometimes matches two elements and fails Playwright's strict mode; it passed on retry in CI run 50024138900. Fix is to scope the locator to one container or use `.first()` on a role locator. Not fixed (test outside this thread's work).
 
 ### KI-053: Collections and usage rebilling have no screens yet (low) (FIXED 2026-12-23, S3-04..06: screens added)
 Found 2026-12-17 by T3-E (#358). Usage rebilling (SPEC-3-08), collections (SPEC-3-09) and tax settings (SPEC-3-10) are service functions and routes only, behind `USAGE_REBILL_ENABLED` and `COLLECTIONS_SEND_ENABLED` (both off). Notes: `docs/saas/specs/phase-3/BUILD-NOTES-T3-E.md`.
 
-### KI-055: An email step stuck in queued retries forever (low)
-Found 2026-12-17 by T6-B. If the worker stops between saving a sequence email and handing it to the provider, the message row stays `queued` and every retry of that step answers "in progress". No email is lost twice or sent twice, but the run never moves on. Needs a sweep that fails or resends old `queued` step rows (the provider idempotency key makes a resend safe).
+### KI-056: An email step stuck in queued retries forever (low)
+Found 2026-12-17 by T6-B (first listed under a duplicate KI-055 id, renumbered 2026-12-23 by S3-10). Fixed 2026-12-23 by S3-11: `sweepStuckQueuedSteps` (every 15 minutes) fails sequence rows left `queued` for over 15 minutes with `stuck_queued`, so the run moves on. Resend was not chosen: failing is the safe default. If the worker stops between saving a sequence email and handing it to the provider, the message row stays `queued` and every retry of that step answers "in progress". No email is lost twice or sent twice, but the run never moves on. Needs a sweep that fails or resends old `queued` step rows (the provider idempotency key makes a resend safe).
 
 ### KI-052: Google review feed has no Google adapter or connect screen (medium)
 Found 2026-12-17 by T2-E. Reading Google reviews into `review_items` is built and tested with a fake provider only. There is no Business Profile API adapter or OAuth connect flow; both need API access (OQ-4, Abdullah). `GBP_FEED_ENABLED` stays off until then.

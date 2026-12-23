@@ -1,4 +1,5 @@
 import PDFDocument from 'pdfkit';
+import { ESTIMATE_LINE, FIRST_HALF_LINE } from './lines';
 
 const SECTIONS = [
   ['problem', 'Problem'],
@@ -14,6 +15,9 @@ export type ProposalPricing = {
   setupCents: number;
   monthlyCents: number | null;
   installments: number[];
+  /** S1-13: add the first-half wording and the estimate line. */
+  firstHalfNonRefundable?: boolean;
+  showEstimateLine?: boolean;
 };
 
 const usd = (cents: number) =>
@@ -31,7 +35,9 @@ export function pricingLines(pricing: ProposalPricing | null | undefined): strin
     lines.push(
       `Setup paid in ${pricing.installments.length} parts: ${pricing.installments.map(usd).join(', ')}`
     );
+  if (pricing.firstHalfNonRefundable) lines.push(FIRST_HALF_LINE);
   lines.push(pricing.monthlyCents ? `Monthly: ${usd(pricing.monthlyCents)}` : 'No monthly fee');
+  if (pricing.showEstimateLine) lines.push(ESTIMATE_LINE);
   return lines;
 }
 

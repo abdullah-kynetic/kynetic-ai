@@ -4,6 +4,7 @@ import { enqueue, registerWorker, scheduleRecurring } from '../jobs';
 import { withTenant } from '../tenancy';
 import { dispatchBroadcast, sendBatch } from './broadcasts';
 import { getEnv } from '../env';
+import { sweepStuckQueuedSteps } from './sequence-step';
 import { runEmailUpgradeCheck } from './upgrade-alerts';
 
 // SPEC-6-02 section 6. Payloads carry ids only. One job per broadcast at a time (singleton key).
@@ -54,6 +55,17 @@ export async function registerBroadcastWorkers(): Promise<void> {
   await registerWorker('email.upgrade_check', async () => {
     await runEmailUpgradeCheck();
   });
+  // KI-056: fail sequence steps stuck in queued so the run moves on.
+  await registerWorker('email.stuck_queued_sweep', async () => {
+    await sweepStuckQueuedSteps();
+  });
+  await scheduleRecurring(
+    'worker',
+    'email.stuck_queued_sweep',
+    '*/15 * * * *',
+    {},
+    'email-stuck-queued-sweep'
+  );
   await scheduleRecurring(
     'worker',
     'email.upgrade_check',
