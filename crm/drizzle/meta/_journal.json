@@ -1006,7 +1006,14 @@
     {
       "idx": 140,
       "version": "7",
-      "when": 1798911600000,
+      "when": 1798828800000,
+      "tag": "1420_pricing_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 141,
+      "version": "7",
+      "when": 1798915200000,
       "tag": "1445_territories",
       "breakpoints": true
     }
