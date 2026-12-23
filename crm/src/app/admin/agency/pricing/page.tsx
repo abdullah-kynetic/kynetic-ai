@@ -2,7 +2,14 @@ import PageContainer from '@/components/agency/page';
 import { AgencySubmitButton as Button } from '@/components/agency/motion';
 import { Input } from '@/components/ui/input';
 import { getAgencyWorkspace } from '@/server/agency';
-import { getPricingSettings, listPricingCatalog, type CatalogItem } from '@/server/agency/pricing';
+import {
+  ensurePhase1Catalog,
+  getPricingSettings,
+  listPricingCatalog,
+  type CatalogItem
+} from '@/server/agency/pricing';
+import { readinessFor, readinessLabel } from '@/server/agency/catalog-readiness';
+import { CONSENT_LABEL } from '@/server/proposals/consent-flag';
 import { agencyCaller } from '../caller';
 import { AgencyWorkspaceMissing } from '../workspace-missing';
 import {
@@ -127,6 +134,7 @@ function ItemForm({ item }: { item?: CatalogItem }) {
 export default async function AgencyPricing() {
   const caller = await agencyCaller();
   if (!(await getAgencyWorkspace(caller))) return <AgencyWorkspaceMissing pageTitle='Pricing' />;
+  await ensurePhase1Catalog(caller);
   const [settings, items] = await Promise.all([
     getPricingSettings(caller),
     listPricingCatalog(caller)
@@ -172,6 +180,10 @@ export default async function AgencyPricing() {
             <h3>
               {item.name} · {item.status === 'approved' ? 'Approved' : 'Draft'}
             </h3>
+            <p>
+              Readiness: {readinessLabel(readinessFor(item.key))}
+              {item.needsConsent ? ` · ${CONSENT_LABEL}` : ''}
+            </p>
             <ItemForm item={item} />
             <form action={setCatalogStatusAction}>
               <input type='hidden' name='id' value={item.id} />

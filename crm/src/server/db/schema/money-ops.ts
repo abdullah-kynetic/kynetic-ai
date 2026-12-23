@@ -132,3 +132,23 @@ export const tenantTaxSettings = pgTable('tenant_tax_settings', {
   disclaimerAcknowledgedBy: uuid('disclaimer_acknowledged_by'),
   updatedAt: ts('updated_at').notNull().defaultNow()
 });
+
+// Migration 1550 (SPEC-3-03, S3-14): one payment connection per client per processor.
+export const paymentConnections = pgTable('payment_connections', {
+  id: uuid().defaultRandom().primaryKey(),
+  tenantId: tenantCol(),
+  provider: text().notNull(),
+  mode: text().notNull().default('test'),
+  externalAccountId: text('external_account_id'),
+  status: text().notNull().default('pending'),
+  health: text().notNull().default('unknown'),
+  lastHealthAt: ts('last_health_at'),
+  capabilities: jsonb().notNull().default({}),
+  webhookKey: text('webhook_key'),
+  isDefault: boolean('is_default').notNull().default(false),
+  connectNonceHash: text('connect_nonce_hash'),
+  connectNonceExpiresAt: ts('connect_nonce_expires_at'),
+  createdAt: ts('created_at').notNull().defaultNow(),
+  updatedAt: ts('updated_at').notNull().defaultNow(),
+  endedAt: ts('ended_at')
+});
