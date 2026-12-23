@@ -4,7 +4,7 @@ import { getDb } from '../db/client';
 import { formSubmissions } from '../db/schema';
 import { AppError, RateLimitedError } from '../errors';
 import { emitEvent } from '../events';
-import { and, count, eq, gte } from 'drizzle-orm';
+import { and, count, eq, gte, lt } from 'drizzle-orm';
 import { getEnv } from '../env';
 import { ATTRIBUTION_KEYS, ingestLead, leadPayloadSchema, type LeadPayload } from '../leads';
 import { notify } from '../notifications';
@@ -131,6 +131,11 @@ function buildLead(
 }
 
 /** Today's submissions for the business, UTC day, counted inside its own tenant context. */
+/** The cap window is one UTC day, so a row from a later day never counts against an earlier one. */
+function nextUtcDay(day: Date): string {
+  return new Date(day.getTime() + 86_400_000).toISOString();
+}
+
 async function overDailyCap(
   tx: Parameters<Parameters<typeof withTenant>[1]>[0],
   now: Date
@@ -140,7 +145,12 @@ async function overDailyCap(
   const [row] = await tx
     .select({ n: count() })
     .from(formSubmissions)
-    .where(gte(formSubmissions.createdAt, day.toISOString()));
+    .where(
+      and(
+        gte(formSubmissions.createdAt, day.toISOString()),
+        lt(formSubmissions.createdAt, nextUtcDay(day))
+      )
+    );
   return (row?.n ?? 0) >= getEnv().FORM_TENANT_DAILY_CAP;
 }
 
@@ -275,7 +285,8 @@ export async function submitForm(
             .where(
               and(
                 eq(formSubmissions.errorCode, 'tenant_cap'),
-                gte(formSubmissions.createdAt, day.toISOString())
+                gte(formSubmissions.createdAt, day.toISOString()),
+                lt(formSubmissions.createdAt, nextUtcDay(day))
               )
             );
           await tx.insert(formSubmissions).values({
