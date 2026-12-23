@@ -1107,6 +1107,13 @@
       "when": 1799440800000,
       "tag": "1620_value_models_five_systems",
       "breakpoints": true
+    },
+    {
+      "idx": 153,
+      "version": "7",
+      "when": 1799444400000,
+      "tag": "1570_ai_receptionist",
+      "breakpoints": true
     }
   ]
 }

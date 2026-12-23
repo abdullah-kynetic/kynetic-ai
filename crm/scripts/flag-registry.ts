@@ -89,6 +89,11 @@ export const FLAG_META: Record<string, { owner: string; turnsOn: string }> = {
     owner: 'Abdullah',
     turnsOn: 'Set true to let an owner issue a refund. Needs PAYMENTS_ENABLED for online refunds (SPEC-3-05).'
   },
+  AI_RECEPTIONIST_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn:
+      'Set true, with the ai_receptionist module and the client setting on, to let the stub receptionist answer inbound calls (SPEC-S4-A2). A real voice provider is a later live change.'
+  },
   REVIEW_REQUESTS_ENABLED: {
     owner: 'Abdullah',
     turnsOn: 'Set true (and OUTBOUND_ENABLED) to send queued review requests.'

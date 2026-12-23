@@ -51,6 +51,10 @@ const EXTRA_TABLES = [
   'a2p_brand_tracking',
   // SPEC-3-03 payment connections (migration 1550)
   'payment_connections',
+  // SPEC-S4-A2 AI receptionist (migration 1570)
+  'receptionist_settings',
+  'receptionist_calls',
+  'receptionist_transcript_lines',
   'runs',
   'run_steps',
   'run_links',
