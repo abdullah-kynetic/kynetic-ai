@@ -98,6 +98,12 @@ async function seedTenant(
   await admin`insert into a2p_registrations (tenant_id, subaccount_id, status) select ${t}, id, 'rejected' from tenant_sms_accounts where tenant_id = ${t}`;
   await admin`insert into tenant_messaging_settings (tenant_id) values (${t})`;
   await admin`insert into a2p_brand_tracking (tenant_id) values (${t})`;
+  await admin`insert into receptionist_settings (tenant_id) values (${t})`;
+  const [fixtureCall] =
+    await admin`insert into receptionist_calls (tenant_id, provider_call_id, started_at, outcome)
+    values (${t}, ${'fixture-' + t.slice(0, 8)}, now(), 'answered') returning id`;
+  await admin`insert into receptionist_transcript_lines (tenant_id, call_id, seq, speaker, body)
+    values (${t}, ${fixtureCall!.id}, 0, 'assistant', 'Fixture line')`;
   await admin`insert into onboarding_steps (tenant_id, step_key, title) values (${t}, 'kickoff', 'Kickoff')`;
   await admin`insert into tenant_documents (tenant_id, kind, title, file_key) values (${t}, 'agreement', 'Agreement', ${`${t}/agreement.pdf`})`;
   await admin`insert into audit_log (tenant_id, action, entity) values (${t}, 'fixture.seed', 'tenant')`;
@@ -272,6 +278,13 @@ async function seedTenant(
   await admin`insert into agent_steps (tenant_id, agent_run_id, seq, kind, status) values (${t}, ${agentRun.id}, 1, 'model', 'ok')`;
   await admin`insert into client_referrals (tenant_id, referrer_contact_id, referee_name) values (${t}, ${contact.id}, 'Fixture referee')`;
   await admin`insert into review_snapshots (tenant_id, source, captured_on, review_count, average_rating) values (${t}, 'Google', date '2020-01-01', 1, 4.00)`;
+  // SPEC-SEO: one row in each SEO table, so the isolation checks see both tenants.
+  await admin`insert into seo_checklist_items (tenant_id, item_key, category, title) values (${t}, 'fixture_item', 'technical', 'Fixture item')`;
+  const [seoKw] =
+    await admin`insert into seo_keywords (tenant_id, keyword, location) values (${t}, 'fixture keyword', '') returning id`;
+  await admin`insert into seo_rank_snapshots (tenant_id, keyword_id, captured_on, position, source) values (${t}, ${seoKw.id}, date '2020-01-01', 5, 'stub')`;
+  await admin`insert into seo_citations (tenant_id, directory, status, checked_on, source) values (${t}, 'Fixture directory', 'listed', date '2020-01-01', 'stub')`;
+  await admin`insert into seo_reports (tenant_id, period_start, summary) values (${t}, date '2020-01-01', '{}'::jsonb)`;
   const [auto] =
     await admin`insert into automations (tenant_id, kind, template_key, name) values (${t}, 'template', 'speed_to_lead', 'Speed to lead') returning id`;
   await admin`insert into automation_steps (tenant_id, automation_id, position, channel) values (${t}, ${auto.id}, 1, 'sms')`;
@@ -381,6 +394,11 @@ async function seedTenant(
   await admin`insert into collection_actions (tenant_id, case_id, step, channel, body, status)
     values (${t}, ${fxCase.id}, 1, 'email', 'Fixture reminder', 'cancelled')`;
   await admin`insert into tenant_tax_settings (tenant_id) values (${t})`;
+  // S4-A4 referral requests (migration 1590).
+  await admin`insert into referral_request_settings (tenant_id) values (${t})`;
+  await admin`insert into referral_audience (tenant_id, contact_id, note) values (${t}, ${contact.id}, 'Fixture')`;
+  await admin`insert into referral_requests (tenant_id, contact_id, channel, status, cancel_reason)
+    values (${t}, ${contact.id}, 'email', 'cancelled', 'fixture')`;
   // S1-17 territory (migration 1445): staff-only, seeded released so claim tests start clean.
   await admin`insert into territories (tenant_id, niche, center_lat, center_lng, status, released_at, release_reason)
     values (${t}, 'fixture', 33, -97, 'released', now(), 'fixture')`;

@@ -72,8 +72,13 @@ export const envSchema = z.object({
   // SPEC-2-08 Part B. Reads each connected client's Google reviews daily. Off: no pull job is
   // scheduled and nothing calls Google; stub mode never calls Google either. Turning it on is live.
   GBP_FEED_ENABLED: booleanString.default(false),
+  // SPEC-S4-A2. Inbound AI receptionist. Off: no call is answered or logged. Stub provider only; the
+  // module has no way to place a call. Turning it on for a real provider is a later, separate yes.
+  AI_RECEPTIONIST_ENABLED: booleanString.default(false),
   // Phase 3. Review requests a client queued are sent only when this is on (and OUTBOUND_ENABLED).
   REVIEW_REQUESTS_ENABLED: booleanString.default(false),
+  // SPEC-RR-01. Referral requests are sent only when this is on (and OUTBOUND_ENABLED and the module).
+  REFERRAL_REQUESTS_ENABLED: booleanString.default(false),
   // Phase 3. Emails a client when Kynetic replies to a support request. Also needs the person's own
   // email setting for that notice, which is off by default.
   SUPPORT_ALERT_EMAIL_ENABLED: booleanString.default(false),
@@ -141,6 +146,8 @@ export const envSchema = z.object({
   // sent back to the settings page with no state. The secret signs that state; Abdullah sets its value.
   COMPOSIO_CALLBACK_ENABLED: booleanString.default(false),
   COMPOSIO_CALLBACK_SECRET: z.string().min(32).optional(),
+  // SPEC-SEO: lets an admin run the SEO rank and citation checks. Off by default; stub provider only.
+  SEO_ENABLED: booleanString.default(false),
   SURVEYS_PUBLIC_ENABLED: booleanString.default(false),
   PAGES_PUBLIC_ENABLED: booleanString.default(false),
   // SPEC-5-07: weekly re-check of live landing pages. Off by default like every flag (P0-11); the spec says on.

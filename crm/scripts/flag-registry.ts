@@ -89,6 +89,16 @@ export const FLAG_META: Record<string, { owner: string; turnsOn: string }> = {
     owner: 'Abdullah',
     turnsOn: 'Set true to let an owner issue a refund. Needs PAYMENTS_ENABLED for online refunds (SPEC-3-05).'
   },
+  AI_RECEPTIONIST_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn:
+      'Set true, with the ai_receptionist module and the client setting on, to let the stub receptionist answer inbound calls (SPEC-S4-A2). A real voice provider is a later live change.'
+  },
+  REFERRAL_REQUESTS_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn:
+      'Set true (and OUTBOUND_ENABLED, and the referral_requests module per client) to send queued referral requests to chosen happy past clients (SPEC-RR-01).'
+  },
   REVIEW_REQUESTS_ENABLED: {
     owner: 'Abdullah',
     turnsOn: 'Set true (and OUTBOUND_ENABLED) to send queued review requests.'
@@ -146,6 +156,11 @@ export const FLAG_META: Record<string, { owner: string; turnsOn: string }> = {
     owner: 'Abdullah',
     turnsOn:
       'Set true to let visitors attach photos to hosted forms (SPEC-5-06). Real tenants only after his yes; PDFs stay off per form until a scanner is chosen (OQ-5-11).'
+  },
+  SEO_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn:
+      'Set true to let a Kynetic admin run the SEO rank and listing checks (SPEC-SEO). Each business also needs the seo module. Only a stub provider exists, so nothing leaves the portal; sends nothing.'
   },
   SURVEYS_PUBLIC_ENABLED: {
     owner: 'Abdullah',

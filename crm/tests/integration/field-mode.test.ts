@@ -349,7 +349,7 @@ describe('migration 1260', () => {
     // invoices rows out of the way, and 1175 (which comes after it in the journal) puts the full list back.
     await tdb.admin`alter table module_catalog no force row level security`;
     const later =
-      await tdb.admin`delete from module_catalog where module_key in ('quotes', 'invoices', 'email_marketing', 'collections', 'custom_domains') returning module_key, label`;
+      await tdb.admin`delete from module_catalog where module_key in ('quotes', 'invoices', 'email_marketing', 'collections', 'custom_domains', 'ai_receptionist', 'referral_requests', 'seo') returning module_key, label`;
     for (const s of statements) await tdb.admin.unsafe(s);
     const quotesSql = readFileSync('drizzle/1175_quotes.sql', 'utf8').split(
       '--> statement-breakpoint'
@@ -374,7 +374,21 @@ describe('migration 1260', () => {
     );
     for (const s of domainsSql.filter((st) => st.includes('module_catalog')))
       await tdb.admin.unsafe(s);
-    expect(later.length).toBe(5);
+    // 1570 adds `ai_receptionist` after 1381.
+    const aiSql = readFileSync('drizzle/1570_ai_receptionist.sql', 'utf8').split(
+      '--> statement-breakpoint'
+    );
+    for (const s of aiSql.filter((st) => st.includes('module_catalog'))) await tdb.admin.unsafe(s);
+    // 1590 adds `referral_requests` last, the same way.
+    const referralSql = readFileSync('drizzle/1590_referral_requests.sql', 'utf8').split(
+      '--> statement-breakpoint'
+    );
+    for (const s of referralSql.filter((st) => st.includes('module_catalog')))
+      await tdb.admin.unsafe(s);
+    // 1560 adds `seo` last, the same way.
+    const seoSql = readFileSync('drizzle/1560_seo.sql', 'utf8').split('--> statement-breakpoint');
+    for (const s of seoSql.filter((st) => st.includes('module_catalog'))) await tdb.admin.unsafe(s);
+    expect(later.length).toBe(8);
     const rows =
       await tdb.admin`select count(*)::int as n from module_catalog where module_key = 'field_mode'`;
     expect(rows[0]!.n).toBe(1);

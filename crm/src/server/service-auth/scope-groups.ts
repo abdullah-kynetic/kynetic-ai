@@ -102,6 +102,12 @@ export const SCOPE_GROUPS: {
     scopes: ['referrals:write']
   },
   {
+    id: 'referral_requests',
+    label: 'Referral requests',
+    hint: 'See referral requests and ask chosen happy past clients, through the outbound gate. Sends stay off until the owner turns them on.',
+    scopes: ['referral_requests:write']
+  },
+  {
     id: 'documents',
     label: 'Documents',
     hint: 'See client documents and get signed links. Upload and remove documents (PDF, up to 10 MB).',

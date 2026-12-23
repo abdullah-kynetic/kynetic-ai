@@ -54,6 +54,16 @@ const EXTRA_TABLES = [
   'estimate_reminders',
   // SPEC-3-03 payment connections (migration 1550)
   'payment_connections',
+  // SPEC-S4-A2 AI receptionist (migration 1570)
+  'receptionist_settings',
+  'receptionist_calls',
+  'receptionist_transcript_lines',
+  // SPEC-SEO full SEO (migration 1560)
+  'seo_checklist_items',
+  'seo_keywords',
+  'seo_rank_snapshots',
+  'seo_citations',
+  'seo_reports',
   'runs',
   'run_steps',
   'run_links',
@@ -207,6 +217,10 @@ const EXTRA_TABLES = [
   'collection_cases',
   'collection_actions',
   'tenant_tax_settings',
+  // S4-A4 referral requests (migration 1590).
+  'referral_request_settings',
+  'referral_audience',
+  'referral_requests',
   // Phase 7 T7-B: platform admin size snapshots and the deletion log (migration 1400).
   'tenant_size_snapshots',
   'tenant_deletion_requests',
