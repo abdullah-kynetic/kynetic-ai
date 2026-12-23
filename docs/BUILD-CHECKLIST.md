@@ -171,3 +171,8 @@ Other open items: 248 unmerged branches (read-only proposal in `BRANCH-TRIAGE-PR
 | Demo PR (`gtm/sample-remodeler-demo`) review and merge, guarantee card choice                                                                                                                                | His review                        | S1-02 to S1-06                                   |
 | The five catalog systems not built (SEO, AI receptionist, estimate reminders, referral requests, quote calculator): build or not, and AI receptionist provider (Retell and ElevenLabs agents are off limits) | His decision                      | Catalog rows only until then                     |
 | Whether a founder slot returns to the pool when a founder cancels                                                                                                                                            | His rule                          | S1-16 default: it does not                       |
+
+## 10. Decisions recorded after the map (Abdullah, 2026-12-23)
+
+- Docs-only PRs may be merged without a CI check (CI does not run on them); #378 merged this way as `57600fd`.
+- An accepted quote auto-creates a **draft** invoice. The first payment reminder is turned on (still behind `INVOICES_SEND_ENABLED` and `OUTBOUND_ENABLED`, both off). Built in thread T-S3-B.
