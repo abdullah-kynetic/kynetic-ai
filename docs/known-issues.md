@@ -11,7 +11,7 @@ Found 2026-12-17 by T7-A. SPEC-7-05 is built and tested with stub DNS and TLS be
 ### KI-054: Calendar week-view test can match two elements (low)
 Found 2026-12-17 by the T3-E/T6-D landing thread. In `crm/tests/e2e/calendar.spec.ts` (SPEC-2-04-A6), `getByText('Week view needs a wider screen.')` sometimes matches two elements and fails Playwright's strict mode; it passed on retry in CI run 50024138900. Fix is to scope the locator to one container or use `.first()` on a role locator. Not fixed (test outside this thread's work).
 
-### KI-053: Collections and usage rebilling have no screens yet (low)
+### KI-053: Collections and usage rebilling have no screens yet (low) (FIXED 2026-12-23, S3-04..06: screens added)
 Found 2026-12-17 by T3-E (#358). Usage rebilling (SPEC-3-08), collections (SPEC-3-09) and tax settings (SPEC-3-10) are service functions and routes only, behind `USAGE_REBILL_ENABLED` and `COLLECTIONS_SEND_ENABLED` (both off). Notes: `docs/saas/specs/phase-3/BUILD-NOTES-T3-E.md`.
 
 ### KI-055: An email step stuck in queued retries forever (low)

@@ -68,11 +68,11 @@ Events v1: `invoice.drafted|issued|sent|viewed|partially_paid|paid|voided|paymen
 
 ## 7. Outbound and consent
 
-Everything customer-facing passes `outbound/gate.ts`: invoice link send, payment receipt, first reminder. Module key `invoices` (new `OutboundModule` value). Consent basis: existing customer relationship for a purchased job; SMS needs a stored consent record, otherwise the screen offers email or "Copy link". Quiet hours 8 am to 9 pm tenant-local plus state rules; tenant `opt_out` and DNC honoured. Receipts are sent once per payment (idempotent by payment id). First reminder is allowed to be automatic only if the owner turned on `invoices.first_reminder` (default off); it still passes the gate. No AI-composed text is sent without the owner's template approval.
+Everything customer-facing passes `outbound/gate.ts`: invoice link send, payment receipt, first reminder. Module key `invoices` (new `OutboundModule` value). Consent basis: existing customer relationship for a purchased job; SMS needs a stored consent record, otherwise the screen offers email or "Copy link". Quiet hours 8 am to 9 pm tenant-local plus state rules; tenant `opt_out` and DNC honoured. Receipts are sent once per payment (idempotent by payment id). First reminder is allowed to be automatic unless the owner set `invoices.first_reminder` to false (default ON since 2026-12-23, Abdullah); it still passes the gate and `INVOICES_SEND_ENABLED`. No AI-composed text is sent without the owner's template approval.
 
 ## 8. Flags and kill switches
 
-`PAYMENTS_ENABLED`, `INVOICES_SEND_ENABLED` (default false), `OUTBOUND_ENABLED`, tenant module `invoices` (default off), tenant setting `invoices.first_reminder` (default off), per-connection `revoked`. Refund endpoint also needs `REFUNDS_ENABLED` (default false) so a refund can be switched off alone.
+`PAYMENTS_ENABLED`, `INVOICES_SEND_ENABLED` (default false), `OUTBOUND_ENABLED`, tenant module `invoices` (default off), tenant setting `invoices.first_reminder` (default on), per-connection `revoked`. Refund endpoint also needs `REFUNDS_ENABLED` (default false) so a refund can be switched off alone.
 
 ## 9. Provider contract
 
@@ -139,6 +139,9 @@ Metrics: invoices issued, paid, overdue, days to pay (median), refund rate, webh
 | SPEC-3-05-A9 | flow | `crm/tests/flow/manual-payment.test.ts` | Manual payment recorded, labeled unverified, ledger `verified=false` |
 | SPEC-3-05-A10 | integration | invoices.test.ts | void with a succeeded payment refused |
 | SPEC-3-05-A11 | guard | `crm/tests/guards/gate-only.test.ts` | receipt and reminder paths call the gate |
+| SPEC-3-05-A12 | flow | `crm/tests/flow/billing-defaults.test.ts` | first reminder is on by default: one reminder the day after the due date, through the gate, never a second |
+| SPEC-3-05-A13 | flow | same | `INVOICES_SEND_ENABLED` off sends nothing even with the reminder on |
+| SPEC-3-05-A14 | flow | same | a tenant that sets `invoices.first_reminder` to false gets no reminder |
 
 ## 16. Acceptance
 

@@ -113,6 +113,7 @@ Metrics: tenants with tax settings, invoices with non-zero tax, tax_collected pe
 | SPEC-3-10-A4 | integration | `isolation.test.ts` | cross-tenant refused |
 | SPEC-3-10-A5 | guard | `crm/tests/guards/no-tax-claims.test.ts` | no source string claims to "calculate", "file" or "remit" tax (grep) |
 | SPEC-3-10-A6 | integration | tax-settings.test.ts | rate above 3000 bps or negative refused |
+| SPEC-3-10-A7 | unit | `crm/tests/unit/money/billing-screens.test.ts` | tax settings screen: percent to basis points, above 30 refused |
 
 ## 16. Acceptance
 
