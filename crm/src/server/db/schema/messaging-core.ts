@@ -76,7 +76,10 @@ export const a2pRegistrations = pgTable(
     messagingServiceSid: text('messaging_service_sid'),
     rejectionCode: text('rejection_code'),
     rejectionReason: text('rejection_reason'),
-    submittedAt: timestamp('submitted_at', { withTimezone: true, mode: 'string' }),
+    submittedAt: timestamp('submitted_at', {
+      withTimezone: true,
+      mode: 'string'
+    }),
     decidedAt: timestamp('decided_at', { withTimezone: true, mode: 'string' }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
       .defaultNow()
@@ -96,6 +99,37 @@ export const a2pRegistrations = pgTable(
     )
   ]
 );
+
+// SPEC-1-21. Manual brand and campaign tracking per client; constraints, RLS and policies live in the SQL.
+export const a2pBrandTracking = pgTable('a2p_brand_tracking', {
+  tenantId: uuid('tenant_id')
+    .primaryKey()
+    .notNull()
+    .references(() => tenants.id, { onDelete: 'restrict' }),
+  brandStatus: text('brand_status').default('not_started').notNull(),
+  brandSubmittedAt: timestamp('brand_submitted_at', {
+    withTimezone: true,
+    mode: 'string'
+  }),
+  brandDecidedAt: timestamp('brand_decided_at', {
+    withTimezone: true,
+    mode: 'string'
+  }),
+  brandReason: text('brand_reason'),
+  campaignStatus: text('campaign_status').default('not_started').notNull(),
+  campaignSubmittedAt: timestamp('campaign_submitted_at', {
+    withTimezone: true,
+    mode: 'string'
+  }),
+  campaignDecidedAt: timestamp('campaign_decided_at', {
+    withTimezone: true,
+    mode: 'string'
+  }),
+  campaignReason: text('campaign_reason'),
+  updatedBy: uuid('updated_by'),
+  updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull()
+});
 
 export const tenantMessagingSettings = pgTable('tenant_messaging_settings', {
   tenantId: uuid('tenant_id')

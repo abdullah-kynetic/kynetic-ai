@@ -1009,6 +1009,76 @@
       "when": 1798828800000,
       "tag": "1420_pricing_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 141,
+      "version": "7",
+      "when": 1798832400000,
+      "tag": "1430_agency_audit_inputs",
+      "breakpoints": true
+    },
+    {
+      "idx": 142,
+      "version": "7",
+      "when": 1798911600000,
+      "tag": "1435_client_engagement_terms",
+      "breakpoints": true
+    },
+    {
+      "idx": 143,
+      "version": "7",
+      "when": 1798915200000,
+      "tag": "1440_founder_pricing",
+      "breakpoints": true
+    },
+    {
+      "idx": 142,
+      "version": "7",
+      "when": 1798998000000,
+      "tag": "1480_onboarding_speed",
+      "breakpoints": true
+    },
+    {
+      "idx": 143,
+      "version": "7",
+      "when": 1799084400000,
+      "tag": "1445_territories",
+      "breakpoints": true
+    },
+    {
+      "idx": 144,
+      "version": "7",
+      "when": 1799088000000,
+      "tag": "1460_a2p_brand_tracking",
+      "breakpoints": true
+    },
+    {
+      "idx": 145,
+      "version": "7",
+      "when": 1799174400000,
+      "tag": "1455_client_phase_mapping",
+      "breakpoints": true
+    },
+    {
+      "idx": 146,
+      "version": "7",
+      "when": 1799178000000,
+      "tag": "1421_pricing_value_assumptions",
+      "breakpoints": true
+    },
+    {
+      "idx": 147,
+      "version": "7",
+      "when": 1799181600000,
+      "tag": "1481_client_roi_link",
+      "breakpoints": true
+    },
+    {
+      "idx": 148,
+      "version": "7",
+      "when": 1799268000000,
+      "tag": "1500_stuck_queued_sweep",
+      "breakpoints": true
     }
   ]
 }

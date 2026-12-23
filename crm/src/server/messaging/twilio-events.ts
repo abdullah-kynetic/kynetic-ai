@@ -88,6 +88,21 @@ export type TwilioProcessorDeps = {
 const storedClientToken = async (ctx: TenantContextInput, db: Db) =>
   (await readSmsCredentials(ctx, db))?.authToken ?? null;
 
+/** S3-12: `consent.changed` goes out alongside `consent.revoked` and `consent.restored`. Ids only. */
+async function emitConsentChanged(
+  tx: Parameters<typeof emitEvent>[0],
+  tenantId: string,
+  contactId: string,
+  change: 'revoked' | 'restored'
+) {
+  await emitEvent(tx, {
+    name: 'consent.changed',
+    tenantId,
+    actor: { type: 'system' },
+    payload: { contactId, channel: 'sms', change }
+  });
+}
+
 export function createTwilioProcessor(deps: TwilioProcessorDeps): WebhookProcessor {
   const db = () => deps.db ?? getWorkerDb();
   return async (row) => {
@@ -180,6 +195,7 @@ export async function applyStatus(ctx: TenantContextInput, ev: VerifiedSmsStatus
             actor: { type: 'system' },
             payload: { contactId: msg.contactId, channel: 'sms' }
           });
+          await emitConsentChanged(tx, ctx.tenantId, msg.contactId, 'revoked');
         }
       }
       if (next === 'failed') {
@@ -318,6 +334,7 @@ async function applyInbound(
             actor: { type: 'system' },
             payload: { contactId: c.id, channel: 'sms' }
           });
+          await emitConsentChanged(tx, ctx.tenantId, c.id, 'revoked');
         }
         // A number with no contact yet: block it by number so a later contact is not texted.
         if (!matches.length) {
@@ -362,6 +379,7 @@ async function applyInbound(
               actor: { type: 'system' },
               payload: { contactId: c.id, channel: 'sms' }
             });
+            await emitConsentChanged(tx, ctx.tenantId, c.id, 'restored');
           }
         }
         await tx.execute(

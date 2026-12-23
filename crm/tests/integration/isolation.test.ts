@@ -19,6 +19,7 @@ const SINGLE_WORKSPACE_TABLES = new Set([
   'agency_proposals',
   'agency_alerts',
   'agency_prospects',
+  'agency_audit_inputs',
   'agency_dm_logs',
   'agency_message_drafts',
   'agency_campaign_progress',
@@ -34,7 +35,9 @@ const SINGLE_WORKSPACE_TABLES = new Set([
   'agency_referrals',
   'agency_case_studies',
   'pricing_settings',
-  'pricing_catalog_items'
+  'pricing_catalog_items',
+  'founder_clients',
+  'pricing_value_assumptions'
 ]);
 // T1-D (SPEC-1-10): a recording policy row means "this client chose a policy", and call processing
 // reads it, so the shared fixture must not give every client one. Isolation for these two tables is

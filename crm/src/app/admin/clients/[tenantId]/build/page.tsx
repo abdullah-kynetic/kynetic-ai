@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { decideAdminAccess } from '@/server/admin';
 import { BUILD_STAGES, derivePhase, listBuildSystems } from '@/server/admin/build-systems';
+import { canPauseSystem, getClientPhase, listSystemPhases } from '@/server/admin/client-phases';
 import { LIFECYCLE_STAGES, listClientLifecycle } from '@/server/admin/client-lifecycle';
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
@@ -13,7 +14,10 @@ import {
   loadAutoBodyAction,
   moveStageAction,
   removeSystemAction,
-  saveSystemAction
+  saveSystemAction,
+  setClientPhaseAction,
+  setSystemPausedAction,
+  setSystemPhaseAction
 } from './actions';
 
 export const metadata: Metadata = { title: 'Build stage' };
@@ -30,10 +34,13 @@ export default async function ClientBuildPage({
   const access = await decideAdminAccess(await headers());
   if (access.kind !== 'ok') forbidden();
   const ctx = { userId: access.user.id, role: access.role };
-  const [systems, stages] = await Promise.all([
+  const [systems, stages, clientPhase, systemPhases] = await Promise.all([
     listBuildSystems(ctx, tenantId),
-    listClientLifecycle(ctx)
+    listClientLifecycle(ctx),
+    getClientPhase(ctx, tenantId),
+    listSystemPhases(ctx, tenantId)
   ]);
+  const phaseOf = new Map(systemPhases.map((p) => [p.key, p]));
   const stage = stages.get(tenantId) ?? 'building';
   const client = (await loadClientRows()).rows.find((r) => r.tenantId === tenantId);
   const canEdit = access.role === 'admin';
@@ -76,6 +83,33 @@ export default async function ClientBuildPage({
               ))}
             </select>
             <Button type='submit'>Move client</Button>
+          </form>
+        )}
+      </section>
+      <section className='bg-card rounded-[var(--radius-card)] border p-4 sm:p-5'>
+        <h2 className='font-medium'>Rollout phase</h2>
+        <p className='text-muted-foreground mt-1 text-sm'>
+          This client is in Phase {clientPhase}. Phase 1 systems are never paused without the owner;
+          Phase 2 and 3 systems can be paused.
+        </p>
+        {canEdit && (
+          <form
+            action={setClientPhaseAction.bind(null, tenantId)}
+            className='mt-3 flex flex-wrap gap-2'
+          >
+            <select
+              name='phase'
+              defaultValue={clientPhase}
+              className={select}
+              aria-label='Client phase'
+            >
+              {[1, 2, 3].map((n) => (
+                <option key={n} value={n}>
+                  Phase {n}
+                </option>
+              ))}
+            </select>
+            <Button type='submit'>Set phase</Button>
           </form>
         )}
       </section>
@@ -123,6 +157,50 @@ export default async function ClientBuildPage({
               placeholder='Note the client sees'
               disabled={!canEdit}
             />
+            {(() => {
+              const sp = phaseOf.get(s.key);
+              if (!sp) return null;
+              return (
+                <div className='flex flex-wrap items-center gap-2 sm:col-span-2'>
+                  <span className='text-sm'>
+                    Phase {sp.phase}
+                    {sp.paused ? ' · Paused' : ''}
+                  </span>
+                  {canEdit && (
+                    <>
+                      <select
+                        name='phase'
+                        defaultValue={sp.phase}
+                        className={select}
+                        aria-label='System phase'
+                      >
+                        {[1, 2, 3].map((n) => (
+                          <option key={n} value={n}>
+                            Phase {n}
+                          </option>
+                        ))}
+                      </select>
+                      <Button
+                        type='submit'
+                        variant='outline'
+                        formAction={setSystemPhaseAction.bind(null, tenantId, s.key)}
+                      >
+                        Set phase
+                      </Button>
+                    </>
+                  )}
+                  {canPauseSystem(access.role === 'admin' ? 'admin' : 'va', sp.phase) && (
+                    <Button
+                      type='submit'
+                      variant='outline'
+                      formAction={setSystemPausedAction.bind(null, tenantId, s.key, !sp.paused)}
+                    >
+                      {sp.paused ? 'Resume' : 'Pause'}
+                    </Button>
+                  )}
+                </div>
+              );
+            })()}
             {canEdit && (
               <div className='flex gap-2 sm:col-span-2'>
                 <Button type='submit'>Save</Button>

@@ -47,6 +47,8 @@ const EXTRA_TABLES = [
   'page_check_results',
   // Leftovers thread (migration 1411)
   'page_check_waivers',
+  // SPEC-1-21 A2P tracking (migration 1460)
+  'a2p_brand_tracking',
   'runs',
   'run_steps',
   'run_links',
@@ -128,6 +130,7 @@ const EXTRA_TABLES = [
   'agency_proposals',
   'agency_alerts',
   'agency_prospects',
+  'agency_audit_inputs',
   'agency_dm_logs',
   'agency_message_drafts',
   'agency_campaign_progress',
@@ -144,6 +147,8 @@ const EXTRA_TABLES = [
   'agency_case_studies',
   'pricing_settings',
   'pricing_catalog_items',
+  'founder_clients',
+  'pricing_value_assumptions',
   // M20-06 client support requests.
   'support_requests',
   'support_request_messages',
@@ -151,6 +156,7 @@ const EXTRA_TABLES = [
   'system_requests',
   // Systems being built for a client (Building, Testing, Live stages).
   'client_build_systems',
+  'client_phase_map',
   // Per-client tool connections (migration 1205, SPEC-COMP).
   'client_tool_connections',
   'client_allowed_tools',
@@ -200,7 +206,10 @@ const EXTRA_TABLES = [
   'tenant_size_snapshots',
   'tenant_deletion_requests',
   // Phase 7 T7-B part 3: load-test run log (migration 1402).
-  'scale_test_runs'
+  'scale_test_runs',
+  // S1-17 territory (migration 1445).
+  'territories',
+  'territory_settings'
 ];
 
 function entitiesFromDoc(): string[] {

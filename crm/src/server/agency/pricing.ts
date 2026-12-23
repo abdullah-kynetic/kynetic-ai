@@ -21,6 +21,7 @@ export type PricingSettings = {
   termDiscount6Percent: number;
   termDiscount12Percent: number;
   tenXMultiple: number;
+  founderSlotReturnsOnCancel: boolean;
   updatedAt: string;
 };
 
@@ -52,7 +53,8 @@ const settingsPatch = z
     extraLocationMonthlyPercent: pct(500),
     termDiscount6Percent: pct(100),
     termDiscount12Percent: pct(100),
-    tenXMultiple: z.number().int().min(1).max(1000)
+    tenXMultiple: z.number().int().min(1).max(1000),
+    founderSlotReturnsOnCancel: z.boolean()
   })
   .partial()
   .refine((v) => Object.keys(v).length > 0, 'Nothing to change');
@@ -90,7 +92,8 @@ const SETTINGS_COLUMNS: Record<keyof z.infer<typeof settingsPatch>, string> = {
   extraLocationMonthlyPercent: 'extra_location_monthly_percent',
   termDiscount6Percent: 'term_discount_6_percent',
   termDiscount12Percent: 'term_discount_12_percent',
-  tenXMultiple: 'ten_x_multiple'
+  tenXMultiple: 'ten_x_multiple',
+  founderSlotReturnsOnCancel: 'founder_slot_returns_on_cancel'
 };
 const ITEM_COLUMNS: Record<string, string> = {
   name: 'name',
@@ -117,6 +120,7 @@ type SettingsRow = {
   term_discount_6_percent: number;
   term_discount_12_percent: number;
   ten_x_multiple: number;
+  founder_slot_returns_on_cancel: boolean;
   updated_at: string;
 };
 const mapSettings = (r: SettingsRow): PricingSettings => ({
@@ -129,6 +133,7 @@ const mapSettings = (r: SettingsRow): PricingSettings => ({
   termDiscount6Percent: r.term_discount_6_percent,
   termDiscount12Percent: r.term_discount_12_percent,
   tenXMultiple: r.ten_x_multiple,
+  founderSlotReturnsOnCancel: r.founder_slot_returns_on_cancel,
   updatedAt: String(r.updated_at)
 });
 

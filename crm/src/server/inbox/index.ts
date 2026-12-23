@@ -1,6 +1,7 @@
 import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Tx } from '../db/client';
+import { describeMedia, type MediaTile } from './media';
 import { contacts, memberships, messages, users } from '../db/schema';
 import { AppError } from '../errors';
 import { MESSAGING_MODULES, requireAnyModule } from '../modules';
@@ -118,6 +119,7 @@ export type ThreadMessage = {
   errorMessage: string | null;
   createdAt: string;
   hasMedia: boolean;
+  media: MediaTile[];
 };
 
 export async function getThread(
@@ -135,7 +137,7 @@ export async function getThread(
     if (opts.markRead && !ctx.readOnly) await markThreadRead(tx, key);
     const rows = (await tx.execute(sql`
       SELECT m.id, m.direction, m.body, m.status, m.error_message, m.created_at,
-        coalesce(jsonb_array_length(m.media), 0) > 0 AS has_media
+        coalesce(jsonb_array_length(m.media), 0) > 0 AS has_media, m.media
       FROM messages m WHERE m.channel = 'sms' AND ${keyCondition(key)}
       ORDER BY m.created_at ASC, m.id ASC LIMIT 500`)) as unknown as Record<string, unknown>[];
     let contactName: string | null = null;
@@ -157,7 +159,8 @@ export async function getThread(
         status: String(r.status),
         errorMessage: (r.error_message as string | null) ?? null,
         createdAt: new Date(String(r.created_at)).toISOString(),
-        hasMedia: Boolean(r.has_media)
+        hasMedia: Boolean(r.has_media),
+        media: describeMedia(r.media)
       }))
     };
   });
