@@ -8,6 +8,8 @@ Dated 2026-12-23 (S4-D1). One table per Phase 1 system. Each row says what the s
 - **Stub check**: the test or fixture that proves it. `exists` names a current test file. `to build` means no test exists yet and S4-D3 or a build thread must add one. Rows whose test is `to build` count as unproven until then.
 - Row ids are `<system>-Rn` so the S4-D3 runner can cite them.
 
+- Runner conventions: put test files in backticks; `good: \`file.test.ts\`` after them names the good-enough test; end "Must get right" with `[ai]` for an AI reasoning step. Run `bun run phase1:eval` in `crm/`; it writes [REPORT.md](REPORT.md). See `.claude/skills/phase1-eval/SKILL.md`.
+
 ## Systems here
 | File | System | Recipe |
 |---|---|---|
