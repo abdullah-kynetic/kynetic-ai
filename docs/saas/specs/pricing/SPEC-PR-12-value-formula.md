@@ -22,7 +22,13 @@ Staff (agency admin) -> `priceFromAudit` -> reads `agency_audit_inputs` (latest 
    - `quote_followup`: quotes x (1 - close rate) x recovery rate x 6
    - `reactivation`: past contacts x reactivation rate (one-off, spread evenly over the six months)
    - `review_requests`: leads x lead-to-job rate x review uplift x 6
-   A system with no model (SEO, receptionist, and so on) prices at its anchor with ratio 1 and adds no lift.
+   - `full_seo`: leads x SEO lead uplift x lead-to-job rate x SEO effective months (3 of the 6, since SEO ramps slowly)
+   - `ai_receptionist`: missed calls x receptionist recovery rate x lead-to-job rate x 6
+   - `estimate_reminders`: quotes x no-show rate x reminder cut x close rate x 6 (about one estimate visit per quote)
+   - `referral_requests`: leads x lead-to-job rate x referral uplift x 6
+   - `quote_calculator`: leads x calculator lead uplift x lead-to-job rate x 6
+   The catalog key `speed_to_lead` is the bundled row (speed with missed-call text-back) and is priced on `speed_to_lead_bundle`. No double counting in the lift (prices still use each system's own value): text-back chosen alongside the bundle adds nothing, and the receptionist adds only what the text-back systems do not already recover. All rates are settings (migration 1620) and drafts.
+   A system with no model prices at its anchor with ratio 1 and adds no lift.
 2. Ratio = the client's lift / the typical remodeler's lift for the same system. Price = anchor x ratio, raised to the **floor** (50%) and, only if the ratio-cap setting is set, limited by it. Default is **no cap**. Rounded to whole dollars.
 3. Extra locations: each adds the extra-location setup and monthly percent to every line (25 and 30).
 4. **10x check:** conservative six-month lift must be at least the ten-times multiple x six-month cost (setup + 6 x monthly) **of the price the client actually pays, after the founder and term discounts** (S4-F3, 2026-12-23; `paidBps` input, derived in the service from the founder flag and the chosen term). If not, every price is scaled down by the same factor (rounded down to whole dollars) until it is. When a scaled price is below its floor price, the result carries a **flag for Abdullah** (`below_floor_after_ten_x_check`) and one audit row is written.
@@ -54,6 +60,14 @@ Which scenario the 10x check uses. Built on the conservative scenario (the stric
 | A13 | Below-floor result raises the flag and one audit row | integration |
 | A14 | Editing an assumption or setting changes the next price; audited | integration |
 | A15 | Non-admin refused; no audit numbers is not found; unknown assumption key not found | integration |
+| A16 | Each of the five new systems has a golden six-month value for the typical remodeler | unit |
+| A17 | All nine systems have a value model; typical numbers price at list | unit |
+| A18 | The five new systems move off list when the audit numbers differ | unit |
+| A19 | The bundle value is the speed value plus the missed-call value | unit |
+| A20 | A separate text-back row next to the bundle adds no lift | unit |
+| A21 | The receptionist only adds what text-back does not already recover | unit |
+| A22 | The catalog speed-to-lead row is priced on the bundle, so missed calls count | integration |
+| A23 | The five new catalog systems have a value model and price from the audit | integration |
 
 ## 7. Rollback
 Drop `pricing_value_assumptions` and `pricing_value_seed`. Nothing else references them.

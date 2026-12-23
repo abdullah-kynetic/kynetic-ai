@@ -69,7 +69,8 @@ describe('catalog in the proposal screen', () => {
     );
     expect(q.lines.map((l) => l.key)).toEqual(['quote_follow_up', 'full_seo']);
     expect(q.lines[0]!.hasValueModel).toBe(true);
-    expect(q.lines[1]!.hasValueModel).toBe(false);
+    // S4-C1: full SEO now has its own value model too.
+    expect(q.lines[1]!.hasValueModel).toBe(true);
   });
 
   it('SPEC-PR-05-A6 prices the chosen systems from the latest audit and returns lines, totals and flags', async () => {
