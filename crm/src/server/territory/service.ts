@@ -1,8 +1,8 @@
-import { sql } from "drizzle-orm";
-import { audit } from "../audit";
-import type { Db } from "../db/client";
-import { AppError } from "../errors";
-import { withPlatform, type PlatformContext } from "../tenancy";
+import { sql } from 'drizzle-orm';
+import { audit } from '../audit';
+import type { Db } from '../db/client';
+import { AppError } from '../errors';
+import { withPlatform, type PlatformContext } from '../tenancy';
 
 export type TerritoryRow = {
   id: string;
@@ -12,7 +12,7 @@ export type TerritoryRow = {
   label: string | null;
   centerLat: number;
   centerLng: number;
-  status: "active" | "pending_ruling" | "released";
+  status: 'active' | 'pending_ruling' | 'released';
   borderlineNeighbors: { tenant_id: string; distance_miles: number }[];
   rulingNote: string | null;
   releasedAt: string | null;
@@ -20,35 +20,29 @@ export type TerritoryRow = {
 };
 
 export type ClaimResult = {
-  outcome: "claimed" | "borderline" | "conflict";
+  outcome: 'claimed' | 'borderline' | 'conflict';
   territoryId: string | null;
   neighbors: { tenant_id: string; distance_miles: number }[];
 };
 
 function mapError(error: unknown): never {
   const message = String(
-    (error as { cause?: { message?: string }; message?: string })?.cause
-      ?.message ?? (error as Error).message,
+    (error as { cause?: { message?: string }; message?: string })?.cause?.message ??
+      (error as Error).message
   );
-  if (message.includes("admin only") || message.includes("staff only"))
-    throw new AppError("FORBIDDEN", {
-      message: "Only Kynetic staff can manage territories.",
+  if (message.includes('admin only') || message.includes('staff only'))
+    throw new AppError('FORBIDDEN', {
+      message: 'Only Kynetic staff can manage territories.'
     });
-  if (
-    message.includes("invalid") ||
-    message.includes("violates check constraint")
-  )
-    throw new AppError("VALIDATION_FAILED", {
-      message: "Check the niche and coordinates.",
+  if (message.includes('invalid') || message.includes('violates check constraint'))
+    throw new AppError('VALIDATION_FAILED', {
+      message: 'Check the niche and coordinates.'
     });
-  if (
-    message.includes("client not found") ||
-    message.includes("territory not found")
-  )
-    throw new AppError("NOT_FOUND");
-  if (message.includes("already holds") || message.includes("not pending"))
-    throw new AppError("CONFLICT", {
-      message: "That client already holds this territory.",
+  if (message.includes('client not found') || message.includes('territory not found'))
+    throw new AppError('NOT_FOUND');
+  if (message.includes('already holds') || message.includes('not pending'))
+    throw new AppError('CONFLICT', {
+      message: 'That client already holds this territory.'
     });
   throw error;
 }
@@ -63,7 +57,7 @@ export async function claimTerritory(
     lng: number;
     label?: string;
   },
-  opts: { db?: Db } = {},
+  opts: { db?: Db } = {}
 ): Promise<ClaimResult> {
   try {
     return await withPlatform(
@@ -75,28 +69,28 @@ export async function claimTerritory(
             outcome: string;
             conflicts: unknown;
           }>(
-            sql`select * from admin_territory_claim(${input.tenantId}::uuid, ${input.niche}, ${input.lat}::numeric, ${input.lng}::numeric, ${input.label ?? null})`,
-          ),
+            sql`select * from admin_territory_claim(${input.tenantId}::uuid, ${input.niche}, ${input.lat}::numeric, ${input.lng}::numeric, ${input.label ?? null})`
+          )
         );
         const r = rows[0]!;
         const result: ClaimResult = {
-          outcome: r.outcome as ClaimResult["outcome"],
+          outcome: r.outcome as ClaimResult['outcome'],
           territoryId: r.territory_id,
-          neighbors: (r.conflicts ?? []) as ClaimResult["neighbors"],
+          neighbors: (r.conflicts ?? []) as ClaimResult['neighbors']
         };
         await audit(tx, {
           action: `territory.${result.outcome}`,
-          entity: "territory",
+          entity: 'territory',
           entityId: result.territoryId ?? input.tenantId,
           before: null,
           after: {
             niche: input.niche.toLowerCase(),
-            neighbors: result.neighbors.length,
-          },
+            neighbors: result.neighbors.length
+          }
         });
         return result;
       },
-      opts,
+      opts
     );
   } catch (e) {
     mapError(e);
@@ -107,30 +101,30 @@ export async function claimTerritory(
 export async function ruleOnTerritory(
   ctx: PlatformContext,
   id: string,
-  decision: "allow" | "refuse",
+  decision: 'allow' | 'refuse',
   note: string,
-  opts: { db?: Db } = {},
-): Promise<"active" | "released"> {
+  opts: { db?: Db } = {}
+): Promise<'active' | 'released'> {
   try {
     return await withPlatform(
       ctx,
       async (tx) => {
         const rows = Array.from(
           await tx.execute<{ s: string }>(
-            sql`select admin_territory_rule(${id}::uuid, ${decision}, ${note}) as s`,
-          ),
+            sql`select admin_territory_rule(${id}::uuid, ${decision}, ${note}) as s`
+          )
         );
-        const status = rows[0]!.s as "active" | "released";
+        const status = rows[0]!.s as 'active' | 'released';
         await audit(tx, {
-          action: "territory.ruling",
-          entity: "territory",
+          action: 'territory.ruling',
+          entity: 'territory',
           entityId: id,
-          before: { status: "pending_ruling" },
-          after: { status, decision },
+          before: { status: 'pending_ruling' },
+          after: { status, decision }
         });
         return status;
       },
-      opts,
+      opts
     );
   } catch (e) {
     mapError(e);
@@ -141,7 +135,7 @@ export async function releaseTerritory(
   ctx: PlatformContext,
   tenantId: string,
   reason: string,
-  opts: { db?: Db } = {},
+  opts: { db?: Db } = {}
 ): Promise<number> {
   try {
     return await withPlatform(
@@ -149,20 +143,20 @@ export async function releaseTerritory(
       async (tx) => {
         const rows = Array.from(
           await tx.execute<{ n: number }>(
-            sql`select admin_territory_release(${tenantId}::uuid, ${reason}) as n`,
-          ),
+            sql`select admin_territory_release(${tenantId}::uuid, ${reason}) as n`
+          )
         );
         const n = Number(rows[0]!.n);
         await audit(tx, {
-          action: "territory.release",
-          entity: "territory",
+          action: 'territory.release',
+          entity: 'territory',
           entityId: tenantId,
           before: null,
-          after: { released: n, reason },
+          after: { released: n, reason }
         });
         return n;
       },
-      opts,
+      opts
     );
   } catch (e) {
     mapError(e);
@@ -171,16 +165,14 @@ export async function releaseTerritory(
 
 export async function listTerritories(
   ctx: PlatformContext,
-  opts: { db?: Db } = {},
+  opts: { db?: Db } = {}
 ): Promise<TerritoryRow[]> {
   try {
     return await withPlatform(
       ctx,
       async (tx) => {
         const rows = Array.from(
-          await tx.execute<Record<string, unknown>>(
-            sql`select * from admin_territory_list()`,
-          ),
+          await tx.execute<Record<string, unknown>>(sql`select * from admin_territory_list()`)
         );
         return rows.map((r) => ({
           id: String(r.id),
@@ -190,25 +182,22 @@ export async function listTerritories(
           label: (r.label as string | null) ?? null,
           centerLat: Number(r.center_lat),
           centerLng: Number(r.center_lng),
-          status: r.status as TerritoryRow["status"],
+          status: r.status as TerritoryRow['status'],
           borderlineNeighbors: (r.borderline_neighbors ??
-            []) as TerritoryRow["borderlineNeighbors"],
+            []) as TerritoryRow['borderlineNeighbors'],
           rulingNote: (r.ruling_note as string | null) ?? null,
           releasedAt: r.released_at ? String(r.released_at) : null,
-          releaseReason: (r.release_reason as string | null) ?? null,
+          releaseReason: (r.release_reason as string | null) ?? null
         }));
       },
-      opts,
+      opts
     );
   } catch (e) {
     mapError(e);
   }
 }
 
-export async function getTerritorySettings(
-  ctx: PlatformContext,
-  opts: { db?: Db } = {},
-) {
+export async function getTerritorySettings(ctx: PlatformContext, opts: { db?: Db } = {}) {
   return withPlatform(
     ctx,
     async (tx) => {
@@ -216,38 +205,38 @@ export async function getTerritorySettings(
         await tx.execute<{
           radius_miles: string;
           borderline_margin_miles: string;
-        }>(sql`select * from admin_territory_settings_get()`),
+        }>(sql`select * from admin_territory_settings_get()`)
       )[0]!;
       return {
         radiusMiles: Number(r.radius_miles),
-        borderlineMarginMiles: Number(r.borderline_margin_miles),
+        borderlineMarginMiles: Number(r.borderline_margin_miles)
       };
     },
-    opts,
+    opts
   ).catch(mapError);
 }
 
 export async function saveTerritorySettings(
   ctx: PlatformContext,
   input: { radiusMiles: number; borderlineMarginMiles: number },
-  opts: { db?: Db } = {},
+  opts: { db?: Db } = {}
 ): Promise<void> {
   try {
     await withPlatform(
       ctx,
       async (tx) => {
         await tx.execute(
-          sql`select admin_territory_settings_set(${input.radiusMiles}::numeric, ${input.borderlineMarginMiles}::numeric)`,
+          sql`select admin_territory_settings_set(${input.radiusMiles}::numeric, ${input.borderlineMarginMiles}::numeric)`
         );
         await audit(tx, {
-          action: "territory.settings",
-          entity: "territory_settings",
+          action: 'territory.settings',
+          entity: 'territory_settings',
           entityId: ctx.userId,
           before: null,
-          after: input,
+          after: input
         });
       },
-      opts,
+      opts
     );
   } catch (e) {
     mapError(e);

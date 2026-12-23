@@ -8,22 +8,18 @@ export function distanceMiles(a: Coordinates, b: Coordinates): number {
   const rad = (d: number) => (d * Math.PI) / 180;
   const h =
     Math.sin(rad(b.lat - a.lat) / 2) ** 2 +
-    Math.cos(rad(a.lat)) *
-      Math.cos(rad(b.lat)) *
-      Math.sin(rad(b.lng - a.lng) / 2) ** 2;
+    Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lng - a.lng) / 2) ** 2;
   return 2 * EARTH_RADIUS_MILES * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 
-export type TerritoryBand = "conflict" | "borderline" | "clear";
+export type TerritoryBand = 'conflict' | 'borderline' | 'clear';
 
 /** Conflict inside radius - margin, borderline from there to radius + margin inclusive, clear beyond. */
 export function classifyDistance(
   miles: number,
-  settings: { radiusMiles: number; borderlineMarginMiles: number },
+  settings: { radiusMiles: number; borderlineMarginMiles: number }
 ): TerritoryBand {
-  if (miles < settings.radiusMiles - settings.borderlineMarginMiles)
-    return "conflict";
-  if (miles <= settings.radiusMiles + settings.borderlineMarginMiles)
-    return "borderline";
-  return "clear";
+  if (miles < settings.radiusMiles - settings.borderlineMarginMiles) return 'conflict';
+  if (miles <= settings.radiusMiles + settings.borderlineMarginMiles) return 'borderline';
+  return 'clear';
 }

@@ -1,6 +1,6 @@
 // SPEC-T-01: geocoder behind a provider interface. Only the stub exists; staff still enter the
 // coordinates that count. The stub never touches the network.
-export type GeocodeSuggestion = { lat: number; lng: number; provider: "stub" };
+export type GeocodeSuggestion = { lat: number; lng: number; provider: 'stub' };
 
 export interface GeocodeProvider {
   suggest(query: string): Promise<GeocodeSuggestion>;
@@ -17,7 +17,7 @@ export class StubGeocodeProvider implements GeocodeProvider {
     return {
       lat: Math.round(lat * 1e6) / 1e6,
       lng: Math.round(lng * 1e6) / 1e6,
-      provider: "stub",
+      provider: 'stub'
     };
   }
 }
