@@ -6,6 +6,8 @@ import { AppError } from '@/server/errors';
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
+import { A2pCard } from '../a2p-card';
+import { getA2pTracking } from '@/server/messaging';
 import { GoLiveButton, RegenerateButton, SignedOnForm, StepRow } from './checklist-rows';
 
 export const metadata: Metadata = { title: 'Setup checklist' };
@@ -27,6 +29,7 @@ export default async function ChecklistPage({ params }: { params: Promise<{ tena
       notFound();
     throw err;
   }
+  const a2p = await getA2pTracking({ tenantId, userId: user.id, role });
   const speed = await getClientOnboardingSpeed({ userId: user.id, role }, tenantId);
   const days = (n: number | null) => (n === null ? 'Not yet' : `${n} day${n === 1 ? '' : 's'}`);
   const applicable = checklist.steps.filter((s) => s.status !== 'n/a');
@@ -48,6 +51,7 @@ export default async function ChecklistPage({ params }: { params: Promise<{ tena
             </>
           )}
         </p>
+        <A2pCard tenantId={tenantId} tracking={a2p} canEdit={role === 'admin'} />
         <section aria-labelledby='speed-h' className='grid gap-2'>
           <h2 id='speed-h' className='font-medium'>
             Onboarding speed

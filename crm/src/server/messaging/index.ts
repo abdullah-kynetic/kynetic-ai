@@ -55,3 +55,13 @@ export {
 export { saveReplyTemplate, validateReplyTemplate, defaultReply } from './templates';
 export { reconcileStuckSent } from './reconcile';
 export { reconcileAllTenants } from './reconcile';
+export {
+  getA2pTracking,
+  setA2pTrackingStatus,
+  a2pTrackingSummary,
+  canTransition as canTransitionA2pPart,
+  A2P_PART_STATUSES,
+  type A2pTracking,
+  type A2pPart,
+  type A2pPartStatus
+} from './a2p-tracking';

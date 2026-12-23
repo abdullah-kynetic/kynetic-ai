@@ -13,6 +13,10 @@ import {
   type PreviewInput,
   type PreviewResult
 } from '@/server/email/templates';
+import { getStorage } from '@/server/adapters/storage';
+import { getEnv } from '@/server/env';
+import { ValidationError } from '@/server/errors';
+import { uploadEmailImage } from '@/server/email/template-images';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { templatePageContext } from './shared';
@@ -32,14 +36,24 @@ const SAVE_FAILED = 'Could not save. Your changes are kept on this page.';
 
 /** Uniqueness check on the name index raised by Postgres when a rename collides. */
 function isNameTaken(err: unknown): boolean {
-  const e = err as { code?: string; constraint_name?: string; cause?: unknown } | null;
+  const e = err as {
+    code?: string;
+    constraint_name?: string;
+    cause?: unknown;
+  } | null;
   const hit = (x: typeof e) => x?.code === '23505';
   return hit(e) || hit((e?.cause ?? null) as typeof e);
 }
 
 export type SaveResult =
   | { ok: true; version: number; savedAt: string }
-  | { ok: false; message: string; detail?: string; problems: TemplateProblem[]; conflict: boolean };
+  | {
+      ok: false;
+      message: string;
+      detail?: string;
+      problems: TemplateProblem[];
+      conflict: boolean;
+    };
 
 export type SaveInput = {
   id: string;
@@ -98,7 +112,10 @@ export async function saveTemplateAction(input: SaveInput): Promise<SaveResult> 
 export async function previewTemplateAction(input: PreviewInput): Promise<PreviewResult> {
   const page = await templatePageContext();
   if (page.kind !== 'ok')
-    return { ok: false, problems: [{ code: 'invalid', message: 'Sign in again to preview.' }] };
+    return {
+      ok: false,
+      problems: [{ code: 'invalid', message: 'Sign in again to preview.' }]
+    };
   return renderPreview(page.ctx, input);
 }
 
@@ -158,4 +175,43 @@ export async function archiveTemplateAction(id: string): Promise<void> {
   }
   revalidatePath(LIST);
   redirect(target);
+}
+
+const UPLOAD_MESSAGES: Record<string, string> = {
+  empty: 'That file is empty.',
+  too_big: 'That image is over 2 MB. Use a smaller one.',
+  unsupported_type: 'Use a PNG, JPEG or WebP image.',
+  mime_mismatch: 'The file does not match its type. Use a PNG, JPEG or WebP image.'
+};
+
+/** SPEC-6-05-A12: upload an image for an image block. Returns the https address to put in the block. */
+export async function uploadTemplateImageAction(
+  form: FormData
+): Promise<{ ok: true; url: string } | { ok: false; message: string }> {
+  const page = await editor();
+  if (!page) return { ok: false, message: 'Only the account owner can upload images.' };
+  const file = form.get('image');
+  if (!(file instanceof File)) return { ok: false, message: 'Choose an image to upload.' };
+  try {
+    const r = await uploadEmailImage(
+      getStorage(),
+      page.ctx.tenantId,
+      {
+        name: file.name,
+        type: file.type,
+        bytes: new Uint8Array(await file.arrayBuffer())
+      },
+      getEnv().APP_BASE_URL
+    );
+    return { ok: true, url: r.url };
+  } catch (err) {
+    if (err instanceof ValidationError) {
+      const code = err.fieldErrors?.image?.[0] ?? '';
+      return {
+        ok: false,
+        message: UPLOAD_MESSAGES[code] ?? 'Could not upload that image.'
+      };
+    }
+    return { ok: false, message: 'Could not upload that image. Try again.' };
+  }
 }
