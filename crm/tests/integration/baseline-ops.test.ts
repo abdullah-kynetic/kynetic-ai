@@ -47,6 +47,8 @@ const EXTRA_TABLES = [
   'page_check_results',
   // Leftovers thread (migration 1411)
   'page_check_waivers',
+  // SPEC-1-21 A2P tracking (migration 1460)
+  'a2p_brand_tracking',
   'runs',
   'run_steps',
   'run_links',
@@ -154,6 +156,7 @@ const EXTRA_TABLES = [
   'system_requests',
   // Systems being built for a client (Building, Testing, Live stages).
   'client_build_systems',
+  'client_phase_map',
   // Per-client tool connections (migration 1205, SPEC-COMP).
   'client_tool_connections',
   'client_allowed_tools',

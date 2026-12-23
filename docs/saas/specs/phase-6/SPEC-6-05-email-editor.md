@@ -82,6 +82,7 @@ Counts: renders, test sends, clicks per template. Admin: none beyond broadcast r
 | SPEC-6-05-A8 | A test send goes only to the signed-in user's address, via the system stream | integration |
 | SPEC-6-05-A9 | Image block without alt text cannot be saved | unit |
 | SPEC-6-05-A10 | Editor and preview pass axe at 1280 and 390 px; keyboard-only can add, move and delete a block | e2e |
+| SPEC-6-05-A12 | Image upload for image blocks (2026-12-23, S3-08): PNG, JPEG or WebP by real bytes, max 2 MB, SVG and GIF refused, metadata stripped, stored under `<tenant>/email-images/<uuid>.<ext>`, public GET `/api/email-images/<tenant>/<file>` serves only that tenant's files; stub store in test | unit, `crm/tests/unit/email/template-images.test.ts` |
 | SPEC-6-05-A11 | A snapshot test of the three starter layouts matches approved HTML (no breakage at 600 px width) | unit |
 
 ## 17. Rollout and rollback

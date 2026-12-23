@@ -113,6 +113,17 @@ export {
   type BuildSystem
 } from './build-systems';
 export {
+  PHASES,
+  canPauseSystem,
+  getClientPhase,
+  listSystemPhases,
+  setClientPhase,
+  setSystemPaused,
+  setSystemPhase,
+  type Phase,
+  type SystemPhase
+} from './client-phases';
+export {
   getAgencyOnboardingSpeed,
   getClientOnboardingSpeed,
   setClientSignedOn,
