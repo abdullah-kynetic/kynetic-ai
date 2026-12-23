@@ -146,6 +146,7 @@ const EXTRA_TABLES = [
   'pricing_settings',
   'pricing_catalog_items',
   'pricing_value_assumptions',
+  'founder_clients',
   // M20-06 client support requests.
   'support_requests',
   'support_request_messages',

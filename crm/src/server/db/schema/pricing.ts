@@ -11,6 +11,7 @@ import {
   uuid
 } from 'drizzle-orm/pg-core';
 import { agencyWorkspaces } from './agency';
+import { tenants } from './baseline';
 import { users } from './baseline';
 
 export const pricingSettings = pgTable(
@@ -28,6 +29,7 @@ export const pricingSettings = pgTable(
     termDiscount6Percent: integer('term_discount_6_percent').notNull().default(10),
     termDiscount12Percent: integer('term_discount_12_percent').notNull().default(15),
     tenXMultiple: integer('ten_x_multiple').notNull().default(10),
+    founderSlotReturnsOnCancel: boolean('founder_slot_returns_on_cancel').notNull().default(false),
     updatedBy: uuid('updated_by').references(() => users.id),
     updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'string' })
       .notNull()
@@ -121,4 +123,27 @@ export const pricingValueAssumptions = pgTable(
     check('pricing_value_assumptions_key_check', sql`${t.key} ~ '^[a-z][a-z0-9_]{1,59}$'`),
     check('pricing_value_assumptions_value_check', sql`${t.value} >= 0`)
   ]
+);
+
+export const founderClients = pgTable(
+  'founder_clients',
+  {
+    id: uuid().defaultRandom().primaryKey(),
+    tenantId: uuid('tenant_id')
+      .notNull()
+      .references(() => agencyWorkspaces.tenantId, { onDelete: 'restrict' }),
+    clientTenantId: uuid('client_tenant_id').references(() => tenants.id, {
+      onDelete: 'set null'
+    }),
+    claimedAt: timestamp('claimed_at', { withTimezone: true, mode: 'string' })
+      .notNull()
+      .defaultNow(),
+    claimedBy: uuid('claimed_by').references(() => users.id),
+    releasedAt: timestamp('released_at', {
+      withTimezone: true,
+      mode: 'string'
+    }),
+    releasedBy: uuid('released_by').references(() => users.id)
+  },
+  (t) => [unique('founder_clients_tenant_id_client_tenant_id_key').on(t.tenantId, t.clientTenantId)]
 );
