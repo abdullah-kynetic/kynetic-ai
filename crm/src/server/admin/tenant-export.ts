@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { getStorage, mintSignedUrl, type StorageAdapter } from '../adapters/storage';
 import { audit } from '../audit';
 import { getWorkerDb, type Db } from '../db/client';
@@ -7,11 +7,13 @@ import {
   appointments,
   calls,
   companies,
+  consents,
   contacts,
   deals,
   messages,
   notes,
   tasks,
+  tenantDocuments,
   tenantExports
 } from '../db/schema';
 import { AppError } from '../errors';
@@ -28,6 +30,39 @@ function csv(headers: string[], rows: unknown[][]): string {
   const lines = [headers.map((header) => neutralizeCsvCell(header)).join(',')];
   for (const row of rows) lines.push(row.map((cell) => neutralizeCsvCell(cell)).join(','));
   return `${lines.join('\n')}\n`;
+}
+
+/** Tables in the export and the file each one lands in. */
+export const EXPORT_TABLES = {
+  'contacts.csv': 'contacts',
+  'companies.csv': 'companies',
+  'deals.csv': 'deals',
+  'notes.csv': 'notes',
+  'tasks.csv': 'tasks',
+  'appointments.csv': 'appointments',
+  'activities.csv': 'activities',
+  'calls.csv': 'calls',
+  'messages.csv': 'messages',
+  'consents.csv': 'consents',
+  'files.csv': 'tenant_documents'
+} as const;
+
+/** Independent row counts straight from the database, used to verify the export (S1-22). */
+export async function countExportRows(tenantId: string, db: Db): Promise<Record<string, number>> {
+  return withTenant(
+    { tenantId, role: 'system' },
+    async (tx) => {
+      const out: Record<string, number> = {};
+      for (const [file, table] of Object.entries(EXPORT_TABLES)) {
+        const rows = await tx.execute<{ n: number }>(
+          sql`select count(*)::int as n from ${sql.identifier(table)} where tenant_id = ${tenantId}::uuid`
+        );
+        out[file] = Number(rows[0]?.n ?? 0);
+      }
+      return out;
+    },
+    { db }
+  );
 }
 
 async function tableCsv(tenantId: string, db: Db): Promise<{ name: string; body: string }[]> {
@@ -133,6 +168,32 @@ async function tableCsv(tenantId: string, db: Db): Promise<{ name: string; body:
         })
         .from(messages)
         .where(eq(messages.tenantId, tenantId));
+      const consentRows = await tx
+        .select({
+          id: consents.id,
+          contactId: consents.contactId,
+          channel: consents.channel,
+          kind: consents.kind,
+          source: consents.source,
+          capturedText: consents.capturedText,
+          wordingVersion: consents.wordingVersion,
+          capturedAt: consents.capturedAt,
+          revokedAt: consents.revokedAt
+        })
+        .from(consents)
+        .where(eq(consents.tenantId, tenantId));
+      // File list only: names and keys, never the file bytes.
+      const fileRows = await tx
+        .select({
+          id: tenantDocuments.id,
+          kind: tenantDocuments.kind,
+          title: tenantDocuments.title,
+          fileKey: tenantDocuments.fileKey,
+          createdAt: tenantDocuments.createdAt,
+          deletedAt: tenantDocuments.deletedAt
+        })
+        .from(tenantDocuments)
+        .where(eq(tenantDocuments.tenantId, tenantId));
       const pack = (name: string, headers: string[], source: Record<string, unknown>[]) => ({
         name,
         body: csv(
@@ -174,21 +235,64 @@ async function tableCsv(tenantId: string, db: Db): Promise<{ name: string; body:
           'messages.csv',
           ['id', 'contactId', 'channel', 'direction', 'status', 'sentAt', 'subject', 'body'],
           messageRows
-        )
+        ),
+        pack(
+          'consents.csv',
+          [
+            'id',
+            'contactId',
+            'channel',
+            'kind',
+            'source',
+            'capturedText',
+            'wordingVersion',
+            'capturedAt',
+            'revokedAt'
+          ],
+          consentRows
+        ),
+        pack('files.csv', ['id', 'kind', 'title', 'fileKey', 'createdAt', 'deletedAt'], fileRows)
       ];
     },
     { db }
   );
 }
 
+/** Counts data records in CSV text produced by csv(): quotes may hold commas and newlines. */
+export function countCsvRecords(text: string): number {
+  let rows = 0;
+  let inQuotes = false;
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (ch === '"') inQuotes = !inQuotes;
+    else if (ch === '\n' && !inQuotes) rows += 1;
+  }
+  return Math.max(rows - 1, 0);
+}
+
 export async function runTenantExport(
   job: TenantExportJob,
-  opts: { db?: Db; storage?: StorageAdapter } = {}
+  opts: {
+    db?: Db;
+    storage?: StorageAdapter;
+    /** Test seam: replaces the independent database count. */
+    countRows?: typeof countExportRows;
+  } = {}
 ) {
   const db = opts.db ?? getWorkerDb();
   const storage = opts.storage ?? getStorage();
   try {
     const files = await tableCsv(job.tenantId, db);
+    // S1-22: the export must match the database row for row before it is marked ready.
+    const expected = await (opts.countRows ?? countExportRows)(job.tenantId, db);
+    const exported: Record<string, number> = {};
+    for (const file of files) exported[file.name] = countCsvRecords(file.body);
+    const mismatched = Object.keys(expected).filter((name) => expected[name] !== exported[name]);
+    if (mismatched.length) throw new Error(`export row count mismatch: ${mismatched.join(', ')}`);
+    files.push({
+      name: 'manifest.json',
+      body: `${JSON.stringify({ tenantId: job.tenantId, rowCounts: exported }, null, 2)}\n`
+    });
     const body = zipStored(files);
     const [row] = await withTenant(
       { tenantId: job.tenantId, role: 'system' },
@@ -244,7 +348,10 @@ export async function signedTenantExportUrl(
 ) {
   return asTenantAdmin(caller, tenantId, { db: opts.db }, async (tx) => {
     const [row] = await tx
-      .select({ storageKey: tenantExports.storageKey, status: tenantExports.status })
+      .select({
+        storageKey: tenantExports.storageKey,
+        status: tenantExports.status
+      })
       .from(tenantExports)
       .where(eq(tenantExports.id, exportId))
       .limit(1);

@@ -91,7 +91,8 @@ export const adminAreas: readonly Area[] = [
       { label: 'Integrations', href: '/admin/settings/integrations' },
       { label: 'Build', href: '/admin/settings/build' },
       { label: 'System', href: '/admin/settings/system' },
-      { label: 'Recipe quality', href: '/admin/settings/recipe-quality' }
+      { label: 'Recipe quality', href: '/admin/settings/recipe-quality' },
+      { label: 'Pricing', href: '/admin/settings/pricing' }
     ]
   }
 ];
