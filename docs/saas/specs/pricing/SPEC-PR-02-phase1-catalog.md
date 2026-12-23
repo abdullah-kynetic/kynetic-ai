@@ -10,7 +10,7 @@ Approved by / date: Abdullah, 2026-12-22 (build prompt: "build it so prices are 
 
 DN-19 is open, so every price is an editable setting row. Migration 1495 adds `seed_phase1_catalog(tenant)` and runs it for existing agency workspaces; the pricing screen calls `ensurePhase1Catalog` so a new workspace gets the rows on first open. Existing rows are never overwritten. Prices live only in that migration.
 
-Nine systems, integer cents: quote follow-up 2000 + 400/mo (approved); reactivation 1500 + 300/mo (approved, needs documented consent); speed to lead with missed-call text-back 3000 + 600/mo (draft); review requests 1000 + 200/mo (approved); full SEO 2500 + 1000/mo (draft); AI receptionist, inbound only 2000 + 500/mo (draft); estimate reminders 500 + 100/mo (draft); referral requests 1000 + 200/mo (draft); instant quote calculator 2500 + 300/mo (draft). Status follows the checklist row: only the six marked draft there are draft. Abdullah can return any to draft.
+Nine systems, integer cents: quote follow-up 2000 + 400/mo (draft); reactivation 1500 + 300/mo (draft, needs documented consent); speed to lead with missed-call text-back 3000 + 600/mo (draft); review requests 1000 + 200/mo (draft); full SEO 2500 + 1000/mo (draft); AI receptionist, inbound only 2000 + 500/mo (draft); estimate reminders 500 + 100/mo (draft); referral requests 1000 + 200/mo (draft); instant quote calculator 2500 + 300/mo (draft). S4-F2 (2026-12-23): all nine are draft (migration 1610); no list price was ever approved. Prices are value-based from the audit and list prices are only starting points, so the catalog and proposal screens say so. Abdullah can approve any row.
 
 ## 5. Acceptance
 
