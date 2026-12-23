@@ -35,7 +35,12 @@ describe('SPEC-PR-02 Phase 1 catalog seed', () => {
     expect(rows).toHaveLength(9);
     for (const i of rows) {
       const [setup, monthly, status] = EXPECTED[i.key]!;
-      expect([i.setupCents, i.monthlyCents, i.status, i.phase]).toEqual([setup, monthly, status, 1]);
+      expect([i.setupCents, i.monthlyCents, i.status, i.phase]).toEqual([
+        setup,
+        monthly,
+        status,
+        1
+      ]);
     }
   });
 
@@ -45,21 +50,33 @@ describe('SPEC-PR-02 Phase 1 catalog seed', () => {
   });
 
   it('SPEC-PR-02-A3 a second run adds nothing and keeps an edited price', async () => {
-    const [seo] = (await listPricingCatalog(caller, { db: a.db })).filter((i) => i.key === 'full_seo');
+    const [seo] = (await listPricingCatalog(caller, { db: a.db })).filter(
+      (i) => i.key === 'full_seo'
+    );
     await updateCatalogItem(caller, { id: seo!.id, setupCents: 123400 }, { db: a.db });
     expect(await ensurePhase1Catalog(caller, { db: a.db })).toBe(0);
-    const again = (await listPricingCatalog(caller, { db: a.db })).find((i) => i.key === 'full_seo');
+    const again = (await listPricingCatalog(caller, { db: a.db })).find(
+      (i) => i.key === 'full_seo'
+    );
     expect(again!.setupCents).toBe(123400);
   });
 
   it('SPEC-PR-02-A4 every seeded row is editable and a draft can be approved', async () => {
     const items = (await listPricingCatalog(caller, { db: a.db })).filter((i) => i.key in EXPECTED);
     for (const i of items) {
-      const u = await updateCatalogItem(caller, { id: i.id, monthlyCents: i.monthlyCents + 100 }, { db: a.db });
+      const u = await updateCatalogItem(
+        caller,
+        { id: i.id, monthlyCents: i.monthlyCents + 100 },
+        { db: a.db }
+      );
       expect(u.monthlyCents).toBe(i.monthlyCents + 100);
     }
     const draft = items.find((i) => i.status === 'draft')!;
-    const ok = await setCatalogItemStatus(caller, { id: draft.id, status: 'approved' }, { db: a.db });
+    const ok = await setCatalogItemStatus(
+      caller,
+      { id: draft.id, status: 'approved' },
+      { db: a.db }
+    );
     expect(ok.status).toBe('approved');
   });
 
