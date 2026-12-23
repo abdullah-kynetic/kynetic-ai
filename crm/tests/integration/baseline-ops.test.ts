@@ -142,6 +142,8 @@ const EXTRA_TABLES = [
   'agency_revenue_entries',
   'agency_referrals',
   'agency_case_studies',
+  'pricing_settings',
+  'pricing_catalog_items',
   // M20-06 client support requests.
   'support_requests',
   'support_request_messages',
