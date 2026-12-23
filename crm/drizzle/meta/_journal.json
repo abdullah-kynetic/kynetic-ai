@@ -1002,6 +1002,13 @@
       "when": 1798825200000,
       "tag": "1411_page_check_waivers",
       "breakpoints": true
+    },
+    {
+      "idx": 140,
+      "version": "7",
+      "when": 1798911600000,
+      "tag": "1435_client_engagement_terms",
+      "breakpoints": true
     }
   ]
 }
