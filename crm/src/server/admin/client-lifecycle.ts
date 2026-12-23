@@ -92,12 +92,18 @@ export async function moveClientLifecycle(
       opts
     );
     // S1-16: a cancelled client ends its founder lock (the slot returns only if the setting says so).
-    if (stage === 'churned' && ctx.role === 'admin')
-      await releaseFounderLock(
-        { id: ctx.userId, kyneticRole: 'admin' },
-        { clientTenantId: tenantId },
-        opts
-      );
+    if (stage === 'churned' && ctx.role === 'admin') {
+      try {
+        await releaseFounderLock(
+          { id: ctx.userId, kyneticRole: 'admin' },
+          { clientTenantId: tenantId },
+          opts
+        );
+      } catch (error) {
+        // No agency workspace yet (a fresh install): there is no founder lock to release.
+        if (!(error instanceof AppError && error.code === 'NOT_FOUND')) throw error;
+      }
+    }
     return moved;
   } catch (error) {
     const message = String(
