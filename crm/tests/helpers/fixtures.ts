@@ -98,6 +98,12 @@ async function seedTenant(
   await admin`insert into a2p_registrations (tenant_id, subaccount_id, status) select ${t}, id, 'rejected' from tenant_sms_accounts where tenant_id = ${t}`;
   await admin`insert into tenant_messaging_settings (tenant_id) values (${t})`;
   await admin`insert into a2p_brand_tracking (tenant_id) values (${t})`;
+  await admin`insert into receptionist_settings (tenant_id) values (${t})`;
+  const [fixtureCall] =
+    await admin`insert into receptionist_calls (tenant_id, provider_call_id, started_at, outcome)
+    values (${t}, ${'fixture-' + t.slice(0, 8)}, now(), 'answered') returning id`;
+  await admin`insert into receptionist_transcript_lines (tenant_id, call_id, seq, speaker, body)
+    values (${t}, ${fixtureCall!.id}, 0, 'assistant', 'Fixture line')`;
   await admin`insert into onboarding_steps (tenant_id, step_key, title) values (${t}, 'kickoff', 'Kickoff')`;
   await admin`insert into tenant_documents (tenant_id, kind, title, file_key) values (${t}, 'agreement', 'Agreement', ${`${t}/agreement.pdf`})`;
   await admin`insert into audit_log (tenant_id, action, entity) values (${t}, 'fixture.seed', 'tenant')`;
