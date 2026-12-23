@@ -531,6 +531,7 @@ export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
   thread_assignments: hidden('Managed on the inbox screen.'),
   system_requests: hidden('Has its own screen.'),
   client_build_systems: hidden('Has its own screen.'),
+  client_phase_map: hidden('Shown on the client build page.'),
   client_tool_connections: hidden('Has its own screen: Connected tools.'),
   client_allowed_tools: hidden('Has its own screen: Connected tools.'),
   tool_catalog_snapshot: hidden('Platform-level catalog, no tenant_id.'),
