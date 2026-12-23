@@ -28,7 +28,11 @@ export const CATALOG_READINESS: Record<string, Readiness> = {
     modules: ['surveys'],
     note: 'After-job survey with the review link'
   },
-  full_seo: { status: 'catalog_only', modules: [], note: 'Not built yet' },
+  full_seo: {
+    status: 'existing',
+    modules: ['seo'],
+    note: 'Full SEO module: checklist, rank and listing checks, monthly report (flag off)'
+  },
   ai_receptionist: {
     status: 'catalog_only',
     modules: [],

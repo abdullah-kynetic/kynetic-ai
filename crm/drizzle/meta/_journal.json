@@ -1121,6 +1121,13 @@
       "when": 1799361600000,
       "tag": "1590_referral_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 155,
+      "version": "7",
+      "when": 1799448000000,
+      "tag": "1560_seo",
+      "breakpoints": true
     }
   ]
 }

@@ -143,6 +143,8 @@ export const envSchema = z.object({
   // sent back to the settings page with no state. The secret signs that state; Abdullah sets its value.
   COMPOSIO_CALLBACK_ENABLED: booleanString.default(false),
   COMPOSIO_CALLBACK_SECRET: z.string().min(32).optional(),
+  // SPEC-SEO: lets an admin run the SEO rank and citation checks. Off by default; stub provider only.
+  SEO_ENABLED: booleanString.default(false),
   SURVEYS_PUBLIC_ENABLED: booleanString.default(false),
   PAGES_PUBLIC_ENABLED: booleanString.default(false),
   // SPEC-5-07: weekly re-check of live landing pages. Off by default like every flag (P0-11); the spec says on.

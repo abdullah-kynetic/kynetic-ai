@@ -55,6 +55,12 @@ const EXTRA_TABLES = [
   'receptionist_settings',
   'receptionist_calls',
   'receptionist_transcript_lines',
+  // SPEC-SEO full SEO (migration 1560)
+  'seo_checklist_items',
+  'seo_keywords',
+  'seo_rank_snapshots',
+  'seo_citations',
+  'seo_reports',
   'runs',
   'run_steps',
   'run_links',

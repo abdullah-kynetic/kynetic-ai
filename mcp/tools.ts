@@ -983,6 +983,18 @@ export const TOOLS: ToolDefinition[] = [
     required: []
   }),
   read({
+    name: 'get_seo_overview',
+    title: 'Get SEO overview',
+    summary:
+      'The full SEO checklist, tracked keywords with their latest rank, directory listing checks and the monthly reports. Read only.',
+    scope: 'reputation:read',
+    route: { method: 'GET', path: '/api/service/seo' },
+    ...none,
+    freeText: ['notes', 'title'],
+    inputs: {},
+    required: []
+  }),
+  read({
     name: 'get_review_summary',
     title: 'Get review summary',
     summary: 'Review counts and average rating for a range such as "30d".',

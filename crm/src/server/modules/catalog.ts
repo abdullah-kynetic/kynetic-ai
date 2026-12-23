@@ -101,6 +101,11 @@ export const SYSTEM_CATALOG: Record<ModuleKey, { label: string; outcome: string 
     label: 'Referral requests',
     outcome:
       'Happy past customers you pick, who agreed to hear from you, get one polite note asking if they know someone who needs help.'
+  },
+  seo: {
+    label: 'Full SEO',
+    outcome:
+      'A weekly SEO checklist, keyword rank checks, directory listing checks, and a monthly report you can read.'
   }
 };
 

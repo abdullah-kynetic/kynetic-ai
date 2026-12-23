@@ -20,7 +20,8 @@ export const MODULE_KEYS = [
   'collections',
   'custom_domains',
   'ai_receptionist',
-  'referral_requests'
+  'referral_requests',
+  'seo'
 ] as const;
 export type ModuleKey = (typeof MODULE_KEYS)[number];
 

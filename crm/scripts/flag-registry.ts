@@ -157,6 +157,11 @@ export const FLAG_META: Record<string, { owner: string; turnsOn: string }> = {
     turnsOn:
       'Set true to let visitors attach photos to hosted forms (SPEC-5-06). Real tenants only after his yes; PDFs stay off per form until a scanner is chosen (OQ-5-11).'
   },
+  SEO_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn:
+      'Set true to let a Kynetic admin run the SEO rank and listing checks (SPEC-SEO). Each business also needs the seo module. Only a stub provider exists, so nothing leaves the portal; sends nothing.'
+  },
   SURVEYS_PUBLIC_ENABLED: {
     owner: 'Abdullah',
     turnsOn:
