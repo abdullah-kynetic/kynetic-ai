@@ -47,6 +47,8 @@ const EXTRA_TABLES = [
   'page_check_results',
   // Leftovers thread (migration 1411)
   'page_check_waivers',
+  // SPEC-1-21 A2P tracking (migration 1460)
+  'a2p_brand_tracking',
   'runs',
   'run_steps',
   'run_links',
@@ -202,7 +204,10 @@ const EXTRA_TABLES = [
   'tenant_size_snapshots',
   'tenant_deletion_requests',
   // Phase 7 T7-B part 3: load-test run log (migration 1402).
-  'scale_test_runs'
+  'scale_test_runs',
+  // S1-17 territory (migration 1445).
+  'territories',
+  'territory_settings'
 ];
 
 function entitiesFromDoc(): string[] {
