@@ -162,7 +162,10 @@ export const SAMPLE_MODULES = [
 ] as const;
 
 export function renderTemplate(body: string, vars: Record<string, string>): string {
-  return body.replace(/\{\{(\w+)\}\}/g, (_m, k: string) => vars[k] ?? '');
+  // A business name that ends in a period must not double it before the next sentence.
+  return body
+    .replace(/\{\{(\w+)\}\}/g, (_m, k: string) => vars[k] ?? '')
+    .replace(/\.\.(?=\s|$)/g, '.');
 }
 
 // ---------------------------------------------------------------- estimate (D06)
@@ -368,7 +371,7 @@ export function buildSampleData(_anchor: Date, variant: DemoVariant): SampleData
     Dana: { created: 12, source: 'referral', consented: true },
     Kevin: { created: 18, source: 'web_form', consented: true },
     Erin: { created: 40, source: 'web_form', consented: true },
-    Luis: { created: 730, source: 'phone', consented: true },
+    Luis: { created: 730, source: 'past_customer_import', consented: true },
     Hannah: { created: 30, source: 'web_form', consented: true }
   };
   for (const [first, last] of HEROES) {

@@ -149,9 +149,10 @@ async function seedTenant(
     const chunk = data.contacts.slice(i, i + BATCH);
     await sql`insert into contacts
       (id, tenant_id, first_name, last_name, primary_phone_e164, phones, primary_email, emails,
-       source, status, created_at, updated_at, imported_source, external_id)
+       source, status, created_at, updated_at, imported_source, external_id, tags)
       select a, b, c, d, e, case when e is null then '{}'::text[] else array[e] end,
-        g, case when g is null then '{}'::text[] else array[g] end, i, j, k, l, m, n from unnest(
+        g, case when g is null then '{}'::text[] else array[g] end, i, j, k, l, m, n,
+        case when o is null then '{}'::text[] else array[o] end from unnest(
         ${chunk.map((c) => contactId(c.key))}::uuid[],
         ${chunk.map(() => tenantId)}::uuid[],
         ${chunk.map((c) => c.firstName)}::text[],
@@ -165,8 +166,9 @@ async function seedTenant(
         ${chunk.map((c) => ago(c.createdDaysAgo).toISOString())}::timestamptz[],
         ${chunk.map((c) => ago(c.createdDaysAgo).toISOString())}::timestamptz[],
         ${chunk.map(() => SAMPLE_BATCH)}::text[],
-        ${chunk.map((c) => `sample-${c.key}`)}::text[]
-      ) as t(a, b, c, d, e, f, g, h, i, j, k, l, m, n)`;
+        ${chunk.map((c) => `sample-${c.key}`)}::text[],
+        ${chunk.map((c) => (c.group === 'reactivation' ? (c.kind === 'customer' ? 'past-customer' : 'past-lead') : null))}::text[]
+      ) as t(a, b, c, d, e, f, g, h, i, j, k, l, m, n, o)`;
     for (const c of chunk) track('contacts', contactId(c.key));
     count += chunk.length;
   }
