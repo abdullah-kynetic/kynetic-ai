@@ -1,5 +1,15 @@
 import { sql } from 'drizzle-orm';
-import { check, index, integer, pgTable, text, timestamp, unique, uuid } from 'drizzle-orm/pg-core';
+import {
+  check,
+  date,
+  index,
+  integer,
+  pgTable,
+  text,
+  timestamp,
+  unique,
+  uuid
+} from 'drizzle-orm/pg-core';
 import { tenants, users } from './baseline';
 
 /** The systems being built for one client and where each one is. Written by staff through admin functions only. */
@@ -21,6 +31,8 @@ export const clientBuildSystems = pgTable(
     pausedBy: uuid('paused_by').references(() => users.id, {
       onDelete: 'restrict'
     }),
+    /** S1-19: set by a trigger when the system reaches stage 'live'. */
+    liveOn: date('live_on', { mode: 'string' }),
     sortOrder: integer('sort_order').default(0).notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'string' })
       .defaultNow()

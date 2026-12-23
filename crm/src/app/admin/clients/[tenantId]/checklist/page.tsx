@@ -1,12 +1,12 @@
 import { PortalPageContainer as PageContainer } from '@/components/layout/page-container';
 import { Badge } from '@/components/ui/badge';
-import { getAdminChecklist } from '@/server/admin';
+import { getAdminChecklist, getClientOnboardingSpeed } from '@/server/admin';
 import { authorize, requireUser, resolveActor } from '@/server/auth';
 import { AppError } from '@/server/errors';
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
-import { GoLiveButton, RegenerateButton, StepRow } from './checklist-rows';
+import { GoLiveButton, RegenerateButton, SignedOnForm, StepRow } from './checklist-rows';
 
 export const metadata: Metadata = { title: 'Setup checklist' };
 export const dynamic = 'force-dynamic';
@@ -27,6 +27,8 @@ export default async function ChecklistPage({ params }: { params: Promise<{ tena
       notFound();
     throw err;
   }
+  const speed = await getClientOnboardingSpeed({ userId: user.id, role }, tenantId);
+  const days = (n: number | null) => (n === null ? 'Not yet' : `${n} day${n === 1 ? '' : 's'}`);
   const applicable = checklist.steps.filter((s) => s.status !== 'n/a');
   const done = applicable.filter((s) => s.status === 'done').length;
   const percent = applicable.length === 0 ? 100 : Math.round((done / applicable.length) * 100);
@@ -46,6 +48,29 @@ export default async function ChecklistPage({ params }: { params: Promise<{ tena
             </>
           )}
         </p>
+        <section aria-labelledby='speed-h' className='grid gap-2'>
+          <h2 id='speed-h' className='font-medium'>
+            Onboarding speed
+          </h2>
+          <SignedOnForm
+            tenantId={tenantId}
+            signedOn={speed.client?.signedOn ?? null}
+            canEdit={role === 'admin'}
+          />
+          <p className='text-sm'>
+            Signing to go-live: {days(speed.client?.days ?? null)}
+            {!speed.client?.signedOn && ' (set the signing date to start the count)'}
+          </p>
+          {speed.systems.length > 0 && (
+            <ul aria-label='Onboarding speed by system' className='text-sm'>
+              {speed.systems.map((s) => (
+                <li key={s.key}>
+                  {s.name}: {days(s.days)}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
         <ul aria-label='Checklist steps'>
           {checklist.steps.map((s) => (
             <StepRow key={s.stepKey} tenantId={tenantId} step={s} currentUserId={user.id} />

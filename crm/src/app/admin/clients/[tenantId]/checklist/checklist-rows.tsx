@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import type { AdminChecklistStep } from '@/server/admin/checklist';
 import * as React from 'react';
-import { goLive, regenerate, saveStep, type ChecklistState } from './actions';
+import { goLive, regenerate, saveSignedOn, saveStep, type ChecklistState } from './actions';
 
 const LABEL: Record<AdminChecklistStep['status'], string> = {
   todo: 'To do',
@@ -143,6 +143,44 @@ export function RegenerateButton({ tenantId }: { tenantId: string }) {
         Adds missing steps for enabled systems and keeps existing progress.
       </span>
       {state.status === 'saved' && <Badge variant='success'>Checklist regenerated</Badge>}
+      {state.status === 'error' && (
+        <p role='alert' className='text-destructive w-full text-sm'>
+          {state.message}
+        </p>
+      )}
+    </form>
+  );
+}
+
+export function SignedOnForm({
+  tenantId,
+  signedOn,
+  canEdit
+}: {
+  tenantId: string;
+  signedOn: string | null;
+  canEdit: boolean;
+}) {
+  const [state, action, pending] = React.useActionState(saveSignedOn, idle);
+  return (
+    <form action={action} className='flex flex-wrap items-end gap-3'>
+      <input type='hidden' name='tenantId' value={tenantId} />
+      <label className='grid gap-1 text-sm' htmlFor='signed-on'>
+        Contract signed on
+        <Input
+          id='signed-on'
+          name='signedOn'
+          type='date'
+          defaultValue={signedOn ?? ''}
+          disabled={!canEdit}
+        />
+      </label>
+      {canEdit && (
+        <Button type='submit' disabled={pending}>
+          {pending ? 'Saving…' : 'Save'}
+        </Button>
+      )}
+      {state.status === 'saved' && <span role='status'>Saved.</span>}
       {state.status === 'error' && (
         <p role='alert' className='text-destructive w-full text-sm'>
           {state.message}

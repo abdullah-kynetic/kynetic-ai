@@ -3,6 +3,7 @@ import Link from 'next/link';
 import PageContainer from '@/components/agency/page';
 import { AgencySubmitButton as Button } from '@/components/agency/motion';
 import { Input } from '@/components/ui/input';
+import { getAgencyOnboardingSpeed } from '@/server/admin';
 import { agencyCaller } from '../caller';
 import { getAgencyWorkspace } from '@/server/agency';
 import { getAgencyOps, agencySecretStatus, agencyDigest } from '@/server/agency/ops';
@@ -13,10 +14,11 @@ export default async function AgencyOps() {
   const caller = await agencyCaller();
   if (!(await getAgencyWorkspace(caller)))
     return <AgencyWorkspaceMissing pageTitle='Sales settings' />;
-  const [{ clients, settings }, secret, digest] = await Promise.all([
+  const [{ clients, settings }, secret, digest, speed] = await Promise.all([
     getAgencyOps(caller),
     agencySecretStatus(caller),
-    agencyDigest(caller)
+    agencyDigest(caller),
+    getAgencyOnboardingSpeed({ userId: caller.id, role: 'admin' })
   ]);
   return (
     <PageContainer
@@ -28,6 +30,14 @@ export default async function AgencyOps() {
         <h2 className='font-medium'>Daily summary preview</h2>
         <p>{digest.body}</p>
         <p>In-app summaries at 8 a.m. Pacific. No external delivery.</p>
+      </section>
+      <section className='agency-notice'>
+        <h2 className='font-medium'>Onboarding speed</h2>
+        <p>
+          {speed.averageDays === null
+            ? 'No client has both a signing date and a go-live date yet.'
+            : `Average ${speed.averageDays} days from signing to go-live across ${speed.measured} client${speed.measured === 1 ? '' : 's'}.`}
+        </p>
       </section>
       <section className='agency-health-list agency-list space-y-3'>
         <h2 className='font-medium'>Client health</h2>

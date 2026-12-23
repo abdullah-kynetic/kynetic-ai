@@ -123,3 +123,9 @@ export {
   type Phase,
   type SystemPhase
 } from './client-phases';
+export {
+  getAgencyOnboardingSpeed,
+  getClientOnboardingSpeed,
+  setClientSignedOn,
+  signedOnSchema
+} from './onboarding-speed';

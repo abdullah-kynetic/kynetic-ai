@@ -3,6 +3,7 @@
 import {
   markGoLive,
   regenerateChecklist,
+  setClientSignedOn,
   STEP_STATUSES,
   updateChecklistStep,
   type StepStatus
@@ -78,6 +79,20 @@ export async function regenerate(_prev: ChecklistState, form: FormData): Promise
     const ctx = await staffCtx('admin.onboard');
     const tenantId = text(form, 'tenantId');
     await regenerateChecklist(ctx, tenantId);
+    revalidatePath(`/admin/clients/${tenantId}/checklist`);
+    return { status: 'saved' };
+  } catch (err) {
+    return failure(err);
+  }
+}
+
+export async function saveSignedOn(_prev: ChecklistState, form: FormData): Promise<ChecklistState> {
+  try {
+    const ctx = await staffCtx('admin.onboard');
+    const tenantId = text(form, 'tenantId');
+    await setClientSignedOn(ctx, tenantId, {
+      signedOn: text(form, 'signedOn') || null
+    });
     revalidatePath(`/admin/clients/${tenantId}/checklist`);
     return { status: 'saved' };
   } catch (err) {
