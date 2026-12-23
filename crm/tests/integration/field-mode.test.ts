@@ -385,7 +385,7 @@ describe('migration 1260', () => {
     );
     for (const s of referralSql.filter((st) => st.includes('module_catalog')))
       await tdb.admin.unsafe(s);
-    expect(later.length).toBe(6);
+    expect(later.length).toBe(7);
     const rows =
       await tdb.admin`select count(*)::int as n from module_catalog where module_key = 'field_mode'`;
     expect(rows[0]!.n).toBe(1);
