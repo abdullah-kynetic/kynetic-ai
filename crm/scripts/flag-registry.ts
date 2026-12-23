@@ -89,6 +89,11 @@ export const FLAG_META: Record<string, { owner: string; turnsOn: string }> = {
     owner: 'Abdullah',
     turnsOn: 'Set true to let an owner issue a refund. Needs PAYMENTS_ENABLED for online refunds (SPEC-3-05).'
   },
+  REFERRAL_REQUESTS_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn:
+      'Set true (and OUTBOUND_ENABLED, and the referral_requests module per client) to send queued referral requests to chosen happy past clients (SPEC-RR-01).'
+  },
   REVIEW_REQUESTS_ENABLED: {
     owner: 'Abdullah',
     turnsOn: 'Set true (and OUTBOUND_ENABLED) to send queued review requests.'

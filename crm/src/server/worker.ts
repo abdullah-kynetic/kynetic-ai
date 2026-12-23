@@ -16,6 +16,7 @@ import { registerResendProcessor } from './email';
 import { registerWebhookWorker } from './webhooks';
 import { registerTaskDueWorker } from './tasks';
 import { registerReviewAutoSubscriber } from './reviews';
+import { registerReferralSendWorker } from './referral-requests';
 import {
   registerAppointmentSubscriber,
   registerBookingReminderSubscribers,
@@ -134,6 +135,7 @@ await registerRetentionWorker();
 await registerUsageWorker();
 await registerWeeklyEmailWorker();
 await registerReviewSendWorker();
+await registerReferralSendWorker();
 await registerBroadcastWorkers();
 await registerTenantExportWorker();
 await registerWorker('admin.digest', async () => {
