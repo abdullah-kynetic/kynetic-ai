@@ -49,6 +49,8 @@ const EXTRA_TABLES = [
   'page_check_waivers',
   // SPEC-1-21 A2P tracking (migration 1460)
   'a2p_brand_tracking',
+  // SPEC-3-03 payment connections (migration 1550)
+  'payment_connections',
   'runs',
   'run_steps',
   'run_links',

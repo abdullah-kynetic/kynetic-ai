@@ -397,6 +397,47 @@ describe('T3-C money tables stay inside the tenant', () => {
   });
 });
 
+describe('SPEC-3-03 payment connections stay inside the tenant', () => {
+  const inTenantB = async <T>(
+    fn: (tx: postgres.TransactionSql) => Promise<T>,
+    role: 'owner' | 'staff' = 'owner'
+  ) =>
+    db.app.begin(async (tx) => {
+      await tx`select set_config('app.tenant_id', ${IDS.tenantB}, true), set_config('app.role', ${role}, true)`;
+      return fn(tx);
+    });
+
+  it('SPEC-3-03-A6 client B cannot read or write client A connections, and no secrets are readable by the app role', async () => {
+    const rows = await inTenantB((tx) => tx`select id, tenant_id from payment_connections`);
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.every((r) => r.tenant_id === IDS.tenantB)).toBe(true);
+    const [a] = await db.admin`select id from payment_connections where tenant_id = ${IDS.tenantA}`;
+    const upd = await inTenantB(
+      (tx) => tx`update payment_connections set status = 'revoked' where id = ${a.id}`
+    );
+    expect(upd.count).toBe(0);
+    await expect(
+      inTenantB(
+        (tx) =>
+          tx`insert into payment_connections (tenant_id, provider) values (${IDS.tenantA}, 'stripe')`
+      )
+    ).rejects.toThrow();
+    await expect(
+      inTenantB((tx) => tx`delete from payment_connections where id = ${a.id}`)
+    ).rejects.toThrow();
+    // staff cannot write even their own tenant's connections
+    await expect(
+      inTenantB(
+        (tx) =>
+          tx`insert into payment_connections (tenant_id, provider) values (${IDS.tenantB}, 'stripe')`,
+        'staff'
+      )
+    ).rejects.toThrow();
+    // connection secrets sit in tenant_secrets, which the app role cannot touch at all
+    await expect(inTenantB((tx) => tx`select 1 from tenant_secrets`)).rejects.toThrow();
+  });
+});
+
 describe('SPEC-5-07-A10 ISO-5-07-results', () => {
   const asApp = async <T>(tenant: string, fn: (tx: postgres.TransactionSql) => Promise<T>) =>
     db.app.begin(async (tx) => {

@@ -17,8 +17,11 @@ export const SCALE_MAX_TENANTS = 200;
 export const SCALE_MAX_CONTACTS = 100;
 /** The only provider values a synthetic client may carry. */
 export const SCALE_FAKE_PROVIDERS = ['fake', 'stub'] as const;
-/** Provider names that are the platform's own, not an outside service (the lead webhook signing secret). */
-export const SCALE_INTERNAL_PROVIDERS = ['lead_webhook'] as const;
+/**
+ * Provider names that are the platform's own, not an outside service: the lead webhook signing secret, and
+ * the Manual payment connection every client has (record only, no processor).
+ */
+export const SCALE_INTERNAL_PROVIDERS = ['lead_webhook', 'manual'] as const;
 
 const FIRST = ['Avery', 'Blake', 'Casey', 'Devon', 'Emery', 'Finley', 'Harper', 'Jordan'] as const;
 const LAST = ['Testwood', 'Sampleton', 'Fakely', 'Mockford', 'Placeholt', 'Dummer'] as const;
