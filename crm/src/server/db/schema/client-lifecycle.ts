@@ -13,7 +13,9 @@ export const clientLifecycle = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'string' })
       .notNull()
       .defaultNow(),
-    updatedBy: uuid('updated_by').references(() => users.id, { onDelete: 'restrict' })
+    updatedBy: uuid('updated_by').references(() => users.id, {
+      onDelete: 'restrict'
+    })
   },
   (table) => [
     check(
@@ -30,9 +32,13 @@ export const clientEngagementTerms = pgTable('client_engagement_terms', {
     .references(() => tenants.id, { onDelete: 'restrict' }),
   targetGoLive: date('target_go_live', { mode: 'string' }),
   handoffAt: date('handoff_at', { mode: 'string' }),
+  /** S1-19: contract signing date, the start of the onboarding-speed count. */
+  signedOn: date('signed_on', { mode: 'string' }),
   termStart: date('term_start', { mode: 'string' }),
   termMonths: integer('term_months'),
   monthlyCents: integer('monthly_cents'),
   updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'string' }).notNull().defaultNow(),
-  updatedBy: uuid('updated_by').references(() => users.id, { onDelete: 'restrict' })
+  updatedBy: uuid('updated_by').references(() => users.id, {
+    onDelete: 'restrict'
+  })
 });
