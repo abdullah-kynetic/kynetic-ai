@@ -60,6 +60,14 @@ Which scenario the 10x check uses. Built on the conservative scenario (the stric
 | A13 | Below-floor result raises the flag and one audit row | integration |
 | A14 | Editing an assumption or setting changes the next price; audited | integration |
 | A15 | Non-admin refused; no audit numbers is not found; unknown assumption key not found | integration |
+| A16 | Each of the five new systems has a golden six-month value for the typical remodeler | unit |
+| A17 | All nine systems have a value model; typical numbers price at list | unit |
+| A18 | The five new systems move off list when the audit numbers differ | unit |
+| A19 | The bundle value is the speed value plus the missed-call value | unit |
+| A20 | A separate text-back row next to the bundle adds no lift | unit |
+| A21 | The receptionist only adds what text-back does not already recover | unit |
+| A22 | The catalog speed-to-lead row is priced on the bundle, so missed calls count | integration |
+| A23 | The five new catalog systems have a value model and price from the audit | integration |
 
 ## 7. Rollback
 Drop `pricing_value_assumptions` and `pricing_value_seed`. Nothing else references them.
