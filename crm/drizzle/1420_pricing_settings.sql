@@ -35,3 +35,6 @@ CREATE TABLE pricing_catalog_items (
 );
 --> statement-breakpoint
 SELECT app_enable_tenant_rls(t) FROM unnest(ARRAY['pricing_settings','pricing_catalog_items']::regclass[]) t;
+--> statement-breakpoint
+-- The tenant delete function runs as kynetic_rollup and needs these grants on every tenant table (SPEC-7-08-A9).
+GRANT SELECT, DELETE ON pricing_settings, pricing_catalog_items TO kynetic_rollup;
