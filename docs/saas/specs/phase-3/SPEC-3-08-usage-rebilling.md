@@ -127,6 +127,7 @@ Metrics: cost per client per meter per month, margin per client, unknown-cost da
 | SPEC-3-08-A7 | integration | `isolation.test.ts` | client cannot read rules, runs, lines |
 | SPEC-3-08-A8 | integration | rebill.test.ts | approved run is immutable; later usage creates an adjustment |
 | SPEC-3-08-A9 | integration | rebill.test.ts | SMS per-unit rule refused while `sms_segments` is absent |
+| SPEC-3-08-A10 | unit | `crm/tests/unit/money/billing-screens.test.ts` | rebilling screen offers approve only for a preview with the flag on; unknown-cost days need an acknowledgement |
 
 ## 16. Acceptance
 

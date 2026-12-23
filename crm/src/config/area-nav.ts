@@ -77,7 +77,8 @@ export const adminAreas: readonly Area[] = [
       { label: 'Finance', href: '/admin/money/finance' },
       { label: 'Billing', href: '/admin/money/billing' },
       { label: 'Invoices', href: '/admin/money/invoices' },
-      { label: 'Usage', href: '/admin/money/usage' }
+      { label: 'Usage', href: '/admin/money/usage' },
+      { label: 'Rebilling', href: '/admin/money/rebilling' }
     ]
   },
   {

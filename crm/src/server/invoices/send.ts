@@ -305,7 +305,7 @@ export async function sendReceipt(
   return result.status;
 }
 
-/** The one first reminder (SPEC-3-05 section 6): opt-in per tenant, due date + 1 day, still unpaid, through the gate. */
+/** The one first reminder (SPEC-3-05 section 6): on unless the tenant sets first_reminder false (default on since 2026-12-23), due date + 1 day, still unpaid, through the gate. */
 export async function sendFirstReminder(
   tenantId: string,
   invoiceId: string,
@@ -318,7 +318,7 @@ export async function sendFirstReminder(
     ctx,
     async (tx) => {
       const cfg = await moduleConfig(tx, 'invoices');
-      if (cfg.first_reminder !== true) return null;
+      if (cfg.first_reminder === false) return null;
       const [inv] = await tx.select().from(invoices).where(eq(invoices.id, invoiceId)).limit(1);
       if (
         !inv ||
