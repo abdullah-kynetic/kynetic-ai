@@ -1,9 +1,16 @@
-import { and, isNotNull, lt, or, sql } from 'drizzle-orm';
+import { and, eq, isNotNull, lt, or, sql } from 'drizzle-orm';
 import { getStorage, keyBelongsToTenant, type StorageAdapter } from '../adapters/storage';
 import { audit } from '../audit';
 import { getWorkerDb, type Db, type Tx } from '../db/client';
 import { readFormIpRetentionDays } from '../env';
-import { calls, emailClicks, importBatches, messages, tenantRecordingPolicy } from '../db/schema';
+import {
+  calls,
+  emailClicks,
+  importBatches,
+  messages,
+  tenantRecordingPolicy,
+  tenants
+} from '../db/schema';
 import { registerWorker, scheduleRecurring } from '../jobs';
 import { purgeFormFiles } from '../forms/files';
 import { listRetentionTenants } from '../schedules';
@@ -55,6 +62,25 @@ async function purgeTenant(
   return withTenant(
     { tenantId, role: 'system' },
     async (tx) => {
+      // SPEC-7-08 section 13 (S1-22): a tenant under legal hold keeps everything, so the purge
+      // does nothing for it until the hold is lifted.
+      const [held] = await tx
+        .select({ legalHoldAt: tenants.legalHoldAt })
+        .from(tenants)
+        .where(eq(tenants.id, tenantId))
+        .limit(1);
+      if (held?.legalHoldAt) {
+        return {
+          callsCleared: 0,
+          recordingsCleared: 0,
+          messagesDeleted: 0,
+          consentsDeleted: 0,
+          importFilesDeleted: 0,
+          submissionIpsCleared: 0,
+          formFilesPurged: 0,
+          emailClicksDeleted: 0
+        };
+      }
       const dueCalls = await tx
         .select({
           id: calls.id,

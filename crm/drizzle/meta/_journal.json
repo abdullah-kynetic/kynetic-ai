@@ -1007,6 +1007,13 @@
       "idx": 140,
       "version": "7",
       "when": 1798828800000,
+      "tag": "1420_pricing_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 141,
+      "version": "7",
+      "when": 1798832400000,
       "tag": "1430_agency_audit_inputs",
       "breakpoints": true
     }
