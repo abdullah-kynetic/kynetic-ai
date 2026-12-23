@@ -8,6 +8,7 @@ import {
   type CreateReferralInput,
   type UpdateReferralInput
 } from '../referrals';
+import { listReferralRequests, queueReferralRequests, type QueueInput } from '../referral-requests';
 import { resolveReviewTrendRange, reviewSummary } from '../reviews';
 import type { ServiceContext } from '../service-auth/authenticate';
 import { parseInput, uuidSchema } from '../validation';
@@ -58,4 +59,19 @@ export async function updateServiceReferral(
   if ('rewardCents' in body || 'rewardStatus' in body) throw new AppError('FORBIDDEN');
   await updateReferral(sysCtx(svc), id, body as UpdateReferralInput, { tx });
   return { id, updated: true as const };
+}
+
+/** Runs inside withServiceTenant. SPEC-RR-01: lists referral requests, newest first. */
+export async function listServiceReferralRequests(tx: Tx, svc: ServiceContext, status?: string) {
+  return listReferralRequests(sysCtx(svc), status ? { status } : {}, { tx });
+}
+
+/** Runs inside withServiceTenant. SPEC-RR-01: queues requests for named contacts, each with its own outcome. */
+export async function queueServiceReferralRequests(
+  tx: Tx,
+  svc: ServiceContext,
+  body: Record<string, unknown>
+) {
+  if ('source' in body) throw new ValidationError({ source: ['not allowed'] });
+  return queueReferralRequests(sysCtx(svc), { ...(body as QueueInput), source: 'api' }, { tx });
 }

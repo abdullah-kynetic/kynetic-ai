@@ -22,6 +22,7 @@ import type { OutboundGateOpts } from '../outbound';
 import { listScheduledTenants } from '../schedules';
 import { withTenant } from '../tenancy';
 import { createBookingLink, revokeBookingLinks } from './booking-links';
+import { estimateCovers } from '../estimate-reminders/covers';
 
 // SPEC-2-03 confirmations and reminders, SPEC-2-06 no-show follow-up. Planning is event driven and
 // idempotent (unique appointment, kind, due_at). Sending only ever goes through sendSms and
@@ -125,6 +126,9 @@ export async function planForEvent(
     .limit(1);
   if (!a) return;
   const settings = await reminderSettings(tx);
+  // SPEC-ER-01-A3: a visit the estimate-reminder system covers gets its reminders from there, so the
+  // customer is never texted twice. The booking confirmation is unaffected.
+  const covered = await estimateCovers(tx, a.serviceId);
   const startsAt = new Date(a.startsAt);
   const stamp = new Date(a.statusChangedAt ?? a.updatedAt);
 
@@ -139,7 +143,10 @@ export async function planForEvent(
     await cancelPending(tx, a.id, ['reminder']);
     if (f?.rebookEnabled)
       await insertRows(tx, a.id, [
-        { kind: 'no_show_rebook', dueAt: new Date(stamp.getTime() + f.rebookDelayMinutes * MIN) }
+        {
+          kind: 'no_show_rebook',
+          dueAt: new Date(stamp.getTime() + f.rebookDelayMinutes * MIN)
+        }
       ]);
     return;
   }
@@ -147,10 +154,12 @@ export async function planForEvent(
   await cancelPending(tx, a.id, ['no_show_rebook']);
   if (a.status !== 'scheduled') return;
 
-  const reminders = planReminderTimes(startsAt, settings.offsetsMinutes, now).map((dueAt) => ({
-    kind: 'reminder' as const,
-    dueAt
-  }));
+  const reminders = covered
+    ? []
+    : planReminderTimes(startsAt, settings.offsetsMinutes, now).map((dueAt) => ({
+        kind: 'reminder' as const,
+        dueAt
+      }));
   if (event.name === 'appointment.booked') {
     await insertRows(tx, a.id, [
       ...(settings.confirmationEnabled
@@ -179,7 +188,11 @@ export function registerBookingReminderSubscribers(): void {
       const appointmentId = env.payload.appointmentId;
       if (typeof appointmentId !== 'string') return;
       await withTenant({ tenantId: env.tenantId, role: 'system' }, (tx) =>
-        planForEvent(tx, { name, appointmentId, rescheduled: env.payload.rescheduled === true })
+        planForEvent(tx, {
+          name,
+          appointmentId,
+          rescheduled: env.payload.rescheduled === true
+        })
       );
     });
   }
@@ -195,7 +208,7 @@ export type ReminderDeps = {
   baseUrl?: string;
 };
 
-const fmtWhen = (d: Date, tz: string) =>
+export const fmtWhen = (d: Date, tz: string) =>
   new Intl.DateTimeFormat('en-US', {
     timeZone: tz,
     weekday: 'short',
@@ -205,7 +218,7 @@ const fmtWhen = (d: Date, tz: string) =>
     minute: '2-digit'
   }).format(d);
 
-type Outcome = {
+export type Outcome = {
   status: 'sent' | 'skipped' | 'failed' | 'retry';
   reason?: string;
   channel?: 'sms' | 'email';
@@ -213,7 +226,7 @@ type Outcome = {
   messageId?: string;
 };
 
-async function deliver(
+export async function deliver(
   tenantId: string,
   contactId: string,
   channelPref: string,
@@ -247,7 +260,10 @@ async function deliver(
     if (channelPref === 'sms_only')
       return r.status === 'failed'
         ? { status: 'failed', reason: r.errorCode }
-        : { status: 'skipped', reason: `blocked:${r.status === 'blocked' ? r.reason : ''}` };
+        : {
+            status: 'skipped',
+            reason: `blocked:${r.status === 'blocked' ? r.reason : ''}`
+          };
   }
   const e = await sendEmailToContact(
     ctx,
@@ -272,7 +288,10 @@ async function deliver(
   if (e.status === 'sent') return { status: 'sent', channel: 'email', messageId: e.messageId };
   if (e.status === 'failed') return { status: 'failed', reason: e.errorCode, channel: 'email' };
   if (e.retryAt) return { status: 'retry', retryAt: e.retryAt };
-  return { status: 'skipped', reason: `blocked:${e.reason}${failedSms ? ':sms_failed' : ''}` };
+  return {
+    status: 'skipped',
+    reason: `blocked:${e.reason}${failedSms ? ':sms_failed' : ''}`
+  };
 }
 
 async function processOne(tenantId: string, reminderId: string, now: Date, deps: ReminderDeps) {
@@ -364,9 +383,15 @@ async function processOne(tenantId: string, reminderId: string, now: Date, deps:
   if (kind === 'reminder' && now.getTime() - due.getTime() > STALE_MINUTES * MIN)
     return void (await finish({ status: 'skipped', skipReason: 'stale' }));
   if (['confirmation', 'reminder', 'rescheduled'].includes(kind) && a.status !== 'scheduled')
-    return void (await finish({ status: 'skipped', skipReason: 'not_scheduled' }));
+    return void (await finish({
+      status: 'skipped',
+      skipReason: 'not_scheduled'
+    }));
   if (kind === 'no_show_rebook' && a.status !== 'no_show')
-    return void (await finish({ status: 'skipped', skipReason: 'not_scheduled' }));
+    return void (await finish({
+      status: 'skipped',
+      skipReason: 'not_scheduled'
+    }));
   if (kind === 'reminder' && new Date(a.startsAt) <= now)
     return void (await finish({ status: 'skipped', skipReason: 'past' }));
 
@@ -382,7 +407,11 @@ async function processOne(tenantId: string, reminderId: string, now: Date, deps:
               purpose === 'rebook'
                 ? new Date(now.getTime() + 14 * 86_400_000)
                 : new Date(a.startsAt);
-            const token = await createBookingLink(tx, { appointmentId: a.id, purpose, expiresAt });
+            const token = await createBookingLink(tx, {
+              appointmentId: a.id,
+              purpose,
+              expiresAt
+            });
             return `${deps.baseUrl ?? getEnv().APP_BASE_URL}/b/${token}`;
           },
           { db: deps.db }
@@ -411,8 +440,14 @@ async function processOne(tenantId: string, reminderId: string, now: Date, deps:
   if (out.status === 'retry') {
     // quiet hours: try again when the window opens, unless the visit starts first
     if (out.retryAt! < new Date(a.startsAt) || kind === 'cancelled' || kind === 'no_show_rebook')
-      return void (await finish({ dueAt: out.retryAt!.toISOString(), attempts: r.attempts + 1 }));
-    return void (await finish({ status: 'skipped', skipReason: 'quiet_hours_missed' }));
+      return void (await finish({
+        dueAt: out.retryAt!.toISOString(),
+        attempts: r.attempts + 1
+      }));
+    return void (await finish({
+      status: 'skipped',
+      skipReason: 'quiet_hours_missed'
+    }));
   }
   if (out.status === 'sent')
     return void (await finish({
@@ -423,7 +458,11 @@ async function processOne(tenantId: string, reminderId: string, now: Date, deps:
       attempts: r.attempts + 1
     }));
   if (out.status === 'failed') {
-    await finish({ status: 'failed', skipReason: out.reason, attempts: r.attempts + 1 });
+    await finish({
+      status: 'failed',
+      skipReason: out.reason,
+      attempts: r.attempts + 1
+    });
     await withTenant(
       ctx,
       (tx) =>
@@ -492,7 +531,11 @@ export async function autoCloseAppointments(tenantId: string, now = new Date(), 
           name: 'appointment.updated',
           tenantId,
           actor: { type: 'system' },
-          payload: { appointmentId: r.id, status: 'completed', rescheduled: false }
+          payload: {
+            appointmentId: r.id,
+            status: 'completed',
+            rescheduled: false
+          }
         });
       return rows.length;
     },

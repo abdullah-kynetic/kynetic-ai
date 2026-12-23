@@ -69,6 +69,8 @@ export const QUEUES = {
   'admin.digest': { ...retrying, policy: 'short' },
   /** One client review request to send. Only enqueued, and only acted on, when REVIEW_REQUESTS_ENABLED is on. */
   'review.send': { ...retrying, policy: 'short' },
+  /** SPEC-RR-01: one referral request to send. Only enqueued, and only acted on, when REFERRAL_REQUESTS_ENABLED is on. */
+  'referral.send': { ...retrying, policy: 'short' },
   /** SPEC-2-08: daily Google review pull. The handler no-ops in stub mode or with the flag off. */
   'reviews.pull': { ...retrying, policy: 'short' },
   /** Evaluates the alert rules (dead worker, backups, disk, queue). One notice per rule per six hours. */
@@ -89,6 +91,8 @@ export const QUEUES = {
   'security.rate_limit_purge': { ...retrying, policy: 'short' },
   /** SPEC-2-03. Sends due appointment confirmations and reminders; the handler no-ops unless BOOKING_REMINDERS_ENABLED. */
   'booking.reminders': { ...retrying, policy: 'short' },
+  /** SPEC-ER-01. Sends due estimate-visit reminders; the handler no-ops unless ESTIMATE_REMINDERS_ENABLED. */
+  'estimate.reminders': { ...retrying, policy: 'short' },
   /** One zip export for an offboarded client. */
   'tenant.export': { ...retrying, policy: 'short' },
   /** SPEC-1-08. One delayed job per missed-call text-back row; the handler re-checks the gate. */

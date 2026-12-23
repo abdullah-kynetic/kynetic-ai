@@ -1,5 +1,9 @@
 # Progress
 
+## S4-A1 full SEO system (2026-12-23)
+
+Branch `claude/s4-a1-seo`, migration 1560, nothing deployed, `PROVIDER_MODE=stub` and `OUTBOUND_ENABLED=false` untouched. New module key `seo` and flag `SEO_ENABLED` (both off). Per-client checklist (14 template items), tracked keywords, stub rank and directory checks, monthly report that stays a draft until an admin reviews it. Sends nothing; no AI step. Read-only `GET /api/service/seo` with MCP tool `get_seo_overview`; owner screen at Reputation, SEO. `full_seo` is now "existing" in the catalog readiness map. Spec: `docs/saas/specs/seo/SPEC-SEO-full-seo.md`.
+
 ## Phase 4 to 6 leftovers (2026-12-17)
 
 #363 merged (Phase 5 tests: survey isolation and invitation gate, keyboard-only completion, reflow and target size; SPEC-5-04-A8, A11, 5-07-A3, A8, A12). #367 merged, migrations 1410 and 1411, nothing deployed, `PROVIDER_MODE` and `OUTBOUND_ENABLED` untouched: landing page image upload (5-05-A5), weekly public page audit behind `PUBLIC_AUDIT_ENABLED` off (5-07-A9, A10), admin check waivers (5-07-A11), landing page browser checks (5-05-A11), a fix so the hero button can link to the form on the same page, the complaint test (6-04-A7), Settings > Email sending with domains and the health card (6-01-A8, 6-06-A8), the client AI runs screens and the admin Recipe quality page. Not done: 6-07-A9 and 6-08-A11 need a real phone; the approved-draft send screen waits on Abdullah. Notes: phase-5 BUILD-NOTES, phase-6 BUILD-NOTES-LEFTOVERS, phase-4 BUILD-NOTES-T4-C2.
@@ -626,3 +630,7 @@ Branch `claude/project-thread-mupdvh`, migration 1401, repo only, not deployed, 
 
 Branch `claude/project-thread-mupdvh`, migration 1402, repo only, not deployed, nothing run against staging or production. Load-test CLI `bun run scale:test` with a guard (allow-listed hosts, stub providers, outbound off), deterministic synthetic clients, `dashboard_read` and `lead_intake` scenarios, a provider audit, a run log and cleanup through the deletion job. Per-client cost report (API, CSV, `bun run cost:report`, Cost tab). Tests SPEC-7-10 A1 to A3, A6 to A10, A13, I1; A4, A5, A11, A12 deferred to staging. Runbook `docs/runbooks/load-test.md`; questions 9 to 13 in `docs/saas/specs/phase-7/BUILD-NOTES-T7-B.md`.
 
+
+### 2026-12-23: S4-A2 AI receptionist, inbound only (SPEC-S4-A2)
+
+Branch `claude/s4-a2`, migration 1570, repo only, not deployed, flag `AI_RECEPTIONIST_ENABLED` off, module `ai_receptionist` added and switched on for no client. Settings (answer mode, greeting, what it may say, handoff number, escalation words), call log and ordered transcript through a stub voice provider with one inbound-only method. Escalation hands off or asks for a callback; price questions always become a callback and never get a number. A "needs a person" list keeps every handed-off call until staff review it. A test reads the module source and the provider to prove it cannot place a call. No Retell or ElevenLabs write. Spec: `docs/saas/specs/stage4/SPEC-S4-A2-ai-receptionist.md`.

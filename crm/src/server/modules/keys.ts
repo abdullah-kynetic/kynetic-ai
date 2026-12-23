@@ -19,6 +19,9 @@ export const MODULE_KEYS = [
   'email_marketing',
   'collections',
   'custom_domains',
+  'ai_receptionist',
+  'referral_requests',
+  'seo',
   'quote_calculator'
 ] as const;
 export type ModuleKey = (typeof MODULE_KEYS)[number];
@@ -54,7 +57,8 @@ export const MESSAGING_MODULES = [
   'alex_core',
   'missed_call_textback',
   'followup_bundle',
-  'reactivation'
+  'reactivation',
+  'referral_requests'
 ] as const satisfies readonly ModuleKey[];
 
 export function anyModuleSatisfied(enabled: EnabledModules, keys: readonly ModuleKey[]): boolean {
