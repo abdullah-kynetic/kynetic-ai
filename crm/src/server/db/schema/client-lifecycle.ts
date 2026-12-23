@@ -34,6 +34,9 @@ export const clientEngagementTerms = pgTable('client_engagement_terms', {
   handoffAt: date('handoff_at', { mode: 'string' }),
   /** S1-19: contract signing date, the start of the onboarding-speed count. */
   signedOn: date('signed_on', { mode: 'string' }),
+  /** S1-20: the saved audit (a deal or a prospect) the client's payback view reads; at most one is set. */
+  auditDealId: uuid('audit_deal_id'),
+  auditProspectId: uuid('audit_prospect_id'),
   termStart: date('term_start', { mode: 'string' }),
   termMonths: integer('term_months'),
   monthlyCents: integer('monthly_cents'),
