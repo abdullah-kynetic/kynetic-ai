@@ -89,6 +89,8 @@ export const QUEUES = {
   'security.rate_limit_purge': { ...retrying, policy: 'short' },
   /** SPEC-2-03. Sends due appointment confirmations and reminders; the handler no-ops unless BOOKING_REMINDERS_ENABLED. */
   'booking.reminders': { ...retrying, policy: 'short' },
+  /** SPEC-ER-01. Sends due estimate-visit reminders; the handler no-ops unless ESTIMATE_REMINDERS_ENABLED. */
+  'estimate.reminders': { ...retrying, policy: 'short' },
   /** One zip export for an offboarded client. */
   'tenant.export': { ...retrying, policy: 'short' },
   /** SPEC-1-08. One delayed job per missed-call text-back row; the handler re-checks the gate. */

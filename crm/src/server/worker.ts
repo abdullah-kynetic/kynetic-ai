@@ -1,3 +1,8 @@
+import {
+  registerEstimateReminderSubscribers,
+  registerEstimateReminderWorker,
+  scheduleEstimateReminders
+} from './estimate-reminders';
 import { registerMoneySubscribers, registerMoneyWorker, scheduleMoneySweep } from './invoices';
 import { registerRebillWorker, scheduleRebillClose } from './billing/rebill';
 import { registerCollectionsWorker, scheduleCollections } from './collections/jobs';
@@ -86,8 +91,10 @@ await registerNotificationEmailWorker();
 await registerTaskDueWorker();
 registerAppointmentSubscriber();
 registerBookingReminderSubscribers();
+registerEstimateReminderSubscribers();
 registerAgencyAuditBookedSubscriber();
 await registerBookingReminderWorker();
+await registerEstimateReminderWorker();
 await registerMoneyWorker();
 await registerRebillWorker();
 await registerCollectionsWorker();
@@ -124,6 +131,7 @@ if (getEnv().CALCOM_SYNC_ENABLED) await scheduleCalendarReconcile();
 if (getEnv().GOOGLE_CALENDAR_SYNC_ENABLED) await scheduleCalendarPull();
 if (getEnv().GBP_FEED_ENABLED) await scheduleReviewsPull();
 if (getEnv().BOOKING_REMINDERS_ENABLED) await scheduleBookingReminders();
+if (getEnv().ESTIMATE_REMINDERS_ENABLED) await scheduleEstimateReminders();
 await scheduleMoneySweep();
 if (getEnv().USAGE_REBILL_ENABLED) await scheduleRebillClose();
 await scheduleCollections();
