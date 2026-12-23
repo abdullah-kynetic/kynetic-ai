@@ -128,6 +128,7 @@ Metrics: overdue amount per tenant, reminders sent, approval latency, reminder-t
 | SPEC-3-09-A8 | integration | `isolation.test.ts` | cross-tenant refused |
 | SPEC-3-09-A9 | integration | collections.test.ts | double approve sends once |
 | SPEC-3-09-A10 | guard | `crm/tests/guards/gate-only.test.ts` | collections send path calls the gate; no approve code path callable by a service token |
+| SPEC-3-09-A11 | unit | `crm/tests/unit/money/billing-screens.test.ts` | collections screen offers Approve and Skip only on a reminder waiting for approval |
 
 ## 16. Acceptance
 

@@ -59,7 +59,7 @@ Idempotency: accept twice returns the first acceptance.
 
 ## 6. Events and jobs
 
-Events v1: `quote.drafted|sent|viewed|accepted|declined|expired|converted`. Subscribers: notify the creator on viewed and accepted (idempotent per quote and event); on `accepted` the converter (below). Queue `quote.expire` daily at 02:00 tenant-local (fanout) marks `sent` or `viewed` quotes past `valid_until` as `expired`. Conversion is not automatic: on acceptance the owner sees "Create invoice" or "Request deposit" with schedule defaults from SPEC-3-06; auto-convert is a per-tenant setting `quotes.auto_convert` default off.
+Events v1: `quote.drafted|sent|viewed|accepted|declined|expired|converted`. Subscribers: notify the creator on viewed and accepted (idempotent per quote and event); on `accepted` the converter (below). Queue `quote.expire` daily at 02:00 tenant-local (fanout) marks `sent` or `viewed` quotes past `valid_until` as `expired`. Conversion is not automatic: on acceptance the owner sees "Create invoice" or "Request deposit" with schedule defaults from SPEC-3-06; auto-convert is a per-tenant setting `quotes.auto_convert`, default ON since 2026-12-23 (Abdullah): an accepted quote makes a draft invoice, never issued or sent; set false to stop it.
 
 ## 7. Outbound and consent
 
@@ -133,6 +133,8 @@ Metrics: quotes sent, viewed, accepted per week; time from send to view; accept 
 | SPEC-3-04-A8 | integration | `isolation.test.ts` | tenant A cannot read B quotes, lines, acceptances |
 | SPEC-3-04-A9 | integration | quotes.test.ts | expiry job marks expired and public accept is refused |
 | SPEC-3-04-A10 | guard | `crm/tests/guards/gate-only.test.ts` | send path calls the gate (grep rule) |
+| SPEC-3-04-A11 | flow | `crm/tests/flow/billing-defaults.test.ts` | with no setting, an accepted quote auto-creates one draft invoice and sends nothing (decision 2026-12-23) |
+| SPEC-3-04-A12 | flow | same | a tenant that sets `quotes.auto_convert` to false gets no invoice on accept |
 
 ## 16. Acceptance
 
