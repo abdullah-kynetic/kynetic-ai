@@ -16,7 +16,12 @@ import {
   type TemplateProblem
 } from '@/server/email/template-blocks';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { previewTemplateAction, saveTemplateAction, sendTestTemplateAction } from '../actions';
+import {
+  previewTemplateAction,
+  saveTemplateAction,
+  sendTestTemplateAction,
+  uploadTemplateImageAction
+} from '../actions';
 
 // SPEC-6-05 section 10. The blocks column edits an ordered list held on this page; nothing is saved
 // until Save, so a failed save keeps every change here. Each block is a native <details> (an
@@ -54,7 +59,10 @@ const CONTRAST_MESSAGE =
 // Keys start at 1 on the server and in the browser alike, so the drawn ids match after hydration.
 const keyed = (blocks: TemplateBlock[]): Row[] => blocks.map((block, i) => ({ key: i + 1, block }));
 const timeLabel = (iso: string) =>
-  new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
+  new Intl.DateTimeFormat('en-US', {
+    hour: 'numeric',
+    minute: '2-digit'
+  }).format(new Date(iso));
 
 function summaryOf(block: TemplateBlock): string {
   switch (block.type) {
@@ -143,8 +151,41 @@ function ImageFields({
   onChange
 }: FieldProps<Extract<TemplateBlock, { type: 'image' }>>) {
   const missing = !block.alt.trim();
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  async function upload(file: File | undefined) {
+    if (!file) return;
+    setUploading(true);
+    setUploadError(null);
+    const form = new FormData();
+    form.set('image', file);
+    const r = await uploadTemplateImageAction(form);
+    setUploading(false);
+    if (r.ok) onChange({ ...block, src: r.url });
+    else setUploadError(r.message);
+  }
   return (
     <>
+      <div className='flex flex-col gap-1'>
+        <Label htmlFor={`${id}-file`}>Upload an image (PNG, JPEG or WebP, up to 2 MB)</Label>
+        <Input
+          id={`${id}-file`}
+          type='file'
+          accept='image/png,image/jpeg,image/webp'
+          disabled={disabled || uploading}
+          aria-describedby={uploadError ? `${id}-file-error` : undefined}
+          onChange={(e) => {
+            void upload(e.target.files?.[0]);
+            e.target.value = '';
+          }}
+        />
+        {uploading ? <p className='text-muted-foreground text-sm'>Uploading…</p> : null}
+        {uploadError ? (
+          <p id={`${id}-file-error`} role='alert' className='text-sm text-destructive'>
+            {uploadError}
+          </p>
+        ) : null}
+      </div>
       <div className='flex flex-col gap-1'>
         <Label htmlFor={`${id}-src`}>Image address (https)</Label>
         <Input
@@ -331,7 +372,12 @@ const altMissing = (b: TemplateBlock) =>
   (b.type === 'columns2' &&
     [...b.left, ...b.right].some((x) => x.type === 'image' && !x.alt.trim()));
 
-type Saved = { name: string; subject: string; preheader: string; blocks: string };
+type Saved = {
+  name: string;
+  subject: string;
+  preheader: string;
+  blocks: string;
+};
 
 export function TemplateEditor({
   initial,
@@ -351,12 +397,22 @@ export function TemplateEditor({
   const [addType, setAddType] = useState<BlockType>('text');
   const [saving, setSaving] = useState(false);
   const [savedAt, setSavedAt] = useState<string | null>(null);
-  const [notice, setNotice] = useState<{ ok: boolean; text: string; detail?: string } | null>(null);
+  const [notice, setNotice] = useState<{
+    ok: boolean;
+    text: string;
+    detail?: string;
+  } | null>(null);
   const [problems, setProblems] = useState<TemplateProblem[]>([]);
-  const [testNote, setTestNote] = useState<{ ok: boolean; text: string } | null>(null);
+  const [testNote, setTestNote] = useState<{
+    ok: boolean;
+    text: string;
+  } | null>(null);
   const [width, setWidth] = useState<'desktop' | 'phone'>('desktop');
   const [mode, setMode] = useState<'light' | 'dark'>('light');
-  const [preview, setPreview] = useState<{ html: string; width: number } | null>(null);
+  const [preview, setPreview] = useState<{
+    html: string;
+    width: number;
+  } | null>(null);
   const [previewError, setPreviewError] = useState<string | null>(null);
   const summaries = useRef(new Map<number, HTMLElement>());
   const [saved, setSaved] = useState<Saved>(() => ({
@@ -467,7 +523,10 @@ export function TemplateEditor({
         setNotice({ ok: false, text: r.message, detail: r.detail });
       }
     } catch {
-      setNotice({ ok: false, text: 'Could not save. Your changes are kept on this page.' });
+      setNotice({
+        ok: false,
+        text: 'Could not save. Your changes are kept on this page.'
+      });
     } finally {
       setSaving(false);
     }
