@@ -4,7 +4,7 @@ import { getDb } from '../db/client';
 import { formSubmissions } from '../db/schema';
 import { AppError, RateLimitedError } from '../errors';
 import { emitEvent } from '../events';
-import { and, count, eq, gte } from 'drizzle-orm';
+import { and, count, eq, gte, lt } from 'drizzle-orm';
 import { getEnv } from '../env';
 import { ATTRIBUTION_KEYS, ingestLead, leadPayloadSchema, type LeadPayload } from '../leads';
 import { notify } from '../notifications';
@@ -137,10 +137,17 @@ async function overDailyCap(
 ): Promise<boolean> {
   const day = new Date(now);
   day.setUTCHours(0, 0, 0, 0);
+  const next = new Date(day);
+  next.setUTCDate(next.getUTCDate() + 1);
   const [row] = await tx
     .select({ n: count() })
     .from(formSubmissions)
-    .where(gte(formSubmissions.createdAt, day.toISOString()));
+    .where(
+      and(
+        gte(formSubmissions.createdAt, day.toISOString()),
+        lt(formSubmissions.createdAt, next.toISOString())
+      )
+    );
   return (row?.n ?? 0) >= getEnv().FORM_TENANT_DAILY_CAP;
 }
 
@@ -269,13 +276,16 @@ export async function submitForm(
           capped = true;
           const day = new Date(now);
           day.setUTCHours(0, 0, 0, 0);
+          const next = new Date(day);
+          next.setUTCDate(next.getUTCDate() + 1);
           const [already] = await tx
             .select({ n: count() })
             .from(formSubmissions)
             .where(
               and(
                 eq(formSubmissions.errorCode, 'tenant_cap'),
-                gte(formSubmissions.createdAt, day.toISOString())
+                gte(formSubmissions.createdAt, day.toISOString()),
+                lt(formSubmissions.createdAt, next.toISOString())
               )
             );
           await tx.insert(formSubmissions).values({
