@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { moveProspectsToSalesAction } from './actions';
@@ -27,7 +28,10 @@ const sourceLabel: Record<string, string> = {
 export function ProspectTable({ rows, emptyText }: { rows: ProspectItem[]; emptyText: string }) {
   const router = useRouter();
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [message, setMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
+  const [message, setMessage] = useState<{
+    tone: 'ok' | 'error';
+    text: string;
+  } | null>(null);
   const [pending, start] = useTransition();
   const all = rows.length > 0 && selected.size === rows.length;
 
@@ -58,7 +62,10 @@ export function ProspectTable({ rows, emptyText }: { rows: ProspectItem[]; empty
         setSelected(new Set());
         router.refresh();
       } catch {
-        setMessage({ tone: 'error', text: 'Check your connection and try again.' });
+        setMessage({
+          tone: 'error',
+          text: 'Check your connection and try again.'
+        });
       }
     });
   }
@@ -126,7 +133,15 @@ export function ProspectTable({ rows, emptyText }: { rows: ProspectItem[]; empty
                     onChange={() => toggle(row.id)}
                   />
                 </td>
-                <td className='p-3 font-medium'>{row.businessName}</td>
+                <td className='p-3 font-medium'>
+                  {row.businessName}
+                  <Link
+                    href={`/admin/agency/audit-inputs?prospectId=${row.id}`}
+                    className='text-muted-foreground ml-2 text-xs font-normal underline'
+                  >
+                    Audit numbers
+                  </Link>
+                </td>
                 <td className='p-3'>{sourceLabel[row.source] ?? row.source}</td>
                 <td className='p-3'>{row.location || '—'}</td>
                 <td className='p-3 break-all'>{row.website ?? '—'}</td>

@@ -70,12 +70,12 @@ describe('SPEC-3-04 flow: quote to invoice', () => {
         { db: env.appDb, now: NOON }
       )
     ).toMatchObject({ status: 'accepted' });
-    // Accepting does not make an invoice on its own (auto-convert is off by default).
+    // Accepting makes one DRAFT invoice on its own (auto-convert is on by default since 2026-12-23).
     expect(
       (
         await env.tdb.admin`select count(*)::int as n from invoices where quote_id = ${q.quote.id}`
       )[0]!.n
-    ).toBe(0);
+    ).toBe(1);
     const converted = await convertQuote(ctx.ownerA(), q.quote.id, { db: env.appDb });
     const quote = (await getQuote(ctx.ownerA(), q.quote.id, { db: env.appDb })).quote;
     expect(converted.invoice.totalMinor).toBe(quote.totalMinor);
@@ -91,7 +91,7 @@ describe('SPEC-3-04 flow: quote to invoice', () => {
     ).toBe(q.quote.id);
   });
 
-  it('only an accepted quote converts, and auto-convert (off by default) makes a draft on accept', async () => {
+  it('only an accepted quote converts, and auto-convert makes a draft on accept', async () => {
     const contactId = await newCustomer(env, { consent: 'email' });
     const q = await createQuote(
       ctx.ownerA(),

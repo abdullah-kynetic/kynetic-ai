@@ -31,7 +31,8 @@ function day(s: string): number {
   if (!DATE.test(s)) throw new Error(`Invalid date: ${s}`);
   const [y, m, d] = s.split('-').map(Number);
   const t = Date.UTC(y, m - 1, d);
-  if (new Date(t).getUTCDate() !== d) throw new Error(`Invalid date: ${s}`);
+  if (new Date(t).getUTCDate() !== d || new Date(t).getUTCMonth() !== m - 1)
+    throw new Error(`Invalid date: ${s}`);
   return Math.floor(t / 86400000);
 }
 export function daysBetween(from: string, to: string): number {

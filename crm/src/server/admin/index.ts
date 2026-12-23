@@ -112,3 +112,9 @@ export {
   type BuildStage,
   type BuildSystem
 } from './build-systems';
+export {
+  getAgencyOnboardingSpeed,
+  getClientOnboardingSpeed,
+  setClientSignedOn,
+  signedOnSchema
+} from './onboarding-speed';

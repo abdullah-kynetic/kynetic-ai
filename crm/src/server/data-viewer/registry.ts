@@ -561,6 +561,7 @@ export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
   agency_ops_settings: hidden(AGENCY),
   agency_proposals: hidden(AGENCY),
   agency_prospects: hidden(AGENCY),
+  agency_audit_inputs: hidden(AGENCY),
   agency_referrals: hidden(AGENCY),
   agency_revenue_entries: hidden(AGENCY),
   agency_workspaces: hidden(AGENCY),
