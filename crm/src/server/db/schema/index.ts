@@ -38,6 +38,7 @@ export * from './tool-connections';
 export * from './quotes-invoices';
 export * from './field';
 export * from './forms';
+export * from './quote-calculator';
 export * from './public-surfaces';
 export * from './approvals';
 export * from './money-ops';

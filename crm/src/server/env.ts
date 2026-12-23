@@ -140,6 +140,8 @@ export const envSchema = z.object({
   COMPOSIO_CALLBACK_SECRET: z.string().min(32).optional(),
   SURVEYS_PUBLIC_ENABLED: booleanString.default(false),
   PAGES_PUBLIC_ENABLED: booleanString.default(false),
+  // SPEC-S4-A5. Public instant quote calculator and its API. Off answers 503. Sends nothing.
+  QUOTE_CALCULATOR_PUBLIC_ENABLED: booleanString.default(false),
   // SPEC-5-07: weekly re-check of live landing pages. Off by default like every flag (P0-11); the spec says on.
   PUBLIC_AUDIT_ENABLED: booleanString.default(false),
   // SPEC-S3-07: stub viewer for MMS media in the inbox. Off by default.

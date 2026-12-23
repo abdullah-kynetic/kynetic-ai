@@ -27,6 +27,9 @@ export const RATE_LIMITS = {
   serviceSend: { name: 'service_send', limit: 30, windowSeconds: 60 },
   serviceRunReport: { name: 'service_run_report', limit: 300, windowSeconds: 60 },
   // SPEC-5-01: public hosted forms. The per-IP caps run before any body is parsed.
+  // SPEC-S4-A5: public quote calculator.
+  quoteCalcViewIp: { name: 'quote_calc_view_ip', limit: 300, windowSeconds: 60 },
+  quoteCalcSubmitIp: { name: 'quote_calc_submit_ip', limit: 20, windowSeconds: 60 },
   formViewIp: { name: 'form_view_ip', limit: 300, windowSeconds: 60 },
   formSubmitIp: { name: 'form_submit_ip', limit: 20, windowSeconds: 60 },
   formSubmitForm: { name: 'form_submit_form', limit: 120, windowSeconds: 60 },

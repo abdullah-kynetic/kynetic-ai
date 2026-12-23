@@ -152,6 +152,11 @@ export const FLAG_META: Record<string, { owner: string; turnsOn: string }> = {
     turnsOn:
       'Set true to serve survey links and the survey response API (SPEC-5-04). Each business also needs the surveys module. Sends nothing by itself.'
   },
+  QUOTE_CALCULATOR_PUBLIC_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn:
+      'Set true to serve the instant quote calculator page and its API (SPEC-S4-A5). Each business also needs the quote_calculator module and a published calculator. Sends nothing.'
+  },
   PAGES_PUBLIC_ENABLED: {
     owner: 'Abdullah',
     turnsOn:

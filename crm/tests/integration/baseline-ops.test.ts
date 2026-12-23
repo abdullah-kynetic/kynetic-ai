@@ -35,6 +35,9 @@ const EXTRA_TABLES = [
   'form_submissions',
   // SPEC-5-06 form uploads, migration 1390 (T5-C)
   'form_files',
+  // SPEC-S4-A5 quote calculator, migration 1600
+  'quote_calculators',
+  'quote_calculator_leads',
   // T5-B (migrations 1230-1232)
   'survey_templates',
   'survey_template_versions',

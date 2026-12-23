@@ -349,7 +349,7 @@ describe('migration 1260', () => {
     // invoices rows out of the way, and 1175 (which comes after it in the journal) puts the full list back.
     await tdb.admin`alter table module_catalog no force row level security`;
     const later =
-      await tdb.admin`delete from module_catalog where module_key in ('quotes', 'invoices', 'email_marketing', 'collections', 'custom_domains') returning module_key, label`;
+      await tdb.admin`delete from module_catalog where module_key in ('quotes', 'invoices', 'email_marketing', 'collections', 'custom_domains', 'quote_calculator') returning module_key, label`;
     for (const s of statements) await tdb.admin.unsafe(s);
     const quotesSql = readFileSync('drizzle/1175_quotes.sql', 'utf8').split(
       '--> statement-breakpoint'

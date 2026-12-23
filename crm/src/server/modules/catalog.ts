@@ -91,6 +91,11 @@ export const SYSTEM_CATALOG: Record<ModuleKey, { label: string; outcome: string 
   custom_domains: {
     label: 'Custom domains',
     outcome: 'Your booking page and forms can run on your own web address, like book.yourshop.com.'
+  },
+  quote_calculator: {
+    label: 'Instant quote calculator',
+    outcome:
+      'A calculator on your website gives a homeowner an estimate range at once and sends you the lead.'
   }
 };
 
