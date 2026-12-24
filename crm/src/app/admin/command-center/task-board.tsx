@@ -191,6 +191,8 @@ function TaskRow({
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<TaskDraft>(() => draftOf(task));
   const [horizon, setHorizon] = useState<Horizon>(task.horizon);
+  // Shows the tick at once; the row leaves the list when the server answers.
+  const [ticked, setTicked] = useState(false);
 
   if (editing)
     return (
@@ -266,10 +268,17 @@ function TaskRow({
       <input
         type='checkbox'
         className='cc-check'
-        checked={false}
-        disabled={busy}
+        checked={ticked}
+        disabled={busy || ticked}
         aria-label={`Complete: ${task.title}`}
-        onChange={() => run(() => completeTaskAction(task.id, true))}
+        onChange={() => {
+          setTicked(true);
+          run(async () => {
+            const result = await completeTaskAction(task.id, true);
+            if (!result.ok) setTicked(false);
+            return result;
+          });
+        }}
       />
       <div style={{ minWidth: 0 }}>
         <div className='cc-title'>{task.title}</div>

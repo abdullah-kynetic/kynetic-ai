@@ -5,7 +5,9 @@ import { adminNavGroups, withCommandCenterNav } from '@/config/nav-config';
 import { visibleNavGroups } from '@/config/nav-registry';
 
 const urls = (groups: typeof adminNavGroups) => groups.flatMap((g) => g.items.map((i) => i.url));
-const ctx = { keys: new Set(['platform']), crmLevel: null };
+const ctx = { keys: new Set(['platform']), crmLevel: null } as unknown as Parameters<
+  typeof visibleNavGroups
+>[1];
 
 describe('Command Center navigation', () => {
   it('the standard admin menu does not list it (so it is absent while the flag is off)', () => {
