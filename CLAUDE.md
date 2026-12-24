@@ -8,6 +8,8 @@ Portal line (2026-11-09 PST): `main` is the single portal build for production a
 
 Read `docs/STATUS.md` first. Then `docs/progress.md` (dated log; headings marked historical are history), `docs/decisions.md` (history plus the 2026-11-08 PST precedence note and the 2026-11-09 PST portal-line note; disagree out loud and wait), `docs/known-issues.md` (gotchas; don't fix on your own initiative), and `KYNETIC_CONTEXT.md` (rules and IDs; never guess an ID or a price).
 
+**UI work (2026-12-24, demo stage):** follow `docs/design/DESIGN-SYSTEM.md` (the Twenty look; source values in `docs/design/TWENTY-STUDY.md`). Look only: pages, routes, data and features do not change. Until Abdullah approves the demo, only the screens on `design/twenty-demo` use it; the older `docs/DESIGN_SYSTEM.md` still rules the rest.
+
 ## Hard rules
 
 - Before any live-system change (n8n, Retell, ElevenLabs, Twenty, Cal.com, Stripe, VPS, DNS, email), state the exact change and wait for a yes on that change. Read-only investigation is fine. Do not activate or publish a workflow.

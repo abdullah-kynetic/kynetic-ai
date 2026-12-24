@@ -41,6 +41,18 @@ export const CLIENT_STAGES: { id: ClientStageId; name: string }[] = [
   { id: 'demo', name: 'Demo' }
 ];
 
+/** Tag colours per stage: a tinted pair, never a solid block (docs/design/DESIGN-SYSTEM.md). */
+const STAGE_TAG: Record<ClientStageId, string> = {
+  proposal: 'bg-[var(--ds-tag-gray-bg)] text-[var(--ds-tag-gray-text)]',
+  building: 'bg-[var(--ds-tag-blue-bg)] text-[var(--ds-tag-blue-text)]',
+  testing: 'bg-[var(--ds-tag-orange-bg)] text-[var(--ds-tag-orange-text)]',
+  live: 'bg-[var(--ds-tag-green-bg)] text-[var(--ds-tag-green-text)]',
+  at_risk: 'bg-[var(--ds-tag-red-bg)] text-[var(--ds-tag-red-text)]',
+  churned: 'bg-[var(--ds-tag-gray-bg)] text-[var(--ds-tag-gray-text)]',
+  demo: 'bg-[var(--ds-tag-purple-bg)] text-[var(--ds-tag-purple-text)]',
+  archived: 'bg-[var(--ds-tag-gray-bg)] text-[var(--ds-tag-gray-text)]'
+};
+
 function Card({ card, canMove }: { card: ClientCard; canMove: boolean }) {
   const disabled = !canMove || card.locked;
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
@@ -51,7 +63,7 @@ function Card({ card, canMove }: { card: ClientCard; canMove: boolean }) {
     <div
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform) }}
-      className={`bg-card rounded-lg border px-3 pt-2.5 pb-2 text-sm ${isDragging ? 'z-10 opacity-70 shadow-md' : ''}`}
+      className={`bg-card rounded-lg border p-2 text-[13px] ${isDragging ? 'z-10 opacity-70 shadow-[var(--ds-shadow-strong)]' : ''}`}
     >
       <button
         type='button'
@@ -59,8 +71,8 @@ function Card({ card, canMove }: { card: ClientCard; canMove: boolean }) {
         {...attributes}
         {...listeners}
       >
-        <span className='block font-medium'>{card.name}</span>
-        <span className='ticket-meta mt-1.5 block border-t border-dashed pt-1.5'>
+        <span className='block px-1 font-medium'>{card.name}</span>
+        <span className='text-muted-foreground mt-1 block px-1 text-xs'>
           {card.plan} · Health {card.health}
         </span>
         <span className='sr-only'>
@@ -69,7 +81,7 @@ function Card({ card, canMove }: { card: ClientCard; canMove: boolean }) {
       </button>
       <Link
         href={`/admin/clients/${card.id}`}
-        className='text-primary-text mt-2 inline-block text-xs underline-offset-4 hover:underline'
+        className='text-primary-text hover:bg-muted mt-1 inline-block rounded px-1 text-xs'
       >
         Open client
       </Link>
@@ -91,16 +103,21 @@ function Column({
     <section
       ref={setNodeRef}
       aria-label={`${stage.name} stage`}
-      className={`hover:bg-secondary/60 bg-secondary/30 min-h-48 w-64 shrink-0 space-y-2.5 rounded-xl p-2.5 ${isOver ? 'ring-primary ring-2' : ''}`}
+      className={`min-h-48 w-56 shrink-0 space-y-1 border-l p-2 first:border-l-0 ${isOver ? 'bg-[var(--ds-accent-tint)]' : ''}`}
     >
-      <div className='flex justify-between gap-2 px-1 pt-1'>
-        <h2 className='font-medium'>{stage.name}</h2>
-        <span className='ticket-meta'>{cards.length}</span>
+      <div className='flex items-center justify-between gap-2 px-1 pb-1'>
+        <h2
+          className={`inline-flex h-5 items-center gap-1.5 rounded px-2 text-xs font-medium ${STAGE_TAG[stage.id]}`}
+        >
+          <span aria-hidden='true' className='size-1.5 rounded-full bg-current' />
+          {stage.name}
+        </h2>
+        <span className='text-muted-foreground text-xs tabular-nums'>{cards.length}</span>
       </div>
       {cards.map((card) => (
         <Card key={card.id} card={card} canMove={canMove} />
       ))}
-      {cards.length === 0 && <p className='text-muted-foreground text-xs'>No clients here.</p>}
+      {cards.length === 0 && <p className='text-muted-foreground px-1 text-xs'>No clients here.</p>}
     </section>
   );
 }
@@ -151,10 +168,7 @@ export function ClientsBoard({
           : 'Only a Kynetic admin can move clients between stages.'}
       </p>
       <DndContext sensors={sensors} onDragEnd={onDragEnd}>
-        <div
-          className='relative flex gap-4 overflow-x-auto pb-4'
-          aria-label='Client lifecycle board'
-        >
+        <div className='relative flex overflow-x-auto pb-4' aria-label='Client lifecycle board'>
           {CLIENT_STAGES.map((stage) => (
             <Column
               key={stage.id}

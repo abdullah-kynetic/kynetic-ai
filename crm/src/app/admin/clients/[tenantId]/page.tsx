@@ -62,10 +62,7 @@ export default async function ClientOverviewPage({
           </StatusPill>
         }
       />
-      <nav
-        aria-label='Client tabs'
-        className='-mx-1 flex flex-wrap items-center gap-1 border-b pb-2'
-      >
+      <nav aria-label='Client tabs' className='flex flex-wrap items-center gap-1 border-b'>
         {[
           ['Overview', base],
           ['Systems', `${base}/systems`],
@@ -80,20 +77,20 @@ export default async function ClientOverviewPage({
             href={href}
             aria-current={href === base ? 'page' : undefined}
             className={cn(
-              'inline-flex min-h-11 items-center rounded-full px-4 text-[13px] font-medium',
+              '-mb-px inline-flex min-h-10 items-center rounded-t-md border-b px-3 text-[13px] font-medium [@media(pointer:coarse)]:min-h-11',
               href === base
-                ? 'bg-primary text-primary-foreground'
-                : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
+                ? 'border-foreground text-foreground'
+                : 'text-muted-foreground hover:bg-muted hover:text-foreground border-transparent'
             )}
           >
             {label}
           </Link>
         ))}
         <details className='relative'>
-          <summary className='text-muted-foreground hover:bg-secondary hover:text-foreground inline-flex min-h-11 cursor-pointer items-center rounded-full px-4 text-[13px] font-medium'>
+          <summary className='text-muted-foreground hover:bg-muted hover:text-foreground -mb-px inline-flex min-h-10 cursor-pointer items-center rounded-t-md border-b border-transparent px-3 text-[13px] font-medium [@media(pointer:coarse)]:min-h-11'>
             More setup
           </summary>
-          <div className='bg-popover absolute z-10 mt-1 grid min-w-52 gap-1 rounded-xl border p-2 shadow-[0_8px_24px_rgb(20_16_12/0.12)]'>
+          <div className='bg-popover absolute z-10 mt-1 grid min-w-52 gap-1 rounded-xl border p-2 shadow-[var(--shadow-popover)]'>
             {[
               ['Build stage', `${base}/build`],
               ['Payback and ROI', `${base}/roi`],
@@ -116,7 +113,7 @@ export default async function ClientOverviewPage({
         {access.role === 'admin' && (
           <Link
             href={`${base}/offboard`}
-            className='text-alert hover:bg-alert-soft ml-auto inline-flex min-h-11 items-center rounded-full px-4 text-[13px] font-medium'
+            className='text-alert hover:bg-alert-soft ml-auto inline-flex min-h-10 items-center rounded-md px-3 text-[13px] font-medium [@media(pointer:coarse)]:min-h-11'
           >
             Offboard
           </Link>
@@ -124,17 +121,17 @@ export default async function ClientOverviewPage({
       </nav>
       <div className='grid gap-4 lg:grid-cols-2 [&>section]:min-w-0'>
         <A2pCard tenantId={tenant.id} tracking={a2p} canEdit={access.role === 'admin'} />
-        <section className='bg-card rounded-[var(--radius-card)] border p-4 sm:p-5'>
-          <h2 className='text-lg font-medium'>Profile</h2>
+        <section className='bg-card rounded-[var(--radius-card)] border p-4'>
+          <h2 className='text-sm font-medium'>Profile</h2>
           <dl className='mt-3 space-y-2 text-sm'>
-            <div>
+            <div className='grid grid-cols-[6.5rem_1fr] items-baseline gap-2'>
               <dt className='text-muted-foreground'>Status</dt>
               <dd>
                 {tenant.status} · {tenant.plan}
                 {tenant.pricingTier ? ` · ${tenant.pricingTier}` : ''}
               </dd>
             </div>
-            <div>
+            <div className='grid grid-cols-[6.5rem_1fr] items-baseline gap-2'>
               <dt className='text-muted-foreground'>Owner</dt>
               <dd>
                 {overview.owners.length
@@ -144,31 +141,31 @@ export default async function ClientOverviewPage({
                     : 'No owner yet.'}
               </dd>
             </div>
-            <div>
+            <div className='grid grid-cols-[6.5rem_1fr] items-baseline gap-2'>
               <dt className='text-muted-foreground'>Phone</dt>
               <dd>{tenant.phone ?? 'No transfer number yet.'}</dd>
             </div>
-            <div>
+            <div className='grid grid-cols-[6.5rem_1fr] items-baseline gap-2'>
               <dt className='text-muted-foreground'>Time zone</dt>
               <dd>{tenant.timezone}</dd>
             </div>
-            <div>
+            <div className='grid grid-cols-[6.5rem_1fr] items-baseline gap-2'>
               <dt className='text-muted-foreground'>Hours</dt>
               <dd>{tenant.hours || 'No business hours yet.'}</dd>
             </div>
-            <div>
+            <div className='grid grid-cols-[6.5rem_1fr] items-baseline gap-2'>
               <dt className='text-muted-foreground'>Services</dt>
               <dd>{tenant.services.length ? tenant.services.join(', ') : 'No services yet.'}</dd>
             </div>
-            <div>
+            <div className='grid grid-cols-[6.5rem_1fr] items-baseline gap-2'>
               <dt className='text-muted-foreground'>Service area</dt>
               <dd>{tenant.zips.length ? tenant.zips.join(', ') : 'No zip codes yet.'}</dd>
             </div>
           </dl>
         </section>
 
-        <section className='bg-card rounded-[var(--radius-card)] border p-4 sm:p-5'>
-          <h2 className='text-lg font-medium'>Booking guarantee</h2>
+        <section className='bg-card rounded-[var(--radius-card)] border p-4'>
+          <h2 className='text-sm font-medium'>Booking guarantee</h2>
           <p className='text-muted-foreground mt-1 text-sm'>
             20% more booked appointments than last month, measured over 30 days.
           </p>
@@ -204,8 +201,8 @@ export default async function ClientOverviewPage({
           )}
         </section>
 
-        <section className='bg-card rounded-[var(--radius-card)] border p-4 sm:p-5'>
-          <h2 className='text-lg font-medium'>Systems</h2>
+        <section className='bg-card rounded-[var(--radius-card)] border p-4'>
+          <h2 className='text-sm font-medium'>Systems</h2>
           {active.length === 0 ? (
             <p className='text-muted-foreground mt-3 text-sm'>No systems are on yet.</p>
           ) : (
@@ -222,8 +219,8 @@ export default async function ClientOverviewPage({
           )}
         </section>
 
-        <section className='bg-card rounded-[var(--radius-card)] border p-4 sm:p-5'>
-          <h2 className='text-lg font-medium'>Pipeline</h2>
+        <section className='bg-card rounded-[var(--radius-card)] border p-4'>
+          <h2 className='text-sm font-medium'>Pipeline</h2>
           {overview.stages.length === 0 ? (
             <p className='text-muted-foreground mt-3 text-sm'>No pipeline yet.</p>
           ) : (
@@ -232,8 +229,8 @@ export default async function ClientOverviewPage({
         </section>
 
         {access.role === 'admin' && (
-          <section className='bg-card rounded-[var(--radius-card)] border p-4 sm:p-5'>
-            <h2 className='text-lg font-medium'>Spend cap</h2>
+          <section className='bg-card rounded-[var(--radius-card)] border p-4'>
+            <h2 className='text-sm font-medium'>Spend cap</h2>
             <p className='text-muted-foreground mt-1 text-sm'>
               Month-to-date provider cost. Blank means no cap. This does not change the monthly fee.
             </p>
@@ -256,7 +253,7 @@ export default async function ClientOverviewPage({
                 Save cap
               </button>
             </form>
-            <h2 className='mt-6 text-lg font-medium'>AI spend cap</h2>
+            <h2 className='mt-6 text-sm font-medium'>AI spend cap</h2>
             <p className='text-muted-foreground mt-1 text-sm'>
               Month-to-date model cost. Blank means the platform default applies. At the cap, no
               further model calls run for this client.
@@ -289,8 +286,8 @@ export default async function ClientOverviewPage({
           </section>
         )}
 
-        <section className='bg-card rounded-[var(--radius-card)] border p-4 sm:p-5 lg:col-span-2'>
-          <h2 className='text-lg font-medium'>Recent activity</h2>
+        <section className='bg-card rounded-[var(--radius-card)] border p-4 lg:col-span-2'>
+          <h2 className='text-sm font-medium'>Recent activity</h2>
           {overview.activity.length === 0 ? (
             <p className='text-muted-foreground mt-3 text-sm'>No activity yet.</p>
           ) : (
