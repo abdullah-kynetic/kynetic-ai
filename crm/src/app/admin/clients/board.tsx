@@ -63,7 +63,7 @@ function Card({ card, canMove }: { card: ClientCard; canMove: boolean }) {
     <div
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform) }}
-      className={`bg-card rounded-lg border p-2 text-[13px] ${isDragging ? 'z-10 opacity-70 shadow-[var(--ds-shadow-strong)]' : ''}`}
+      className={`bg-card rounded-lg border p-2 text-[13px] leading-snug ${isDragging ? 'z-10 opacity-70 shadow-[var(--ds-shadow-strong)]' : ''}`}
     >
       <button
         type='button'
@@ -103,7 +103,7 @@ function Column({
     <section
       ref={setNodeRef}
       aria-label={`${stage.name} stage`}
-      className={`min-h-48 w-56 shrink-0 space-y-1 border-l p-2 first:border-l-0 ${isOver ? 'bg-[var(--ds-accent-tint)]' : ''}`}
+      className={`min-h-48 w-[200px] shrink-0 space-y-1 border-l p-2 first:border-l-0 ${isOver ? 'bg-[var(--ds-accent-tint)]' : ''}`}
     >
       <div className='flex items-center justify-between gap-2 px-1 pb-1'>
         <h2
@@ -153,7 +153,7 @@ export function ClientsBoard({
   }
 
   return (
-    <div className='min-w-0 space-y-4'>
+    <div className='min-w-0 space-y-2'>
       {error && (
         <div
           role='alert'
@@ -162,7 +162,7 @@ export function ClientsBoard({
           Client stage was not saved. {error}
         </div>
       )}
-      <p className='text-muted-foreground text-sm'>
+      <p className='text-muted-foreground text-sm ds:text-[13px]'>
         {canMove
           ? 'Drag a client to another stage. Each move is saved and recorded in the audit log.'
           : 'Only a Kynetic admin can move clients between stages.'}

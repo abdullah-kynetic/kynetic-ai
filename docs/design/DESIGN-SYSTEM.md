@@ -8,51 +8,42 @@ Status: proposed 2026-12-24, demo only. It applies to the two demo screens on br
 
 ## 1. Tokens
 
-Tokens live in `crm/src/styles/themes/ds-look.css`, scoped to `[data-look='ds']`. Never write a raw hex, px size or shadow in a component when a token exists.
+Tokens live in `crm/src/styles/themes/ds-look.css`, scoped to `html[data-look='ds']`. Never write a raw hex, px size or shadow in a component when a token exists.
 
 ### Color (light / dark)
 
+All colors are Twenty's display-p3 values, written as `color(display-p3 r g b)`. Gray steps are shown as the single channel value.
+
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `--ds-bg-primary` | #ffffff | #171717 | Cards, content area, table body |
-| `--ds-bg-secondary` | #fcfcfc | #1b1b1b | Card bodies, input wells |
-| `--ds-bg-tertiary` | #f1f1f1 | #1d1d1d | Page background, sidebar, hover on controls |
-| `--ds-bg-quaternary` | #ebebeb | #222222 | Pressed |
-| `--ds-wash-light` | rgb(0 0 0 / 4%) | rgb(255 255 255 / 6%) | Row and menu hover |
-| `--ds-wash-medium` | rgb(0 0 0 / 8%) | rgb(255 255 255 / 10%) | Active nav row |
-| `--ds-border-light` | #f1f1f1 | #1d1d1d | Row dividers |
-| `--ds-border-medium` | #ebebeb | #222222 | Card, input, button borders |
-| `--ds-border-strong` | #d6d6d6 | #484848 | Rare emphasis |
-| `--ds-text-primary` | #333333 | #ebebeb | Body, titles |
-| `--ds-text-secondary` | #666666 | #b3b3b3 | Labels, button text |
-| `--ds-text-tertiary` | #6b6b6b | #8c8c8c | Placeholders, column headers, counts |
-| `--ds-text-light` | #b3b3b3 | #666666 | Disabled |
-| `--ds-inverted-bg` | #333333 | #ebebeb | Solid button |
-| `--ds-inverted-text` | #ffffff | #171717 | Solid button label |
-| `--ds-accent` | #4562d6 | #4562d6 | Primary action, focus, active tab |
-| `--ds-accent-hover` | #3b57cc | #5871e0 | Accent hover |
-| `--ds-accent-text` | #4150c0 | #a1b0ff | Links |
-| `--ds-accent-tint` | #eef1fd | #1a2446 | Selected row, selected card |
-| `--ds-danger` | #d4504b | #ff8a80 | Danger text |
-| `--ds-danger-tint` | #fdecec | #3a1b1a | Danger fill |
-| `--ds-success` | #1e7a46 | #6fbf8e | Success text |
-| `--ds-warning` | #8a5a06 | #f2b552 | Warning text |
-| `--ds-overlay` | rgb(0 0 0 / 72%) | rgb(0 0 0 / 72%) | Tooltip, scrim |
+| `--ds-page` | 0.976 | 0.098 | Viewport and sidebar background |
+| `--ds-bg-primary` | 1 | 0.09 | Content card, tables, inputs |
+| `--ds-bg-secondary` | 0.988 | 0.106 | Top bar, card bodies |
+| `--ds-bg-tertiary` | 0.945 | 0.114 | Control hover |
+| `--ds-bg-quaternary` | 0.922 | 0.133 | Control pressed |
+| `--ds-wash-lighter / light / medium / strong` | black 2% / 3.9% / 7.8% / 16.1% | white 3.1% / 5.9% / 10.2% / 14.1% | Button fill, row and nav hover, active nav |
+| `--ds-border-light / medium / strong` | 0.945 / 0.922 / 0.839 | 0.114 / 0.133 / 0.282 | Row dividers / cards and inputs / emphasis |
+| `--ds-text-primary` | 0.2 | 0.922 | Body, titles |
+| `--ds-text-secondary` | 0.4 | 0.702 | Labels, button text, inactive nav |
+| `--ds-text-tertiary` | **0.44** (Twenty 0.6) | **0.53** (Twenty 0.506) | Column headers, counts, section titles. Darkened for AA. |
+| `--ds-text-light`, `--ds-text-extra-light` | 0.702, 0.8 | 0.4, 0.298 | Placeholders and disabled only |
+| `--ds-inverted-bg / text` | 0.2 / 1 | 0.922 / 0.09 | Solid button |
+| `--ds-accent` | 0.276 0.384 0.837 | same | Focus, accent button |
+| `--ds-accent-text` | 0.256 0.354 0.755 | 0.63 0.69 1 | Links |
+| `--ds-accent-tint` | 0.933 0.948 0.992 | 0.105 0.141 0.275 | Selected row, drop target |
+| `--ds-danger` | 0.744 0.234 0.222 | 1 0.57 0.55 | Danger text |
+| `--ds-tag-{gray,red,purple,blue,green,orange,yellow}-bg / -text` | Twenty tag values | Twenty tag values | Status tags. Orange and green light text darkened for AA. |
 
-**Contrast rule.** Twenty's own gray text (#999 tertiary, #ebebeb input border) is too light for our WCAG 2.2 AA rule, so text tertiary is #6b6b6b (4.5:1 on both the white card and the gray page) and form-control borders are #8f8f8f (3:1). Test `DS-LOOK-A1..A3` enforces this from the shipped CSS.
-
-Status tags use a tinted pair: `--ds-tag-{green,blue,orange,red,gray,purple}-bg` and `-text`. A tag is never a solid saturated block.
-
-The one accent is blue. Brand orange from the older system is **not** used for chrome in this look. It may appear only in the logo and marketing assets.
+**Contrast rule.** Only text colors that fail WCAG 2.2 AA are changed, and each change is listed with its reason in `TWENTY-STUDY.md` section 13. Test `DS-LOOK-A1..A3` reads the shipped CSS, converts p3 to sRGB and enforces 4.5:1. Input borders follow Twenty (about 1.2:1) and are flagged there as a decision for Abdullah.
 
 ### Type
 
 - Family: Inter (already loaded). Mono: Geist Mono (already loaded), only for ids, code and numbers in code-like columns.
-- Root size 13px on the app shell. Use `rem` against that, or the px values below.
+- Root size is 13px inside the look (`html[data-look='ds']`), and Tailwind's `--spacing` is 4px, so `p-3` is 12px and `text-sm` is 13px. Do not write px sizes that fight this.
 
 | Token | px | Use |
 |---|---|---|
-| `--ds-text-xs` | 11 | Counts, key caps |
+| `--ds-text-xs` | 11 (0.85rem) | Counts, key caps, section titles |
 | `--ds-text-sm` | 12 | Section labels, tag text, helper text |
 | `--ds-text-md` | 13 | Everything else |
 | `--ds-text-lg` | 16 | Page and record titles |
@@ -75,8 +66,8 @@ Weights: 400 body, 500 labels, buttons and titles, 600 only for a number that mu
 | Component | Rule |
 |---|---|
 | Page frame | Gray page (`bg-tertiary`). Sidebar on the gray. Content is a white card, 1px `border-medium`, radius 8, inset 8px from the viewport edge. |
-| Sidebar | Rows 32px, radius 4, 16px icon, 8px gap, 13px/500. Hover `wash-light`, active `wash-medium` with primary text. Group labels 12px/500 tertiary. No heavy filled pill. |
-| Top bar | 48px. Breadcrumb or icon and title on the left, actions on the right. One accent button at most. |
+| Sidebar | 220px wide on the page gray. Rows 28px, padding 4px, radius 8, 16px icon, 13px regular, secondary text (primary when active). Hover and active both `wash-light`. Section titles 28px high, 11px/600 tertiary. Sections 12px apart. |
+| Top bar | 48px, `bg-secondary`, 1px `border-medium` below, 12px side padding. Breadcrumb or icon and title on the left, 24px ghost icon buttons on the right. One accent button at most. |
 | Tabs | 40px high, 13px/500, secondary text. Active tab is primary text with a 1px inverted underline. No filled pill. |
 | Button default | 32px, radius 8, 1px `border-medium`, transparent fill, secondary text, hover `bg-tertiary`, pressed `bg-quaternary`, disabled 50%. |
 | Button primary | `inverted-bg` fill, `inverted-text`. For the page's main action in neutral screens. |
@@ -86,7 +77,7 @@ Weights: 400 body, 500 labels, buttons and titles, 600 only for a number that mu
 | Input / select | 32px, radius 8, 1px `border-medium`, `bg-primary` fill, 8px side padding, placeholder tertiary. Focus: border `accent`. Error: border `danger`. |
 | Checkbox | 16px, radius 4, 1px `border-strong`, accent fill when checked. |
 | Chip | 20px high, radius 4, 4px padding, leading 12 to 16px avatar or icon, 13px text. For people and relations. |
-| Tag | 20px high, radius 4, 0 8px padding, tinted pair, optional 6px leading dot. For status and select values. |
+| Tag | 20px high, radius 4, 0 8px padding, 13px regular, tinted pair, optional 6px leading dot. For status and select values. |
 | Avatar | People round, companies and workspaces 4px radius. Sizes 16, 24, 32, 40. Initials on a tinted fill. |
 | Card | 1px `border-medium`, radius 8, `bg-primary`. Header 8px 16px, 12px/500, bottom border `border-light`. Body 16px. No shadow. |
 | Menu / popover | `bg-primary`, 1px `border-medium`, radius 8, `shadow-strong`, 8px padding, rows 32px radius 4, hover `wash-light`. |
@@ -167,7 +158,11 @@ Weights: 400 body, 500 labels, buttons and titles, 600 only for a number that mu
 9. Keep every existing test green and add a test for any new behavior.
 10. Add anything new to this doc.
 
-## 6. Open items
+## 6. Density
+
+Tight is the rule. Page padding 12px, gap between blocks 8px (12px between columns), cards 12px padding, rows 28 to 32px, controls 32px, tabs 40px. Nothing is centered in a max-width box inside the look: content fills the card.
+
+## 7. Open items
 
 - Whether to keep the Cormorant display font anywhere in the app shell (default here: no).
 - Whether the brand orange should return as a secondary accent for client-facing pages (default here: no).

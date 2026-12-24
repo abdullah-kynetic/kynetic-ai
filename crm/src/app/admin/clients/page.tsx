@@ -18,9 +18,9 @@ export default async function ClientsBoardPage() {
     { label: 'Churned', value: count('churned') }
   ];
   return (
-    <div className='flex min-w-0 flex-col gap-6'>
+    <div className='flex min-w-0 flex-col gap-6 ds:gap-2'>
       <div className='flex flex-wrap items-center justify-between gap-3'>
-        <p className='text-muted-foreground text-[15px]'>
+        <p className='text-muted-foreground text-[15px] ds:text-[13px]'>
           {rows.length === 0
             ? 'No clients yet.'
             : `${rows.length} ${rows.length === 1 ? 'client' : 'clients'} across the lifecycle`}

@@ -15,7 +15,7 @@ Items marked **(source)** come from Twenty's theme files. Items marked **(docs i
 
 ## 1. Page frame
 
-- Page background is the tertiary gray. The sidebar sits on that gray with no border of its own.
+- Page background is `gray3` (display-p3 0.976, about #F9F9F9), the viewport color in `DefaultLayout`. The navigation drawer has no background of its own, so it sits on that gray. **(source)**
 - The main area is a white card with a 1px border and an 8px radius, inset from the gray page. This framing is the single most recognizable part of the look **(docs image 00, 03, 16)**.
 - Root font size is **13px**, Inter, antialiased **(source)**. All rem values below are against 13px.
 - Top bar height **48px** **(source)**. Left side holds a breadcrumb or page title with an icon. Right side holds the actions, with one solid blue "Create" button **(docs image 16)**.
@@ -32,7 +32,8 @@ All values are display-p3 in Twenty. Hex equivalents are close sRGB matches for 
 |---|---|
 | Background primary | white (gray1, 1.0) |
 | Background secondary | gray2, 0.988 (about #FCFCFC) |
-| Background tertiary (page, sidebar) | 0.945 (about #F1F1F1) |
+| Page and drawer background | gray3, 0.976 (about #F9F9F9) |
+| Background tertiary (hover fill on controls) | 0.945 (about #F1F1F1) |
 | Background quaternary (pressed) | 0.922 (about #EBEBEB) |
 | Hover wash | black at 3.9% / 7.8% / 16.1% (light / medium / strong) |
 | Border light / medium / strong | 0.945 / 0.922 / 0.839 gray |
@@ -107,17 +108,19 @@ All values are display-p3 in Twenty. Hex equivalents are close sRGB matches for 
 
 ### Sidebar
 - On the tertiary gray page background. Workspace switcher with a small logo tile at the top, then a search field, then groups with 12px medium gray labels ("Favorites", "Workspace").
-- Rows are **32px tall**, radius 4, with a 16px icon, 8px gap and 13px medium text. Hover is the light wash. The active row has the medium wash and primary text **(source, docs image 03, 16)**.
+- Drawer width 220px by default (min 180, max 350). Sections are 12px apart. **(source `NavigationDrawer` constants)**
+- Rows are **28px tall** (`spacing[7]`), padding 4px, **radius 8**, 16px icon, 13px regular text. Inactive text is secondary gray, active is primary. Hover and active both use the light wash (black at 3.9%, white at 5.9% in dark). **(source `NavigationDrawerItem`)** An earlier draft of this study said 32px and radius 4; that was wrong.
+- Section titles are 28px tall, 11px semi-bold, tertiary gray. **(source `NavigationDrawerSectionTitle`)**
 - A user or settings row is pinned to the bottom.
 
 ### Top bar
-- 48px, same background as the content card, no bottom border beyond the card edge. Breadcrumb or icon plus title left. View switcher, filter, sort, options and the primary button right.
+- 48px high, **secondary background (0.988)**, 1px medium bottom border, 12px side padding, 8px gap between items **(source `StyledPageHeader`, `APP_HEADER_HEIGHT`)**. Title 13px medium, icons 16px. Breadcrumb or icon plus title left, actions right, icon buttons 24px.
 
 ### View bar (above tables and boards)
 - A row of tabs naming saved views with an icon each, then Filter, Sort, Group, Options as small ghost buttons, then a right-aligned search icon. Height 40px. The active view has a 1px bottom underline in the inverted color **(source `TabButton`)**.
 
 ### Record table
-- Row height **32px**. Checkbox column 28 to 32px. Minimum column width 104px. Cell padding 8px **(source)**.
+- Row height **32px**, header cell height 32px with 8px side padding and medium-weight text. Checkbox column 28px, drag column 12px, add-column button 32px. Minimum column width 104px. Display cells have 8px left padding **(source `RecordTable*` constants)**.
 - Header row: 13px medium tertiary gray text with an icon, 1px light bottom border, no filled background.
 - Body rows: 1px light bottom border and right border between cells (a light grid), primary text, links and relations shown as chips.
 - Hover row gets the light wash. Selected row gets a blue tint. The focused cell has a 1px accent outline **(source, docs image 06, 07)**.
@@ -231,3 +234,18 @@ All values are display-p3 in Twenty. Hex equivalents are close sRGB matches for 
 
 - Exact kanban column header and card hover states, filter chip layout, command menu layout and empty-state wording in the live app **(not verified)**.
 - Squircle corners: Twenty uses `corner-shape` on Chromium 139+ with larger radii. We use plain rounded corners with the radii above.
+
+## 13. Deliberate differences from Twenty (2026-12-24, second pass)
+
+Every color in `ds-look.css` is Twenty's own display-p3 value. These are the only changes, each one forced by WCAG 2.2 AA text contrast, checked by test `DS-LOOK-A1..A3` against the shipped CSS:
+
+| Token | Twenty | Ours | Why |
+|---|---|---|---|
+| Text tertiary, light | gray 0.6 | gray 0.44 | 0.6 is 2.8:1 on white. 0.44 is 4.5:1 or better on the card, header and page. |
+| Text tertiary, dark | gray 0.506 | gray 0.53 | 0.506 is 4.4:1 on the header. |
+| Tag text, orange, light | 0.76 0.34 0 | 0.6 0.26 0 | 3.9:1 on its tint. |
+| Tag text, green, light | 0.19 0.5 0.32 | 0.17 0.46 0.29 | 4.4:1 on its tint. |
+
+Not changed, but worth a decision: Twenty draws input borders in its medium border color, which is about 1.2:1 against white. WCAG 1.4.11 asks 3:1 for form-control borders. The first pass used a darker border; this pass follows Twenty exactly, per Abdullah's request, so inputs are fainter than the older portal. Muted and disabled text (gray light, extra light) is used only for placeholders and disabled states.
+
+Other differences, structural: the logo wordmark stays above the workspace row; our page title and description sit above the area tabs; our client page keeps its existing sections, split into a left summary column (Profile, Systems, Pipeline) and a right column (A2P, Booking guarantee, Spend cap, Recent activity); Twenty's record page has tabs on the right instead of a tab row across the top.

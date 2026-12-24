@@ -73,12 +73,12 @@ function Part(props: {
 /** SPEC-1-21: A2P 10DLC brand and campaign status for one client. Status only; Abdullah registers in Twilio. */
 export function A2pCard(props: { tenantId: string; tracking: A2pTracking; canEdit: boolean }) {
   return (
-    <section className='bg-card rounded-[var(--radius-card)] border p-4'>
+    <section className='bg-card rounded-[var(--radius-card)] border p-3'>
       <h2 className='text-sm font-medium'>Texting registration (A2P 10DLC)</h2>
       <p className='text-muted-foreground mt-1 text-sm' role='status'>
         {a2pTrackingSummary(props.tracking)}
       </p>
-      <div className='mt-3 grid gap-4'>
+      <div className='mt-2 grid gap-2'>
         <Part
           tenantId={props.tenantId}
           part='brand'

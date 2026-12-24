@@ -17,7 +17,7 @@ export function GuaranteeForm(props: {
     { status: 'idle' }
   );
   return (
-    <form action={action} className='mt-4 grid gap-3 sm:grid-cols-2'>
+    <form action={action} className='mt-2 grid gap-2 sm:grid-cols-2'>
       <input type='hidden' name='tenantId' value={props.tenantId} />
       <div className='flex flex-col gap-1.5'>
         <Label htmlFor='guarantee-start'>Measurement start</Label>

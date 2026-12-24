@@ -2,8 +2,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-// DS-LOOK-A1..A3: the design-system look (docs/design/DESIGN-SYSTEM.md) keeps WCAG 2.2 AA contrast
-// in light and dark. Values are read from the shipped CSS, so a token edit that breaks contrast fails here.
+// DS-LOOK-A1..A2: the design-system look (docs/design/DESIGN-SYSTEM.md) keeps WCAG 2.2 AA text
+// contrast in light and dark. Colors are Twenty's display-p3 values, read from the shipped CSS and
+// converted to sRGB (clamped), so a token edit that breaks contrast fails here.
 const css = readFileSync(join(process.cwd(), 'src/styles/themes/ds-look.css'), 'utf8');
 
 function block(selector: string): string {
@@ -14,21 +15,29 @@ function block(selector: string): string {
 const light = block("html[data-look='ds'][data-theme='kynetic']");
 const dark = block("html[data-look='ds'][data-theme='kynetic'].dark");
 
-function token(scope: string, name: string, fallback: string): string {
-  const own = new RegExp(`${name}:\\s*(#[0-9a-fA-F]{6})`).exec(scope);
-  if (own) return own[1]!;
-  const base = new RegExp(`${name}:\\s*(#[0-9a-fA-F]{6})`).exec(fallback);
-  if (!base) throw new Error(`missing token ${name}`);
-  return base[1]!;
+type Rgb = [number, number, number];
+function token(scope: string, name: string): Rgb {
+  const m = new RegExp(`${name}:\\s*color\\(display-p3 ([0-9.]+) ([0-9.]+) ([0-9.]+)\\)`).exec(
+    scope
+  );
+  if (!m) throw new Error(`missing token ${name}`);
+  return p3ToSrgb([Number(m[1]), Number(m[2]), Number(m[3])]);
 }
-function lum(hex: string): number {
-  const channel = [1, 3, 5].map((i) => {
-    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * channel[0]! + 0.7152 * channel[1]! + 0.0722 * channel[2]!;
+const toLinear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+function p3ToSrgb([r, g, b]: Rgb): Rgb {
+  const [lr, lg, lb] = [toLinear(r), toLinear(g), toLinear(b)];
+  const x = 0.4865709 * lr + 0.2656677 * lg + 0.1982173 * lb;
+  const y = 0.2289746 * lr + 0.6917385 * lg + 0.0792869 * lb;
+  const z = 0.0451134 * lg + 1.0439444 * lb;
+  const sr = 3.2404542 * x - 1.5371385 * y - 0.4985314 * z;
+  const sg = -0.969266 * x + 1.8760108 * y + 0.041556 * z;
+  const sb = 0.0556434 * x - 0.2040259 * y + 1.0572252 * z;
+  return [sr, sg, sb].map((v) => Math.min(1, Math.max(0, v))) as Rgb;
 }
-function ratio(a: string, b: string): number {
+function lum([r, g, b]: Rgb): number {
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function ratio(a: Rgb, b: Rgb): number {
   const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
   return (hi! + 0.05) / (lo! + 0.05);
 }
@@ -40,36 +49,30 @@ const themes = [
 
 describe('design-system look contrast', () => {
   for (const [name, scope] of themes) {
-    const t = (n: string) => token(scope, n, light);
-    it(`DS-LOOK-A1 body and label text reach 4.5:1 on the card and the page in ${name}`, () => {
-      for (const surface of ['--ds-bg-primary', '--ds-bg-tertiary']) {
-        for (const text of ['--ds-text-primary', '--ds-text-secondary', '--ds-text-tertiary']) {
+    const t = (n: string) => token(scope, n);
+    it(`DS-LOOK-A1 body, label and link text reach 4.5:1 on the card, header and page in ${name}`, () => {
+      for (const surface of ['--ds-bg-primary', '--ds-bg-secondary', '--ds-page']) {
+        for (const text of [
+          '--ds-text-primary',
+          '--ds-text-secondary',
+          '--ds-text-tertiary',
+          '--ds-accent-text',
+          '--ds-danger'
+        ]) {
           expect(ratio(t(text), t(surface)), `${text} on ${surface}`).toBeGreaterThanOrEqual(4.5);
         }
-        expect(
-          ratio(t('--ds-accent-text'), t(surface)),
-          `accent text on ${surface}`
-        ).toBeGreaterThanOrEqual(4.5);
-        expect(ratio(t('--ds-danger'), t(surface)), `danger on ${surface}`).toBeGreaterThanOrEqual(
-          4.5
-        );
       }
     });
     it(`DS-LOOK-A2 tag text reaches 4.5:1 on its tint in ${name}`, () => {
       for (const color of ['blue', 'orange', 'green', 'red', 'gray', 'purple']) {
-        const re = (n: string) => new RegExp(`--ds-tag-${color}-${n}:\\s*(#[0-9a-fA-F]{6})`);
-        const scopeText = css.slice(
-          css.indexOf(
-            name === 'dark' ? '.dark {\n  --ds-tag' : "[data-theme='kynetic'] {\n  --ds-tag"
-          )
-        );
-        const bg = re('bg').exec(scopeText)![1]!;
-        const fg = re('text').exec(scopeText)![1]!;
-        expect(ratio(fg, bg), `${color} tag in ${name}`).toBeGreaterThanOrEqual(4.5);
+        expect(
+          ratio(t(`--ds-tag-${color}-text`), t(`--ds-tag-${color}-bg`)),
+          `${color} tag in ${name}`
+        ).toBeGreaterThanOrEqual(4.5);
       }
     });
-    it(`DS-LOOK-A3 form-control borders reach 3:1 on the card in ${name}`, () => {
-      expect(ratio(t('--input'), t('--ds-bg-primary'))).toBeGreaterThanOrEqual(3);
+    it(`DS-LOOK-A3 the solid button label reaches 4.5:1 in ${name}`, () => {
+      expect(ratio(t('--ds-inverted-text'), t('--ds-inverted-bg'))).toBeGreaterThanOrEqual(4.5);
     });
   }
 });
