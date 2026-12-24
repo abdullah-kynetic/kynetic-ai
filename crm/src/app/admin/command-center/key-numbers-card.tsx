@@ -9,7 +9,7 @@ export function KeyNumbersCard({ numbers }: { numbers: KeyNumber[] }) {
         <h2 id='cc-numbers-title'>Key numbers</h2>
         <span>America/Chicago · change is against the whole previous period</span>
       </header>
-      <div className='cc-scroll'>
+      <div className='cc-scroll' tabIndex={0} role='region' aria-label='Key numbers table'>
         <table className='cc-table'>
           <caption className='sr-only'>Key numbers for today, this week and this month</caption>
           <thead>
