@@ -6,13 +6,14 @@ import { AppError } from '../errors';
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 // Machine callers: provider and lead webhooks (signature) and service tokens (bearer). Browsers do
-// not call these, and they have their own authentication.
+// not call these, and they have their own authentication. '/api/command-center/' is the agent task API (bearer).
 // '/api/email/unsubscribe' is the RFC 8058 one-click POST sent by mail clients (no Origin); signed token.
 // '/api/tools/connections/callback' is the Composio connect return (SPEC-COMP section 5); signed state, and
 // the connection turns active only after the provider confirms it.
 const MACHINE_PREFIXES = [
   '/api/hooks/',
   '/api/service/',
+  '/api/command-center/',
   '/api/email/unsubscribe',
   '/api/tools/connections/callback'
 ];

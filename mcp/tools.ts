@@ -2719,6 +2719,90 @@ export const TOOLS: ToolDefinition[] = [
     required: ['spentOn', 'vendor', 'category', 'amountCents'],
     repeat: 'A repeat records no second expense.'
   }),
+  read({
+    name: 'list_command_center_tasks',
+    title: 'List Command Center tasks',
+    summary:
+      'Lists the owner\'s open tasks in the Today, This week and This month lists (overdue ones first), or the newest completed tasks with status "done". Only works while the Command Center flag is on.',
+    auth: 'agency',
+    scope: 'tasks:read',
+    route: { method: 'GET', path: '/api/service/agency/command-center/tasks' },
+    pathParams: [],
+    queryParams: ['status'],
+    bodyParams: [],
+    freeText: ['title', 'notes', 'linkLabel'],
+    inputs: { status: { type: 'string', enum: ['done'], description: 'Send "done" for completed tasks. Leave out for open tasks.' } },
+    required: []
+  }),
+  write({
+    name: 'add_command_center_task',
+    title: 'Add a Command Center task',
+    summary:
+      'Adds one task to the owner\'s own list. ownerAgent is an agent name, or leave it out for the owner. A link needs linkKind, linkId and linkLabel together. Only works while the Command Center flag is on.',
+    auth: 'agency',
+    scope: 'tasks:write',
+    route: { method: 'POST', path: '/api/service/agency/command-center/tasks' },
+    pathParams: [],
+    queryParams: [],
+    bodyParams: ['title', 'notes', 'horizon', 'dueOn', 'priority', 'ownerAgent', 'linkKind', 'linkId', 'linkLabel'],
+    freeText: ['title', 'notes', 'linkLabel'],
+    inputs: {
+      title: { type: 'string', minLength: 1, maxLength: 200 },
+      notes: { type: 'string', maxLength: 2000 },
+      horizon: { type: 'string', enum: ['today', 'week', 'month'] },
+      dueOn: { type: 'string', format: 'date', description: 'YYYY-MM-DD.' },
+      priority: { type: 'string', enum: ['low', 'normal', 'high', 'urgent'] },
+      ownerAgent: { type: 'string', maxLength: 40, description: 'Agent name. Leave out for the owner.' },
+      linkKind: { type: 'string', enum: ['client', 'lead'] },
+      linkId: uuid('Id of the client or lead.'),
+      linkLabel: { type: 'string', minLength: 1, maxLength: 120, description: 'Name shown on the task.' }
+    },
+    required: ['title'],
+    repeat: 'A repeat with the same key adds no second task.'
+  }),
+  write({
+    name: 'update_command_center_task',
+    title: 'Update a Command Center task',
+    summary:
+      'Changes any of the fields of one task. Send status "done" to complete it or "open" to reopen it. Only works while the Command Center flag is on.',
+    auth: 'agency',
+    scope: 'tasks:write',
+    route: { method: 'PATCH', path: '/api/service/agency/command-center/tasks/{id}' },
+    pathParams: ['id'],
+    queryParams: [],
+    bodyParams: ['title', 'notes', 'horizon', 'dueOn', 'priority', 'status', 'ownerAgent', 'linkKind', 'linkId', 'linkLabel'],
+    freeText: ['title', 'notes', 'linkLabel'],
+    inputs: {
+      id: uuid('Task id.'),
+      title: { type: 'string', minLength: 1, maxLength: 200 },
+      notes: { type: 'string', maxLength: 2000 },
+      horizon: { type: 'string', enum: ['today', 'week', 'month'] },
+      dueOn: { type: ['string', 'null'], format: 'date', description: 'YYYY-MM-DD, or null to clear.' },
+      priority: { type: 'string', enum: ['low', 'normal', 'high', 'urgent'] },
+      status: { type: 'string', enum: ['open', 'done'] },
+      ownerAgent: { type: 'string', maxLength: 40, description: 'Agent name, or an empty string for the owner.' },
+      linkKind: { type: 'string', enum: ['client', 'lead'] },
+      linkId: uuid('Id of the client or lead.'),
+      linkLabel: { type: 'string', minLength: 1, maxLength: 120 }
+    },
+    required: ['id'],
+    repeat: 'A repeat sets the same values again, which changes nothing.'
+  }),
+  write({
+    name: 'complete_command_center_task',
+    title: 'Complete a Command Center task',
+    summary: 'Marks one Command Center task done. Only works while the Command Center flag is on.',
+    auth: 'agency',
+    scope: 'tasks:write',
+    route: { method: 'POST', path: '/api/service/agency/command-center/tasks/{id}/complete' },
+    pathParams: ['id'],
+    queryParams: [],
+    bodyParams: [],
+    freeText: [],
+    inputs: { id: uuid('Task id.') },
+    required: ['id'],
+    repeat: 'A repeat on a done task changes nothing.'
+  }),
   write({
     name: 'update_agency_expense',
     title: 'Edit an agency expense',
