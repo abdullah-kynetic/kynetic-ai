@@ -337,7 +337,8 @@ async function main(): Promise<void> {
     PWA_ENABLED: 'true',
     FIELD_MODE_ENABLED: 'true',
     // Command Center browser specs. The owner gate for agent tokens is the admin persona's own email.
-    COMMAND_CENTER_ENABLED: 'true',
+    // Off in the shared run so the sidebar keeps its 4-6 links; `bun run test:e2e:command-center` turns it on.
+    COMMAND_CENTER_ENABLED: process.env.E2E_COMMAND_CENTER ? 'true' : 'false',
     SERVICE_API_OWNER_EMAIL: 'admin@example.test'
   };
   // E2E_DEV=1 serves with `next dev` so page changes show without a build (screenshot review only).
