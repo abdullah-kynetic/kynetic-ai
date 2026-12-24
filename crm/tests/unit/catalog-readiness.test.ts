@@ -19,15 +19,17 @@ describe('SPEC-PR-03 catalog readiness', () => {
     for (const k of NINE) expect(readinessFor(k), k).not.toBeNull();
   });
 
-  it('SPEC-PR-03-A2 five are existing and four are catalog only; existing ones name real modules', () => {
+  it('SPEC-PR-03-A2 all nine are existing and none is catalog only; existing ones name real modules', () => {
     const rows = NINE.map((k) => readinessFor(k)!);
-    expect(rows.filter((r) => r.status === 'existing')).toHaveLength(5);
-    expect(rows.filter((r) => r.status === 'catalog_only')).toHaveLength(4);
-    for (const r of rows.filter((x) => x.status === 'existing')) {
-      expect(r.modules.length).toBeGreaterThan(0);
+    expect(rows.filter((r) => r.status === 'existing')).toHaveLength(9);
+    expect(rows.filter((r) => r.status === 'catalog_only')).toHaveLength(0);
+    // estimate_reminders has no module key of its own (SPEC-ER-01 section 4); every other one names real keys.
+    for (const k of NINE.filter((x) => x !== 'estimate_reminders')) {
+      const r = readinessFor(k)!;
+      expect(r.modules.length, k).toBeGreaterThan(0);
       for (const m of r.modules) expect(MODULE_KEYS as readonly string[]).toContain(m);
     }
-    for (const r of rows.filter((x) => x.status === 'catalog_only')) expect(r.modules).toEqual([]);
+    expect(readinessFor('estimate_reminders')!.modules).toEqual([]);
     expect(Object.keys(CATALOG_READINESS).sort()).toEqual([...NINE].sort());
   });
 

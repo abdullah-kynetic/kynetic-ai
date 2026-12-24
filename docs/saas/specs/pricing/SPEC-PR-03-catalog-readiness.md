@@ -18,11 +18,11 @@ Say, for each of the nine Phase 1 catalog systems, whether the portal already ha
 | `quote_follow_up` | existing | `quote_followup` module |
 | `reactivation` | existing | `reactivation` module (needs documented consent) |
 | `review_requests` | existing | `surveys` module, review link on every survey |
-| `full_seo` | catalog only | none yet |
-| `ai_receptionist` | catalog only | none yet (inbound calls only) |
-| `estimate_reminders` | catalog only | none yet |
-| `referral_requests` | catalog only | none yet |
-| `quote_calculator` | catalog only | none yet |
+| `full_seo` | existing | `seo` module (flag off) |
+| `ai_receptionist` | existing | `ai_receptionist` module, inbound calls only (flag off) |
+| `estimate_reminders` | existing | rides on booking; no module key of its own, per-client setting (flag off) |
+| `referral_requests` | existing | `referral_requests` module (flag off) |
+| `quote_calculator` | existing | `quote_calculator` module (flag off) |
 
 A catalog row staff add by hand shows "Not mapped yet" until it is added here.
 
@@ -30,7 +30,7 @@ A catalog row staff add by hand shows "Not mapped yet" until it is added here.
 | id | Criterion | Test |
 |---|---|---|
 | A1 | Each of the nine seeded keys has a readiness value | unit |
-| A2 | Exactly four are existing and five are catalog only; every existing one names a real module key | unit |
+| A2 | All nine are existing, none is catalog only; every existing one names a real module key except `estimate_reminders`, which has none | unit |
 | A3 | An unknown key has no readiness | unit |
 | A4 | After the seed every catalog row the service lists carries a readiness value | integration |
 

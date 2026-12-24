@@ -18,11 +18,16 @@ Dated 2026-12-23 (S4-D1). One table per Phase 1 system. Each row says what the s
 | [quote-follow-up.md](quote-follow-up.md) | Quote follow-up | S4 |
 | [reactivation.md](reactivation.md) | Reactivation | `reactivation` |
 | [review-requests.md](review-requests.md) | Review requests | S20 |
+| [seo.md](seo.md) | Full SEO | SPEC-SEO, `seo` |
+| [ai-receptionist.md](ai-receptionist.md) | AI receptionist, inbound only | SPEC-S4-A2, `ai_receptionist` |
+| [estimate-reminders.md](estimate-reminders.md) | Estimate reminders | SPEC-ER-01 |
+| [referral-requests.md](referral-requests.md) | Referral requests | SPEC-RR-01, `referral_requests` |
+| [quote-calculator.md](quote-calculator.md) | Instant quote calculator | SPEC-S4-A5, `quote_calculator` |
 
-The five new systems (SEO, AI receptionist, estimate reminders, referral requests, quote calculator) get tables in S4-D2 after their specs merge.
+The five newer systems (SEO, AI receptionist, estimate reminders, referral requests, quote calculator) got their tables in S4-D2.
 
 ## AI steps
-None of these five systems has an AI reasoning step. All are linear (recipes S1, S3, S4, S20 say "Reasoning step: None"). The voice conversation in speed to lead runs in the voice adapter and is outside these tables. So nothing here is flagged for cutting; the S4-D3 runner still checks that rule for the new systems.
+None of these ten systems has an AI reasoning step (the AI receptionist's replies come from policy code and fixed lines, no model). All are linear (recipes S1, S3, S4, S20 say "Reasoning step: None"). The voice conversation in speed to lead runs in the voice adapter and is outside these tables. So nothing here is flagged for cutting; the S4-D3 runner still checks that rule for the new systems.
 
 ## Source of truth
 Rows come from `docs/saas/recipes/*/CONTEXT.md` and `cases.md`, `crm/src/server/automations/*`, `crm/src/server/missed-call/service.ts`, `crm/src/server/reviews/auto.ts`, and the pricing specs. Where the code and a recipe disagree the row says so under Open points. No behavior was invented.
