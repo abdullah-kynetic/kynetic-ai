@@ -120,11 +120,11 @@ END $$;
 --> statement-breakpoint
 -- Tokens are only made and revoked by a signed-in admin, never by an agent token.
 CREATE POLICY cc_agent_tokens_admin_write ON cc_agent_tokens AS RESTRICTIVE FOR INSERT
-  WITH CHECK (app_role() = 'admin' AND app_user_id() IS NOT NULL);
+  WITH CHECK (app_role() = 'admin' AND tenant_id = app_tenant_id() AND app_user_id() IS NOT NULL);
 --> statement-breakpoint
 CREATE POLICY cc_agent_tokens_admin_update ON cc_agent_tokens AS RESTRICTIVE FOR UPDATE
-  USING (app_role() = 'admin' AND app_user_id() IS NOT NULL)
-  WITH CHECK (app_role() = 'admin' AND app_user_id() IS NOT NULL);
+  USING (app_role() = 'admin' AND tenant_id = app_tenant_id() AND app_user_id() IS NOT NULL)
+  WITH CHECK (app_role() = 'admin' AND tenant_id = app_tenant_id() AND app_user_id() IS NOT NULL);
 --> statement-breakpoint
 -- History is kept: no deletes anywhere, and the change log is append-only.
 REVOKE DELETE ON cc_task_templates, cc_tasks, cc_agent_tokens, cc_task_events FROM kynetic_app, kynetic_worker;
