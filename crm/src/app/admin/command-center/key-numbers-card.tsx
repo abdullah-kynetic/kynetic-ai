@@ -1,3 +1,4 @@
+/* oxlint-disable jsx-a11y/no-noninteractive-tabindex -- scrollable table regions must be keyboard focusable (WCAG 2.1.1) */
 import { PERIOD_KINDS, PERIOD_LABEL, type KeyNumber } from '@/server/command-center/key-numbers';
 import { formatChange, formatValue } from './format';
 
@@ -9,7 +10,7 @@ export function KeyNumbersCard({ numbers }: { numbers: KeyNumber[] }) {
         <h2 id='cc-numbers-title'>Key numbers</h2>
         <span>America/Chicago · change is against the whole previous period</span>
       </header>
-      <div className='cc-scroll' tabIndex={0} role='region' aria-label='Key numbers table'>
+      <div className='cc-scroll' role='region' aria-label='Key numbers table' tabIndex={0}>
         <table className='cc-table'>
           <caption className='sr-only'>Key numbers for today, this week and this month</caption>
           <thead>
