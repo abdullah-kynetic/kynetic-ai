@@ -16,6 +16,9 @@ import { getEnv } from '@/server/env';
 import { pendingDocuments } from '@/server/terms';
 import { termsRedirectTarget } from '@/server/terms/gate';
 import { brandingCss } from '@/lib/branding/color';
+import { DemoBanner } from '@/components/demo/demo-banner';
+import { demoNavGroup } from '@/config/demo-nav';
+import { isSampleDemoSlug } from '@/server/demo/sample-remodeling';
 import { NoClientSelected } from './no-client-selected';
 import type { Metadata } from 'next';
 import { cookies, headers } from 'next/headers';
@@ -86,7 +89,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
     : null;
   if (buildState && !isAllowedDuringBuild(requestPath(requestHeaders)))
     redirect('/dashboard/build');
-  const groups = buildState ? buildNavGroups : clientNavFor(shell.modules, navGroups);
+  const demo = isSampleDemoSlug(shell.tenant?.slug);
+  const baseGroups = buildState ? buildNavGroups : clientNavFor(shell.modules, navGroups);
+  const groups = demo ? [...baseGroups, demoNavGroup] : baseGroups;
   const adminHref =
     (shell.role === 'admin' || shell.role === 'va') && !shell.viewAs ? '/admin' : undefined;
   const defaultOpen = cookieStore.get('sidebar_state')?.value !== 'false';
@@ -132,6 +137,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
                 user={{ ...shell.user, roleLabel: roleLabel(shell.role) }}
               />
               <SidebarInset id='main-content' tabIndex={-1} className='scroll-mt-16'>
+                {demo && <DemoBanner />}
                 <Header
                   user={{ ...shell.user, roleLabel: roleLabel(shell.role) }}
                   adminHref={adminHref}

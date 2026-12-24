@@ -13,7 +13,9 @@ test('F-53/F-54 admin all-clients table shows synthetic tenants and health thres
   // The synthetic Kynetic agency tenant exists once the agency specs have run; it is not a client row.
   // Other specs onboard clients (E2E ...) into the same database, so only the seeded rows are counted.
   await expect(
-    adminPage.getByRole('row').filter({ hasNotText: /Kynetic AI \(synthetic\)|E2E |Ready Roofing/ })
+    adminPage.getByRole('row').filter({
+      hasNotText: /Kynetic AI \(synthetic\)|E2E |Ready Roofing|Sample Remodeling/
+    })
   ).toHaveCount(4);
 });
 
@@ -107,7 +109,10 @@ test('phase 7 Today shows all blocks to admin and only permitted blocks to VA', 
   }
   await vaPage.goto('/admin');
   await expect(
-    vaPage.getByRole('heading', { name: 'Clients needing attention', exact: true })
+    vaPage.getByRole('heading', {
+      name: 'Clients needing attention',
+      exact: true
+    })
   ).toBeVisible();
   await expect(vaPage.getByRole('heading', { name: 'Support', exact: true })).toBeVisible();
   await expect(vaPage.getByRole('heading', { name: 'Sales today', exact: true })).toHaveCount(0);
@@ -119,7 +124,10 @@ test('phase 7 gives the operations pages distinct names and hides DEV blocks', a
 }) => {
   await adminPage.goto('/admin/operations');
   await expect(
-    adminPage.getByRole('heading', { name: 'Jobs and integrations', exact: true })
+    adminPage.getByRole('heading', {
+      name: 'Jobs and integrations',
+      exact: true
+    })
   ).toBeVisible();
   // The old sales settings address now lands on Clients > Operations.
   await adminPage.goto('/admin/agency/ops');
@@ -131,10 +139,16 @@ test('phase 7 gives the operations pages distinct names and hides DEV blocks', a
       .getByRole('link', { name: 'Operations' })
   ).toHaveAttribute('aria-current', 'page');
   await expect(
-    adminPage.getByRole('heading', { name: 'DEV integration draft', exact: true })
+    adminPage.getByRole('heading', {
+      name: 'DEV integration draft',
+      exact: true
+    })
   ).toBeHidden();
   await expect(
-    adminPage.getByRole('heading', { name: 'Agency DEV lead secret', exact: true })
+    adminPage.getByRole('heading', {
+      name: 'Agency DEV lead secret',
+      exact: true
+    })
   ).toBeHidden();
   await expect(adminPage.getByLabel('DEV lead webhook URL', { exact: true })).toBeHidden();
   await expect(adminPage.getByLabel('Inactive DEV workflow name', { exact: true })).toBeHidden();

@@ -17,7 +17,7 @@ test('admin workspace card opens a searchable switcher with the agency first', a
 
   const search = page.getByRole('combobox', { name: 'Search workspaces' });
   await expect(search).toBeFocused();
-  await search.fill('ready');
+  await search.fill('ready roofing');
   await expect(list.getByRole('option')).toHaveCount(1);
   await expect(list.getByRole('option').first()).toContainText(READY);
   await search.fill('zzzz');
@@ -31,13 +31,13 @@ test('switcher keyboard: arrows move, Enter opens the client, Escape closes and 
   const card = page.getByRole('button', { name: /Switch workspace/ });
   await card.click();
   const search = page.getByRole('combobox', { name: 'Search workspaces' });
-  await search.fill('Ready');
+  await search.fill('Ready Roofing');
   await page.keyboard.press('Escape');
   await expect(page.getByRole('listbox', { name: 'Workspaces' })).toBeHidden();
   await expect(card).toBeFocused();
 
   await card.click();
-  await page.getByRole('combobox', { name: 'Search workspaces' }).fill('Ready');
+  await page.getByRole('combobox', { name: 'Search workspaces' }).fill('Ready Roofing');
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/admin\/clients\/44444444-4444-4444-8444-444444444444/);
@@ -124,17 +124,23 @@ test('shell screenshots at phone and desktop widths', async ({ adminPage, authen
     ] as const) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(path);
-      await page.screenshot({ path: `/tmp/redesign-shell-${name}-${width}.png` });
+      await page.screenshot({
+        path: `/tmp/redesign-shell-${name}-${width}.png`
+      });
       if (width === 390) {
         await page.getByRole('button', { name: 'Toggle Sidebar' }).first().click();
         await page.waitForTimeout(400);
-        await page.screenshot({ path: `/tmp/redesign-shell-${name}-menu-${width}.png` });
+        await page.screenshot({
+          path: `/tmp/redesign-shell-${name}-menu-${width}.png`
+        });
       }
       if (name === 'admin' && width === 1280) {
         await page.getByRole('button', { name: /Switch workspace/ }).click();
         await expect(page.getByRole('listbox', { name: 'Workspaces' })).toBeVisible();
         await page.waitForTimeout(400);
-        await page.screenshot({ path: '/tmp/redesign-shell-admin-switcher-1280.png' });
+        await page.screenshot({
+          path: '/tmp/redesign-shell-admin-switcher-1280.png'
+        });
         await page.keyboard.press('Escape');
       }
     }
