@@ -72,6 +72,7 @@ async function sessionState(
 async function main(): Promise<void> {
   db = await createTestDatabase({ jobs: true });
   const seeded = await seedTwoTenants(db.admin);
+  await db.admin`update users set email_verified = true where id = ${IDS.admin}`;
   await importArchive(db.admin, join(process.cwd(), '..', 'docs', 'roadmap'));
   await seedPhase3(db);
   // --- lane-a fixtures ---
@@ -334,7 +335,11 @@ async function main(): Promise<void> {
     COMPONENT_GALLERY: '1',
     BOOKING_PUBLIC_ENABLED: 'true',
     PWA_ENABLED: 'true',
-    FIELD_MODE_ENABLED: 'true'
+    FIELD_MODE_ENABLED: 'true',
+    // Command Center browser specs. The owner gate for agent tokens is the admin persona's own email.
+    // Off in the shared run so the sidebar keeps its 4-6 links; `bun run test:e2e:command-center` turns it on.
+    COMMAND_CENTER_ENABLED: process.env.E2E_COMMAND_CENTER ? 'true' : 'false',
+    ...(process.env.E2E_COMMAND_CENTER ? { SERVICE_API_OWNER_EMAIL: 'admin@example.test' } : {})
   };
   // E2E_DEV=1 serves with `next dev` so page changes show without a build (screenshot review only).
   child = spawn('bun', ['run', process.env.E2E_DEV ? 'dev' : 'start', '-p', String(port)], {

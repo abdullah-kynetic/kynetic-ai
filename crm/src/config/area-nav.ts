@@ -98,6 +98,24 @@ export const adminAreas: readonly Area[] = [
   }
 ];
 
+/**
+ * Command Center (admin only, behind COMMAND_CENTER_ENABLED). Kept out of `adminAreas` so the numbered
+ * entries other layouts use do not shift. The admin layout drops it from the sidebar while the flag is off.
+ */
+export const commandCenterArea: Area = {
+  title: 'Command Center',
+  href: '/admin/command-center',
+  icon: 'kanban',
+  description: 'Your tasks, repeating work, key numbers and agent access',
+  adminOnly: true,
+  tabs: [
+    { label: 'Overview', href: '/admin/command-center' },
+    { label: 'Repeating', href: '/admin/command-center/repeating' },
+    { label: 'History', href: '/admin/command-center/history' },
+    { label: 'Agents', href: '/admin/command-center/agents' }
+  ]
+};
+
 /** VA support area; admin-only business areas remain hidden from VA navigation. */
 export const vaHelpArea: Area = {
   title: 'Help',

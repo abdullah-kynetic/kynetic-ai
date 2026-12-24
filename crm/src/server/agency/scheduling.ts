@@ -7,6 +7,8 @@ import { scheduleRecurring, registerWorker } from '../jobs';
 import { rollupMetricsDaily } from '../metrics';
 import { generateMonthlyReport } from '../reports';
 import { withTenant } from '../tenancy';
+import { getEnv } from '../env';
+import { refillTemplates } from '../command-center/service';
 
 export const AGENCY_MAINTENANCE_CRON = '0 * * * *'; // UTC hourly reconciliation; no delivery.
 export async function scheduleAgencyMaintenance(tenantId: string) {
@@ -52,7 +54,13 @@ export async function runAgencyMaintenance(
     { db }
   );
   if (!exists.length) await generateMonthlyReport(ctx, previous, { db });
+  // Command Center: repeating tasks refill on their own, whether or not anyone opens the page.
+  // Off by default; the hourly run lands within an hour of the start of each Chicago day.
+  const tasksRefilled = getEnv().COMMAND_CENTER_ENABLED
+    ? await withTenant(ctx, (tx) => refillTemplates(tx, job.tenantId, now), { db })
+    : undefined;
   return {
+    ...(tasksRefilled === undefined ? {} : { tasksRefilled }),
     rolledUp: [yesterday, now.toISOString().slice(0, 10)],
     reportPeriod: previous,
     delivered: false
