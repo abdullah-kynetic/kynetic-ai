@@ -1,8 +1,10 @@
 /* Portal design system look (docs/design/DESIGN-SYSTEM.md). Applied only where an area layout mounts
-   <LookScope>, which sets data-look="ds" on <html>. The values are Twenty's published design values
-   (colors, 13px base, 4px spacing, radii, shadows, component sizes), read from its open theme and
-   rebuilt here in our own CSS. No Twenty source file is copied (AGPL). Each deliberate difference
-   is listed in docs/design/TWENTY-STUDY.md section 13 and marked "AA" below. */
+   <LookScope>, which sets data-look="ds" on <html>. Many color, shadow and tag values below are
+   taken from Twenty's twenty-ui theme (display-p3), which is MIT licensed:
+   Copyright (c) 2023-present Twenty.com, PBC. The full MIT notice is in THIRD-PARTY-NOTICES.md at the
+   repo root and must stay with this file. Sizes (13px root, 4px spacing, radii, component heights) are
+   design numbers rebuilt in our own CSS. No AGPL-licensed Twenty file is copied. Each deliberate
+   difference is listed in docs/design/TWENTY-STUDY.md section 13 and marked "AA" below. */
 
 /* ---- Scale: 13px root, 4px spacing, Twenty's type steps -------------------------------------- */
 html[data-look='ds'] {

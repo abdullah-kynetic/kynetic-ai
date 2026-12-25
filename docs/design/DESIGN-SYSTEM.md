@@ -2,7 +2,7 @@
 
 Status: proposed 2026-12-24, demo only. It applies to the two demo screens on branch `design/twenty-demo`. It becomes the rule for the whole portal only after Abdullah approves the demo. Source of every value: `TWENTY-STUDY.md`.
 
-**What this covers:** the look only. Pages, routes, data, copy, permissions and features do not change. Tokens are our own, named `--ds-*`, and rebuilt in our own CSS. No Twenty source file or component is copied (Twenty is AGPL).
+**What this covers:** the look only. Pages, routes, data, copy, permissions and features do not change. Tokens are named `--ds-*` and written in our own CSS. Many color and shadow values come from the MIT-licensed twenty-ui theme, so `THIRD-PARTY-NOTICES.md` (repo root) and the notice at the top of `ds-look.css` must stay. No AGPL-licensed Twenty file, component or image is copied (Twenty's app and docs are AGPL).
 
 **Rule for all UI work:** use these tokens and patterns. If a page or component is not covered here, build it by the rules in sections 3 to 5 and add it to this doc in the same PR. The older `docs/DESIGN_SYSTEM.md` and `DESIGN.md` (warm cream and orange) stay in force for pages that have not been moved over yet.
 
@@ -142,7 +142,7 @@ Weights: 400 body, 500 labels, buttons and titles, 600 only for a number that mu
 - Don't add shadows to cards, tables or tabs.
 - Don't use 44px controls, big filled pill tabs, or uppercase small caps.
 - Don't put two accent buttons on one view.
-- Don't copy Twenty's source, class names, SVGs or assets. Rebuild from this doc.
+- Don't copy Twenty's source, class names, SVGs, screenshots or other assets. Rebuild from this doc, and link to docs.twenty.com instead of storing images. If you reuse more values from twenty-ui (MIT), keep the notice in `THIRD-PARTY-NOTICES.md`.
 - Don't change routes, data, copy or behavior while restyling.
 
 ## 5. How to design a new page (checklist)

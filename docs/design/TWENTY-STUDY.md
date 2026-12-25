@@ -1,17 +1,17 @@
 # Twenty CRM design study
 
-Dated 2026-12-24. Reference only. We copy the look, never the code: Twenty's source is AGPL-3.0, so nothing in this repo is copied or translated line by line from it. Every value below is a fact about a visual design, rebuilt in our own tokens in `DESIGN-SYSTEM.md`.
+Dated 2026-12-24. Reference only. We copy the look, never the code: Twenty's app source is AGPL-3.0, so no code from it is copied or translated line by line. Many color and shadow values come from the MIT-licensed twenty-ui theme; the MIT notice is in `THIRD-PARTY-NOTICES.md` at the repo root. No Twenty image is stored here. Every value below is a fact about a visual design, rebuilt in our own tokens in `DESIGN-SYSTEM.md`.
 
 ## How this was studied, and what could not be
 
 | Source | What it gave | Limit |
 |---|---|---|
-| Twenty's open-source theme (`packages/twenty-ui/src/theme`, `components`, commit `2e68c63`, read from a sparse local clone) | Exact color, type, spacing, radius, shadow, animation and component values | Read-only reference. Not copied. |
-| Twenty's public docs (docs.twenty.com) | 18 product screenshots in `assets/twenty/` | Docs show a subset of screens. |
+| Twenty's open-source theme (`packages/twenty-ui/src/theme`, `components`, commit `2e68c63`, read from a sparse local clone) | Exact color, type, spacing, radius, shadow, animation and component values | twenty-ui is MIT licensed. Color, tag and shadow values are reused in `ds-look.css` with the MIT notice kept. Sizes read from `twenty-front` (AGPL) are plain numbers only; no code copied. |
+| Twenty's public docs (docs.twenty.com) | Product screenshots, viewed online. **None is stored in this repo** (see section 10). | Docs show a subset of screens. |
 | Twenty's marketing site and demo | Context only | The live app (`app.twenty.com`) and the demo need a Google, Microsoft or email sign-in. I did not create an account, so **I could not click through the live app**. Kanban, filter, dropdown and command-menu looks come from the source and the docs images, not from a live session. |
 | Public Figma | Not found | None used. |
 
-Items marked **(source)** come from Twenty's theme files. Items marked **(docs image)** were read off a screenshot and are approximate. Anything marked **(not verified)** is a gap to check when we have live access.
+Items marked **(source)** come from Twenty's theme files. Items marked **(docs image)** were read off a screenshot on docs.twenty.com and are approximate. The numbers after "docs image" are the numbers in the section 10 list. Anything marked **(not verified)** is a gap to check when we have live access.
 
 ## 1. Page frame
 
@@ -207,21 +207,23 @@ All values are display-p3 in Twenty. Hex equivalents are close sRGB matches for 
 
 ## 10. Screenshot index
 
-### Twenty (docs images, `assets/twenty/`)
+### Twenty (docs images, viewed online only)
 
-| File | Shows |
-|---|---|
-| `00-mailbox.png` | Record detail with sidebar, white content card, field list and an inbox table |
-| `03-overview.png` | Home with widgets, Favorites and Workspace groups in the sidebar |
-| `06-fields.png` | Table with chips and status tags |
-| `07-objects.png` | Table header, standard tag, group row |
-| `11-workflow-triggers.png` | Menu with icon tiles |
-| `16-send-your-first-campaign.png` | Table plus 500px side panel, blue "Create" button |
-| `01`, `02`, `04`, `05`, `08`, `09`, `10`, `12` to `15`, `17` | Dashboards, widgets, relations, calendar, workflow, charts and settings, for reference |
+No Twenty screenshot is stored in this repo. An audit on 2026-12-25 found that the 18 images first added here were copies of files in Twenty's docs folder, which is AGPL-3.0 licensed (audit: kynetic-brain PR 15, `Research/twenty-agpl-audit-pr453.md`). They were removed. Open the page on docs.twenty.com to see each one. The page paths below come from the docs source file names and were not each opened; if a link does not load, search the page title on docs.twenty.com.
 
-### Ours before (`assets/before/`, stub data, admin user, 1440 by 900)
+| No. | Shows | Page |
+|---|---|---|
+| 00 | Record detail with sidebar, white content card, field list and an inbox table | https://docs.twenty.com/user-guide/calendar-emails/capabilities/mailbox |
+| 03 | Home with widgets, Favorites and Workspace groups in the sidebar | https://docs.twenty.com/user-guide/dashboards/overview |
+| 06 | Table with chips and status tags | https://docs.twenty.com/user-guide/data-model/capabilities/fields |
+| 07 | Table header, standard tag, group row | https://docs.twenty.com/user-guide/data-model/capabilities/objects |
+| 11 | Menu with icon tiles | https://docs.twenty.com/user-guide/workflows/capabilities/workflow-triggers |
+| 16 | Table plus 500px side panel, blue "Create" button | https://docs.twenty.com/user-guide/email-campaigns/how-tos/send-your-first-campaign |
+| 01, 02, 04, 05, 08, 09, 10, 12 to 15, 17 | Dashboards, widgets, relations, calendar, workflow, charts and settings, for reference | Browse the same docs site |
 
-`before-clients-board-{light,dark}.png`, `before-clients-live-{light,dark}.png`, `before-client-detail-{light,dark}.png`.
+### Ours before and after (`assets/before/`, `assets/after/`, stub data, admin user, 1440 by 900)
+
+`before-clients-board-{light,dark}.png`, `before-clients-live-{light,dark}.png`, `before-client-detail-{light,dark}.png`, and the matching `after4-*` files. `assets/side-by-side/` puts our before and our now next to each other. Our own screens only.
 
 ## 11. What we observed in our own portal today (for the gap)
 
