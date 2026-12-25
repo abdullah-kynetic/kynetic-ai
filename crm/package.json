@@ -33,6 +33,7 @@
     "db:seed": "bun src/server/db/seed/index.ts",
     "db:import:archive": "bun src/server/archive/import-cli.ts",
     "db:seed:prospects": "bun src/server/db/seed/prospects-cli.ts",
+    "db:seed:lead-sites": "bun src/server/db/seed/lead-sites-cli.ts",
     "db:seed:demo-clients": "bun src/server/db/seed/demo-clients-cli.ts",
     "db:seed:shop-demo": "bun src/server/db/seed/shop-demo-cli.ts",
     "db:remove:shop-demo": "bun src/server/db/seed/shop-demo-remove-cli.ts",

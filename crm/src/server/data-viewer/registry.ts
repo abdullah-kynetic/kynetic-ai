@@ -349,6 +349,7 @@ export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
   seo_reports: hidden('Monthly SEO reports; shown on the SEO screen.'),
   payment_connections: hidden('Which payment processor a client uses; secrets are never shown.'),
   a2p_brand_tracking: hidden('A2P brand and campaign status; shown on the client page and setup.'),
+  lead_sites: hidden('Rank-and-rent site settings and renter fee; shown on the lead site screen.'),
   receptionist_settings: hidden('AI receptionist settings; shown on the receptionist screen.'),
   receptionist_calls: hidden('Caller numbers and call outcomes; shown on the receptionist screen.'),
   receptionist_transcript_lines: hidden(

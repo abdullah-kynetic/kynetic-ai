@@ -83,3 +83,8 @@ Each folder in `dist/` is plain static files. Any free static host can serve the
 - Where form submissions go in production (webhook target), and who may see them.
 - Hosting, domains and Search Console. Not started.
 - Whether this should be its own repo. It lives in `rank-and-rent/` for now and shares nothing with `site/` or `crm/`, so it can be split out with `git subtree split` or a plain copy.
+- The disclosure wording is fixed (decision 2026-12-25): "We connect you with a local provider. We are a referral service, not the contractor." Do not add claims about licenses or credentials for the site or any provider.
+
+## Portal stack
+
+Each site can run as a tenant of the Kynetic portal (lead intake, call records, AI flows, receptionist config, rank tracking, monthly proof report). See `docs/rank-and-rent/STACK.md`.

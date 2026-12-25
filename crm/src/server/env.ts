@@ -75,6 +75,8 @@ export const envSchema = z.object({
   // SPEC-S4-A2. Inbound AI receptionist. Off: no call is answered or logged. Stub provider only; the
   // module has no way to place a call. Turning it on for a real provider is a later, separate yes.
   AI_RECEPTIONIST_ENABLED: booleanString.default(false),
+  // Rank-and-rent lead sites. Off serves 503 on the site form and tracking-call endpoints. Sends nothing.
+  LEAD_SITE_INTAKE_ENABLED: booleanString.default(false),
   // Phase 3. Review requests a client queued are sent only when this is on (and OUTBOUND_ENABLED).
   REVIEW_REQUESTS_ENABLED: booleanString.default(false),
   // SPEC-RR-01. Referral requests are sent only when this is on (and OUTBOUND_ENABLED and the module).
