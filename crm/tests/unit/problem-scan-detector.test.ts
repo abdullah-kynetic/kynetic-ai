@@ -253,7 +253,7 @@ describe('problem detector (section 2 rules)', () => {
   });
 });
 
-describe('Kangaroo Contractors sample (McKinney TX, from the saved demo sample)', () => {
+describe('Kangaroo Contractors sample (McKinney TX, saved sample numbers)', () => {
   it('PageSpeed mobile 48/100 with a 5.5 s LCP is a Strong speed problem', () => {
     const f = detect({
       pagespeed: {

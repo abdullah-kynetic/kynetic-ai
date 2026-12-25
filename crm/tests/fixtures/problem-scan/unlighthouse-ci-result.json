@@ -1,0 +1,76 @@
+{
+  "routes": [
+    {
+      "path": "/",
+      "score": 0.82,
+      "categories": {
+        "performance": {
+          "score": 0.85
+        },
+        "accessibility": {
+          "score": 0.82
+        },
+        "best-practices": {
+          "score": 0.77
+        },
+        "seo": {
+          "score": 0.85
+        }
+      }
+    },
+    {
+      "path": "/about-us/",
+      "score": 0.86,
+      "categories": {
+        "performance": {
+          "score": 0.75
+        },
+        "accessibility": {
+          "score": 0.85
+        },
+        "best-practices": {
+          "score": 1
+        },
+        "seo": {
+          "score": 0.85
+        }
+      }
+    },
+    {
+      "path": "/about-us/1-8/",
+      "score": 0.9,
+      "categories": {
+        "performance": {
+          "score": 1
+        },
+        "accessibility": {
+          "score": 0.85
+        },
+        "best-practices": {
+          "score": 0.96
+        },
+        "seo": {
+          "score": 0.77
+        }
+      }
+    },
+    {
+      "path": "/about-us/2f73ccbf-b5d8-4bbe-bdc8-ca6d23f20c1e/",
+      "score": 0.93,
+      "categories": {
+        "performance": {
+          "score": 1
+        },
+        "accessibility": {
+          "score": 0.94
+        },
+        "best-practices": {
+          "score": 0.96
+        },
+        "seo": {
+          "score": 0.82
+        }
+      }
+    }
+  ]
+}

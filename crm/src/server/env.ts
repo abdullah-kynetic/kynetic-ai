@@ -124,6 +124,13 @@ export const envSchema = z.object({
   PROBLEM_SCAN_ENABLED: booleanString.default(false),
   // Free PageSpeed Insights key for the problem scan. Unset: the PageSpeed check is skipped (keyless API is never called).
   GOOGLE_PAGESPEED_API_KEY: z.string().min(10).optional(),
+  // Whole-site Lighthouse scan (Unlighthouse, run locally with npx). Off by default; also needs Chrome. When it
+  // is off or Chrome is missing the scan reports "skipped" and carries on.
+  PROBLEM_SCAN_UNLIGHTHOUSE_ENABLED: booleanString.default(false),
+  // Page cap for the whole-site scan (1 to 25).
+  PROBLEM_SCAN_UNLIGHTHOUSE_MAX_PAGES: z.coerce.number().int().min(1).max(25).default(10),
+  // Optional path to Chrome or Chromium for the whole-site scan.
+  PROBLEM_SCAN_CHROME_PATH: z.string().optional(),
   // SPEC-2-03. Appointment confirmations and reminders. Off writes skipped rows and calls no provider.
   BOOKING_REMINDERS_ENABLED: booleanString.default(false),
   // SPEC-ER-01. Reminders for booked estimate visits. Off: nothing is sent; a tenant also needs its own

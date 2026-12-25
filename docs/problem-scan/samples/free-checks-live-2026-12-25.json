@@ -1,0 +1,456 @@
+[
+  {
+    "website": "https://kangaroocontractors.com",
+    "ranAt": "2026-12-25T17:37:02.082Z",
+    "p8": {
+      "found": "yes",
+      "severity": 2,
+      "strength": "Strong",
+      "evidence": [
+        {
+          "url": "https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fkangaroocontractors.com",
+          "date": "2026-12-25",
+          "note": "PageSpeed Insights mobile run"
+        }
+      ],
+      "reason": "mobile PageSpeed 56/100 (LCP 4.8 s); also: homepage took 3.42 s to answer; missing security headers: strict-transport-security, content-security-policy, x-content-type-options, x-frame-options, referrer-policy"
+    },
+    "checks": [
+      {
+        "key": "pagespeed",
+        "title": "PageSpeed (home page, mobile)",
+        "status": "ok",
+        "lines": [
+          "Lab (a test run Google makes on a simulated phone): score 56/100, main content in 4.8 s, layout shift 0, blocking time 667 ms.",
+          "Real visitors: no real-user data (Google has too few visits to report it)."
+        ],
+        "evidence": [
+          {
+            "url": "https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fkangaroocontractors.com",
+            "date": "2026-12-25",
+            "note": "PageSpeed Insights mobile run"
+          }
+        ]
+      },
+      {
+        "key": "unlighthouse",
+        "title": "Whole-site Lighthouse (Unlighthouse)",
+        "status": "ok",
+        "lines": [
+          "5 page(s) checked (cap 5); average performance 92/100.",
+          "/: performance 84/100",
+          "/about-us/: performance 100/100",
+          "/bathroom-remodeling/: performance 100/100",
+          "/contact-us/: performance 77/100",
+          "/custom-carpentry/: performance 100/100"
+        ],
+        "evidence": [
+          {
+            "url": "https://kangaroocontractors.com",
+            "date": "2026-12-25",
+            "note": "Unlighthouse whole-site Lighthouse run, 5 page(s), cap 5"
+          },
+          {
+            "url": "https://kangaroocontractors.com/contact-us/",
+            "date": "2026-12-25",
+            "note": "lowest page: performance 77/100"
+          }
+        ]
+      },
+      {
+        "key": "sitehealth",
+        "title": "Site health",
+        "status": "ok",
+        "lines": [
+          "Homepage: answers normally, 3.42 s (slow).",
+          "HTTPS: yes; certificate not checked.",
+          "http redirects to https: yes.",
+          "Security headers: 0 of 5 present; missing strict-transport-security, content-security-policy, x-content-type-options, x-frame-options, referrer-policy.",
+          "robots.txt: found; sitemap: found."
+        ],
+        "evidence": [
+          {
+            "url": "https://kangaroocontractors.com",
+            "date": "2026-12-25",
+            "note": "homepage read: response, headers, https, robots.txt and sitemap"
+          }
+        ]
+      },
+      {
+        "key": "tech",
+        "title": "Site builder and tools",
+        "status": "ok",
+        "lines": [
+          "Built with: WordPress (generator tag: WordPress 7.2).",
+          "Booking: Calendly. Chat: none seen. Analytics: Google Analytics.",
+          "No signs of an old build."
+        ],
+        "evidence": [
+          {
+            "url": "https://kangaroocontractors.com",
+            "date": "2026-12-25",
+            "note": "homepage HTML and headers matched against tech fingerprints"
+          }
+        ]
+      }
+    ],
+    "signals": {
+      "pagespeed": {
+        "collector": "pagespeed",
+        "checkedAt": "2026-12-25",
+        "status": "ok",
+        "data": {
+          "performance": 56,
+          "lcpS": 4.8,
+          "cls": 0,
+          "tbtMs": 667,
+          "fetchTime": "2026-12-25T17:37:15.001Z",
+          "field": null
+        },
+        "evidence": [
+          {
+            "url": "https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fkangaroocontractors.com",
+            "date": "2026-12-25",
+            "note": "PageSpeed Insights mobile run"
+          }
+        ],
+        "note": ""
+      },
+      "sitehealth": {
+        "collector": "sitehealth",
+        "checkedAt": "2026-12-25",
+        "status": "ok",
+        "data": {
+          "homepage": "ok",
+          "homepageStatus": 200,
+          "responseS": 3.42,
+          "slow": true,
+          "https": true,
+          "certValid": null,
+          "certValidTo": null,
+          "certIssuer": null,
+          "certDaysLeft": null,
+          "certExpiringSoon": false,
+          "httpRedirectsToHttps": true,
+          "securityHeadersPresent": [],
+          "securityHeadersMissing": [
+            "strict-transport-security",
+            "content-security-policy",
+            "x-content-type-options",
+            "x-frame-options",
+            "referrer-policy"
+          ],
+          "robotsTxt": true,
+          "sitemap": true
+        },
+        "evidence": [
+          {
+            "url": "https://kangaroocontractors.com",
+            "date": "2026-12-25",
+            "note": "homepage read: response, headers, https, robots.txt and sitemap"
+          }
+        ],
+        "note": ""
+      },
+      "tech": {
+        "collector": "tech",
+        "checkedAt": "2026-12-25",
+        "status": "ok",
+        "data": {
+          "technologies": [
+            {
+              "name": "WordPress",
+              "kind": "cms"
+            },
+            {
+              "name": "Drupal",
+              "kind": "cms"
+            },
+            {
+              "name": "Calendly",
+              "kind": "booking"
+            },
+            {
+              "name": "Google Analytics",
+              "kind": "analytics"
+            }
+          ],
+          "builder": "WordPress",
+          "booking": [
+            "Calendly"
+          ],
+          "chat": [],
+          "analytics": [
+            "Google Analytics"
+          ],
+          "oldSigns": [],
+          "generator": "WordPress 7.2",
+          "copyrightYear": 2026
+        },
+        "evidence": [
+          {
+            "url": "https://kangaroocontractors.com",
+            "date": "2026-12-25",
+            "note": "homepage HTML and headers matched against tech fingerprints"
+          }
+        ],
+        "note": ""
+      },
+      "unlighthouse": {
+        "collector": "unlighthouse",
+        "checkedAt": "2026-12-25",
+        "status": "ok",
+        "data": {
+          "pages": [
+            {
+              "path": "/",
+              "url": "https://kangaroocontractors.com/",
+              "performance": 84,
+              "overall": 82
+            },
+            {
+              "path": "/about-us/",
+              "url": "https://kangaroocontractors.com/about-us/",
+              "performance": 100,
+              "overall": 93
+            },
+            {
+              "path": "/bathroom-remodeling/",
+              "url": "https://kangaroocontractors.com/bathroom-remodeling/",
+              "performance": 100,
+              "overall": 93
+            },
+            {
+              "path": "/contact-us/",
+              "url": "https://kangaroocontractors.com/contact-us/",
+              "performance": 77,
+              "overall": 81
+            },
+            {
+              "path": "/custom-carpentry/",
+              "url": "https://kangaroocontractors.com/custom-carpentry/",
+              "performance": 100,
+              "overall": 93
+            }
+          ],
+          "pagesScanned": 5,
+          "maxPages": 5,
+          "averagePerformance": 92,
+          "averageOverall": 88,
+          "worst": {
+            "path": "/contact-us/",
+            "url": "https://kangaroocontractors.com/contact-us/",
+            "performance": 77,
+            "overall": 81
+          }
+        },
+        "evidence": [
+          {
+            "url": "https://kangaroocontractors.com",
+            "date": "2026-12-25",
+            "note": "Unlighthouse whole-site Lighthouse run, 5 page(s), cap 5"
+          },
+          {
+            "url": "https://kangaroocontractors.com/contact-us/",
+            "date": "2026-12-25",
+            "note": "lowest page: performance 77/100"
+          }
+        ],
+        "note": ""
+      }
+    }
+  },
+  {
+    "website": "https://www.efsflooringandremodeling.com",
+    "ranAt": "2026-12-25T17:38:13.044Z",
+    "p8": {
+      "found": "yes",
+      "severity": 3,
+      "strength": "Strong",
+      "evidence": [
+        {
+          "url": "https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fwww.efsflooringandremodeling.com",
+          "date": "2026-12-25",
+          "note": "PageSpeed Insights mobile run"
+        }
+      ],
+      "reason": "mobile PageSpeed 32/100 (LCP 7.9 s, layout shift 1.19); also: missing security headers: strict-transport-security, content-security-policy, x-content-type-options, x-frame-options, referrer-policy"
+    },
+    "checks": [
+      {
+        "key": "pagespeed",
+        "title": "PageSpeed (home page, mobile)",
+        "status": "ok",
+        "lines": [
+          "Lab (a test run Google makes on a simulated phone): score 32/100, main content in 7.88 s, layout shift 1.192, blocking time 485 ms.",
+          "Real visitors: no real-user data (Google has too few visits to report it)."
+        ],
+        "evidence": [
+          {
+            "url": "https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fwww.efsflooringandremodeling.com",
+            "date": "2026-12-25",
+            "note": "PageSpeed Insights mobile run"
+          }
+        ]
+      },
+      {
+        "key": "unlighthouse",
+        "title": "Whole-site Lighthouse (Unlighthouse)",
+        "status": "skipped",
+        "lines": [
+          "skipped: Unlighthouse returned no pages (the site may turn away automated browsers)"
+        ],
+        "evidence": []
+      },
+      {
+        "key": "sitehealth",
+        "title": "Site health",
+        "status": "ok",
+        "lines": [
+          "Homepage: answers normally, 0.33 s.",
+          "HTTPS: yes; certificate not checked.",
+          "http redirects to https: yes.",
+          "Security headers: 0 of 5 present; missing strict-transport-security, content-security-policy, x-content-type-options, x-frame-options, referrer-policy.",
+          "robots.txt: found; sitemap: found."
+        ],
+        "evidence": [
+          {
+            "url": "https://www.efsflooringandremodeling.com",
+            "date": "2026-12-25",
+            "note": "homepage read: response, headers, https, robots.txt and sitemap"
+          }
+        ]
+      },
+      {
+        "key": "tech",
+        "title": "Site builder and tools",
+        "status": "ok",
+        "lines": [
+          "Built with: Next.js.",
+          "Booking: none seen. Chat: none seen. Analytics: Google Analytics, Google Tag Manager, Meta Pixel.",
+          "No signs of an old build."
+        ],
+        "evidence": [
+          {
+            "url": "https://www.efsflooringandremodeling.com",
+            "date": "2026-12-25",
+            "note": "homepage HTML and headers matched against tech fingerprints"
+          }
+        ]
+      }
+    ],
+    "signals": {
+      "pagespeed": {
+        "collector": "pagespeed",
+        "checkedAt": "2026-12-25",
+        "status": "ok",
+        "data": {
+          "performance": 32,
+          "lcpS": 7.88,
+          "cls": 1.192,
+          "tbtMs": 485,
+          "fetchTime": "2026-12-25T17:38:16.252Z",
+          "field": null
+        },
+        "evidence": [
+          {
+            "url": "https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fwww.efsflooringandremodeling.com",
+            "date": "2026-12-25",
+            "note": "PageSpeed Insights mobile run"
+          }
+        ],
+        "note": ""
+      },
+      "sitehealth": {
+        "collector": "sitehealth",
+        "checkedAt": "2026-12-25",
+        "status": "ok",
+        "data": {
+          "homepage": "ok",
+          "homepageStatus": 200,
+          "responseS": 0.33,
+          "slow": false,
+          "https": true,
+          "certValid": null,
+          "certValidTo": null,
+          "certIssuer": null,
+          "certDaysLeft": null,
+          "certExpiringSoon": false,
+          "httpRedirectsToHttps": true,
+          "securityHeadersPresent": [],
+          "securityHeadersMissing": [
+            "strict-transport-security",
+            "content-security-policy",
+            "x-content-type-options",
+            "x-frame-options",
+            "referrer-policy"
+          ],
+          "robotsTxt": true,
+          "sitemap": true
+        },
+        "evidence": [
+          {
+            "url": "https://www.efsflooringandremodeling.com",
+            "date": "2026-12-25",
+            "note": "homepage read: response, headers, https, robots.txt and sitemap"
+          }
+        ],
+        "note": ""
+      },
+      "tech": {
+        "collector": "tech",
+        "checkedAt": "2026-12-25",
+        "status": "ok",
+        "data": {
+          "technologies": [
+            {
+              "name": "Next.js",
+              "kind": "cms"
+            },
+            {
+              "name": "Google Analytics",
+              "kind": "analytics"
+            },
+            {
+              "name": "Google Tag Manager",
+              "kind": "analytics"
+            },
+            {
+              "name": "Meta Pixel",
+              "kind": "analytics"
+            }
+          ],
+          "builder": "Next.js",
+          "booking": [],
+          "chat": [],
+          "analytics": [
+            "Google Analytics",
+            "Google Tag Manager",
+            "Meta Pixel"
+          ],
+          "oldSigns": [],
+          "generator": null,
+          "copyrightYear": 2026
+        },
+        "evidence": [
+          {
+            "url": "https://www.efsflooringandremodeling.com",
+            "date": "2026-12-25",
+            "note": "homepage HTML and headers matched against tech fingerprints"
+          }
+        ],
+        "note": ""
+      },
+      "unlighthouse": {
+        "collector": "unlighthouse",
+        "checkedAt": "2026-12-25",
+        "status": "unknown",
+        "data": {
+          "skipped": true
+        },
+        "evidence": [],
+        "note": "skipped: Unlighthouse returned no pages (the site may turn away automated browsers)"
+      }
+    }
+  }
+]

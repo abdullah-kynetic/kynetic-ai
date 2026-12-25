@@ -146,7 +146,8 @@ describe('runScan makes only passive reads', () => {
     const out = await runScan('s1', input, { fetcher: f, now: new Date('2026-12-25T12:00:00Z') });
     expect(urls.length).toBeGreaterThan(0);
     for (const u of urls) {
-      expect(u).toMatch(/^https:\/\//);
+      // The one plain-http read is the site's own root, to see whether it redirects to https.
+      if (u !== 'http://lonestar.test/') expect(u).toMatch(/^https:\/\//);
       expect(u).not.toMatch(
         /treg|apify|crawlfox|firecrawl|twilio|resend|retell|elevenlabs|googleapis\.com\/pagespeed/i
       );

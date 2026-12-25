@@ -81,7 +81,10 @@ describe('problem scan queue', () => {
     const done = await staff((tx) => getScan(tx, id));
     expect(done?.status).toBe('done');
     expect(done?.card).toBeTruthy();
-    expect(urls.every((u) => u.startsWith('https://queue-1.test'))).toBe(true);
+    // Only the scanned site is read; the one plain-http read checks whether it redirects to https.
+    expect(
+      urls.every((u) => u.startsWith('https://queue-1.test') || u === 'http://queue-1.test/')
+    ).toBe(true);
   });
 
   it('a scan that throws is marked failed with the reason, and the error goes on for the retry', async () => {

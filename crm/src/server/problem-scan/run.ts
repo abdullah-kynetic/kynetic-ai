@@ -5,9 +5,12 @@ import { detect } from './detector';
 import { collectGbp } from './gbp';
 import { collectJobs } from './jobs';
 import { collectPageSpeed } from './pagespeed';
-import type { PassiveFetcher } from './passive';
+import type { CertFetcher, PassiveFetcher } from './passive';
 import { collectReviews, pickCompetitors } from './reviews';
 import { collectSearch } from './search';
+import { collectSiteHealth } from './sitehealth';
+import { collectTech } from './tech';
+import { collectUnlighthouse, type UnlighthouseDeps } from './unlighthouse';
 import { fitGateReasons, fitScore, hardExclusion } from './score';
 import { bookingPath, collectSite } from './site';
 import { collectSize } from './size';
@@ -23,6 +26,10 @@ export type ScanDeps = {
   pageSpeedKey?: string;
   /** Same-metro businesses already scanned or entered, used for the competitor comparison. */
   competitorPool?: { name: string; reviewCount: number; rating?: number | null; city?: string }[];
+  /** Reads the public TLS certificate (one handshake). Unset: the certificate is left unknown. */
+  certFetcher?: CertFetcher;
+  /** Whole-site Lighthouse scan. Unset or `enabled: false`: reported as skipped. */
+  unlighthouse?: UnlighthouseDeps;
   /** Skip the public web search lookups (jobs, local search rank). */
   search?: boolean;
   now?: Date;
@@ -52,8 +59,16 @@ export async function runScan(
 
   const site = await collectSite({ website: input.website }, fetcher, now);
   const booking = bookingPath(site);
-  const [pagespeed, jobs, search] = await Promise.all([
+  const health = await collectSiteHealth(
+    { website: input.website },
+    fetcher,
+    deps.certFetcher,
+    now
+  );
+  const tech = collectTech({ website: input.website }, health.page, now);
+  const [pagespeed, unlighthouse, jobs, search] = await Promise.all([
     collectPageSpeed({ website: input.website }, fetcher, deps.pageSpeedKey, now),
+    collectUnlighthouse({ website: input.website }, deps.unlighthouse ?? { enabled: false }, now),
     collectJobs({ name: input.name, website: input.website, city: input.city }, fetcher, {
       search: deps.search,
       careersLinks: site.status === 'ok' ? site.data.careersLinks : [],
@@ -87,7 +102,19 @@ export async function runScan(
   const ads = collectAds(input, now);
   const gbp = collectGbp(input, site, now);
   const size = collectSize(input, site, now);
-  const signals: Signals = { site, booking, pagespeed, reviews, ads, gbp, jobs, size };
+  const signals: Signals = {
+    site,
+    booking,
+    pagespeed,
+    sitehealth: health.result,
+    tech,
+    unlighthouse,
+    reviews,
+    ads,
+    gbp,
+    jobs,
+    size
+  };
   if (search) signals.search = search;
   const findings = detect(signals, { phoneLineType: input.phoneLineType });
   const reasons = fitGateReasons(input, input.metro);

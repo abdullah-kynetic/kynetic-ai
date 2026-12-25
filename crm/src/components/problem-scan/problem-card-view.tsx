@@ -72,6 +72,25 @@ export function ProblemCardView({
             : 'Weak: never mentioned in the Loom.'}
         </p>
       ) : null}
+      {card.checks?.length ? (
+        <div className='space-y-3'>
+          <h3 className='font-semibold'>Free site checks</h3>
+          {card.checks.map((c) => (
+            <div key={c.key} className='space-y-1 rounded-md border border-black/10 p-3'>
+              <p className='text-sm font-medium'>
+                {c.title}
+                {c.status === 'ok' ? '' : ` (${c.status})`}
+              </p>
+              <ul className='list-disc pl-5 text-sm'>
+                {c.lines.map((l) => (
+                  <li key={l}>{l}</li>
+                ))}
+              </ul>
+              {c.evidence.length ? <Evidence items={c.evidence} /> : null}
+            </div>
+          ))}
+        </div>
+      ) : null}
       <div className='space-y-1'>
         <h3 className='font-semibold'>Dollar estimate</h3>
         {est ? (

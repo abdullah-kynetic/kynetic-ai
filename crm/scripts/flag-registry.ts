@@ -23,6 +23,10 @@ export const FLAG_META: Record<string, { owner: string; turnsOn: string }> = {
     owner: 'Abdullah',
     turnsOn: 'Set true to show the problem scan admin pages (free passive public reads, scores, problem card). Contacts no business.'
   },
+  PROBLEM_SCAN_UNLIGHTHOUSE_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn: 'Set true, with the problem scan, to run Unlighthouse on up to 10 pages of each scanned site (needs Chrome and npx). Reads public pages only.'
+  },
   DEMO_SHARE_LINKS_ENABLED: {
     owner: 'Abdullah',
     turnsOn: 'Set true, with the demo generator, to serve public /demo/<slug>-<token> share links. Sample data only.'

@@ -5,7 +5,7 @@ import { AppError } from '../errors';
 import { enqueue } from '../jobs';
 import { withSystem } from '../tenancy/withSystem';
 import { getEnv } from '../env';
-import { passiveGet } from './passive';
+import { scanDepsFromEnv } from './deps';
 import { withRank, type ScanCard } from './card';
 import { rankMetro, type RankedBusiness, type ScoredBusiness, hardExclusion } from './score';
 import { RANK_LIST_SIZE, TOP_SIZE } from './catalog';
@@ -278,10 +278,7 @@ export async function runQueuedScan(
   opts: { deps?: Omit<ScanDeps, 'competitorPool'>; db?: Parameters<typeof withSystem>[1] } = {}
 ): Promise<void> {
   if (!opts.deps && !getEnv().PROBLEM_SCAN_ENABLED) return;
-  const deps = opts.deps ?? {
-    fetcher: passiveGet,
-    pageSpeedKey: getEnv().GOOGLE_PAGESPEED_API_KEY
-  };
+  const deps = opts.deps ?? scanDepsFromEnv();
   const row = await withSystem((tx) => getScan(tx, data.scanId), opts.db);
   if (!row || row.status === 'done') return;
   // executeScan stores failed in the same transaction it throws from, which rolls back; mark it after.
