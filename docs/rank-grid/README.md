@@ -69,8 +69,8 @@ radius worked out from the points when the file does not give them. A file whose
 A worked sample is in `docs/rank-grid/samples/kangaroo-mckinney-SAMPLE-DATA.csv` (Kangaroo Contractors,
 McKinney TX, 19-point hex grid, 3 mile radius). It is made-up stub data, labelled SAMPLE DATA in its business
 column. The centre is the approximate McKinney city centre, not the shop's street address. For context only,
-the real Kynetic note on Kangaroo from the Dec 25 problem scan is PageSpeed mobile 25 out of 100 and
-largest content in 4.4 seconds; those numbers are not used by the grid.
+the saved Kynetic sample numbers for Kangaroo (Abdullah, Dec 25) are PageSpeed mobile 48 out of 100 and
+largest content in 5.5 seconds; those numbers are not used by the grid.
 
 ### Paid path (off by default)
 
