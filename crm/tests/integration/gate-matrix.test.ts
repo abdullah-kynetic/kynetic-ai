@@ -352,8 +352,11 @@ describe('SPEC-1-AUTO gate refusals: one test per new reason', () => {
     expect(await gate(w.id, { channel: 'sms', ...ai })).toEqual(deny('ai_attempt_cap'));
   });
   it('ai_daily_cap: the client-wide limit counts every person', async () => {
-    await sql()`update messages set created_at = created_at - interval '60 days' where tenant_id = ${IDS.tenantA} and direction = 'outbound'`;
-    await sql()`update calls set started_at = started_at - interval '60 days' where tenant_id = ${IDS.tenantA} and direction = 'outbound'`;
+    // Park earlier outbound rows 60 days before the gate's fixed clock. Shifting them relative to their own
+    // created_at made the result depend on the wall-clock time the suite runs (rows landed inside the 24h window).
+    const parked = new Date(MIDDAY.getTime() - 60 * 86_400_000).toISOString();
+    await sql()`update messages set created_at = ${parked} where tenant_id = ${IDS.tenantA} and direction = 'outbound'`;
+    await sql()`update calls set started_at = ${parked} where tenant_id = ${IDS.tenantA} and direction = 'outbound'`;
     await settings('max_ai_contacts_per_day = 3');
     const other = await aiContact();
     await insertMessages(other.id, 1);
