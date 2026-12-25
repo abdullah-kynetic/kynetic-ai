@@ -42,9 +42,11 @@ export const referralSettingsSchema = z.strictObject({
 });
 export type { ReferralSettings } from './types';
 import type { ReferralSettings } from './types';
+import { REFERRAL_TIMING } from '../automations/message-rules';
 
 export const REFERRAL_SETTING_DEFAULTS: ReferralSettings = {
-  minDaysSinceJob: 14,
+  // Ask before the job ends or right at completion (message-rules.ts REFERRAL_TIMING).
+  minDaysSinceJob: REFERRAL_TIMING.minDaysSinceJob,
   windowDays: 180,
   channelPreference: 'sms_then_email',
   messageTemplate: null
