@@ -93,7 +93,7 @@ export function buildChecks(signals: Signals): CardCheck[] {
       sh.status === 'ok'
         ? [
             `Homepage: ${h.homepage === 'ok' ? 'answers normally' : `HTTP ${h.homepageStatus}`}${h.responseS != null ? `, ${h.responseS} s` : ''}${h.slow ? ' (slow)' : ''}.`,
-            `HTTPS: ${yn(h.https ?? null, 'yes', 'no')}; certificate ${h.certValid === null || h.certValid === undefined ? 'not checked' : h.certValid ? `valid until ${h.certValidTo}${h.certExpiringSoon ? ' (expires soon)' : ''}` : 'not accepted by browsers'}.`,
+            `HTTPS: ${yn(h.https ?? null, 'yes', 'no')}; certificate ${h.certValid === null || h.certValid === undefined ? 'not checked' : h.certValid ? `valid until ${h.certValidTo}${h.certIssuer ? `, issued by ${h.certIssuer}` : ''}${h.certExpiringSoon ? ' (expires soon)' : ''}` : 'not accepted by browsers'}.`,
             `http redirects to https: ${yn(h.httpRedirectsToHttps ?? null, 'yes', 'no')}.`,
             `Security headers: ${h.securityHeadersPresent?.length ?? 0} of 5 present${h.securityHeadersMissing?.length ? `; missing ${h.securityHeadersMissing.join(', ')}` : ''}.`,
             `robots.txt: ${yn(h.robotsTxt ?? null, 'found', 'missing')}; sitemap: ${yn(h.sitemap ?? null, 'found', 'missing')}.`

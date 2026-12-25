@@ -53,7 +53,7 @@ const fake = (pages: Record<string, PassivePage>) => {
 };
 const cert =
   (validTo: string, valid = true): CertFetcher =>
-  async () => ({ valid, validTo, error: null });
+  async () => ({ valid, validTo, issuer: 'Test CA', error: null });
 
 describe('PageSpeed with a key, without a key, on 429, and with field data', () => {
   const run = async (body: string, status = 200, key: string | null = 'KEY1234567890') => {
@@ -238,6 +238,9 @@ describe('site health', () => {
     expect(result.data.securityHeadersMissing).toEqual([]);
     expect(result.evidence[0]).toMatchObject({ url: site, date: '2026-12-25' });
     expect(detect({ sitehealth: result }).P8.found).toBe('no');
+    expect(buildChecks({ sitehealth: result })[0].lines.join(' ')).toMatch(
+      /valid until 2027-06-01, issued by Test CA/
+    );
   });
   it('reads only plain GETs of the public site: home, http home, robots.txt, sitemap', async () => {
     const { f, calls } = fake(pages());

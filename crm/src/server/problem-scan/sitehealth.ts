@@ -37,6 +37,7 @@ export type SiteHealthData = {
   https: boolean | null;
   certValid: boolean | null;
   certValidTo: string | null;
+  certIssuer: string | null;
   certDaysLeft: number | null;
   certExpiringSoon: boolean;
   httpRedirectsToHttps: boolean | null;
@@ -130,12 +131,14 @@ export async function collectSiteHealth(
 
   let certValid: boolean | null = null;
   let certValidTo: string | null = null;
+  let certIssuer: string | null = null;
   let certDaysLeft: number | null = null;
   if (certFetcher && /^https:/i.test(url)) {
     const c = await certFetcher(host);
     if (c.error !== 'refused' && c.error !== 'timeout') {
       certValid = c.valid;
       certValidTo = c.validTo;
+      certIssuer = c.issuer ?? null;
       if (c.validTo)
         certDaysLeft = Math.floor((Date.parse(c.validTo) - now.getTime()) / 86_400_000);
     }
@@ -150,6 +153,7 @@ export async function collectSiteHealth(
     https,
     certValid,
     certValidTo,
+    certIssuer,
     certDaysLeft,
     certExpiringSoon: certDaysLeft !== null && certDaysLeft >= 0 && certDaysLeft <= CERT_SOON_DAYS,
     httpRedirectsToHttps: httpRedirects,

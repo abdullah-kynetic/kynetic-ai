@@ -3,6 +3,8 @@
 // environment and never written to the output.
 //
 //   GOOGLE_PAGESPEED_API_KEY=... bun scripts/problem-scan-free-checks.ts <out.json> <site> [<site> ...]
+//   Set PROBLEM_SCAN_SKIP_CERT=true on a machine whose network re-signs TLS (some proxies and sandboxes do),
+//   so the certificate is reported as not checked instead of showing the proxy's certificate.
 //   Add PROBLEM_SCAN_UNLIGHTHOUSE_ENABLED=true (needs Chrome and npx) to include the whole-site scan.
 import { writeFileSync } from 'node:fs';
 import { buildChecks } from '../src/server/problem-scan/card';
@@ -24,7 +26,12 @@ const ulOn = process.env.PROBLEM_SCAN_UNLIGHTHOUSE_ENABLED === 'true';
 const results: unknown[] = [];
 for (const website of sites) {
   const now = new Date();
-  const health = await collectSiteHealth({ website }, passiveGet, passiveCert, now);
+  const health = await collectSiteHealth(
+    { website },
+    passiveGet,
+    process.env.PROBLEM_SCAN_SKIP_CERT === 'true' ? undefined : passiveCert,
+    now
+  );
   const signals: Signals = {
     pagespeed: await collectPageSpeed({ website }, passiveGet, key, now),
     sitehealth: health.result,

@@ -55,6 +55,8 @@ export type PassiveCert = {
   valid: boolean;
   /** ISO date the certificate stops being valid, or null when it could not be read. */
   validTo: string | null;
+  /** Organisation or common name of the issuer, so a reader can see who signed it. */
+  issuer?: string | null;
   error: string | null;
 };
 export type CertFetcher = (host: string) => Promise<PassiveCert>;
@@ -86,6 +88,7 @@ export const passiveCert: CertFetcher = async (host) => {
       done({
         valid: sock.authorized,
         validTo: cert?.valid_to ? new Date(cert.valid_to).toISOString().slice(0, 10) : null,
+        issuer: cert?.issuer?.O ?? cert?.issuer?.CN ?? null,
         error: sock.authorized ? null : String(sock.authorizationError)
       });
     });

@@ -83,7 +83,10 @@ describe('problem scan store', () => {
     expect(card.estimateLine).toBe(
       'Estimates only, based on your audit numbers and industry benchmarks. Not a guarantee. Results vary.'
     );
-    expect(calls.every((u) => u.startsWith('https://slow-one.test'))).toBe(true);
+    // Only the scanned site is read; the one plain-http read checks whether it redirects to https.
+    expect(
+      calls.every((u) => u.startsWith('https://slow-one.test') || u === 'http://slow-one.test/')
+    ).toBe(true);
   });
 
   it('the problem card sits on the prospect record and pre-fills the demo form', async () => {
