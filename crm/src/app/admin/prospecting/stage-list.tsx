@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { getAgencyWorkspace } from '@/server/agency';
+import { getEnv } from '@/server/env';
 import {
   PROSPECT_SOURCES,
   listAgencyProspects,
@@ -114,6 +115,7 @@ export async function StageList({ stage, search }: { stage: ProspectStage; searc
         {filtered ? ' match these filters' : ''}
       </p>
       <ProspectTable
+        problemScan={getEnv().PROBLEM_SCAN_ENABLED}
         emptyText={filtered ? 'No prospects match these filters.' : copy[stage].empty}
         rows={rows.map((p) => ({
           id: p.id,

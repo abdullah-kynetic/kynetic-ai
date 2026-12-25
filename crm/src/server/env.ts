@@ -119,6 +119,11 @@ export const envSchema = z.object({
   DEMO_SHARE_LINKS_ENABLED: booleanString.default(false),
   // Bearer token for the T3 build worker. Read from the environment only; unset: worker endpoints refuse.
   DEMO_WORKER_TOKEN: z.string().min(32).optional(),
+  // Problem scan (problem-signal-map section 6). Off: the admin pages and actions answer 404 and nothing is read.
+  // On: free passive GET reads of public pages only. It never submits a form and never calls, texts or emails anyone.
+  PROBLEM_SCAN_ENABLED: booleanString.default(false),
+  // Free PageSpeed Insights key for the problem scan. Unset: the PageSpeed check is skipped (keyless API is never called).
+  GOOGLE_PAGESPEED_API_KEY: z.string().min(10).optional(),
   // SPEC-2-03. Appointment confirmations and reminders. Off writes skipped rows and calls no provider.
   BOOKING_REMINDERS_ENABLED: booleanString.default(false),
   // SPEC-ER-01. Reminders for booked estimate visits. Off: nothing is sent; a tenant also needs its own

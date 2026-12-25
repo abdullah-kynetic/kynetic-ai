@@ -7,6 +7,7 @@ import { getEnv } from '@/server/env';
 import { PROBLEMS, PROBLEM_IDS, SYSTEM_NAMES, BATCH_SIZE } from '@/server/demo-generator/constants';
 import { linkState } from '@/server/demo-generator/share';
 import * as store from '@/server/demo-generator/store';
+import { readPrefill } from '@/server/problem-scan/card';
 import { withPlatform } from '@/server/tenancy';
 import { createManualDemoAction, importBatchAction, readNotificationsAction } from './actions';
 
@@ -19,12 +20,15 @@ const btn = 'rounded-md bg-black px-4 py-2 text-sm font-semibold text-white';
 export default async function DemoGeneratorPage({
   searchParams
 }: {
-  searchParams: Promise<{ msg?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   if (!getEnv().DEMO_GENERATOR_ENABLED) notFound();
   const access = await decideAdminAccess(await headers());
   if (access.kind !== 'ok') forbidden();
-  const { msg } = await searchParams;
+  const sp = await searchParams;
+  const msg = typeof sp.msg === 'string' ? sp.msg : undefined;
+  // Hand-off from the problem scan: the problem card pre-fills name, website, metro and the system.
+  const prefill = readPrefill(sp);
   const ctx = { userId: access.user.id, role: access.role };
   const { demos, notes } = await withPlatform(ctx, async (tx) => {
     await store.expireDue(tx);
@@ -82,21 +86,46 @@ export default async function DemoGeneratorPage({
         <section className='grid gap-8 md:grid-cols-2'>
           <form action={createManualDemoAction} className='space-y-3'>
             <h2 className='font-semibold'>New demo (manual)</h2>
+            {prefill.scanId ? (
+              <>
+                <input type='hidden' name='scanId' value={prefill.scanId} />
+                <p className='rounded-md bg-neutral-50 p-2 text-xs text-neutral-700'>
+                  Pre-filled from the problem scan. The scan&apos;s evidence is used for this demo.
+                </p>
+              </>
+            ) : null}
             <label className='block text-sm'>
               Business name
-              <input name='name' required className={field} />
+              <input name='name' required defaultValue={prefill.name} className={field} />
             </label>
             <label className='block text-sm'>
               Website
-              <input name='website' required placeholder='https://' className={field} />
+              <input
+                name='website'
+                required
+                placeholder='https://'
+                defaultValue={prefill.website}
+                className={field}
+              />
             </label>
             <label className='block text-sm'>
               Metro
-              <input name='metro' required placeholder='dfw' className={field} />
+              <input
+                name='metro'
+                required
+                placeholder='dfw'
+                defaultValue={prefill.metro}
+                className={field}
+              />
             </label>
             <label className='block text-sm'>
               Main problem (the one system to demo)
-              <select name='mainProblem' required className={field}>
+              <select
+                name='mainProblem'
+                required
+                defaultValue={prefill.mainProblem || undefined}
+                className={field}
+              >
                 {PROBLEM_IDS.map((id) => (
                   <option key={id} value={id}>
                     {id}: {PROBLEMS[id].name} ({SYSTEM_NAMES[PROBLEMS[id].system]})
@@ -106,7 +135,7 @@ export default async function DemoGeneratorPage({
             </label>
             <label className='block text-sm'>
               Second problem (Loom script only, no module)
-              <select name='secondProblem' className={field}>
+              <select name='secondProblem' defaultValue={prefill.secondProblem} className={field}>
                 <option value=''>None</option>
                 {PROBLEM_IDS.map((id) => (
                   <option key={id} value={id}>

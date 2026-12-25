@@ -93,6 +93,8 @@ export const QUEUES = {
   'booking.reminders': { ...retrying, policy: 'short' },
   /** SPEC-ER-01. Sends due estimate-visit reminders; the handler no-ops unless ESTIMATE_REMINDERS_ENABLED. */
   'estimate.reminders': { ...retrying, policy: 'short' },
+  /** One problem scan (free passive reads of one business). Ids only; retries twice, then the scan row shows failed. */
+  'problemscan.run': { retryLimit: 2, retryDelay: 60, retryBackoff: true, policy: 'short' },
   /** One zip export for an offboarded client. */
   'tenant.export': { ...retrying, policy: 'short' },
   /** SPEC-1-08. One delayed job per missed-call text-back row; the handler re-checks the gate. */

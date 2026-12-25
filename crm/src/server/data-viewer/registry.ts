@@ -605,7 +605,10 @@ export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
   demo_clients: hidden('Demo generator prospects; platform data, staff only. Not client data.'),
   demo_views: hidden('Demo generator share-link views; platform data, staff only.'),
   demo_build_jobs: hidden('Demo generator build queue; platform data, staff only.'),
-  demo_notifications: hidden('Demo generator in-app notices; platform data, staff only.')
+  demo_notifications: hidden('Demo generator in-app notices; platform data, staff only.'),
+  problem_scans: hidden(
+    'Problem scan results for prospects; platform data, staff only. Not client data.'
+  )
 };
 
 /** Names a column must never reach a viewer under. Allowed tables must hide or redact each match. */

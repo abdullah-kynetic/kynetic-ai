@@ -48,3 +48,4 @@ export * from './pricing';
 export * from './seo';
 export * from './ai-receptionist';
 export * from './demo-generator';
+export * from './problem-scan';

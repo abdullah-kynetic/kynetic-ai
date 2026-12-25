@@ -638,3 +638,7 @@ Branch `claude/s4-a2`, migration 1570, repo only, not deployed, flag `AI_RECEPTI
 ### 2026-12-25: Demo generator (Kynetic Remodel), draft PR
 
 Branch `feature/demo-generator`, migration 1630, repo only, not deployed. Flags `DEMO_GENERATOR_ENABLED` and `DEMO_SHARE_LINKS_ENABLED` both off. Demo clients are platform-level tables (`demo_clients`, `demo_views`, `demo_build_jobs`, `demo_notifications`), share page `/demo/<slug>-<token>`, admin `/admin/demo-generator`, T3 worker in `crm/scripts/demo-worker/` (not installed). Dry-run sample in `docs/demo-generator/sample/` (placeholder current-site shot; `claude -p` not signed in, so brand check recorded not_checked). Docs: `docs/demo-generator/README.md`.
+
+### 2026-12-25: Problem scan (Kynetic Remodel), draft PR
+
+Branch `claude/problem-scan`, branched from `feature/demo-generator` (PR #457), migration 1640, repo only, not deployed. Flag `PROBLEM_SCAN_ENABLED` off by default (`GOOGLE_PAGESPEED_API_KEY` optional). TypeScript port of the Item 23 collectors, detector and scorer (`crm/src/server/problem-scan/`), admin `/admin/problem-scan`, problem card with the estimate line, hand-off that pre-fills the demo generator form. Meta Ad Library collector is a stub (Treg not available). Docs: `docs/problem-scan/README.md`.

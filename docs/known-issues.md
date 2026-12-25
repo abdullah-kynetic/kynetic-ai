@@ -477,3 +477,6 @@ Since T0-T, a test for an id listed in `docs/saas/specs/phase-<n>/TRACE-PENDING.
 
 ### KI-051: gate-matrix "ai_daily_cap: the client-wide limit counts every person" fails on main (low, 2026-12-25)
 Fails on origin/main too when run around 02:00 UTC; looks time-of-day dependent. Not fixed here (not demo generator work).
+
+### KI-052: Problem scan limits (low, 2026-12-25)
+Behind `PROBLEM_SCAN_ENABLED`. (1) The scan runs inside the server action, so one business takes up to about a minute with a PageSpeed key; pasted lead rows are capped at 10 per submission. A queue is the follow-up if batches of 60 are scanned from the page. (2) Google review text, dates, owner replies, photos and posts are not read; enter them on the form or the P3, P6, P10, P12 and review-pace checks stay unknown. (3) Public search pages (jobs, P13) may answer a bot challenge; the result is then unknown, never "no". (4) The fit gate's "over 600 reviews" rule has no verified-local override yet (the Python reference has one). (5) The Meta Ad Library collector is a stub until Treg is back.
