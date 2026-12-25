@@ -24,7 +24,7 @@ Behind `PROBLEM_SCAN_ENABLED` (off by default). Admin pages: `/admin/problem-sca
 
 ## Sample (real Kynetic data)
 
-Kangaroo Contractors, McKinney TX: PageSpeed mobile 25/100, LCP 4.4 s (numbers from Abdullah's brief, covered by a detector test). Open item: the demo generator's committed sample (`docs/demo-generator/sample/problem-card.json`) shows 48/100 and 5.5 s for the same business. The two sets disagree; confirm which is current. Any dollar figure is an estimate, labeled with its sources.
+Kangaroo Contractors, McKinney TX: PageSpeed mobile 48/100, LCP 5.5 s. These are the saved numbers in `docs/demo-generator/sample/problem-card.json`, which Abdullah confirmed as the sample on 2026-12-25; a detector test covers them. Any dollar figure is an estimate, labeled with its sources.
 
 ## Run and open items
 
