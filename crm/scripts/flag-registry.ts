@@ -167,6 +167,11 @@ export const FLAG_META: Record<string, { owner: string; turnsOn: string }> = {
     turnsOn:
       'Set true to serve survey links and the survey response API (SPEC-5-04). Each business also needs the surveys module. Sends nothing by itself.'
   },
+  LEAD_SITE_INTAKE_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn:
+      'Set true to accept rank-and-rent site form posts and tracking-number call events (stub). Each site is also a lead_sites row with its own allowed origins. Sends nothing; PROVIDER_MODE=stub keeps the call parser fake.'
+  },
   QUOTE_CALCULATOR_PUBLIC_ENABLED: {
     owner: 'Abdullah',
     turnsOn:
