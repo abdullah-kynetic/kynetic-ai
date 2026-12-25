@@ -122,9 +122,7 @@ export async function scanManualAction(formData: FormData) {
   }
 }
 
-const CSV_LIMIT = 10;
-
-/** Lead rows pasted as CSV. At most 10 per submission so one request stays short. */
+/** Lead rows pasted as CSV (a whole metro, up to 60). Each row is queued for the worker; the page shows progress. */
 export async function scanCsvAction(formData: FormData) {
   const ctx = await staff();
   const rows = inputsFromCsv(text(formData, 'csv'), text(formData, 'metro').toLowerCase());
@@ -132,27 +130,29 @@ export async function scanCsvAction(formData: FormData) {
     return back(
       'Paste lead rows with a header line (name, website, metro, rating, review_count, ...).'
     );
-  const done: string[] = [];
+  const queued: string[] = [];
   const skipped: string[] = [];
-  for (const input of rows.slice(0, CSV_LIMIT)) {
+  for (const input of rows.slice(0, store.QUEUE_LIMIT)) {
     try {
       await withPlatform(ctx, async (tx) => {
         const made = await store.createScan(tx, input, {
           source: 'lead_row',
           createdBy: ctx.userId
         });
-        await store.executeScan(tx, made.id, deps());
+        await store.enqueueScan(tx, made.id);
       });
-      done.push(input.name);
+      queued.push(input.name);
     } catch (e) {
       skipped.push(`${input.name} (${e instanceof AppError ? e.message : 'failed'})`);
     }
   }
-  if (rows.length > CSV_LIMIT)
-    skipped.push(`${rows.length - CSV_LIMIT} more rows not scanned (limit ${CSV_LIMIT} per paste)`);
+  if (rows.length > store.QUEUE_LIMIT)
+    skipped.push(
+      `${rows.length - store.QUEUE_LIMIT} more rows not queued (limit ${store.QUEUE_LIMIT} per paste)`
+    );
   revalidatePath('/admin/problem-scan');
   return back(
-    `Scanned ${done.length}. Skipped ${skipped.length}${skipped.length ? `: ${skipped.join('; ')}` : ''}.`
+    `Queued ${queued.length}. Skipped ${skipped.length}${skipped.length ? `: ${skipped.join('; ')}` : ''}.`
   );
 }
 

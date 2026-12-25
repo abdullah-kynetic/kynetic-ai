@@ -7,6 +7,7 @@ import { getEnv } from '@/server/env';
 import { problemName, type ProblemId } from '@/server/problem-scan/catalog';
 import * as store from '@/server/problem-scan/store';
 import { withPlatform } from '@/server/tenancy';
+import { ScanProgress } from '@/components/problem-scan/scan-progress';
 import { scanCsvAction, scanManualAction } from './actions';
 
 export const metadata = { title: 'Problem scan' };
@@ -52,6 +53,7 @@ export default async function ProblemScanPage({
             a business. Weak findings can never be the primary problem.
           </p>
         </div>
+        <ScanProgress progress={store.progressOf(rows)} />
         {msg ? (
           <p role='status' className='rounded-md border border-black/15 bg-neutral-50 p-3 text-sm'>
             {msg}
@@ -142,8 +144,8 @@ export default async function ProblemScanPage({
           <form action={scanCsvAction} className='space-y-3'>
             <h2 className='font-semibold'>Scan lead rows (CSV)</h2>
             <p className='text-sm text-neutral-600'>
-              Paste a header line plus rows. Up to 10 per paste. FL, OK and AM-1 Roofing are
-              refused.
+              Paste a header line plus rows. Up to 60 per paste (a whole metro). They are queued and
+              scanned one at a time; progress shows above. FL, OK and AM-1 Roofing are refused.
             </p>
             <label className='block text-sm'>
               Default metro

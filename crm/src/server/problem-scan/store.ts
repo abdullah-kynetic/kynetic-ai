@@ -2,6 +2,10 @@ import { and, desc, eq, sql } from 'drizzle-orm';
 import type { Tx } from '../db/client';
 import { problemScans } from '../db/schema';
 import { AppError } from '../errors';
+import { enqueue } from '../jobs';
+import { withSystem } from '../tenancy/withSystem';
+import { getEnv } from '../env';
+import { passiveGet } from './passive';
 import { withRank, type ScanCard } from './card';
 import { rankMetro, type RankedBusiness, type ScoredBusiness, hardExclusion } from './score';
 import { RANK_LIST_SIZE, TOP_SIZE } from './catalog';
@@ -225,4 +229,74 @@ export async function cardWithRank(
   if (!row || row.status !== 'done') return null;
   const ranking = rankScans(await listScans(tx, row.metro, 500), row.metro);
   return { row, card: ranking.cards[row.id] ?? (row.card as unknown as ScanCard) };
+}
+
+export const SCAN_QUEUE = 'problemscan.run';
+/** A whole metro is about 60 businesses; this is the most one paste can queue. */
+export const QUEUE_LIMIT = 60;
+
+/** Queues a stored scan for the worker. One job per scan id, so a double click never doubles the reads. */
+export async function enqueueScan(tx: Tx, scanId: string): Promise<void> {
+  await enqueue(SCAN_QUEUE, { scanId }, { tx, singletonKey: scanId });
+}
+
+export type QueueProgress = {
+  total: number;
+  queued: number;
+  running: number;
+  done: number;
+  failed: number;
+  pending: boolean;
+};
+
+/** Counts for the progress bar. Only rows created in the last `sinceHours` count as the current batch. */
+export function progressOf(
+  rows: Pick<ScanRow, 'status' | 'createdAt'>[],
+  sinceHours = 6
+): QueueProgress {
+  const cutoff = Date.now() - sinceHours * 3600_000;
+  const recent = rows.filter((r) => new Date(r.createdAt).getTime() >= cutoff);
+  const n = (s: ScanRow['status']) => recent.filter((r) => r.status === s).length;
+  const queued = n('queued');
+  const running = n('running');
+  return {
+    total: recent.length,
+    queued,
+    running,
+    done: n('done'),
+    failed: n('failed'),
+    pending: queued + running > 0
+  };
+}
+
+/**
+ * The `problemscan.run` job. Free passive reads only. A flag-off or missing row is left alone. On the
+ * last try the row is marked failed (executeScan does that on every failure) and the error goes on.
+ */
+export async function runQueuedScan(
+  data: { scanId: string },
+  opts: { deps?: Omit<ScanDeps, 'competitorPool'>; db?: Parameters<typeof withSystem>[1] } = {}
+): Promise<void> {
+  if (!opts.deps && !getEnv().PROBLEM_SCAN_ENABLED) return;
+  const deps = opts.deps ?? {
+    fetcher: passiveGet,
+    pageSpeedKey: getEnv().GOOGLE_PAGESPEED_API_KEY
+  };
+  const row = await withSystem((tx) => getScan(tx, data.scanId), opts.db);
+  if (!row || row.status === 'done') return;
+  // executeScan stores failed in the same transaction it throws from, which rolls back; mark it after.
+  try {
+    await withSystem((tx) => executeScan(tx, data.scanId, deps), opts.db);
+  } catch (e) {
+    const message = e instanceof Error ? e.message.slice(0, 500) : 'scan failed';
+    await withSystem(
+      (tx) =>
+        tx
+          .update(problemScans)
+          .set({ status: 'failed', error: message, updatedAt: new Date().toISOString() })
+          .where(eq(problemScans.id, data.scanId)),
+      opts.db
+    );
+    throw e;
+  }
 }

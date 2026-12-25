@@ -71,6 +71,7 @@ import { processMissedCall } from './missed-call/service';
 import { releaseHeldSend } from './held-sends/service';
 import { registerProviderProcessors } from './worker-boot';
 import { scanFormFile } from './forms/files';
+import { runQueuedScan } from './problem-scan/store';
 import { registerHostWorkers, scheduleHostsSweep } from './hosts/verify';
 import { registerSizeSnapshotWorker, scheduleSizeSnapshot } from './platform/size';
 import { registerTenantDeleteWorker } from './platform/delete';
@@ -153,6 +154,8 @@ await registerWorker('admin.digest', async () => {
 await registerWorker<{ tenantId: string; fileId: string }>('formfile.scan', (data, job) =>
   scanFormFile(data, job)
 );
+// Problem scan: one free passive scan per job (the handler no-ops with PROBLEM_SCAN_ENABLED off).
+await registerWorker<{ scanId: string }>('problemscan.run', (data) => runQueuedScan(data));
 await registerWorker('monitor.check', async () => {
   await runMonitoringCheck();
 });
