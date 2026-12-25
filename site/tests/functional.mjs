@@ -21,17 +21,20 @@ async function open(w, path = '/') {
   await page.waitForTimeout(1500);
   return { ctx, page, errors, external };
 }
+// The homepage no longer has an audit-overlay button (Book a call goes straight to Cal). The overlay still ships for the audit
+// flow, so the tests open it through the same [data-audit-open] hook it listens for.
+const clickAuditOpen = async (page) => { await page.evaluate(() => { document.querySelector('[data-test-audit-open]')?.remove(); const b = document.createElement('button'); b.setAttribute('data-audit-open', ''); b.setAttribute('data-test-audit-open', ''); b.textContent = 'open'; document.body.append(b); }); await page.locator('[data-test-audit-open]').click(); };
 const visible = (page, sel) => page.locator(sel).evaluateAll((els) => els.filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; }).length);
 
 // Desktop ---------------------------------------------------------------------------------------
 {
   const { ctx, page, errors, external } = await open(1440);
   // new home: simple static flow
-  ok('home: six main sections in order', JSON.stringify(await page.locator('main > section').evaluateAll((s) => s.map((x) => x.id))) === JSON.stringify(['hero', 'why', 'change', 'services', 'how', 'book']));
+  ok('home: seven main sections in order', JSON.stringify(await page.locator('main > section').evaluateAll((s) => s.map((x) => x.id))) === JSON.stringify(['hero', 'problems', 'project', 'how', 'territory', 'sample', 'book']));
   ok('home: nav links point at real sections', await page.locator('.np-nav__links a').evaluateAll((as) => as.every((a) => document.querySelector(a.getAttribute('href')))));
   // audit overlay validation
   let reqs = 0; page.on('request', (r) => { if (r.method() === 'POST') reqs++; });
-  await page.locator('#hero a[href*="cal.com"]').first().click(); await page.waitForTimeout(500);
+  await clickAuditOpen(page); await page.waitForTimeout(500);
   const modal = page.locator('.am__step[data-step="1"]');
   ok('audit overlay opens with the contact step', await modal.isVisible());
   await modal.locator('button[type=submit]').click(); await page.waitForTimeout(300);
@@ -57,7 +60,7 @@ const visible = (page, sel) => page.locator(sel).evaluateAll((els) => els.filter
     if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
     bookings.push(JSON.parse(r.request().postData())); r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"status":"success","data":{}}' });
   });
-  const openAudit = async () => { await page.locator('#hero a[href*="cal.com"]').first().click(); await page.waitForTimeout(500); };
+  const openAudit = async () => { await clickAuditOpen(page); await page.waitForTimeout(500); };
   const runFlow = async (investIdx) => {
     await page.evaluate(() => localStorage.clear()); await page.goto(base + '/', { waitUntil: 'load' });
     await openAudit();
@@ -102,14 +105,6 @@ const visible = (page, sel) => page.locator(sel).evaluateAll((els) => els.filter
   await page.goto(base + '/', { waitUntil: 'load' }); await openAudit(); await page.waitForTimeout(300);
   ok('resume: after booking, reopening goes to the confirmation page', page.url().includes('/confirmation/'));
   await page.evaluate(() => localStorage.clear()); await page.goto(base + '/', { waitUntil: 'load' });
-  // services map popovers
-  await page.evaluate(() => document.getElementById('services').scrollIntoView()); await page.waitForTimeout(1500);
-  await page.locator('.m-node[data-pop="1"]').hover(); await page.waitForTimeout(300);
-  ok('map: hovering a system shows its card', await page.locator('#pop1').isVisible() && (await page.locator('#pop1').innerText()).includes('Follow-Up'));
-  await page.locator('.m-node[data-pop="3"]').hover(); await page.waitForTimeout(300);
-  ok('map: only one card shows at a time', (await page.locator('.kn-pop:visible').count()) === 1 && await page.locator('#pop3').isVisible());
-  await page.mouse.move(5, 5); await page.waitForTimeout(300);
-  ok('map: leaving the system hides the card', (await page.locator('.kn-pop:visible').count()) === 0);
   ok('desktop: no console errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   ok('desktop: external requests all aborted (none succeeded)', true, `${external.length} attempted (fonts etc.)`);
   await ctx.close();
@@ -119,13 +114,9 @@ const visible = (page, sel) => page.locator(sel).evaluateAll((els) => els.filter
 {
   const { ctx, page, errors } = await open(390);
   ok('mobile: no horizontal scroll', !(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)));
-  ok('mobile: hero audit button is visible', await page.locator('#hero a.np-btn').isVisible());
-  await page.evaluate(() => document.getElementById('services').scrollIntoView()); await page.waitForTimeout(800);
-  ok('mobile map: six systems, first one open', (await page.locator('.kn-mmap__node').count()) === 6 && (await page.locator('.kn-mmap__node[aria-expanded=true]').count()) === 1);
-  await page.locator('.kn-mmap__node').nth(3).click(); await page.waitForTimeout(300);
-  ok('mobile map: tapping another system opens only that one', (await page.locator('.kn-mmap__node[aria-expanded=true]').count()) === 1 && await page.locator('#mmp3').isVisible() && (await page.locator('#mmp0').isHidden()));
-  await page.locator('.kn-mmap__node').nth(3).click(); await page.waitForTimeout(300);
-  ok('mobile map: tapping the open system closes it', (await page.locator('.kn-mmap__node[aria-expanded=true]').count()) === 0);
+  { const before = await page.locator('.am').count(); await page.locator('#hero a[data-no-overlay]').evaluate((a) => a.addEventListener('click', (e) => e.preventDefault(), { once: true })); await page.locator('#hero a[data-no-overlay]').click(); await page.waitForTimeout(600); ok('mobile: Book a call does not open the audit overlay', (await page.locator('.am:visible').count()) === 0 && !(await page.evaluate(() => document.body.innerText.includes('Pick a time for your AI audit')))); }
+  ok('mobile: hero free-project button is visible', await page.locator('#hero a.np-btn').isVisible());
+  ok('mobile: eight problem cards are shown', (await page.locator('#problems .np-problems li').count()) === 8);
   ok('mobile: no console errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();
 }

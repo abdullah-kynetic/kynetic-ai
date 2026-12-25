@@ -25,15 +25,18 @@ for (const width of [1440, 390]) {
   {
     const { ctx, page, errors } = await open('/', width);
     const text = (await page.locator('body').innerText()).toLowerCase();
-    ok(`${tag} home: pill is "AI growth partner" and is not an H1`, (await page.locator('#hero .np-badge', { hasText: /^AI growth partner$/ }).count()) === 1);
-    ok(`${tag} home: one broad H1`, (await page.locator('h1').count()) === 1 && (await page.locator('h1').innerText()).trim() === 'More Revenue, Less Busywork, and a Business That Runs Smarter.');
-    ok(`${tag} home: hero CTA goes to the audit`, (await page.locator('#hero a[href*="cal.com/abdullah-kyneticai"]').count()) >= 1);
-    ok(`${tag} home: Why now section with the example`, (await page.locator('#why h2').innerText()).includes('fraction of the cost') && (await page.locator('#why .np-compare').count()) === 1);
-    ok(`${tag} home: 2-3x stat and three pillars`, (await page.locator('#change .np-stat strong').innerText()).includes('2–3×') && (await page.locator('#change .np-pillars li').count()) === 3);
-    ok(`${tag} home: six-system map with six hover cards, no Remodelers link in the footer`, (await page.locator('#services .kn-map .m-node').count()) === 6 && (await page.locator('#services .kn-pop').count()) === 6 && (await page.locator('footer a[href="/remodelers"]').count()) === 0);
-    ok(`${tag} home: no pricing, no Nora, no team quotes`, !/\$6,500|\$10,000|financing|\bnora\b|quentin/i.test(text));
-    ok(`${tag} home: How it works has three steps and no Industries or Score section`, (await page.locator('#how .np-pillars li').count()) === 3 && (await page.locator('#industries, #score').count()) === 0);
-    ok(`${tag} home: no "consulting" as identity`, !/consulting|consultancy/.test(text));
+    ok(`${tag} home: Kynetic Remodel badge, brand line in header, footer and title`, (await page.locator('#hero .np-badge', { hasText: /^Kynetic Remodel/ }).count()) === 1 && (await page.locator('.np-nav__name').first().textContent()).replace(/\s+/g, ' ').trim() === 'Kynetic Remodel, by Kynetic AI' && (await page.locator('footer .np-nav__name').textContent()).replace(/\s+/g, ' ').trim() === 'Kynetic Remodel, by Kynetic AI' && (await page.locator('footer img[alt="Kynetic AI"]').count()) === 0 && (await page.title()).startsWith('Kynetic Remodel, by Kynetic AI'));
+    ok(`${tag} home: nav button uses the locked CTA`, (await page.locator('.np-nav__pill > a.np-btn').textContent()).includes('See your free custom project'));
+    ok(`${tag} home: Book a call links skip the overlay and no audit wording on the page`, (await page.locator('a[data-no-overlay]').count()) === 2 && !/ai audit|free audit/.test(text) && /speed to lead/.test(text) && !/instant lead reply|part of kynetic ai/.test(text) && !text.includes('contact you or your customers'));
+    ok(`${tag} home: sample keeps its label, sources and estimate line`, (await page.locator('.np-compare__label').textContent()).trim() === 'Sample, made-up numbers' && (await page.locator('.np-compare__sources').count()) === 1);
+    ok(`${tag} home: one H1 with the hook`, (await page.locator('h1').count()) === 1 && (await page.locator('h1').innerText()).trim() === 'We build it for you before you pay anything.');
+    ok(`${tag} home: headline CTA is the free custom project, Cal is secondary`, (await page.locator('#hero a.np-btn--primary').textContent()).includes('See your free custom project') && (await page.locator('#hero a.np-btn--primary').getAttribute('href')).startsWith('mailto:') && (await page.locator('#hero a[href*="cal.com/abdullah-kyneticai"]').count()) === 1 && (await page.locator('#hero a.np-btn[href*="cal.com"]').count()) === 0);
+    ok(`${tag} home: eight problems in remodeler wording`, (await page.locator('#problems .np-problems li').count()) === 8 && /estimate follow-up/.test(text) && /missed call text back/.test(text) && /past customer reactivation/.test(text) && /review requests/.test(text) && /room remodel preview site/.test(text));
+    ok(`${tag} home: three-step ladder, 30 day fix half and half, managed AI team`, (await page.locator('#how .np-pillars li').count()) === 3 && /half is paid at the start and half when it is done/.test(text) && /kynetic runs your ai team/.test(text));
+    ok(`${tag} home: one remodeler per 60 miles`, (await page.locator('#territory').textContent()).includes('One remodeler per 60 miles'));
+    ok(`${tag} home: sample is labeled Sample, with the estimate line`, (await page.locator('#sample .np-badge').textContent()).trim() === 'Sample' && text.includes('estimates only, based on your audit numbers and industry benchmarks. not a guarantee. results vary.'));
+    ok(`${tag} home: social placeholders, no real social links`, (await page.locator('.np-social li').count()) === 4 && (await page.locator('.np-social a').count()) === 0);
+    ok(`${tag} home: no prices, no guarantees, no receptionist pitch, no em dashes, no consulting`, !/\$[\d,]+\s*(\/|per|a month)|nora|quentin|consulting|consultancy|ai receptionist|guarantee(?!\.)|—/i.test(text.replace('not a guarantee.', '')));
     ok(`${tag} home: no horizontal scroll`, !(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)));
     ok(`${tag} home: no page errors`, errors.length === 0, errors.join(' | '));
     await ctx.close();

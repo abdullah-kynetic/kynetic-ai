@@ -251,7 +251,7 @@ export function initAuditModal() {
 
   // Every audit button (the Cal link) and any [data-audit-open] opens the dialog.
   document.addEventListener('click', (e) => {
-    const a = (e.target as HTMLElement).closest<HTMLElement>('a[href*="cal.com/abdullah-kyneticai"], [data-audit-open]');
+    const a = (e.target as HTMLElement).closest<HTMLElement>('a[href*="cal.com/abdullah-kyneticai"]:not([data-no-overlay]), [data-audit-open]');
     if (!a || a.closest('.am')) return;
     e.preventDefault();
     open(a);
