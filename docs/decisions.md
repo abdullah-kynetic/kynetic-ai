@@ -336,3 +336,12 @@ Differences between the code and the pricing decisions found in GBrain (Dec 17 t
 (6) Minimum term: the Dec 18 note says it starts at go-live and the Dec 22 pricing text says setup time plus 90 days. The code has `MINIMUM_TERM_DAYS = 90` counted from go-live. Matches the Dec 22 text, not the Dec 18 wording.
 (7) Payback and the scenario multipliers (1.5x and 2x) are as in the research; the payback formula itself is not specified there.
 (8) The research says "ROI uses full job revenue" and the floor is half the anchor with no cap; the code matches (ratio cap setting defaults to none).
+
+## 2026-12-25 Catalog aligned with the Nick-playbook rebuild (draft, nothing approved)
+
+Requested by Abdullah. Draft service catalog and proposal modes only; no deploy, no prod data.
+- Standalone AI receptionist leaves Phase 1 and is bundled into Speed to Lead. Estimate reminders are grouped under quote follow-up. Neither has its own catalog row; the modules stay (`BUNDLED_INTO` in `crm/src/server/agency/catalog-placement.ts`).
+- Full SEO is an add-on. The instant quote calculator is a custom-project wedge. Stored as `pricing_catalog_items.placement` (migration 1630). Prices are unchanged and still draft.
+- Monthly fees are labelled Managed AI Team (pricing screen, proposal PDF).
+- New draft proposal modes in `crm/src/server/proposals/modes.ts`: 30-day fix (paid 50/50, leads into Managed AI Team) and founder reactivation rev-share at 25% for the first 3 founders. Both marked DRAFT, no contract wording, counsel review open.
+- The source playbook file (`Strategy/nick-playbook-rebuild.md`) was not reachable from the build session; this follows the written request. Check it against the playbook before approving.

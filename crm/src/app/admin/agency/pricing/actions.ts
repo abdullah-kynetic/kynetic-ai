@@ -41,6 +41,7 @@ export async function saveCatalogItemAction(form: FormData) {
     anchorSetupCents: optionalCents(form, 'anchorSetup'),
     anchorMonthlyCents: optionalCents(form, 'anchorMonthly'),
     needsConsent: form.get('needsConsent') === 'on',
+    placement: String(form.get('placement') ?? 'core'),
     sortOrder: num(form, 'sortOrder') || 0
   };
   const id = String(form.get('id') ?? '');

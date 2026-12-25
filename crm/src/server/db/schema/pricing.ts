@@ -79,6 +79,7 @@ export const pricingCatalogItems = pgTable(
     anchorMonthlyCents: integer('anchor_monthly_cents'),
     needsConsent: boolean('needs_consent').notNull().default(false),
     status: text().notNull().default('draft'),
+    placement: text().notNull().default('core'),
     sortOrder: integer('sort_order').notNull().default(0),
     updatedBy: uuid('updated_by').references(() => users.id),
     updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'string' })
@@ -101,7 +102,11 @@ export const pricingCatalogItems = pgTable(
       'pricing_catalog_items_anchor_monthly_cents_check',
       sql`${t.anchorMonthlyCents} is null or ${t.anchorMonthlyCents} >= 0`
     ),
-    check('pricing_catalog_items_status_check', sql`${t.status} in ('draft','approved')`)
+    check('pricing_catalog_items_status_check', sql`${t.status} in ('draft','approved')`),
+    check(
+      'pricing_catalog_items_placement_check',
+      sql`${t.placement} in ('core','add_on','custom_project')`
+    )
   ]
 );
 
