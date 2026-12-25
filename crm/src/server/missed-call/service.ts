@@ -14,6 +14,15 @@ import { audit } from '../audit';
 import type { OutboundGateOpts } from '../outbound';
 import { withTenant, type TenantContextInput } from '../tenancy';
 import { DEFAULT_MISSED_CALL_BODY, fillMissedCallBody, validateMissedCallBody } from './template';
+import {
+  MISSED_CALL_DELAY_SECONDS,
+  buildOwnerSummary,
+  clampMissedCallDelaySeconds,
+  planSendTime,
+  takeoverStopsAutomation,
+  textEligibility,
+  type CallerChoice
+} from '../automations/message-rules';
 
 // SPEC-1-08. One text per caller per window, after a delay, through the gate at send time.
 // Consent basis for an unconsented caller is a counsel question (DN-09): until it is answered the
@@ -31,7 +40,7 @@ export type MissedCallSettings = {
 export const MISSED_CALL_DEFAULTS: MissedCallSettings = {
   enabled: false,
   body: DEFAULT_MISSED_CALL_BODY,
-  delaySeconds: 60,
+  delaySeconds: MISSED_CALL_DELAY_SECONDS.default,
   windowMinutes: 240
 };
 
@@ -66,7 +75,7 @@ export async function getMissedCallSettings(
   return {
     enabled: row.enabled,
     body: row.body ?? DEFAULT_MISSED_CALL_BODY,
-    delaySeconds: row.delaySeconds,
+    delaySeconds: clampMissedCallDelaySeconds(row.delaySeconds),
     windowMinutes: row.windowMinutes
   };
 }
@@ -93,10 +102,17 @@ export async function saveMissedCallSettings(
     if (!v.ok) return v;
     body = v.body;
   }
-  const delay = input.delaySeconds ?? 60;
+  const delay = input.delaySeconds ?? MISSED_CALL_DELAY_SECONDS.default;
   const window = input.windowMinutes ?? 240;
-  if (!Number.isInteger(delay) || delay < 0 || delay > 900) {
-    return { ok: false, error: 'The delay must be between 0 and 900 seconds.' };
+  if (
+    !Number.isInteger(delay) ||
+    delay < MISSED_CALL_DELAY_SECONDS.min ||
+    delay > MISSED_CALL_DELAY_SECONDS.max
+  ) {
+    return {
+      ok: false,
+      error: `The delay must be between ${MISSED_CALL_DELAY_SECONDS.min} and ${MISSED_CALL_DELAY_SECONDS.max} seconds.`
+    };
   }
   if (!Number.isInteger(window) || window < 15 || window > 1440) {
     return {
@@ -185,23 +201,41 @@ export async function decideMissedCall(
 
       const startedAt = new Date(call.startedAt);
       const wStart = windowStart(startedAt, settings.windowMinutes);
-      const scheduledFor = new Date(startedAt.getTime() + settings.delaySeconds * 1000);
+      const due = new Date(startedAt.getTime() + settings.delaySeconds * 1000);
       let caller = `unknown:${callId}`;
+      let contact: {
+        phone: string | null;
+        lineType: string | null;
+        doNotCallAt: string | null;
+        aiPausedAt: string | null;
+        timezone: string | null;
+      } | null = null;
       if (call.contactId) {
         const [c] = await tx
-          .select({ phone: contacts.primaryPhoneE164 })
+          .select({
+            phone: contacts.primaryPhoneE164,
+            lineType: contacts.phoneLineType,
+            doNotCallAt: contacts.doNotCallAt,
+            aiPausedAt: contacts.aiPausedAt,
+            timezone: contacts.timezone
+          })
           .from(contacts)
           .where(eq(contacts.id, call.contactId))
           .limit(1);
+        contact = c ?? null;
         if (c?.phone) caller = c.phone;
       }
+      // Quiet hours: a text due outside the contact window is held until it opens, and why is recorded.
+      const planned = planSendTime(due, contact?.timezone);
+      const scheduledFor = planned.at;
       const base = {
         tenantId: ctx.tenantId,
         callId,
         callerE164: caller,
         contactId: call.contactId,
         windowStart: wStart.toISOString(),
-        scheduledFor: scheduledFor.toISOString()
+        scheduledFor: scheduledFor.toISOString(),
+        holdReason: planned.holdReason
       };
       // An unknown caller is never created as a contact; staff see a notice from the row.
       if (!call.contactId) {
@@ -210,6 +244,31 @@ export async function decideMissedCall(
           .values({ ...base, status: 'skipped', skipReason: 'no_contact' })
           .onConflictDoNothing();
         return { status: 'skipped', reason: 'no_contact' } as const;
+      }
+      // A person has taken over: automation does not text this caller.
+      if (contact && takeoverStopsAutomation(contact)) {
+        await tx
+          .insert(missedCallTextbacks)
+          .values({ ...base, status: 'skipped', skipReason: 'human_takeover' })
+          .onConflictDoNothing();
+        return { status: 'skipped', reason: 'human_takeover' } as const;
+      }
+      // Landlines, unwanted callers and unknown line types get no text. Unknown is flagged for a person.
+      const eligibility = textEligibility({
+        lineType: contact?.lineType,
+        doNotCallAt: contact?.doNotCallAt
+      });
+      if (!eligibility.eligible) {
+        await tx
+          .insert(missedCallTextbacks)
+          .values({
+            ...base,
+            status: 'skipped',
+            skipReason: eligibility.reason,
+            flaggedForPerson: eligibility.flagForPerson
+          })
+          .onConflictDoNothing();
+        return { status: 'skipped', reason: eligibility.reason } as const;
       }
       const [row] = await tx
         .insert(missedCallTextbacks)
@@ -277,6 +336,17 @@ export async function processMissedCall(
 
   if (!settings.enabled) return finish('cancelled', 'disabled');
   if (!row.contactId) return finish('skipped', 'no_contact');
+  const [live] = await withTenant(
+    ctx,
+    (tx) =>
+      tx
+        .select({ aiPausedAt: contacts.aiPausedAt })
+        .from(contacts)
+        .where(eq(contacts.id, row.contactId!))
+        .limit(1),
+    { db: deps.db }
+  );
+  if (live && takeoverStopsAutomation(live)) return finish('cancelled', 'human_takeover');
 
   const [tenant] = await withTenant(
     ctx,
@@ -302,23 +372,103 @@ export async function processMissedCall(
   if (result.status === 'sent') return finish('sent', null, result.messageId);
   if (result.status === 'failed') return finish('failed', result.errorCode);
   if (result.reason === 'quiet_hours' && result.retryAt) {
-    const windowEnd = new Date(row.windowStart).getTime() + settings.windowMinutes * 60_000;
-    if (result.retryAt.getTime() < windowEnd) {
-      await withTenant(
-        ctx,
-        (tx) =>
-          tx
-            .update(missedCallTextbacks)
-            .set({ scheduledFor: result.retryAt!.toISOString() })
-            .where(eq(missedCallTextbacks.id, rowId)),
-        { db: deps.db }
-      );
-      await (deps.schedule ?? defaultSchedule)(ctx.tenantId, rowId, result.retryAt);
-      return { status: 'rescheduled' };
-    }
-    return finish('skipped', 'quiet_hours');
+    // Held until the contact window opens, whatever the window setting, and the reason is recorded.
+    await withTenant(
+      ctx,
+      (tx) =>
+        tx
+          .update(missedCallTextbacks)
+          .set({
+            scheduledFor: result.retryAt!.toISOString(),
+            holdReason: 'quiet_hours'
+          })
+          .where(eq(missedCallTextbacks.id, rowId)),
+      { db: deps.db }
+    );
+    await (deps.schedule ?? defaultSchedule)(ctx.tenantId, rowId, result.retryAt);
+    return { status: 'rescheduled', reason: 'quiet_hours' };
   }
   if (CANCEL_REASONS.has(result.reason)) return finish('cancelled', result.reason);
   if (SKIP_REASONS.has(result.reason)) return finish('skipped', result.reason);
   return finish('blocked', result.reason);
+}
+
+/**
+ * Records what the caller chose (keep going by text, leave a message, or talk to the team). Record only:
+ * no voice or AI behavior changes. The row is found by call id.
+ */
+export async function recordCallerChoice(
+  ctx: TenantContextInput,
+  callId: string,
+  choice: CallerChoice,
+  db?: Db
+): Promise<boolean> {
+  return withTenant(
+    ctx,
+    async (tx) => {
+      const rows = await tx
+        .update(missedCallTextbacks)
+        .set({
+          callerChoice: choice,
+          flaggedForPerson: choice === 'team' ? true : undefined
+        })
+        .where(eq(missedCallTextbacks.callId, callId))
+        .returning({ id: missedCallTextbacks.id });
+      return rows.length > 0;
+    },
+    { db }
+  );
+}
+
+/**
+ * Prepares the short owner summary for a missed-call conversation and stores it on the row, to be
+ * shown in the portal. No email and no text goes out. No phone number is written into it.
+ */
+export async function prepareOwnerSummary(
+  ctx: TenantContextInput,
+  callId: string,
+  opts: { callerReplied: boolean; db?: Db; now?: Date }
+): Promise<string | null> {
+  return withTenant(
+    ctx,
+    async (tx) => {
+      const [row] = await tx
+        .select()
+        .from(missedCallTextbacks)
+        .where(eq(missedCallTextbacks.callId, callId))
+        .limit(1);
+      if (!row) return null;
+      const [tenant] = await tx
+        .select({ name: tenants.name })
+        .from(tenants)
+        .where(eq(tenants.id, ctx.tenantId))
+        .limit(1);
+      let firstName: string | null = null;
+      if (row.contactId) {
+        const [c] = await tx
+          .select({ firstName: contacts.firstName })
+          .from(contacts)
+          .where(eq(contacts.id, row.contactId))
+          .limit(1);
+        firstName = c?.firstName || null;
+      }
+      const summary = buildOwnerSummary({
+        businessName: tenant?.name ?? 'your business',
+        firstName,
+        choice: (row.callerChoice as CallerChoice | null) ?? null,
+        textsSent: row.status === 'sent' ? 1 : 0,
+        callerReplied: opts.callerReplied,
+        needsPerson: row.flaggedForPerson
+      });
+      await tx
+        .update(missedCallTextbacks)
+        .set({
+          ownerSummary: summary,
+          ownerSummaryAt: (opts.now ?? new Date()).toISOString()
+        })
+        .where(eq(missedCallTextbacks.id, row.id));
+      return summary;
+    },
+    { db: opts.db }
+  );
 }

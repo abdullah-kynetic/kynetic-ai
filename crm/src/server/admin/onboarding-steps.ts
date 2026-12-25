@@ -1,4 +1,5 @@
 import type { ModuleKey } from '../modules';
+import { MISSED_CALL_SETUP_CHECKLIST } from '../automations/message-rules';
 
 export type ChecklistStep = {
   stepKey: string;
@@ -52,6 +53,10 @@ const BY_MODULE: Partial<Record<ModuleKey, ChecklistStep[]>> = {
     step('after_hours_setup', 'After-hours coverage tested', { module: 'after_hours' })
   ],
   missed_call_textback: [
+    // The missed-call trigger only fires on calls to the tracking number (message rules).
+    step(MISSED_CALL_SETUP_CHECKLIST[0].key, MISSED_CALL_SETUP_CHECKLIST[0].label, {
+      module: 'missed_call_textback'
+    }),
     step('textback_setup', 'Missed-call text-back tested', { module: 'missed_call_textback' })
   ],
   reactivation: [
