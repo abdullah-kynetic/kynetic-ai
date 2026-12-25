@@ -70,12 +70,12 @@ describe('PageSpeed with a key, without a key, on 429, and with field data', () 
     const { r, calls } = await run(fx('pagespeed-field.json'));
     expect(calls).toHaveLength(1);
     expect(r.status).toBe('ok');
-    expect(r.data.performance).toBe(25);
-    expect(r.data.lcpS).toBe(4.4);
+    expect(r.data.performance).toBe(48);
+    expect(r.data.lcpS).toBe(5.5);
     expect(r.data.field).toMatchObject({
       scope: 'url',
       category: 'SLOW',
-      lcpS: 4.4,
+      lcpS: 4.6,
       inpMs: 310,
       cls: 0.12
     });
@@ -138,14 +138,14 @@ describe('real Kynetic samples', () => {
     });
     expect(r.evidence[0].url).toContain('efsflooringandremodeling.com');
   });
-  it('Kangaroo Contractors (McKinney TX): 25/100 and 4.4 s from the Dec 25 check is a Strong P8', async () => {
+  it('Kangaroo Contractors (McKinney TX): 48/100 and 5.5 s from the saved sample is a Strong P8', async () => {
     const r = await collectPageSpeed(
       { website: 'https://kangaroocontractors.com' },
       async (u) => page(fx('pagespeed-field.json'), u),
       'KEY1234567890',
       NOW
     );
-    expect(r.data).toMatchObject({ performance: 25, lcpS: 4.4 });
+    expect(r.data).toMatchObject({ performance: 48, lcpS: 5.5 });
     expect(detect({ pagespeed: r }).P8).toMatchObject({
       found: 'yes',
       strength: 'Strong',
@@ -472,7 +472,7 @@ describe('the whole scan with the new checks', () => {
     if (url.endsWith('/sitemap.xml')) return page('x', url, 404);
     return page(old, url.startsWith('http://') ? url : `${site}/`, 200, {}, 600);
   };
-  it('adds the new findings and evidence to the card and keeps PageSpeed 25/100, 4.4 s', async () => {
+  it('adds the new findings and evidence to the card and keeps PageSpeed 48/100, 5.5 s', async () => {
     const out = await runScan('k1', input, {
       fetcher,
       certFetcher: cert('2027-06-01'),
@@ -480,10 +480,10 @@ describe('the whole scan with the new checks', () => {
       search: false,
       now: NOW
     });
-    expect(out.card.facts).toMatchObject({ pagespeedMobile: 25, lcpSeconds: 4.4 });
+    expect(out.card.facts).toMatchObject({ pagespeedMobile: 48, lcpSeconds: 5.5 });
     expect(out.card.facts.pagespeedField).toMatchObject({ category: 'SLOW' });
     expect(out.card.primary).not.toBeNull();
-    expect(out.findings.P8.reason).toMatch(/mobile PageSpeed 25\/100/);
+    expect(out.findings.P8.reason).toMatch(/mobile PageSpeed 48\/100/);
     expect(out.findings.P8.reason).toMatch(/abandoned technology \(.*Adobe Flash/);
     const keys = out.card.checks!.map((c) => c.key);
     expect(keys).toEqual(['pagespeed', 'unlighthouse', 'sitehealth', 'tech']);

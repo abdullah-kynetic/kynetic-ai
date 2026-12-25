@@ -6,12 +6,12 @@
     "fetchTime": "2026-12-25T17:00:00.000Z",
     "categories": {
       "performance": {
-        "score": 0.25
+        "score": 0.48
       }
     },
     "audits": {
       "largest-contentful-paint": {
-        "numericValue": 4400
+        "numericValue": 5500
       },
       "cumulative-layout-shift": {
         "numericValue": 0.08
