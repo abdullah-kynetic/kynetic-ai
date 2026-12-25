@@ -1,0 +1,14 @@
+{
+  "low": null,
+  "high": null,
+  "label": "Dollar estimate: not confirmed",
+  "inputs": [],
+  "status": "not_confirmed",
+  "context": "The PageSpeed result is the proof. A conversion impact in dollars is not confirmed.",
+  "formula": "",
+  "headline": null,
+  "disclaimer": "Estimates only, based on your audit numbers and industry benchmarks. Not a guarantee. Results vary.",
+  "assumptions": [
+    "There is no sourced basis for a dollar figure on this problem yet."
+  ]
+}
