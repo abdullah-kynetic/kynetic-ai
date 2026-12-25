@@ -336,3 +336,6 @@ Differences between the code and the pricing decisions found in GBrain (Dec 17 t
 (6) Minimum term: the Dec 18 note says it starts at go-live and the Dec 22 pricing text says setup time plus 90 days. The code has `MINIMUM_TERM_DAYS = 90` counted from go-live. Matches the Dec 22 text, not the Dec 18 wording.
 (7) Payback and the scenario multipliers (1.5x and 2x) are as in the research; the payback formula itself is not specified there.
 (8) The research says "ROI uses full job revenue" and the floor is half the anchor with no cap; the code matches (ratio cap setting defaults to none).
+
+### 2026-12-25: Demo portal keeps real prospects out of this public repo
+The demo portal ships two fake prospects only. Real prospect files (names, owners, phones, photos) live in `demo-portal/prospects-private/` (gitignored, never bundled) or in the private `kynetic-brain` repo and load through the builder. Reason: this repo is public and the real sample project says never to host it.
