@@ -8,7 +8,7 @@ Tracks Kynetic's own hand outreach to remodeler owners, by metro. It sends nothi
 
 `OUTREACH_TRACKER_ENABLED` (default `false`). Off, the pages return 404 and every service function refuses. Turn on in local or staging first.
 
-## Tables (migration `1630_outreach_tracker.sql`)
+## Tables (migration `1640_outreach_tracker.sql`)
 
 All four are agency workspace tables with tenant row level security.
 
