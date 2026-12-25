@@ -98,6 +98,8 @@ async function seedTenant(
   await admin`insert into a2p_registrations (tenant_id, subaccount_id, status) select ${t}, id, 'rejected' from tenant_sms_accounts where tenant_id = ${t}`;
   await admin`insert into tenant_messaging_settings (tenant_id) values (${t})`;
   await admin`insert into a2p_brand_tracking (tenant_id) values (${t})`;
+  await admin`insert into lead_sites (tenant_id, service_slug, service_label, town, state_code, site_config_path, avg_job_value_cents, receptionist)
+    values (${t}, 'fixture-service', 'Fixture Service', 'Fixtureville', 'TX', 'rank-and-rent/sites/fixture-site.json', 100000, '{}'::jsonb)`;
   await admin`insert into receptionist_settings (tenant_id) values (${t})`;
   const [fixtureCall] =
     await admin`insert into receptionist_calls (tenant_id, provider_call_id, started_at, outcome)

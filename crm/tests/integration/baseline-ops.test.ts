@@ -57,6 +57,8 @@ const EXTRA_TABLES = [
   'estimate_reminders',
   // SPEC-3-03 payment connections (migration 1550)
   'payment_connections',
+  // Rank-and-rent lead sites (migration 1630)
+  'lead_sites',
   // SPEC-S4-A2 AI receptionist (migration 1570)
   'receptionist_settings',
   'receptionist_calls',
