@@ -341,7 +341,7 @@ Differences between the code and the pricing decisions found in GBrain (Dec 17 t
 
 Requested by Abdullah. Draft service catalog and proposal modes only; no deploy, no prod data.
 - Standalone AI receptionist leaves Phase 1 and is bundled into Speed to Lead. Estimate reminders are grouped under quote follow-up. Neither has its own catalog row; the modules stay (`BUNDLED_INTO` in `crm/src/server/agency/catalog-placement.ts`).
-- Full SEO is an add-on. The instant quote calculator is a custom-project wedge. Stored as `pricing_catalog_items.placement` (migration 1630). Prices are unchanged and still draft.
+- Full SEO is an add-on. The instant quote calculator is a custom-project wedge. Stored as `pricing_catalog_items.placement` (migration 1650). Prices are unchanged and still draft.
 - Monthly fees are labelled Managed AI Team (pricing screen, proposal PDF).
 - New draft proposal modes in `crm/src/server/proposals/modes.ts`: 30-day fix (paid 50/50, leads into Managed AI Team) and founder reactivation rev-share at 25% for the first 3 founders. Both marked DRAFT, no contract wording, counsel review open.
 - The source playbook file (`Strategy/nick-playbook-rebuild.md`) was not reachable from the build session; this follows the written request. Check it against the playbook before approving.

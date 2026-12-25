@@ -347,7 +347,7 @@ export async function setCatalogItemStatus(
 
 /**
  * SPEC-PR-02: make sure the seven Phase 1 catalog systems exist for this workspace. The rows come from the
- * database function (latest in migration 1630); this code holds no price. Existing rows are never overwritten,
+ * database function (latest in migration 1650); this code holds no price. Existing rows are never overwritten,
  * so an edit survives. Returns how many rows were added.
  */
 export async function ensurePhase1Catalog(
