@@ -39,6 +39,8 @@ for (const [slug, service, town, tel] of cases) {
     assert.match(html, /<a class="call" id="call-top" href="tel:/);
     assert.match(html, /id="call-sticky" href="tel:/);
     if (tel) assert.ok(html.includes(`href="tel:${tel}"`));
+    assert.equal(DISCLOSURE, 'We connect you with a local provider. We are a referral service, not the contractor.');
+    assert.doesNotMatch(html, /licensed/i, 'the word licensed is not used in disclosure wording');
     assert.ok(html.includes(DISCLOSURE), 'top disclosure');
     const top = html.indexOf(DISCLOSURE);
     assert.ok(top < html.indexOf('<h1>'), 'disclosure appears before the headline');
