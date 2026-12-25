@@ -336,3 +336,6 @@ Differences between the code and the pricing decisions found in GBrain (Dec 17 t
 (6) Minimum term: the Dec 18 note says it starts at go-live and the Dec 22 pricing text says setup time plus 90 days. The code has `MINIMUM_TERM_DAYS = 90` counted from go-live. Matches the Dec 22 text, not the Dec 18 wording.
 (7) Payback and the scenario multipliers (1.5x and 2x) are as in the research; the payback formula itself is not specified there.
 (8) The research says "ROI uses full job revenue" and the floor is half the anchor with no cap; the code matches (ratio cap setting defaults to none).
+
+### 2026-12-25: Demo generator build choices
+Demo clients are their own platform-level tables with no tenant id (smaller migration, cannot reach real client lists, reports or billing). Dollar estimates are computed only for P1, P2, P3, P4, P12 and only from audit inputs; every other problem says "Dollar estimate: not confirmed". Committed sample files carry no logo bytes or homepage screenshots because the repo is public. Abdullah decides when to turn the flags on, install the worker and host share links.
