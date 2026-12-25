@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { decideAdminAccess } from '@/server/admin';
 import { getEnv } from '@/server/env';
 import { AppError } from '@/server/errors';
-import { passiveGet } from '@/server/problem-scan/passive';
+import { scanDepsFromEnv } from '@/server/problem-scan/deps';
 import { inputsFromCsv } from '@/server/problem-scan/leads';
 import * as store from '@/server/problem-scan/store';
 import type { PhoneLine, ScanInput } from '@/server/problem-scan/types';
@@ -75,7 +75,7 @@ function competitorsFrom(raw: string) {
 }
 
 function deps() {
-  return { fetcher: passiveGet, pageSpeedKey: getEnv().GOOGLE_PAGESPEED_API_KEY };
+  return scanDepsFromEnv();
 }
 
 export async function scanManualAction(formData: FormData) {

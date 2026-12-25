@@ -3,6 +3,10 @@ import { buildEstimate, type AuditInputs, type Estimate } from '../demo-generato
 import { leadSkipReason, type ProblemCard } from '../demo-generator/problem-card';
 import { ESTIMATE_DISCLAIMER, NO_PROVABLE, problemName, type ProblemId } from './catalog';
 import { mainAndSecond, type RankedBusiness } from './score';
+import type { PageSpeedData } from './pagespeed';
+import type { SiteHealthData } from './sitehealth';
+import type { TechData } from './tech';
+import type { UnlighthouseData } from './unlighthouse';
 import type { Evidence, Finding, Findings, ScanInput, Signals } from './types';
 
 // The problem card saved on the prospect record, and the handoff that pre-fills the Demo Generator form.
@@ -18,6 +22,114 @@ export type CardProblem = {
   evidence: Evidence[];
   score: number;
 };
+
+/** One free site check as shown on the card: a title, a status, plain-English lines and its evidence. */
+export type CardCheck = {
+  key: 'pagespeed' | 'unlighthouse' | 'sitehealth' | 'tech';
+  title: string;
+  status: 'ok' | 'skipped' | 'unknown';
+  lines: string[];
+  evidence: Evidence[];
+};
+
+const yn = (v: boolean | null, yes: string, no: string, unknown = 'not checked') =>
+  v === null ? unknown : v ? yes : no;
+
+/** Builds the check sections of the card from the collector output. Pure. */
+export function buildChecks(signals: Signals): CardCheck[] {
+  const out: CardCheck[] = [];
+  const ps = signals.pagespeed;
+  if (ps) {
+    const d = ps.data as Partial<PageSpeedData>;
+    const lines: string[] = [];
+    if (d.skipped || ps.status !== 'ok') lines.push(ps.note || 'PageSpeed check skipped.');
+    else {
+      lines.push(
+        `Lab (a test run Google makes on a simulated phone): score ${d.performance}/100` +
+          `${d.lcpS != null ? `, main content in ${d.lcpS} s` : ''}` +
+          `${d.cls != null ? `, layout shift ${d.cls}` : ''}` +
+          `${d.tbtMs != null ? `, blocking time ${d.tbtMs} ms` : ''}.`
+      );
+      const f = d.field;
+      lines.push(
+        f
+          ? `Real visitors (Chrome data for ${f.scope === 'url' ? 'this page' : 'the whole site'}): ${f.category ?? 'no verdict'}` +
+              `${f.lcpS != null ? `, main content ${f.lcpS} s` : ''}` +
+              `${f.inpMs != null ? `, tap response ${f.inpMs} ms` : ''}` +
+              `${f.cls != null ? `, layout shift ${f.cls}` : ''}.`
+          : 'Real visitors: no real-user data (Google has too few visits to report it).'
+      );
+    }
+    out.push({
+      key: 'pagespeed',
+      title: 'PageSpeed (home page, mobile)',
+      status: d.skipped ? 'skipped' : ps.status === 'ok' ? 'ok' : 'unknown',
+      lines,
+      evidence: ps.evidence
+    });
+  }
+  const ul = signals.unlighthouse;
+  if (ul) {
+    const d = ul.data as UnlighthouseData;
+    const lines: string[] =
+      ul.status === 'ok' && d.pages
+        ? [
+            `${d.pagesScanned} page(s) checked (cap ${d.maxPages}); average performance ${d.averagePerformance}/100.`,
+            ...d.pages.map((p) => `${p.path}: performance ${p.performance ?? '?'}/100`)
+          ]
+        : [ul.note || 'Whole-site scan skipped.'];
+    out.push({
+      key: 'unlighthouse',
+      title: 'Whole-site Lighthouse (Unlighthouse)',
+      status: ul.status === 'ok' ? 'ok' : 'skipped',
+      lines,
+      evidence: ul.evidence
+    });
+  }
+  const sh = signals.sitehealth;
+  if (sh) {
+    const h = sh.data as Partial<SiteHealthData>;
+    const lines: string[] =
+      sh.status === 'ok'
+        ? [
+            `Homepage: ${h.homepage === 'ok' ? 'answers normally' : `HTTP ${h.homepageStatus}`}${h.responseS != null ? `, ${h.responseS} s` : ''}${h.slow ? ' (slow)' : ''}.`,
+            `HTTPS: ${yn(h.https ?? null, 'yes', 'no')}; certificate ${h.certValid === null || h.certValid === undefined ? 'not checked' : h.certValid ? `valid until ${h.certValidTo}${h.certExpiringSoon ? ' (expires soon)' : ''}` : 'not accepted by browsers'}.`,
+            `http redirects to https: ${yn(h.httpRedirectsToHttps ?? null, 'yes', 'no')}.`,
+            `Security headers: ${h.securityHeadersPresent?.length ?? 0} of 5 present${h.securityHeadersMissing?.length ? `; missing ${h.securityHeadersMissing.join(', ')}` : ''}.`,
+            `robots.txt: ${yn(h.robotsTxt ?? null, 'found', 'missing')}; sitemap: ${yn(h.sitemap ?? null, 'found', 'missing')}.`
+          ]
+        : [sh.note || 'Site health not read.'];
+    out.push({
+      key: 'sitehealth',
+      title: 'Site health',
+      status: sh.status === 'ok' ? 'ok' : 'unknown',
+      lines,
+      evidence: sh.evidence
+    });
+  }
+  const te = signals.tech;
+  if (te) {
+    const t = te.data as Partial<TechData>;
+    const lines: string[] =
+      te.status === 'ok'
+        ? [
+            `Built with: ${t.builder ?? 'could not tell'}${t.generator ? ` (generator tag: ${t.generator})` : ''}.`,
+            `Booking: ${t.booking?.join(', ') || 'none seen'}. Chat: ${t.chat?.join(', ') || 'none seen'}. Analytics: ${t.analytics?.join(', ') || 'none seen'}.`,
+            t.oldSigns?.length
+              ? `Signs of an old build: ${t.oldSigns.join(', ')}.`
+              : 'No signs of an old build.'
+          ]
+        : [te.note || 'Tech stack not detected.'];
+    out.push({
+      key: 'tech',
+      title: 'Site builder and tools',
+      status: te.status === 'ok' ? 'ok' : 'unknown',
+      lines,
+      evidence: te.evidence
+    });
+  }
+  return out;
+}
 
 export type ScanCard = {
   scanId: string;
@@ -40,6 +152,8 @@ export type ScanCard = {
   fitReasons: string[];
   /** Public facts the demo uses. */
   facts: Record<string, unknown>;
+  /** The free site checks and their evidence. Absent on cards saved before these checks existed. */
+  checks?: CardCheck[];
   /** Dollar estimate with its inputs and sources. Never a promise. */
   estimate: Estimate | null;
   /** The exact line shown with every estimate. */
@@ -84,8 +198,9 @@ export function buildCard(args: {
     | { reviewCount?: number | null; rating?: number | null; competitors?: unknown[] }
     | undefined;
   const ps = args.signals.pagespeed?.data as
-    | { performance?: number | null; lcpS?: number | null }
+    | { performance?: number | null; lcpS?: number | null; field?: unknown }
     | undefined;
+  const pf = ps?.field;
   const unknownProblems = (Object.keys(args.findings) as ProblemId[]).filter(
     (id) => args.findings[id].found === 'unknown'
   );
@@ -111,9 +226,11 @@ export function buildCard(args: {
       rating: rev?.rating ?? args.input.rating,
       competitors: rev?.competitors ?? [],
       pagespeedMobile: ps?.performance ?? null,
-      lcpSeconds: ps?.lcpS ?? null
+      lcpSeconds: ps?.lcpS ?? null,
+      pagespeedField: pf ?? null
     },
     // Without the owner's audit numbers most problems stay "Dollar estimate: not confirmed" (section 3).
+    checks: buildChecks(args.signals),
     estimate: primary ? buildEstimate(primary.id, args.audit ?? {}) : null,
     estimateLine: ESTIMATE_DISCLAIMER,
     rank: null,
