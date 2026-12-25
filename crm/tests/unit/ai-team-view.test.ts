@@ -48,7 +48,7 @@ describe('Managed AI Team view', () => {
     ]);
     expect(log[0].weekOf).toBe('2026-12-21');
     const weeks = buildDemoView().log.map((l) => l.weekOf);
-    expect(weeks).toEqual([...weeks].sort().reverse());
+    expect(weeks).toEqual(weeks.toSorted().toReversed());
   });
   it('view rev-share matches the outcome revenue', () => {
     const v = buildDemoView();

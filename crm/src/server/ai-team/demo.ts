@@ -141,7 +141,7 @@ export function totalActions(employees: readonly AiEmployee[]): number {
 
 /** Newest week first, whatever order the rows arrive in. */
 export function sortLog(log: readonly OptimizationEntry[]): OptimizationEntry[] {
-  return [...log].sort((a, b) => b.weekOf.localeCompare(a.weekOf));
+  return log.toSorted((a, b) => b.weekOf.localeCompare(a.weekOf));
 }
 
 export function buildDemoView(): AiTeamView {
