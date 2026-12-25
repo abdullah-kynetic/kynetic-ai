@@ -27,7 +27,7 @@ const visible = (page, sel) => page.locator(sel).evaluateAll((els) => els.filter
 {
   const { ctx, page, errors, external } = await open(1440);
   // new home: simple static flow
-  ok('home: six main sections in order', JSON.stringify(await page.locator('main > section').evaluateAll((s) => s.map((x) => x.id))) === JSON.stringify(['hero', 'why', 'change', 'services', 'how', 'book']));
+  ok('home: seven main sections in order', JSON.stringify(await page.locator('main > section').evaluateAll((s) => s.map((x) => x.id))) === JSON.stringify(['hero', 'problems', 'project', 'how', 'territory', 'sample', 'book']));
   ok('home: nav links point at real sections', await page.locator('.np-nav__links a').evaluateAll((as) => as.every((a) => document.querySelector(a.getAttribute('href')))));
   // audit overlay validation
   let reqs = 0; page.on('request', (r) => { if (r.method() === 'POST') reqs++; });
@@ -102,14 +102,6 @@ const visible = (page, sel) => page.locator(sel).evaluateAll((els) => els.filter
   await page.goto(base + '/', { waitUntil: 'load' }); await openAudit(); await page.waitForTimeout(300);
   ok('resume: after booking, reopening goes to the confirmation page', page.url().includes('/confirmation/'));
   await page.evaluate(() => localStorage.clear()); await page.goto(base + '/', { waitUntil: 'load' });
-  // services map popovers
-  await page.evaluate(() => document.getElementById('services').scrollIntoView()); await page.waitForTimeout(1500);
-  await page.locator('.m-node[data-pop="1"]').hover(); await page.waitForTimeout(300);
-  ok('map: hovering a system shows its card', await page.locator('#pop1').isVisible() && (await page.locator('#pop1').innerText()).includes('Follow-Up'));
-  await page.locator('.m-node[data-pop="3"]').hover(); await page.waitForTimeout(300);
-  ok('map: only one card shows at a time', (await page.locator('.kn-pop:visible').count()) === 1 && await page.locator('#pop3').isVisible());
-  await page.mouse.move(5, 5); await page.waitForTimeout(300);
-  ok('map: leaving the system hides the card', (await page.locator('.kn-pop:visible').count()) === 0);
   ok('desktop: no console errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   ok('desktop: external requests all aborted (none succeeded)', true, `${external.length} attempted (fonts etc.)`);
   await ctx.close();
@@ -119,13 +111,8 @@ const visible = (page, sel) => page.locator(sel).evaluateAll((els) => els.filter
 {
   const { ctx, page, errors } = await open(390);
   ok('mobile: no horizontal scroll', !(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)));
-  ok('mobile: hero audit button is visible', await page.locator('#hero a.np-btn').isVisible());
-  await page.evaluate(() => document.getElementById('services').scrollIntoView()); await page.waitForTimeout(800);
-  ok('mobile map: six systems, first one open', (await page.locator('.kn-mmap__node').count()) === 6 && (await page.locator('.kn-mmap__node[aria-expanded=true]').count()) === 1);
-  await page.locator('.kn-mmap__node').nth(3).click(); await page.waitForTimeout(300);
-  ok('mobile map: tapping another system opens only that one', (await page.locator('.kn-mmap__node[aria-expanded=true]').count()) === 1 && await page.locator('#mmp3').isVisible() && (await page.locator('#mmp0').isHidden()));
-  await page.locator('.kn-mmap__node').nth(3).click(); await page.waitForTimeout(300);
-  ok('mobile map: tapping the open system closes it', (await page.locator('.kn-mmap__node[aria-expanded=true]').count()) === 0);
+  ok('mobile: hero free-project button is visible', await page.locator('#hero a.np-btn').isVisible());
+  ok('mobile: eight problem cards are shown', (await page.locator('#problems .np-problems li').count()) === 8);
   ok('mobile: no console errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();
 }
