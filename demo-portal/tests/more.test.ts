@@ -165,3 +165,28 @@ describe('builder', () => {
     expect(el.querySelectorAll('.checks input:checked')).toHaveLength(0)
   })
 })
+
+describe('builder file upload', () => {
+  it('rejects a file over 1 MB with a message', async () => {
+    document.body.innerHTML = ''
+    const el = renderBuilder()
+    document.body.appendChild(el)
+    const input = el.querySelector<HTMLInputElement>('#b-file')!
+    const big = new File(['x'.repeat(1_000_001)], 'big.json', { type: 'application/json' })
+    Object.defineProperty(input, 'files', { value: [big] })
+    input.dispatchEvent(new Event('change'))
+    await Promise.resolve()
+    expect(el.querySelector('.issues')!.textContent).toContain('over 1 MB')
+  })
+  it('loads a small file into the editor', async () => {
+    document.body.innerHTML = ''
+    const el = renderBuilder()
+    document.body.appendChild(el)
+    const input = el.querySelector<HTMLInputElement>('#b-file')!
+    const f = new File([JSON.stringify({ slug: 'from-file', business: { name: 'From File' } })], 'p.json', { type: 'application/json' })
+    Object.defineProperty(input, 'files', { value: [f] })
+    input.dispatchEvent(new Event('change'))
+    await new Promise((r) => setTimeout(r, 50))
+    expect(el.querySelector<HTMLInputElement>('.link-row input')!.value).toContain('/d/from-file')
+  })
+})

@@ -98,7 +98,11 @@ export function renderBuilder(): HTMLElement {
   })
   el.querySelector<HTMLInputElement>('#b-file')!.addEventListener('change', async (e) => {
     const f = (e.target as HTMLInputElement).files?.[0]
-    if (!f || f.size > 1_000_000) return
+    if (!f) return
+    if (f.size > 1_000_000) {
+      issues.innerHTML = '<p class="bad">That file is over 1 MB. A prospect file should be a few KB.</p>'
+      return
+    }
     ta.value = await f.text()
     update(true)
   })

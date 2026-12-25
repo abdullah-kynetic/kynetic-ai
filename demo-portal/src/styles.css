@@ -206,6 +206,7 @@ input[type=checkbox] { width: 16px; min-height: 16px; } input[type=range] { padd
 @media (max-width: 800px) {
   .shell { grid-template-columns: 1fr; padding: 0; }
   .side { padding: 8px; } .side nav { display: flex; overflow-x: auto; gap: 4px; } .nav-i { white-space: nowrap; } .side-foot { display: none; }
+  .crumb, .sep { display: none; } .topbar .tag { white-space: normal; height: auto; padding: 2px 8px; font-size: 11px; }
   .main { border-radius: 0; border-left: 0; border-right: 0; } .content { padding: 16px; }
   .loom .content { padding: 20px 16px 96px; } .loom .mod-head h1 { font-size: 26px; } .loom .stat-value { font-size: 28px; }
 }

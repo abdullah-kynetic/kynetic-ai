@@ -155,7 +155,7 @@ export const instantQuote: DemoModule = {
       <div class="cols">
         ${card('Calculator', html`<div class="form" id="qc">
           <label>Project<select id="qc-proj">${list.map((k) => html`<option value="${k}">${k[0]!.toUpperCase() + k.slice(1)}</option>`)}</select></label>
-          <label>Size: <b id="qc-sq-v">200</b> sq ft<input id="qc-sq" type="range" min="40" max="2000" step="10" value="200"></label>
+          <label><span>Size: <b id="qc-sq-v">200</b> sq ft</span><input id="qc-sq" type="range" min="40" max="2000" step="10" value="200"></label>
           <label>Finish level<select id="qc-fin"><option value="0">Standard</option><option value="1" selected>Mid-range</option><option value="2">High-end</option></select></label>
           <div class="qc-out"><div class="muted">Your range</div><div class="qc-range" id="qc-range"></div><div class="muted">Estimate only. Not a quote or a guarantee.</div></div>
         </div>`)}
