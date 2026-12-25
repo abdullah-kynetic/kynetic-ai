@@ -10,8 +10,8 @@ import {
   type DragEndEvent
 } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
-import Link from 'next/link';
-import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
 import { moveClientStageAction } from './actions';
 
 export type ClientStageId =
@@ -41,38 +41,62 @@ export const CLIENT_STAGES: { id: ClientStageId; name: string }[] = [
   { id: 'demo', name: 'Demo' }
 ];
 
+/** Tag colours per stage: a tinted pair, never a solid block (docs/design/DESIGN-SYSTEM.md). */
+const STAGE_TAG: Record<ClientStageId, string> = {
+  proposal: 'bg-[var(--ds-tag-gray-bg)] text-[var(--ds-tag-gray-text)]',
+  building: 'bg-[var(--ds-tag-blue-bg)] text-[var(--ds-tag-blue-text)]',
+  testing: 'bg-[var(--ds-tag-orange-bg)] text-[var(--ds-tag-orange-text)]',
+  live: 'bg-[var(--ds-tag-green-bg)] text-[var(--ds-tag-green-text)]',
+  at_risk: 'bg-[var(--ds-tag-red-bg)] text-[var(--ds-tag-red-text)]',
+  churned: 'bg-[var(--ds-tag-gray-bg)] text-[var(--ds-tag-gray-text)]',
+  demo: 'bg-[var(--ds-tag-purple-bg)] text-[var(--ds-tag-purple-text)]',
+  archived: 'bg-[var(--ds-tag-gray-bg)] text-[var(--ds-tag-gray-text)]'
+};
+
 function Card({ card, canMove }: { card: ClientCard; canMove: boolean }) {
   const disabled = !canMove || card.locked;
+  const router = useRouter();
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: card.id,
     disabled
   });
+  // A drag ends with a click on the same button; ignore that one so a move never opens the client.
+  const justDragged = useRef(false);
+  useEffect(() => {
+    if (isDragging) {
+      justDragged.current = true;
+      return;
+    }
+    const t = setTimeout(() => {
+      justDragged.current = false;
+    }, 0);
+    return () => clearTimeout(t);
+  }, [isDragging]);
   return (
     <div
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform) }}
-      className={`bg-card rounded-lg border px-3 pt-2.5 pb-2 text-sm ${isDragging ? 'z-10 opacity-70 shadow-md' : ''}`}
+      className={`bg-card hover:bg-muted/50 rounded-lg border p-2 text-[13px] leading-snug ${isDragging ? 'z-10 opacity-70 shadow-[var(--ds-shadow-strong)]' : ''}`}
     >
       <button
         type='button'
         className={`w-full touch-none text-left focus-visible:ring-2 focus-visible:ring-ring ${disabled ? '' : 'cursor-grab'}`}
         {...attributes}
         {...listeners}
+        onClick={() => {
+          if (!justDragged.current) router.push(`/admin/clients/${card.id}`);
+        }}
       >
-        <span className='block font-medium'>{card.name}</span>
-        <span className='ticket-meta mt-1.5 block border-t border-dashed pt-1.5'>
+        <span className='block px-1 font-medium'>{card.name}</span>
+        <span className='text-muted-foreground mt-1 block px-1 text-xs'>
           {card.plan} · Health {card.health}
         </span>
         <span className='sr-only'>
-          {disabled ? 'Locked, cannot change stage' : 'Drag to change client stage'}
+          {disabled
+            ? 'Locked, cannot change stage. Press Enter to open the client.'
+            : 'Drag to change client stage. Press Enter to open the client.'}
         </span>
       </button>
-      <Link
-        href={`/admin/clients/${card.id}`}
-        className='text-primary-text mt-2 inline-block text-xs underline-offset-4 hover:underline'
-      >
-        Open client
-      </Link>
     </div>
   );
 }
@@ -91,16 +115,21 @@ function Column({
     <section
       ref={setNodeRef}
       aria-label={`${stage.name} stage`}
-      className={`hover:bg-secondary/60 bg-secondary/30 min-h-48 w-64 shrink-0 space-y-2.5 rounded-xl p-2.5 ${isOver ? 'ring-primary ring-2' : ''}`}
+      className={`min-h-48 w-[200px] shrink-0 space-y-1 border-l p-2 first:border-l-0 ${isOver ? 'bg-[var(--ds-accent-tint)]' : ''}`}
     >
-      <div className='flex justify-between gap-2 px-1 pt-1'>
-        <h2 className='font-medium'>{stage.name}</h2>
-        <span className='ticket-meta'>{cards.length}</span>
+      <div className='flex items-center justify-between gap-2 px-1 pb-1'>
+        <h2
+          className={`inline-flex h-5 items-center gap-1.5 rounded px-2 text-xs font-medium ${STAGE_TAG[stage.id]}`}
+        >
+          <span aria-hidden='true' className='size-1.5 rounded-full bg-current' />
+          {stage.name}
+        </h2>
+        <span className='text-muted-foreground text-xs tabular-nums'>{cards.length}</span>
       </div>
       {cards.map((card) => (
         <Card key={card.id} card={card} canMove={canMove} />
       ))}
-      {cards.length === 0 && <p className='text-muted-foreground text-xs'>No clients here.</p>}
+      {cards.length === 0 && <p className='text-muted-foreground px-1 text-xs'>No clients here.</p>}
     </section>
   );
 }
@@ -136,7 +165,7 @@ export function ClientsBoard({
   }
 
   return (
-    <div className='min-w-0 space-y-4'>
+    <div className='min-w-0 space-y-2'>
       {error && (
         <div
           role='alert'
@@ -145,16 +174,13 @@ export function ClientsBoard({
           Client stage was not saved. {error}
         </div>
       )}
-      <p className='text-muted-foreground text-sm'>
+      <p className='text-muted-foreground text-sm ds:text-[13px]'>
         {canMove
           ? 'Drag a client to another stage. Each move is saved and recorded in the audit log.'
           : 'Only a Kynetic admin can move clients between stages.'}
       </p>
       <DndContext sensors={sensors} onDragEnd={onDragEnd}>
-        <div
-          className='relative flex gap-4 overflow-x-auto pb-4'
-          aria-label='Client lifecycle board'
-        >
+        <div className='relative flex overflow-x-auto pb-4' aria-label='Client lifecycle board'>
           {CLIENT_STAGES.map((stage) => (
             <Column
               key={stage.id}

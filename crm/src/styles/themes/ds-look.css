@@ -1,0 +1,402 @@
+/* Portal design system look (docs/design/DESIGN-SYSTEM.md). Applied only where an area layout mounts
+   <LookScope>, which sets data-look="ds" on <html>. Many color, shadow and tag values below are
+   taken from Twenty's twenty-ui theme (display-p3), which is MIT licensed:
+   Copyright (c) 2023-present Twenty.com, PBC. The full MIT notice is in THIRD-PARTY-NOTICES.md at the
+   repo root and must stay with this file. Sizes (13px root, 4px spacing, radii, component heights) are
+   design numbers rebuilt in our own CSS. No AGPL-licensed Twenty file is copied. Each deliberate
+   difference is listed in docs/design/TWENTY-STUDY.md section 13 and marked "AA" below. */
+
+/* ---- Scale: 13px root, 4px spacing, Twenty's type steps -------------------------------------- */
+html[data-look='ds'] {
+  font-size: 13px;
+  --spacing: 4px;
+  --text-xs: 0.85rem;
+  --text-xs--line-height: 1.4;
+  --text-sm: 1rem;
+  --text-sm--line-height: 1.4;
+  --text-base: 1rem;
+  --text-base--line-height: 1.4;
+  --text-lg: 1.23rem;
+  --text-lg--line-height: 1.4;
+  --text-xl: 1.54rem;
+  --text-xl--line-height: 1.3;
+  --text-2xl: 1.85rem;
+  --text-2xl--line-height: 1.3;
+}
+
+/* ---- Light tokens (Twenty theme-light, display-p3) ------------------------------------------- */
+html[data-look='ds'][data-theme='kynetic'] {
+  --ds-bg-primary: color(display-p3 1 1 1);
+  --ds-bg-secondary: color(display-p3 0.988 0.988 0.988);
+  --ds-bg-tertiary: color(display-p3 0.945 0.945 0.945);
+  --ds-bg-quaternary: color(display-p3 0.922 0.922 0.922);
+  --ds-page: color(display-p3 0.976 0.976 0.976);
+  --ds-wash-lighter: color(display-p3 0 0 0 / 0.02);
+  --ds-wash-light: color(display-p3 0 0 0 / 0.039);
+  --ds-wash-medium: color(display-p3 0 0 0 / 0.078);
+  --ds-wash-strong: color(display-p3 0 0 0 / 0.161);
+  --ds-border-light: color(display-p3 0.945 0.945 0.945);
+  --ds-border-medium: color(display-p3 0.922 0.922 0.922);
+  --ds-border-strong: color(display-p3 0.839 0.839 0.839);
+  --ds-border-blue: color(display-p3 0.685 0.74 0.957);
+  --ds-text-primary: color(display-p3 0.2 0.2 0.2);
+  --ds-text-secondary: color(display-p3 0.4 0.4 0.4);
+  /* AA: Twenty's tertiary is 0.6 gray (2.8:1 on white). 0.44 keeps 4.5:1 on the white card and the gray page. */
+  --ds-text-tertiary: color(display-p3 0.44 0.44 0.44);
+  --ds-text-light: color(display-p3 0.702 0.702 0.702);
+  --ds-text-extra-light: color(display-p3 0.8 0.8 0.8);
+  --ds-inverted-bg: color(display-p3 0.2 0.2 0.2);
+  --ds-inverted-bg-hover: color(display-p3 0.4 0.4 0.4);
+  --ds-inverted-text: color(display-p3 1 1 1);
+  --ds-accent: color(display-p3 0.276 0.384 0.837);
+  --ds-accent-hover: color(display-p3 0.234 0.343 0.801);
+  --ds-accent-text: color(display-p3 0.256 0.354 0.755);
+  --ds-accent-tint: color(display-p3 0.933 0.948 0.992);
+  --ds-danger: color(display-p3 0.744 0.234 0.222);
+  --ds-danger-tint: color(display-p3 0.985 0.925 0.925);
+  --ds-danger-border: color(display-p3 0.984 0.812 0.811);
+  --ds-success: color(display-p3 0.19 0.5 0.32);
+  --ds-warning: color(display-p3 0.6 0.44 0);
+  --ds-shadow-light:
+    0px 2px 4px 0px color(display-p3 0 0 0 / 0.039), 0px 0px 4px 0px color(display-p3 0 0 0 / 0.078);
+  --ds-shadow-strong:
+    2px 4px 16px 0px color(display-p3 0 0 0 / 0.161),
+    0px 2px 4px 0px color(display-p3 0 0 0 / 0.078);
+  /* Tags: Twenty tag-background-* and tag-text-*. */
+  --ds-tag-gray-bg: color(display-p3 0.976 0.976 0.976);
+  --ds-tag-gray-text: color(display-p3 0.4 0.4 0.4);
+  --ds-tag-red-bg: color(display-p3 0.985 0.925 0.925);
+  --ds-tag-red-text: color(display-p3 0.744 0.234 0.222);
+  --ds-tag-purple-bg: color(display-p3 0.963 0.931 0.989);
+  --ds-tag-purple-text: color(display-p3 0.473 0.281 0.687);
+  --ds-tag-blue-bg: color(display-p3 0.933 0.948 0.992);
+  --ds-tag-blue-text: color(display-p3 0.256 0.354 0.755);
+  --ds-tag-green-bg: color(display-p3 0.913 0.964 0.925);
+  /* AA: Twenty's green text (0.19 0.5 0.32) is 4.4:1 on its tint. Darkened one step. */
+  --ds-tag-green-text: color(display-p3 0.17 0.46 0.29);
+  --ds-tag-orange-bg: color(display-p3 0.989 0.938 0.85);
+  /* AA: Twenty's orange text (0.76 0.34 0) is 3.9:1 on its tint. Darkened one step. */
+  --ds-tag-orange-text: color(display-p3 0.6 0.26 0);
+  --ds-tag-yellow-bg: color(display-p3 0.997 0.982 0.749);
+  --ds-tag-yellow-text: color(display-p3 0.45 0.33 0);
+
+  /* Map the shared shadcn names so every existing component follows. */
+  --background: var(--ds-bg-primary);
+  --foreground: var(--ds-text-primary);
+  --card: var(--ds-bg-primary);
+  --card-foreground: var(--ds-text-primary);
+  --popover: var(--ds-bg-primary);
+  --popover-foreground: var(--ds-text-primary);
+  --primary: var(--ds-inverted-bg);
+  --primary-foreground: var(--ds-inverted-text);
+  --secondary: var(--ds-bg-tertiary);
+  --secondary-foreground: var(--ds-text-primary);
+  --muted: var(--ds-bg-tertiary);
+  --muted-foreground: var(--ds-text-secondary);
+  --accent: var(--ds-bg-tertiary);
+  --accent-foreground: var(--ds-text-primary);
+  --destructive: var(--ds-danger);
+  --border: var(--ds-border-medium);
+  /* Twenty draws input borders with border-medium. Noted in the study: this is under 3:1 (WCAG 1.4.11). */
+  --input: var(--ds-border-medium);
+  --ring: var(--ds-accent);
+  --primary-text: var(--ds-accent-text);
+  --info: var(--ds-accent-text);
+  --surface-sunken: var(--ds-bg-tertiary);
+  --chart-1: var(--ds-accent);
+  --chart-2: color(display-p3 0.4 0.4 0.4);
+  --chart-3: color(display-p3 0.6 0.6 0.6);
+  --chart-4: color(display-p3 0.702 0.702 0.702);
+  --chart-5: var(--ds-success);
+  --sidebar: var(--ds-page);
+  --sidebar-foreground: var(--ds-text-primary);
+  --sidebar-primary: var(--ds-inverted-bg);
+  --sidebar-primary-foreground: var(--ds-inverted-text);
+  --sidebar-accent: var(--ds-wash-light);
+  --sidebar-accent-foreground: var(--ds-text-primary);
+  --sidebar-border: var(--ds-border-medium);
+  --sidebar-ring: var(--ds-accent);
+  --font-display: var(--font-sans);
+  --font-serif: var(--font-sans);
+  --radius: 8px;
+  --radius-card: 8px;
+  --radius-panel: 8px;
+  --radius-control: 8px;
+  --shadow-popover: var(--ds-shadow-strong);
+}
+
+/* ---- Dark tokens (Twenty theme-dark, display-p3) --------------------------------------------- */
+html[data-look='ds'][data-theme='kynetic'].dark {
+  --ds-bg-primary: color(display-p3 0.09 0.09 0.09);
+  --ds-bg-secondary: color(display-p3 0.106 0.106 0.106);
+  --ds-bg-tertiary: color(display-p3 0.114 0.114 0.114);
+  --ds-bg-quaternary: color(display-p3 0.133 0.133 0.133);
+  --ds-page: color(display-p3 0.098 0.098 0.098);
+  --ds-wash-lighter: color(display-p3 1 1 1 / 0.031);
+  --ds-wash-light: color(display-p3 1 1 1 / 0.059);
+  --ds-wash-medium: color(display-p3 1 1 1 / 0.102);
+  --ds-wash-strong: color(display-p3 1 1 1 / 0.141);
+  --ds-border-light: color(display-p3 0.114 0.114 0.114);
+  --ds-border-medium: color(display-p3 0.133 0.133 0.133);
+  --ds-border-strong: color(display-p3 0.282 0.282 0.282);
+  --ds-border-blue: color(display-p3 0.245 0.309 0.575);
+  --ds-text-primary: color(display-p3 0.922 0.922 0.922);
+  --ds-text-secondary: color(display-p3 0.702 0.702 0.702);
+  /* AA: Twenty's dark tertiary (0.506) is 4.4:1 on the header. 0.53 keeps 4.5:1. */
+  --ds-text-tertiary: color(display-p3 0.53 0.53 0.53);
+  --ds-text-light: color(display-p3 0.4 0.4 0.4);
+  --ds-text-extra-light: color(display-p3 0.298 0.298 0.298);
+  --ds-inverted-bg: color(display-p3 0.922 0.922 0.922);
+  --ds-inverted-bg-hover: color(display-p3 0.702 0.702 0.702);
+  --ds-inverted-text: color(display-p3 0.09 0.09 0.09);
+  --ds-accent: color(display-p3 0.276 0.384 0.837);
+  --ds-accent-hover: color(display-p3 0.354 0.445 0.866);
+  --ds-accent-text: color(display-p3 0.63 0.69 1);
+  --ds-accent-tint: color(display-p3 0.105 0.141 0.275);
+  --ds-danger: color(display-p3 1 0.57 0.55);
+  --ds-danger-tint: color(display-p3 0.211 0.081 0.099);
+  --ds-danger-border: color(display-p3 0.348 0.11 0.142);
+  --ds-success: color(display-p3 0.434 0.828 0.573);
+  --ds-warning: color(display-p3 1 0.63 0.38);
+  --ds-shadow-light: 0px 2px 4px 0px rgb(0 0 0 / 0.04), 0px 0px 4px 0px rgb(0 0 0 / 0.08);
+  --ds-shadow-strong: 2px 4px 16px 0px rgb(0 0 0 / 0.16), 0px 2px 4px 0px rgb(0 0 0 / 0.08);
+  --ds-tag-gray-bg: color(display-p3 0.098 0.098 0.098);
+  --ds-tag-gray-text: color(display-p3 0.702 0.702 0.702);
+  --ds-tag-red-bg: color(display-p3 0.211 0.081 0.099);
+  --ds-tag-red-text: color(display-p3 1 0.57 0.55);
+  --ds-tag-purple-bg: color(display-p3 0.175 0.112 0.224);
+  --ds-tag-purple-text: color(display-p3 0.8 0.62 1);
+  --ds-tag-blue-bg: color(display-p3 0.105 0.141 0.275);
+  --ds-tag-blue-text: color(display-p3 0.63 0.69 1);
+  --ds-tag-green-bg: color(display-p3 0.1 0.173 0.133);
+  --ds-tag-green-text: color(display-p3 0.434 0.828 0.573);
+  --ds-tag-orange-bg: color(display-p3 0.189 0.12 0.056);
+  --ds-tag-orange-text: color(display-p3 1 0.63 0.38);
+  --ds-tag-yellow-bg: color(display-p3 0.168 0.137 0.039);
+  --ds-tag-yellow-text: color(display-p3 0.948 0.885 0.392);
+  --chart-2: color(display-p3 0.702 0.702 0.702);
+  --chart-3: color(display-p3 0.506 0.506 0.506);
+  --chart-4: color(display-p3 0.4 0.4 0.4);
+  --ring: color(display-p3 0.63 0.69 1);
+  --sidebar-ring: color(display-p3 0.63 0.69 1);
+}
+
+/* ---- Frame: gray page, white content card ---------------------------------------------------- */
+html[data-look='ds'] [data-slot='sidebar-wrapper'] {
+  --sidebar-width: 220px !important;
+  background: var(--ds-page);
+}
+html[data-look='ds'] [data-slot='sidebar-container'] {
+  border: 0;
+}
+html[data-look='ds'] [data-slot='sidebar-inset'] {
+  background: var(--ds-bg-primary);
+  border: 1px solid var(--ds-border-medium);
+  border-radius: 8px;
+  box-shadow: none;
+  margin: 8px 8px 8px 0;
+  overflow: hidden;
+}
+
+/* ---- Navigation drawer: 28px rows, 4px padding, radius 8, 16px icons ------------------------- */
+html[data-look='ds'] [data-slot='sidebar-header'] {
+  gap: 8px;
+  padding: 12px 12px 8px;
+}
+html[data-look='ds'] [data-slot='sidebar-content'] {
+  gap: 12px;
+  padding-inline: 8px;
+}
+html[data-look='ds'] [data-slot='sidebar-group'] {
+  padding: 0;
+}
+html[data-look='ds'] [data-slot='sidebar-group-label'] {
+  height: 28px;
+  padding: 4px 4px 4px 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ds-text-tertiary);
+}
+html[data-look='ds'] [data-slot='sidebar-menu'] {
+  gap: 0;
+}
+html[data-look='ds'] [data-slot='sidebar-menu-button'] {
+  height: 28px;
+  min-height: 28px;
+  padding: 4px;
+  gap: 4px;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--ds-text-secondary);
+}
+html[data-look='ds'] [data-slot='sidebar-menu-button']:hover {
+  background: var(--ds-wash-light);
+  color: var(--ds-text-primary);
+}
+html[data-look='ds'] [data-slot='sidebar-menu-button'][data-active='true'] {
+  background: var(--ds-wash-light);
+  color: var(--ds-text-primary);
+  font-weight: 400;
+}
+html[data-look='ds'] [data-slot='sidebar-menu-button'] svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.6;
+  color: currentColor;
+}
+html[data-look='ds'] [data-slot='sidebar-footer'] {
+  padding: 8px;
+  gap: 4px;
+}
+html[data-look='ds'] [data-slot='user-card'] {
+  padding: 4px;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  border-radius: 8px;
+}
+html[data-look='ds'] [data-slot='user-card']:hover {
+  background: var(--ds-wash-light);
+}
+html[data-look='ds'] [data-slot='user-card'] > span:first-child {
+  width: 24px;
+  height: 24px;
+  font-size: 0.85rem;
+}
+html[data-look='ds'] .tabler-icon {
+  stroke-width: 1.6;
+}
+
+/* ---- Top bar: 48px, secondary background, medium bottom border, 12px side padding ------------ */
+html[data-look='ds'] [data-slot='sidebar-inset'] > header {
+  height: 48px;
+  min-height: 48px;
+  background: var(--ds-bg-secondary);
+  border-bottom: 1px solid var(--ds-border-medium);
+}
+html[data-look='ds'] [data-slot='sidebar-inset'] > header > div {
+  padding-inline: 12px;
+  gap: 4px;
+}
+
+/* ---- Controls: 32px, radius 8, 8px padding (a mouse). Touch keeps the 44px target (FE-0). ------ */
+html[data-look='ds'] [data-slot='button'] {
+  border-radius: 8px;
+  font-weight: 500;
+  gap: 4px;
+  transition: background 0.1s ease;
+}
+html[data-look='ds'] [data-slot='button'].bg-card,
+html[data-look='ds'] [data-slot='button'][class*='border-input'] {
+  background: var(--ds-wash-lighter);
+  border-color: var(--ds-wash-light);
+  color: var(--ds-text-secondary);
+}
+html[data-look='ds'] [data-slot='button'].bg-card:hover,
+html[data-look='ds'] [data-slot='button'][class*='border-input']:hover {
+  background: var(--ds-bg-tertiary);
+}
+html[data-look='ds'] [data-slot='button'].bg-card:active,
+html[data-look='ds'] [data-slot='button'][class*='border-input']:active {
+  background: var(--ds-bg-quaternary);
+}
+@media (pointer: fine) {
+  html[data-look='ds'] [data-slot='button']:not(.size-11) {
+    min-height: 32px;
+    height: 32px;
+    padding-inline: 8px;
+  }
+  html[data-look='ds'] [data-slot='input'],
+  html[data-look='ds'] [data-slot='select-trigger'],
+  html[data-look='ds'] [data-slot='sidebar-inset'] [class*='min-h-11'] {
+    min-height: 32px;
+  }
+  html[data-look='ds'] [data-slot='input'],
+  html[data-look='ds'] [data-slot='select-trigger'] {
+    height: 32px;
+  }
+  /* Header icon buttons: 24px ghost squares, like Twenty's small icon button. */
+  html[data-look='ds'] [data-slot='sidebar-inset'] > header [data-slot='button'],
+  html[data-look='ds'] [data-slot='sidebar-inset'] > header button {
+    width: 24px;
+    height: 24px;
+    min-height: 0;
+    min-width: 0;
+    padding: 0;
+    border-color: transparent;
+    background: transparent;
+    border-radius: 8px;
+  }
+  html[data-look='ds'] [data-slot='sidebar-inset'] > header [data-slot='button']:hover,
+  html[data-look='ds'] [data-slot='sidebar-inset'] > header button:hover {
+    background: var(--ds-bg-tertiary);
+  }
+  html[data-look='ds'] [data-slot='sidebar-inset'] nav[aria-label$=' pages'] a,
+  html[data-look='ds'] [data-slot='sidebar-inset'] nav[aria-label='Client tabs'] a,
+  html[data-look='ds'] [data-slot='sidebar-inset'] nav[aria-label='Client tabs'] summary {
+    min-height: 40px;
+  }
+}
+html[data-look='ds'] [data-slot='input'],
+html[data-look='ds'] [data-slot='select-trigger'] {
+  border-radius: 8px;
+  background: var(--ds-wash-lighter);
+  border-color: var(--ds-border-medium);
+}
+html[data-look='ds'] [data-slot='input']:focus-visible,
+html[data-look='ds'] [data-slot='select-trigger']:focus-visible {
+  border-color: var(--ds-accent);
+}
+
+/* ---- Tags and page title ------------------------------------------------------------------- */
+html[data-look='ds'] [data-slot='status-pill'] {
+  height: 20px;
+  border-radius: 4px;
+  padding: 0 8px;
+  font-size: 1rem;
+  font-weight: 400;
+}
+html[data-look='ds'] [data-slot='sidebar-inset'] h1 {
+  font-size: 1.23rem;
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+/* Workspace row and jump-to field: compact, no card chrome (Twenty's drawer header). */
+html[data-look='ds'] [data-slot='workspace-card'] {
+  padding: 4px;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  border-radius: 8px;
+}
+html[data-look='ds'] [data-slot='workspace-card']:hover {
+  background: var(--ds-wash-light);
+}
+html[data-look='ds'] [data-slot='workspace-card'] > span:first-child {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  font-size: 0.85rem;
+}
+html[data-look='ds'] [data-slot='sidebar-header'] > button {
+  min-height: 28px;
+  height: 28px;
+  padding-inline: 8px;
+  border-radius: 8px;
+  background: var(--ds-wash-lighter);
+  border-color: var(--ds-border-medium);
+}
+html[data-look='ds'] [data-slot='sidebar-header'] > button kbd {
+  line-height: 1.3;
+  border-radius: 4px;
+}
+
+/* Cards and sections: 1px medium border, radius 8, no shadow. Section headers 13px/500. */
+html[data-look='ds'] [data-slot='sidebar-inset'] section h2 {
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.4;
+}

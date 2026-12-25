@@ -64,7 +64,9 @@ test('SPEC-2-01-A8 View as client shows booking settings read-only', async ({
 }) => {
   await page.goto('/admin');
   await page.getByRole('button', { name: /Switch workspace/ }).click();
-  await page.getByRole('button', { name: 'View as client: Synthetic Brand Co' }).click();
+  await page
+    .getByRole('button', { name: 'View as client: Lone Star Kitchen & Bath (demo)' })
+    .click();
   await expect(page).toHaveURL(/\/dashboard/);
   await page.goto('/dashboard/settings/booking');
   await expect(page.getByText('Ask an owner or manager to change booking settings.')).toBeVisible();
