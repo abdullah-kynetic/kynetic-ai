@@ -13,6 +13,8 @@ const EXTRA_TABLES = [
   'demo_views',
   'demo_build_jobs',
   'demo_notifications',
+  // Problem scan (platform-level, no tenant id), migration 1640.
+  'problem_scans',
   'thread_assignments',
   'message_templates',
   'data_viewer_views',
