@@ -36,7 +36,11 @@ export function pricingLines(pricing: ProposalPricing | null | undefined): strin
       `Setup paid in ${pricing.installments.length} parts: ${pricing.installments.map(usd).join(', ')}`
     );
   if (pricing.firstHalfNonRefundable) lines.push(FIRST_HALF_LINE);
-  lines.push(pricing.monthlyCents ? `Monthly: ${usd(pricing.monthlyCents)}` : 'No monthly fee');
+  lines.push(
+    pricing.monthlyCents
+      ? `Managed AI Team: ${usd(pricing.monthlyCents)} a month`
+      : 'No monthly fee'
+  );
   if (pricing.showEstimateLine) lines.push(ESTIMATE_LINE);
   return lines;
 }

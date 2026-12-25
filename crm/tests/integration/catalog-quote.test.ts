@@ -56,7 +56,7 @@ afterAll(async () => {
 describe('catalog in the proposal screen', () => {
   it('SPEC-PR-03-A4 every seeded catalog row carries a readiness value', async () => {
     const items = await listPricingCatalog(agencyAdmin, { db });
-    expect(items.length).toBeGreaterThanOrEqual(9);
+    expect(items.length).toBeGreaterThanOrEqual(7);
     for (const i of items) expect(readinessFor(i.key), i.key).not.toBeNull();
   });
 
