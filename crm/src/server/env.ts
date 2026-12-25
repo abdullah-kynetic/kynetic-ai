@@ -148,6 +148,12 @@ export const envSchema = z.object({
   COMPOSIO_CALLBACK_SECRET: z.string().min(32).optional(),
   // SPEC-SEO: lets an admin run the SEO rank and citation checks. Off by default; stub provider only.
   SEO_ENABLED: booleanString.default(false),
+  // SPEC-SEO addendum: local rank grid and Google Business Profile checklist. Off by default. Stub and import only.
+  RANK_GRID_ENABLED: booleanString.default(false),
+  // Lets a paid rank provider run, when PROVIDER_MODE=live, the client budget allows it and credentials exist.
+  RANK_GRID_PAID_PROVIDER_ENABLED: booleanString.default(false),
+  RANK_GRID_DATAFORSEO_LOGIN: z.string().min(1).optional(),
+  RANK_GRID_DATAFORSEO_PASSWORD: z.string().min(1).optional(),
   SURVEYS_PUBLIC_ENABLED: booleanString.default(false),
   PAGES_PUBLIC_ENABLED: booleanString.default(false),
   // SPEC-S4-A5. Public instant quote calculator and its API. Off answers 503. Sends nothing.

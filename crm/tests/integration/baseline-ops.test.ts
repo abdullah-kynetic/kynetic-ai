@@ -67,6 +67,11 @@ const EXTRA_TABLES = [
   'seo_rank_snapshots',
   'seo_citations',
   'seo_reports',
+  // SPEC-SEO addendum rank grid and GBP checklist (migration 1660)
+  'rank_grid_settings',
+  'rank_grid_runs',
+  'rank_grid_points',
+  'gbp_checklist_items',
   'runs',
   'run_steps',
   'run_links',
