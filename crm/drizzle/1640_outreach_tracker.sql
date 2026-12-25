@@ -88,3 +88,5 @@ SELECT app_enable_tenant_rls('outreach_owners'::regclass);
 SELECT app_enable_tenant_rls('outreach_contacts'::regclass);
 --> statement-breakpoint
 SELECT app_enable_tenant_rls('outreach_touches'::regclass);
+--> statement-breakpoint
+GRANT SELECT, DELETE ON outreach_metros, outreach_owners, outreach_contacts, outreach_touches TO kynetic_rollup;
