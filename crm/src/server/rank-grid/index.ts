@@ -398,6 +398,8 @@ const importInputSchema = z.strictObject({
   keyword: z.string().trim().min(1).max(120).optional(),
   businessName: z.string().trim().max(160).optional(),
   ranOn: dateSchema.optional(),
+  /** Marks the file as made-up data. Also assumed when the business name says SAMPLE DATA. */
+  isSample: z.boolean().default(false),
   note: z.string().max(500).default('')
 });
 
@@ -425,18 +427,22 @@ export async function importRankGridRun(
       message: 'Add a keyword: the file does not name one.'
     });
   const geo = describeImportedGeometry(parsed);
+  const businessName = v.businessName ?? parsed.businessName ?? '';
+  // A file that says it is sample data is stored as sample data, so the screen labels it and it is never
+  // mistaken for a measurement.
+  const sample = v.isSample || /sample data/i.test(businessName);
   return run(ctx, opts, async (tx) => {
     await requireModule(ctx, 'seo', { tx });
     const row = await insertRun(tx, ctx, actor, {
       keyword: keyword.toLowerCase(),
-      businessName: v.businessName ?? parsed.businessName ?? '',
+      businessName,
       shape: 'custom',
       pointCount: parsed.points.length,
       radiusMiles: geo.radiusMiles,
       center: geo.center,
       depth: parsed.depth ?? 20,
       ranOn: v.ranOn ?? today(),
-      source: 'import',
+      source: sample ? 'sample' : 'import',
       provider: 'file import',
       paidLookups: 0,
       note: v.note
@@ -451,7 +457,7 @@ export async function importRankGridRun(
       action: 'rank_grid.run_created',
       entity: 'rank_grid_run',
       entityId: row.id,
-      after: { source: 'import', points: parsed.points.length }
+      after: { source: sample ? 'sample' : 'import', points: parsed.points.length }
     });
     return row;
   });

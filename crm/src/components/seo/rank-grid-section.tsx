@@ -245,6 +245,10 @@ export function RankGridSection({
                   <input name='lane' maxLength={200} className={input} />
                 </Field>
               </div>
+              <label className='flex min-h-11 items-center gap-2 text-sm'>
+                <input type='checkbox' name='isSample' /> This file is sample data, not a real
+                measurement
+              </label>
               <Field label='File'>
                 <input
                   name='file'

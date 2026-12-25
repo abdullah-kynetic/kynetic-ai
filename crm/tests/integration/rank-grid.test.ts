@@ -267,6 +267,31 @@ describe('rank grid runs', () => {
     expect((await tdb.admin`select count(*)::int as n from rank_grid_runs`)[0]!.n).toBe(before);
   });
 
+  it('a file that says SAMPLE DATA, or is ticked as sample, is stored and labelled as sample, never as a measurement', async () => {
+    const named = await importRankGridRun(
+      adminCtx(),
+      admin,
+      {
+        text: 'keyword,business,lat,lng,rank\nroofing,Demo Co (SAMPLE DATA),33.2,-96.6,2\n',
+        ranOn: '2026-12-13'
+      },
+      opts()
+    );
+    expect(named).toMatchObject({ source: 'sample', isSample: true, provider: 'file import' });
+    const ticked = await importRankGridRun(
+      adminCtx(),
+      admin,
+      {
+        text: 'lat,lng,rank\n33.2,-96.6,2\n',
+        keyword: 'siding',
+        isSample: true,
+        ranOn: '2026-12-13'
+      },
+      opts()
+    );
+    expect(ticked.isSample).toBe(true);
+  });
+
   it('the overview marks sample and imported runs apart, and the owner sees no budget panel', async () => {
     const o = await getRankGridOverview(ctx.ownerA(), {}, opts());
     if (!o.enabled) throw new Error('enabled expected');

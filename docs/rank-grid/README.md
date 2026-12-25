@@ -64,7 +64,7 @@ Upload or paste on the admin Rank grid page. Accepted:
 A file is rejected, with the row or point number, for: no points, more than 200 points, a bad or out-of-range
 latitude or longitude, a rank that is not a whole number from 1 to 100, a rank deeper than the stated depth,
 broken quotes or JSON, or a file over 1 MB. An imported run is stored with layout "imported" and a centre and
-radius worked out from the points when the file does not give them.
+radius worked out from the points when the file does not give them. A file whose business name says "SAMPLE DATA", or that the admin ticks as sample data, is stored and labelled as sample data.
 
 A worked sample is in `docs/rank-grid/samples/kangaroo-mckinney-SAMPLE-DATA.csv` (Kangaroo Contractors,
 McKinney TX, 19-point hex grid, 3 mile radius). It is made-up stub data, labelled SAMPLE DATA in its business

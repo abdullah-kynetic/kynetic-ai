@@ -79,7 +79,8 @@ export async function importRunAction(tenantId: string, f: FormData) {
         ...(text(f, 'keyword') ? { keyword: text(f, 'keyword') } : {}),
         ...(text(f, 'businessName') ? { businessName: text(f, 'businessName') } : {}),
         ...(text(f, 'lane') ? { lane: text(f, 'lane') } : {}),
-        ...(text(f, 'ranOn') ? { ranOn: text(f, 'ranOn') } : {})
+        ...(text(f, 'ranOn') ? { ranOn: text(f, 'ranOn') } : {}),
+        isSample: f.get('isSample') === 'on'
       })
     ).id;
   });
