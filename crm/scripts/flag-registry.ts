@@ -187,6 +187,11 @@ export const FLAG_META: Record<string, { owner: string; turnsOn: string }> = {
     turnsOn:
       'Set true to show message pictures as stub tiles in the inbox (SPEC-S3-07). The portal never loads the provider media address; real storage and scanning wait for OQ-1-07-1.'
   },
+  OUTREACH_TRACKER_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn:
+      "Set true to show the agency outreach tracker (today's hand touches, CSV import) under Prospecting. It never sends: every touch is done and marked done by hand. Local or staging first."
+  },
   BOOKING_PUBLIC_ENABLED: {
     owner: 'Abdullah',
     turnsOn:
