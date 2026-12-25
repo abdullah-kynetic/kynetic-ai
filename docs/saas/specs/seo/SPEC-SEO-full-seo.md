@@ -86,3 +86,7 @@ This module never contacts a person. A test reads the module's source and fails 
 
 ## 11. Rollback
 Turn the module off per client, leave `SEO_ENABLED` false. To remove the feature, revert the PR and apply the rollback in section 3.
+
+## Addendum 2026-12-25: local rank grid and GBP checklist
+
+A per-client rank grid heatmap and a seven-item Google Business Profile checklist were added on top of this module (migration 1660, flag `RANK_GRID_ENABLED`, off by default). It reuses the `seo` module switch and the admin-writes, client-reads rule. Details, free and paid paths and open items: `docs/rank-grid/README.md`.
