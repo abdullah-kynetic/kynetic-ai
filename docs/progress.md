@@ -634,3 +634,7 @@ Branch `claude/project-thread-mupdvh`, migration 1402, repo only, not deployed, 
 ### 2026-12-23: S4-A2 AI receptionist, inbound only (SPEC-S4-A2)
 
 Branch `claude/s4-a2`, migration 1570, repo only, not deployed, flag `AI_RECEPTIONIST_ENABLED` off, module `ai_receptionist` added and switched on for no client. Settings (answer mode, greeting, what it may say, handoff number, escalation words), call log and ordered transcript through a stub voice provider with one inbound-only method. Escalation hands off or asks for a callback; price questions always become a callback and never get a number. A "needs a person" list keeps every handed-off call until staff review it. A test reads the module source and the provider to prove it cannot place a call. No Retell or ElevenLabs write. Spec: `docs/saas/specs/stage4/SPEC-S4-A2-ai-receptionist.md`.
+
+### 2026-12-25: Demo generator (Kynetic Remodel), draft PR
+
+Branch `feature/demo-generator`, migration 1630, repo only, not deployed. Flags `DEMO_GENERATOR_ENABLED` and `DEMO_SHARE_LINKS_ENABLED` both off. Demo clients are platform-level tables (`demo_clients`, `demo_views`, `demo_build_jobs`, `demo_notifications`), share page `/demo/<slug>-<token>`, admin `/admin/demo-generator`, T3 worker in `crm/scripts/demo-worker/` (not installed). Dry-run sample in `docs/demo-generator/sample/` (placeholder current-site shot; `claude -p` not signed in, so brand check recorded not_checked). Docs: `docs/demo-generator/README.md`.

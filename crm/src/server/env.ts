@@ -112,6 +112,13 @@ export const envSchema = z.object({
         .map((x) => x.trim())
         .filter(Boolean)
     ),
+  // Demo generator. Off: the admin pages, queue and worker endpoints answer 404 and nothing is built.
+  DEMO_GENERATOR_ENABLED: booleanString.default(false),
+  // Demo share links (/demo/<slug>-<token>). Off: every share link answers 404. Turned on only on a
+  // preview or staging environment until Abdullah says otherwise.
+  DEMO_SHARE_LINKS_ENABLED: booleanString.default(false),
+  // Bearer token for the T3 build worker. Read from the environment only; unset: worker endpoints refuse.
+  DEMO_WORKER_TOKEN: z.string().min(32).optional(),
   // SPEC-2-03. Appointment confirmations and reminders. Off writes skipped rows and calls no provider.
   BOOKING_REMINDERS_ENABLED: booleanString.default(false),
   // SPEC-ER-01. Reminders for booked estimate visits. Off: nothing is sent; a tenant also needs its own

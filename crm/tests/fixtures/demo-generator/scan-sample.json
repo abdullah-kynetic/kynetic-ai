@@ -1,0 +1,1273 @@
+{
+  "metro": "dfw",
+  "generated": "2026-12-25",
+  "gate_rejected": [],
+  "businesses": [
+    {
+      "row": {
+        "name": "Alpha Remodeling",
+        "website": "https://alpharemodeling.example.test",
+        "city": "Plano",
+        "state": "TX",
+        "address": "",
+        "metro": "dfw",
+        "fit_score": 70,
+        "review_count": 120,
+        "rating": 4.7
+      },
+      "findings": {
+        "P1": {
+          "found": "yes",
+          "severity": 1,
+          "strength": "Medium",
+          "evidence": [],
+          "reason": "second"
+        },
+        "P2": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P3": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P4": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P5": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P6": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P7": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P8": {
+          "found": "yes",
+          "severity": 3,
+          "strength": "Strong",
+          "evidence": [
+            {
+              "url": "https://example.test/alpha-remodeling",
+              "date": "2026-12-25",
+              "note": "public page read"
+            }
+          ],
+          "reason": "P8 signal"
+        },
+        "P9": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P10": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P11": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P12": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P13": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P14": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        }
+      },
+      "signals": {
+        "reviews": {
+          "data": {
+            "review_count": 120,
+            "rating": 4.7,
+            "competitors": [
+              {
+                "name": "Nearby Builders",
+                "review_count": 90
+              }
+            ]
+          }
+        },
+        "pagespeed": {
+          "data": {
+            "performance": 41,
+            "lcp_s": 6.1
+          }
+        }
+      }
+    },
+    {
+      "row": {
+        "name": "Bravo Kitchens",
+        "website": "https://bravokitchens.example.test",
+        "city": "Frisco",
+        "state": "TX",
+        "address": "",
+        "metro": "dfw",
+        "fit_score": 70,
+        "review_count": 120,
+        "rating": 4.7
+      },
+      "findings": {
+        "P1": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P2": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P3": {
+          "found": "yes",
+          "severity": 3,
+          "strength": "Medium",
+          "evidence": [
+            {
+              "url": "https://example.test/bravo-kitchens",
+              "date": "2026-12-25",
+              "note": "public page read"
+            }
+          ],
+          "reason": "P3 signal"
+        },
+        "P4": {
+          "found": "yes",
+          "severity": 1,
+          "strength": "Medium",
+          "evidence": [],
+          "reason": "second"
+        },
+        "P5": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P6": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P7": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P8": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P9": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P10": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P11": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P12": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P13": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P14": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        }
+      },
+      "signals": {
+        "reviews": {
+          "data": {
+            "review_count": 120,
+            "rating": 4.7,
+            "competitors": [
+              {
+                "name": "Nearby Builders",
+                "review_count": 90
+              }
+            ]
+          }
+        },
+        "pagespeed": {
+          "data": {
+            "performance": 41,
+            "lcp_s": 6.1
+          }
+        }
+      }
+    },
+    {
+      "row": {
+        "name": "Charlie Baths",
+        "website": "https://charliebaths.example.test",
+        "city": "Allen",
+        "state": "TX",
+        "address": "",
+        "metro": "dfw",
+        "fit_score": 70,
+        "review_count": 120,
+        "rating": 4.7
+      },
+      "findings": {
+        "P1": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P2": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P3": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P4": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P5": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P6": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P7": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P8": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P9": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P10": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P11": {
+          "found": "yes",
+          "severity": 3,
+          "strength": "Weak",
+          "evidence": [
+            {
+              "url": "https://example.test/charlie-baths",
+              "date": "2026-12-25",
+              "note": "public page read"
+            }
+          ],
+          "reason": "P11 signal"
+        },
+        "P12": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P13": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P14": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        }
+      },
+      "signals": {
+        "reviews": {
+          "data": {
+            "review_count": 120,
+            "rating": 4.7,
+            "competitors": [
+              {
+                "name": "Nearby Builders",
+                "review_count": 90
+              }
+            ]
+          }
+        },
+        "pagespeed": {
+          "data": {
+            "performance": 41,
+            "lcp_s": 6.1
+          }
+        }
+      }
+    },
+    {
+      "row": {
+        "name": "Delta Builders",
+        "website": "https://deltabuilders.example.test",
+        "city": "Miami",
+        "state": "FL",
+        "address": "",
+        "metro": "dfw",
+        "fit_score": 70,
+        "review_count": 120,
+        "rating": 4.7
+      },
+      "findings": {
+        "P1": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P2": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P3": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P4": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P5": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P6": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P7": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P8": {
+          "found": "yes",
+          "severity": 3,
+          "strength": "Strong",
+          "evidence": [
+            {
+              "url": "https://example.test/delta-builders",
+              "date": "2026-12-25",
+              "note": "public page read"
+            }
+          ],
+          "reason": "P8 signal"
+        },
+        "P9": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P10": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P11": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P12": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P13": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P14": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        }
+      },
+      "signals": {
+        "reviews": {
+          "data": {
+            "review_count": 120,
+            "rating": 4.7,
+            "competitors": [
+              {
+                "name": "Nearby Builders",
+                "review_count": 90
+              }
+            ]
+          }
+        },
+        "pagespeed": {
+          "data": {
+            "performance": 41,
+            "lcp_s": 6.1
+          }
+        }
+      }
+    },
+    {
+      "row": {
+        "name": "Echo Renovations",
+        "website": "https://echorenovations.example.test",
+        "city": "McKinney",
+        "state": "TX",
+        "address": "",
+        "metro": "dfw",
+        "fit_score": 70,
+        "review_count": 120,
+        "rating": 4.7
+      },
+      "findings": {
+        "P1": {
+          "found": "yes",
+          "severity": 3,
+          "strength": "Strong",
+          "evidence": [
+            {
+              "url": "https://example.test/echo-renovations",
+              "date": "2026-12-25",
+              "note": "public page read"
+            }
+          ],
+          "reason": "P1 signal"
+        },
+        "P2": {
+          "found": "yes",
+          "severity": 1,
+          "strength": "Medium",
+          "evidence": [],
+          "reason": "second"
+        },
+        "P3": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P4": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P5": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P6": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P7": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P8": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P9": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P10": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P11": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P12": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P13": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P14": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        }
+      },
+      "signals": {
+        "reviews": {
+          "data": {
+            "review_count": 120,
+            "rating": 4.7,
+            "competitors": [
+              {
+                "name": "Nearby Builders",
+                "review_count": 90
+              }
+            ]
+          }
+        },
+        "pagespeed": {
+          "data": {
+            "performance": 41,
+            "lcp_s": 6.1
+          }
+        }
+      }
+    },
+    {
+      "row": {
+        "name": "Foxtrot Homes",
+        "website": "https://foxtrothomes.example.test",
+        "city": "Dallas",
+        "state": "TX",
+        "address": "",
+        "metro": "dfw",
+        "fit_score": 70,
+        "review_count": 120,
+        "rating": 4.7
+      },
+      "findings": {
+        "P1": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P2": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P3": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P4": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P5": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P6": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P7": {
+          "found": "yes",
+          "severity": 3,
+          "strength": "Strong",
+          "evidence": [
+            {
+              "url": "https://example.test/foxtrot-homes",
+              "date": "2026-12-25",
+              "note": "public page read"
+            }
+          ],
+          "reason": "P7 signal"
+        },
+        "P8": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P9": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P10": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P11": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P12": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P13": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P14": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        }
+      },
+      "signals": {
+        "reviews": {
+          "data": {
+            "review_count": 120,
+            "rating": 4.7,
+            "competitors": [
+              {
+                "name": "Nearby Builders",
+                "review_count": 90
+              }
+            ]
+          }
+        },
+        "pagespeed": {
+          "data": {
+            "performance": 41,
+            "lcp_s": 6.1
+          }
+        }
+      }
+    },
+    {
+      "row": {
+        "name": "Golf Roofing Co",
+        "website": "https://golfroofingco.example.test",
+        "city": "Tulsa",
+        "state": "OK",
+        "address": "",
+        "metro": "dfw",
+        "fit_score": 70,
+        "review_count": 120,
+        "rating": 4.7
+      },
+      "findings": {
+        "P1": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P2": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P3": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P4": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P5": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P6": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P7": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P8": {
+          "found": "yes",
+          "severity": 3,
+          "strength": "Strong",
+          "evidence": [
+            {
+              "url": "https://example.test/golf-roofing-co",
+              "date": "2026-12-25",
+              "note": "public page read"
+            }
+          ],
+          "reason": "P8 signal"
+        },
+        "P9": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P10": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P11": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P12": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P13": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P14": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        }
+      },
+      "signals": {
+        "reviews": {
+          "data": {
+            "review_count": 120,
+            "rating": 4.7,
+            "competitors": [
+              {
+                "name": "Nearby Builders",
+                "review_count": 90
+              }
+            ]
+          }
+        },
+        "pagespeed": {
+          "data": {
+            "performance": 41,
+            "lcp_s": 6.1
+          }
+        }
+      }
+    },
+    {
+      "row": {
+        "name": "Hotel Design Build",
+        "website": "https://hoteldesignbuild.example.test",
+        "city": "Irving",
+        "state": "TX",
+        "address": "",
+        "metro": "dfw",
+        "fit_score": 70,
+        "review_count": 120,
+        "rating": 4.7
+      },
+      "findings": {
+        "P1": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P2": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P3": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P4": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P5": {
+          "found": "yes",
+          "severity": 3,
+          "strength": "Medium",
+          "evidence": [
+            {
+              "url": "https://example.test/hotel-design-build",
+              "date": "2026-12-25",
+              "note": "public page read"
+            }
+          ],
+          "reason": "P5 signal"
+        },
+        "P6": {
+          "found": "yes",
+          "severity": 1,
+          "strength": "Medium",
+          "evidence": [],
+          "reason": "second"
+        },
+        "P7": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P8": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P9": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P10": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P11": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P12": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P13": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        },
+        "P14": {
+          "found": "unknown",
+          "severity": 0,
+          "strength": "None",
+          "evidence": [],
+          "reason": "no data collected for this problem"
+        }
+      },
+      "signals": {
+        "reviews": {
+          "data": {
+            "review_count": 120,
+            "rating": 4.7,
+            "competitors": [
+              {
+                "name": "Nearby Builders",
+                "review_count": 90
+              }
+            ]
+          }
+        },
+        "pagespeed": {
+          "data": {
+            "performance": 41,
+            "lcp_s": 6.1
+          }
+        }
+      }
+    }
+  ],
+  "ranking": [
+    {
+      "rank": 1,
+      "batch": 1,
+      "name": "Alpha Remodeling",
+      "website": "https://alpharemodeling.example.test",
+      "city": "Plano",
+      "main_problem": "P8",
+      "main_problem_name": "x",
+      "second_problem": "P1",
+      "main_score": 5.7,
+      "second_score": 0.9,
+      "business_score": 5.7,
+      "fit_score": 70,
+      "main_evidence": "P8 evidence text for Alpha Remodeling",
+      "second_evidence": "",
+      "unknown_problems": "P9,P10",
+      "evidence_links": "https://example.test/alpha-remodeling | https://alpharemodeling.example.test",
+      "metro": "dfw"
+    },
+    {
+      "rank": 2,
+      "batch": 1,
+      "name": "Bravo Kitchens",
+      "website": "https://bravokitchens.example.test",
+      "city": "Frisco",
+      "main_problem": "P3",
+      "main_problem_name": "x",
+      "second_problem": "P4",
+      "main_score": 5.4,
+      "second_score": 0.9,
+      "business_score": 5.4,
+      "fit_score": 70,
+      "main_evidence": "P3 evidence text for Bravo Kitchens",
+      "second_evidence": "",
+      "unknown_problems": "P9,P10",
+      "evidence_links": "https://example.test/bravo-kitchens | https://bravokitchens.example.test",
+      "metro": "dfw"
+    },
+    {
+      "rank": 3,
+      "batch": 1,
+      "name": "Charlie Baths",
+      "website": "https://charliebaths.example.test",
+      "city": "Allen",
+      "main_problem": "P11",
+      "main_problem_name": "x",
+      "second_problem": "",
+      "main_score": 5.1,
+      "second_score": 0.0,
+      "business_score": 5.1,
+      "fit_score": 70,
+      "main_evidence": "P11 evidence text for Charlie Baths",
+      "second_evidence": "",
+      "unknown_problems": "P9,P10",
+      "evidence_links": "https://example.test/charlie-baths | https://charliebaths.example.test",
+      "metro": "dfw"
+    },
+    {
+      "rank": 4,
+      "batch": 1,
+      "name": "Delta Builders",
+      "website": "https://deltabuilders.example.test",
+      "city": "Miami",
+      "main_problem": "P8",
+      "main_problem_name": "x",
+      "second_problem": "",
+      "main_score": 4.8,
+      "second_score": 0.0,
+      "business_score": 4.8,
+      "fit_score": 70,
+      "main_evidence": "P8 evidence text for Delta Builders",
+      "second_evidence": "",
+      "unknown_problems": "P9,P10",
+      "evidence_links": "https://example.test/delta-builders | https://deltabuilders.example.test",
+      "metro": "dfw"
+    },
+    {
+      "rank": 5,
+      "batch": 1,
+      "name": "Echo Renovations",
+      "website": "https://echorenovations.example.test",
+      "city": "McKinney",
+      "main_problem": "P1",
+      "main_problem_name": "x",
+      "second_problem": "P2",
+      "main_score": 4.5,
+      "second_score": 0.9,
+      "business_score": 4.5,
+      "fit_score": 70,
+      "main_evidence": "P1 evidence text for Echo Renovations",
+      "second_evidence": "",
+      "unknown_problems": "P9,P10",
+      "evidence_links": "https://example.test/echo-renovations | https://echorenovations.example.test",
+      "metro": "dfw"
+    },
+    {
+      "rank": 6,
+      "batch": 2,
+      "name": "Foxtrot Homes",
+      "website": "https://foxtrothomes.example.test",
+      "city": "Dallas",
+      "main_problem": "P7",
+      "main_problem_name": "x",
+      "second_problem": "",
+      "main_score": 4.2,
+      "second_score": 0.0,
+      "business_score": 4.2,
+      "fit_score": 70,
+      "main_evidence": "P7 evidence text for Foxtrot Homes",
+      "second_evidence": "",
+      "unknown_problems": "P9,P10",
+      "evidence_links": "https://example.test/foxtrot-homes | https://foxtrothomes.example.test",
+      "metro": "dfw"
+    },
+    {
+      "rank": 7,
+      "batch": 2,
+      "name": "Golf Roofing Co",
+      "website": "https://golfroofingco.example.test",
+      "city": "Tulsa",
+      "main_problem": "P8",
+      "main_problem_name": "x",
+      "second_problem": "",
+      "main_score": 3.9,
+      "second_score": 0.0,
+      "business_score": 3.9,
+      "fit_score": 70,
+      "main_evidence": "P8 evidence text for Golf Roofing Co",
+      "second_evidence": "",
+      "unknown_problems": "P9,P10",
+      "evidence_links": "https://example.test/golf-roofing-co | https://golfroofingco.example.test",
+      "metro": "dfw"
+    },
+    {
+      "rank": 8,
+      "batch": 2,
+      "name": "Hotel Design Build",
+      "website": "https://hoteldesignbuild.example.test",
+      "city": "Irving",
+      "main_problem": "P5",
+      "main_problem_name": "x",
+      "second_problem": "P6",
+      "main_score": 3.6,
+      "second_score": 0.9,
+      "business_score": 3.6,
+      "fit_score": 70,
+      "main_evidence": "P5 evidence text for Hotel Design Build",
+      "second_evidence": "",
+      "unknown_problems": "P9,P10",
+      "evidence_links": "https://example.test/hotel-design-build | https://hoteldesignbuild.example.test",
+      "metro": "dfw"
+    }
+  ]
+}

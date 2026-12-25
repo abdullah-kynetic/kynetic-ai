@@ -601,7 +601,11 @@ export const VIEWER_REGISTRY: Record<string, ViewerEntry> = {
   tenant_deletion_requests: hidden('Platform deletion log; staff only, no tenant access.'),
   scale_test_runs: hidden('Load-test run metrics; platform data with no client rows.'),
   territories: hidden('Territory claims; platform data read only through staff functions.'),
-  territory_settings: hidden('Territory radius settings; platform data, staff only.')
+  territory_settings: hidden('Territory radius settings; platform data, staff only.'),
+  demo_clients: hidden('Demo generator prospects; platform data, staff only. Not client data.'),
+  demo_views: hidden('Demo generator share-link views; platform data, staff only.'),
+  demo_build_jobs: hidden('Demo generator build queue; platform data, staff only.'),
+  demo_notifications: hidden('Demo generator in-app notices; platform data, staff only.')
 };
 
 /** Names a column must never reach a viewer under. Allowed tables must hide or redact each match. */

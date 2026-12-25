@@ -1,0 +1,64 @@
+{
+  "city": "McKinney",
+  "name": "Kangaroo Contractors",
+  "rank": 2,
+  "batch": 1,
+  "facts": {
+    "rating": 4.9,
+    "lcpSeconds": 5.5,
+    "competitors": [
+      {
+        "name": "EFS Flooring & Remodeling",
+        "rating": 5,
+        "review_count": 353
+      },
+      {
+        "name": "Alphastar Enterprises",
+        "rating": 4.6,
+        "review_count": 301
+      }
+    ],
+    "reviewCount": 219,
+    "pagespeedMobile": 48
+  },
+  "metro": "dfw",
+  "state": "TX",
+  "scores": {
+    "fit": 75,
+    "main": 6,
+    "second": 0.9,
+    "business": 6.225
+  },
+  "source": "scan_json",
+  "website": "https://kangaroocontractors.com",
+  "skipReason": null,
+  "mainProblem": "P8",
+  "mainEvidence": "mobile PageSpeed 48/100 (LCP 5.5 s); also: no gallery or project photos link found (design is a judgment call)",
+  "mainStrength": "Strong",
+  "evidenceLinks": [
+    "https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fkangaroocontractors.com",
+    "https://kangaroocontractors.com"
+  ],
+  "secondProblem": "P2",
+  "secondEvidence": "no text or chat option and no after-hours wording on the site",
+  "secondStrength": "Weak",
+  "mainProblemName": "Weak or slow website",
+  "unknownProblems": [
+    "P3",
+    "P4",
+    "P5",
+    "P6",
+    "P9",
+    "P12",
+    "P13",
+    "P14"
+  ],
+  "existingToolNote": "The site already uses a booking tool (calendly).",
+  "mainEvidenceItems": [
+    {
+      "url": "https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fkangaroocontractors.com",
+      "date": "2026-12-24",
+      "note": "PageSpeed mobile run from the Dec 24 dry run (map section 7)"
+    }
+  ]
+}
