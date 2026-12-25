@@ -209,3 +209,7 @@ input[type=checkbox] { width: 16px; min-height: 16px; } input[type=range] { padd
   .main { border-radius: 0; border-left: 0; border-right: 0; } .content { padding: 16px; }
   .loom .content { padding: 20px 16px 96px; } .loom .mod-head h1 { font-size: 26px; } .loom .stat-value { font-size: 28px; }
 }
+
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.gallery img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: var(--r); border: 1px solid var(--b-med); background: var(--bg-3); }
+.voice-ph { display: flex; gap: 16px; align-items: center; } .voice-bar { display: flex; gap: 3px; align-items: center; height: 32px; } .voice-bar i { width: 4px; border-radius: 2px; background: var(--b-strong); height: 40%; } .voice-bar i:nth-child(2n) { height: 80%; } .voice-bar i:nth-child(3n) { height: 60%; }

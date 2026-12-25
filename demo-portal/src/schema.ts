@@ -71,7 +71,18 @@ export interface Prospect {
   site_wedge: { enabled: boolean; room_remodel_preview: boolean; sample_rooms: string[] }
   voice_demo: { enabled: boolean; test_number_display: string }
   loom: { url: string; recorded_on: string }
-  meta: { prepared_by: string; data_checked_on: string; is_sample: boolean }
+  meta: { prepared_by: string; data_checked_on: string; is_sample: boolean; site_speed: SiteSpeed | null }
+}
+
+/** Measured website speed (PageSpeed Insights). A measurement with a date and a report link, not an estimate. */
+export interface SiteSpeed {
+  problem: string
+  pagespeed_mobile: number | null
+  lcp_seconds: number | null
+  cls: number | null
+  page_weight_kib: number | null
+  checked_at: string
+  report_url: string
 }
 
 export const NEUTRAL_COLORS = {
@@ -179,7 +190,7 @@ function color(c: Ctx, path: string, v: unknown, fallback: string): string {
     return fallback
   }
   const h = v.trim().toLowerCase()
-  return h.length === 4 ? '#' + [...h.slice(1)].map((x) => x + x).join('') : h
+  return h.length === 4 ? '#' + h.slice(1).split('').map((x) => x + x).join('') : h
 }
 
 function dateStr(c: Ctx, path: string, v: unknown): string {
@@ -310,7 +321,7 @@ export function parseProspect(raw: unknown): ParseResult {
       meta_ads_active: num(c, 'competitor.meta_ads_active', comp.meta_ads_active, 0, 100_000),
       longest_running_ad_start: dateStr(c, 'competitor.longest_running_ad_start', comp.longest_running_ad_start),
       months_running: num(c, 'competitor.months_running', comp.months_running, 0, 600),
-      prospect_meta_ads_active: num(c, 'competitor.prospect_meta_ads_active', comp.prospect_meta_ads_active, 0, 100_000),
+      prospect_meta_ads_active: num(c, 'competitor.prospect_meta_ads_active', comp.prospect_meta_ads_active === false ? 0 : comp.prospect_meta_ads_active, 0, 100_000),
       ads: ads(c, 'competitor.ads', comp.ads),
       custom_ads_for_prospect: ads(c, 'competitor.custom_ads_for_prospect', comp.custom_ads_for_prospect),
     },
@@ -338,9 +349,28 @@ export function parseProspect(raw: unknown): ParseResult {
       prepared_by: str(c, 'meta.prepared_by', mt.prepared_by, '', 80),
       data_checked_on: dateStr(c, 'meta.data_checked_on', mt.data_checked_on),
       is_sample: bool(c, 'meta.is_sample', mt.is_sample, false),
+      site_speed: siteSpeed(c, mt),
     },
   }
   return { ok: true, prospect, issues: c.issues }
+}
+
+/** Reads meta.site_speed, or the evidence block of meta.primary_problem when it is a site-speed finding. */
+function siteSpeed(c: Ctx, mt: Rec): SiteSpeed | null {
+  const pp = isRec(mt.primary_problem) ? mt.primary_problem : null
+  const ev = isRec(mt.site_speed) ? mt.site_speed : pp && isRec(pp.evidence) ? pp.evidence : null
+  if (!ev) return null
+  const pick = (a: string, b: string) => (ev[a] !== undefined ? ev[a] : ev[b])
+  const out: SiteSpeed = {
+    problem: str(c, 'meta.site_speed.problem', (isRec(mt.site_speed) ? mt.site_speed.problem : pp?.name) ?? 'Slow mobile website', 'Slow mobile website', 120),
+    pagespeed_mobile: num(c, 'meta.site_speed.pagespeed_mobile', pick('pagespeed_mobile', 'pagespeed_mobile_performance'), 0, 100),
+    lcp_seconds: num(c, 'meta.site_speed.lcp_seconds', ev.lcp_seconds, 0, 120),
+    cls: num(c, 'meta.site_speed.cls', ev.cls, 0, 100),
+    page_weight_kib: num(c, 'meta.site_speed.page_weight_kib', ev.page_weight_kib, 0, 10_000_000),
+    checked_at: str(c, 'meta.site_speed.checked_at', ev.checked_at, '', 40).slice(0, 10),
+    report_url: url(c, 'meta.site_speed.report_url', ev.report_url),
+  }
+  return out.pagespeed_mobile === null && out.lcp_seconds === null ? null : out
 }
 
 /** ?show=a,b overrides the modules list. Invalid names are ignored; if none are valid the list is used. */

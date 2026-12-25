@@ -34,6 +34,9 @@ export const speedToLead: DemoModule = {
         ${card('Missed-call text-back', html`${bubbles(msgs, 'chat-replay')}<div class="row-actions"><button class="btn" id="replay">Replay</button></div>`, tag('Stub mode: nothing is sent', 'gray'))}
         ${card('Inbound AI answering', html`<div class="transcript"><p><b>Caller:</b> Hi, I am looking at redoing my ${f.spec}.</p><p><b>AI:</b> Happy to help. Thanks for calling ${f.biz}. What is the address, and roughly when would you like to start?</p><p><b>Caller:</b> Around ${f.city}. Maybe in the spring.</p><p><b>AI:</b> We serve ${f.area.slice(0, 3).join(', ')}. Let me get a free visit on the calendar. Does Thursday morning work?</p></div><p class="muted">Calls are summarized and sent to ${f.owner === 'there' ? 'the owner' : f.owner} with the caller's details. A human takes over on request.</p>`, tag('Sample transcript', 'blue'))}
       </div>
+      ${card('Voice demo', p.voice_demo.enabled && p.voice_demo.test_number_display
+        ? html`<p>Call the test line to hear the AI answer as ${f.biz}: <b>${p.voice_demo.test_number_display}</b></p><p class="muted">Test line for prospect demos only. It is never the live ${f.biz} number.</p>`
+        : html`<div class="voice-ph"><div class="voice-bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><b>Sample call recording</b><p class="muted">No test line is set up for this prospect yet. The AI answering call above is shown as a written transcript.</p></div></div>`, tag(p.voice_demo.enabled ? 'Test line' : 'Not recorded yet', 'gray'))}
       ${card('Latest leads', table(['Lead', 'Project', 'Source', 'First reply', 'Status'], leadRows))}
       ${sampleNote()}`
   },

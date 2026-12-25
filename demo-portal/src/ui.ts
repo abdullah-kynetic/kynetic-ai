@@ -1,4 +1,5 @@
 import { html, Raw } from './html'
+import type { SiteSpeed } from './schema'
 
 export type Tone = 'gray' | 'green' | 'orange' | 'blue' | 'red' | 'yellow' | 'purple'
 export const tag = (text: string, tone: Tone = 'gray') => html`<span class="tag tag-${tone}"><i></i>${text}</span>`
@@ -17,7 +18,7 @@ export function table(head: string[], rows: (Raw | string | number)[][], opts: {
 }
 
 export function sampleNote(extra = ''): Raw {
-  return html`<p class="sample-note">Sample data. Nothing here is real or sent. Dollar figures are illustrative estimates, not guarantees.${extra ? ' ' + extra : ''}</p>`
+  return html`<p class="sample-note">Screens show illustrative sample data, and nothing here is sent. Dollar figures are estimates, not guarantees.${extra ? ' ' + extra : ''}</p>`
 }
 
 export function moduleHead(title: string, blurb: string, badge?: string): Raw {
@@ -42,4 +43,20 @@ export function bars(labels: string[], values: number[], aria: string): Raw {
     })
     .join('')
   return new Raw(`<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="${aria.replace(/"/g, '')}">${rects}</svg>`)
+}
+
+/** Project photo grid. Photos that fail to load simply disappear. */
+export function gallery(urls: string[], biz: string): Raw {
+  return html`<div class="gallery">${urls.slice(0, 8).map((u, i) => html`<img src="${u}" alt="${biz} project photo ${i + 1}" loading="lazy" onerror="this.remove()">`)}</div>`
+}
+
+/** Measured site speed. A dated measurement with a report link, so no estimate marker. */
+export function speedCard(s: SiteSpeed): Raw {
+  const score = s.pagespeed_mobile
+  const tone = score === null ? 'gray' : score >= 90 ? 'green' : score >= 50 ? 'yellow' : 'red'
+  return card('Website speed on a phone', html`${tiles([
+    { label: 'PageSpeed mobile', value: score === null ? 'n/a' : `${score} / 100`, note: s.checked_at ? `measured ${s.checked_at}` : 'measured' },
+    { label: 'Main content shown', value: s.lcp_seconds === null ? 'n/a' : `${s.lcp_seconds} s` },
+    { label: 'Page weight', value: s.page_weight_kib === null ? 'n/a' : `${(s.page_weight_kib / 1024).toFixed(1)} MB` },
+  ])}<p class="muted">Measured with Google PageSpeed Insights, not an estimate.${s.report_url ? html` <a href="${s.report_url}" target="_blank" rel="noopener noreferrer">Open the report</a>.` : ''}</p>`, tag(s.problem, tone))
 }

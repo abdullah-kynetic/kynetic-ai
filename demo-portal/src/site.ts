@@ -5,6 +5,7 @@ import { competitorAds } from './modules/tools'
 import { mountRoomPreview, roomPreview } from './modules/tools'
 import { facts } from './sample'
 import { hasGapEstimate, type Prospect } from './schema'
+import { gallery, speedCard } from './ui'
 
 function joinList(a: string[]): string {
   return a.length < 3 ? a.join(' & ') : a.slice(0, -1).join(', ') + ' & ' + a[a.length - 1]
@@ -25,6 +26,8 @@ export function renderSite(p: Prospect): Raw {
       <p class="areas">${f.area.join(' · ')}</p>
     </div></section>
     ${showPreview ? html`<section class="site-sec" id="preview"><div class="site-w"><h2>See your room before we start</h2><p class="muted">Pick finishes and slide between before and after.</p>${roomPreview(p, 'site')}</div></section>` : ''}
+    ${b.project_photos.length ? html`<section class="site-sec alt" id="projects"><div class="site-w"><h2>Recent projects</h2>${gallery(b.project_photos, b.name)}</div></section>` : ''}
+    ${p.meta.site_speed ? html`<section class="site-sec"><div class="site-w">${speedCard(p.meta.site_speed)}</div></section>` : ''}
     <section class="site-sec alt" id="gap"><div class="site-w"><h2>What missed leads may be costing you</h2>
       ${hasGapEstimate(p) ? html`<div class="gap-big"><div>${money(p.gap.estimate_low!)} to ${money(p.gap.estimate_high!)}<small> per year</small></div><p class="muted">${p.gap.estimate_basis}</p>${p.gap.sources.length ? html`<p class="muted">Sources: ${p.gap.sources.join('; ')}</p>` : ''}</div>` : ''}
       <div class="form gap-form" id="gapc">

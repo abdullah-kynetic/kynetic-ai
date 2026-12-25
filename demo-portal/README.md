@@ -12,6 +12,12 @@ Schema source: `kynetic-brain` `Strategy/gtm-v2-and-free-stack.md` section 2 (br
 
 Module ids: `speed_to_lead`, `quote_follow_up`, `reactivation`, `review_requests`, `referral_requests`, `instant_quote`, `room_remodel_preview`, `competitor_ads`, `managed_ai_team`, `morning_dashboard`, and the add-on `full_seo` (never part of `all`).
 
+## Real prospects stay private
+
+This repo is public. Real prospect files (real business names, owners, phones, photos) never go here. Put them in `demo-portal/prospects-private/` (gitignored, never bundled into the build) or keep them in the private `kynetic-brain` repo, then load them through `/builder` (paste or upload) and open the portable link, which carries the JSON in the URL on your own machine. `npm test` validates and renders every file in `prospects-private/` if any are present. The real sample prospect, "sample permissionless project #0" (a McKinney, TX remodeler; PageSpeed mobile 25/100, 4.4 s, measured Dec 25, 2026) lives in `kynetic-brain` under `Marketing/Challenge/Sample-Project-00/custom-values.json` and was verified with this app: zero schema issues, every module renders, the overview shows the measured speed and the not-confirmed estimate line. Its screenshots are in the same private repo.
+
+The two bundled samples are fake businesses on purpose (555 numbers, made-up names) so the public preview carries no real data.
+
 ## Add a prospect
 
 Copy `src/prospects/sample-kitchen-bath-plano.json`, change every value, set `meta.is_sample` to false only for a real prospect with checked data. Missing values fall back to neutral constants, never to another prospect. The builder lists every fallback it applied.
@@ -25,8 +31,18 @@ No sending of any kind: no network calls in the source (a test scans for them), 
 ```
 npm install
 npm test          # vitest: schema, fallbacks, module selection, branding, rendering
+npm run lint      # oxlint, warnings are errors
 npm run build     # typecheck + vite build to dist/
+npm run check     # typecheck + lint + tests + build
 npx wrangler@3 pages deploy dist --project-name kynetic-demo-portal-preview --branch preview
 ```
 
 Deploys only to the free Cloudflare Pages preview project. Never to portal prod, never DNS.
+
+## Still open
+
+- Preview links were not opened from the build container (it cannot reach pages.dev). Open them once in a browser.
+- The room preview is a curated illustration set. A real photo-to-render preview needs an image model, which was not available free.
+- No dollar gap estimate exists for the real sample (no sourced benchmark), so the demo shows "not confirmed" instead of a figure.
+- Competitor ad data, owner contact details and the voice-demo test line are per prospect and stay empty until filled and source-checked.
+- Look is the #453 Twenty-style system rebuilt in plain CSS, not the crm Tailwind build. If #453 changes, `src/styles.css` needs the same update.

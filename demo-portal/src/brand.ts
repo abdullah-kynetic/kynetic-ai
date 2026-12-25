@@ -1,4 +1,4 @@
-import { esc, html, Raw } from './html'
+import { html, Raw } from './html'
 import type { Prospect } from './schema'
 
 function lum(hex: string): number {
@@ -38,17 +38,4 @@ export function logo(p: Prospect, size: 'sm' | 'lg' = 'sm'): Raw {
   const fb = html`<span class="logo-text">${b.logo_fallback_text}</span>`
   if (!b.logo_url) return html`<span class="logo logo-${size}">${fb}</span>`
   return html`<span class="logo logo-${size}"><img src="${b.logo_url}" alt="${b.name} logo" onerror="this.parentNode.classList.add('logo-failed');this.remove()"><span class="logo-fb">${fb}</span></span>`
-}
-
-export function tile(p: Prospect): Raw {
-  const n = p.business.logo_fallback_text
-  const ini = n
-    .replace(/[^A-Za-z0-9 ]/g, '')
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join('')
-    .toUpperCase()
-  return new Raw(`<span class="tile" aria-hidden="true">${esc(ini || '?')}</span>`)
 }
