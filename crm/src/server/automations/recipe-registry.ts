@@ -1,6 +1,12 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import type { ModuleKey } from '../modules/keys';
+import {
+  MISSED_CALL_DELAY_SECONDS,
+  MISSED_CALL_DRAFT_BODY,
+  QUOTE_FOLLOWUP_MAX,
+  SPEED_TO_LEAD_DRAFT_TEMPLATE
+} from './message-rules';
 
 // SPEC-4-S1-03. One typed, defaulted settings schema per recipe. The registry keys must equal the
 // `automation_templates` rows (tests/unit/recipe-registry.test.ts). A recipe's on/off and settings live
@@ -21,14 +27,17 @@ export function templateProblem(text: string): string | null {
   return null;
 }
 
-const template = z
-  .string()
-  .max(600)
-  .default('')
-  .superRefine((v, ctx) => {
-    const problem = templateProblem(v);
-    if (problem) ctx.addIssue({ code: 'custom', message: problem });
-  });
+/** A message template field with its own default wording (draft wording from message-rules.ts). */
+const templateWith = (fallback: string) =>
+  z
+    .string()
+    .max(600)
+    .default(fallback)
+    .superRefine((v, ctx) => {
+      const problem = templateProblem(v);
+      if (problem) ctx.addIssue({ code: 'custom', message: problem });
+    });
+const template = templateWith('');
 
 const common = {
   delayMinutes: z.number().int().min(0).max(1440).default(5),
@@ -48,37 +57,67 @@ export type RecipeDef = {
 export const RECIPES = {
   speed_to_lead: {
     moduleKey: 'alex_core',
-    shape: { ...common },
+    shape: {
+      ...common,
+      messageTemplate: templateWith(SPEED_TO_LEAD_DRAFT_TEMPLATE)
+    },
     needsCounsel: false,
     agent: false
   },
   reactivation: {
     moduleKey: 'reactivation',
-    shape: { ...common, maxContactsPerDay: z.number().int().min(1).max(50).default(10) },
+    shape: {
+      ...common,
+      maxContactsPerDay: z.number().int().min(1).max(50).default(10)
+    },
     needsCounsel: true,
     agent: false
   },
   quote_followup: {
     moduleKey: 'quote_followup',
-    shape: { ...common, followUpDays: z.number().int().min(1).max(30).default(2) },
+    shape: {
+      ...common,
+      // At most four follow-ups (message-rules.ts QUOTE_FOLLOWUP_MAX).
+      maxAttempts: z.number().int().min(1).max(QUOTE_FOLLOWUP_MAX).default(QUOTE_FOLLOWUP_MAX),
+      followUpDays: z.number().int().min(1).max(30).default(2)
+    },
     needsCounsel: false,
     agent: false
   },
   appointment_reminders: {
     moduleKey: 'alex_core',
-    shape: { ...common, hoursBefore: z.number().int().min(1).max(72).default(24) },
+    shape: {
+      ...common,
+      hoursBefore: z.number().int().min(1).max(72).default(24)
+    },
     needsCounsel: false,
     agent: false
   },
   no_show_recovery: {
     moduleKey: 'alex_core',
-    shape: { ...common, delayMinutes: z.number().int().min(0).max(1440).default(60) },
+    shape: {
+      ...common,
+      delayMinutes: z.number().int().min(0).max(1440).default(60)
+    },
     needsCounsel: false,
     agent: false
   },
   missed_call_textback: {
     moduleKey: 'missed_call_textback',
-    shape: { ...common, delayMinutes: z.number().int().min(0).max(60).default(1) },
+    // The first text waits 5 to 30 seconds. `delayMinutes` is replaced by `delaySeconds`; the recipe
+    // key and the stored automation row are unchanged, and an old stored `delayMinutes` is dropped on read.
+    shape: {
+      maxAttempts: common.maxAttempts,
+      messageTemplate: templateWith(
+        MISSED_CALL_DRAFT_BODY.replaceAll('{business}', '{{businessName}}')
+      ),
+      delaySeconds: z
+        .number()
+        .int()
+        .min(MISSED_CALL_DELAY_SECONDS.min)
+        .max(MISSED_CALL_DELAY_SECONDS.max)
+        .default(MISSED_CALL_DELAY_SECONDS.default)
+    },
     needsCounsel: false,
     agent: false
   }
@@ -118,6 +157,10 @@ export function configHash(settings: Record<string, unknown>): string {
 /** Plain-word labels for the settings form (SPEC-4-S1-03 section 10). A key missing here shows as-is. */
 const FIELD_LABELS: Record<string, { label: string; hint?: string }> = {
   delayMinutes: { label: 'Minutes to wait before the first message' },
+  delaySeconds: {
+    label: 'Seconds to wait before the first text',
+    hint: 'Between 5 and 30 seconds after the missed call.'
+  },
   maxAttempts: { label: 'Most messages to one person' },
   messageTemplate: {
     label: 'Message text',

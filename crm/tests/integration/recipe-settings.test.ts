@@ -73,7 +73,7 @@ describe('SPEC-4-S1-03 recipe settings', () => {
       key: 'quote_followup',
       enabled: false,
       settingsVersion: 1,
-      settings: { followUpDays: 2, delayMinutes: 5, maxAttempts: 3 }
+      settings: { followUpDays: 2, delayMinutes: 5, maxAttempts: 4 }
     });
     expect((await get('nope', t)).status).toBe(404);
   });

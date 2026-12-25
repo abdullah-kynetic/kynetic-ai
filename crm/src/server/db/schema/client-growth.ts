@@ -165,7 +165,7 @@ export const referralRequestSettings = pgTable('referral_request_settings', {
   tenantId: uuid('tenant_id')
     .primaryKey()
     .references(() => tenants.id, { onDelete: 'restrict' }),
-  minDaysSinceJob: integer('min_days_since_job').default(14).notNull(),
+  minDaysSinceJob: integer('min_days_since_job').default(0).notNull(),
   windowDays: integer('window_days').default(180).notNull(),
   channelPreference: text('channel_preference').default('sms_then_email').notNull(),
   messageTemplate: text('message_template'),

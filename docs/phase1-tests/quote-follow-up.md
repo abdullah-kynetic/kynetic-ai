@@ -17,3 +17,6 @@ Job: a quote that was sent gets polite follow-up until the customer answers or t
 ## Open points
 - Recipe default is days 1, 3, 7, 14, but the registry's `followUpDays` default is 2. Check which the owner sees before launch.
 - `quote.sent` is not emitted; S4 depends only on the stage move.
+
+## Message rules (2026-12-25)
+Draft rules from the free-tools research are in `docs/message-rules/README.md` and `crm/src/server/automations/message-rules.ts`, with tests in `crm/tests/unit/message-rules.test.ts` and `crm/tests/integration/message-rules.test.ts`. Wording there is draft until Abdullah approves it.

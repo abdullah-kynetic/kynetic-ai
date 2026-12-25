@@ -147,6 +147,12 @@ describe('audience', () => {
 
 describe('who counts as a past client', () => {
   it('SPEC-RR-01-A2 a won deal or completed appointment older than the minimum qualifies; recent, open or none do not', async () => {
+    // The default wait after a job is now 0 days (ask at completion); this case checks a 14 day minimum.
+    await saveReferralSettings(
+      ctx.ownerA(),
+      { ...REFERRAL_SETTING_DEFAULTS, minDaysSinceJob: 14 },
+      opts
+    );
     expect(await reasonOf((await contact({ won: 30 })).id)).toBe('queued');
     expect(await reasonOf((await contact({ won: 3 })).id)).toBe('not_past_client');
     expect(await reasonOf((await contact({ won: null })).id)).toBe('not_past_client');
@@ -290,7 +296,8 @@ describe('gated send in stub mode', () => {
       await tdb.admin`select channel, direction, status, body from messages where contact_id = ${c.id} order by created_at desc limit 1`;
     expect(m).toMatchObject({ channel: 'sms', direction: 'outbound' });
     expect(m!.body).toContain(`Pat`);
-    expect(m!.body).toContain('thanks again for choosing');
+    expect(m!.body).toContain('Is there someone I can reach out to');
+    expect(m!.body).toMatch(/KR-[0-9A-F]{8}/);
     expect(await sendReferralRequest(job, deps())).toBe('not_queued');
     expect(sms.sent.length).toBe(sentBefore + 1);
   });

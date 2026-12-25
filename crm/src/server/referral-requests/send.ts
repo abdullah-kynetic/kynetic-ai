@@ -11,6 +11,7 @@ import { getSmsProvider, sendEmailToContact, sendSms } from '../messaging';
 import type { OutboundGateOpts } from '../outbound';
 import { withTenant, type TenantContextInput } from '../tenancy';
 import { referralMessage } from './message';
+import { referralCodeFor } from '../automations/message-rules';
 
 // SPEC-RR-01. A queued referral request is sent only when REFERRAL_REQUESTS_ENABLED is on, and then
 // through the same outbound gate as every other message (consent, DNC, quiet hours, kill switches).
@@ -85,7 +86,12 @@ export async function sendReferralRequest(
   });
   if (!found || found.row.status !== 'queued') return 'not_queued';
 
-  const text = referralMessage(found.row.firstName, found.business, found.template);
+  const text = referralMessage(
+    found.row.firstName,
+    found.business,
+    found.template,
+    referralCodeFor(job.tenantId, found.row.contactId)
+  );
   const base = {
     contactId: found.row.contactId,
     module: 'referral_requests' as const,

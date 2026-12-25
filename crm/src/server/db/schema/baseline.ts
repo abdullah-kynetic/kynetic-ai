@@ -780,6 +780,8 @@ export const contacts = pgTable(
     lastName: text('last_name'),
     companyId: uuid('company_id'),
     primaryPhoneE164: text('primary_phone_e164'),
+    /** mobile, voip, landline or unknown (migration 1630). Null counts as unknown. */
+    phoneLineType: text('phone_line_type'),
     primaryEmail: text('primary_email'),
     phones: text().array().default(['']).notNull(),
     emails: text().array().default(['']).notNull(),

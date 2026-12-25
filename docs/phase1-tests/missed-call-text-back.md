@@ -15,3 +15,6 @@ Job: a caller who does not reach the office gets one text back about a minute la
 
 ## Open points
 - `call.missed` exists in `HOOK_EVENTS` but nothing emits it; S3 uses `call.completed` only.
+
+## Message rules (2026-12-25)
+Draft rules from the free-tools research are in `docs/message-rules/README.md` and `crm/src/server/automations/message-rules.ts`, with tests in `crm/tests/unit/message-rules.test.ts` and `crm/tests/integration/message-rules.test.ts`. Wording there is draft until Abdullah approves it.

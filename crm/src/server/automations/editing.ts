@@ -57,7 +57,13 @@ export function checkSequence(steps: readonly AutomationStepInput[]): Record<str
   let elapsed = 0;
   steps.forEach((step, i) => {
     if (i === 0 && !OPT_OUT.test(step.body)) add('steps.0.body', 'missing_opt_out');
-    if (/[{}]|\[\[|\]\]|<[a-z_ ]+>/i.test(step.body)) add(`steps.${i}.body`, 'placeholder');
+    // Only the allow-listed merge fields ({{firstName}}, {{businessName}}, {{serviceName}}) are filled at
+    // send time (worker.ts renderStepBody). Any other placeholder would go out as typed, so it is refused.
+    const withoutMerge = step.body.replace(
+      /\{\{\s*(firstName|businessName|serviceName)\s*\}\}/g,
+      ''
+    );
+    if (/[{}]|\[\[|\]\]|<[a-z_ ]+>/i.test(withoutMerge)) add(`steps.${i}.body`, 'placeholder');
     if (SHORTENERS.test(step.body)) add(`steps.${i}.body`, 'link_shortener');
     if (i > 0 && step.delayMinutes < MIN_GAP_MINUTES) add(`steps.${i}.delayMinutes`, 'too_soon');
     elapsed += step.delayMinutes;
@@ -124,7 +130,11 @@ export async function proposeAutomationEdit(
     // One pending proposal per automation: a new one replaces the old one.
     await tx
       .update(automationVersions)
-      .set({ status: 'superseded', decidedAt: sql`now()`, decidedBy: actor.userId })
+      .set({
+        status: 'superseded',
+        decidedAt: sql`now()`,
+        decidedBy: actor.userId
+      })
       .where(
         and(
           eq(automationVersions.automationId, automation.id),
@@ -257,7 +267,12 @@ export async function rejectAutomationEdit(
 }
 
 export type AutomationEditState = {
-  current: { position: number; channel: string; delayMinutes: number; body: string }[];
+  current: {
+    position: number;
+    channel: string;
+    delayMinutes: number;
+    body: string;
+  }[];
   pending: AutomationVersion | null;
   history: AutomationVersion[];
 };
@@ -290,6 +305,10 @@ export async function getAutomationEditState(
       .from(automationVersions)
       .where(eq(automationVersions.automationId, automation.id))
       .orderBy(desc(automationVersions.version));
-    return { current, pending: history.find((v) => v.status === 'pending') ?? null, history };
+    return {
+      current,
+      pending: history.find((v) => v.status === 'pending') ?? null,
+      history
+    };
   });
 }
