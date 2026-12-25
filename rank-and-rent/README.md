@@ -9,7 +9,7 @@ Status: built and tested, **not deployed anywhere**. Nothing here sends, posts o
 ## What a page has
 
 - Headline with the service and town, a big tap-to-call button at the top, and a sticky call bar on phones.
-- A referral-service disclosure at the top and in the footer: "We connect you with a local licensed provider. We are a referral service, not the contractor."
+- A referral-service disclosure at the top and in the footer: "We connect you with a local provider. We are a referral service, not the contractor."
 - Services, service areas, FAQs and a simple request form (name, phone, what they need, town).
 - Title, meta description, one H1, canonical link, `sitemap.xml`, `robots.txt`, and a per-site `noindex` switch.
 - Structured data uses only `WebPage` and `FAQPage`, and only for FAQs that are visible on the page. No `LocalBusiness`.
@@ -83,4 +83,8 @@ Each folder in `dist/` is plain static files. Any free static host can serve the
 - Where form submissions go in production (webhook target), and who may see them.
 - Hosting, domains and Search Console. Not started.
 - Whether this should be its own repo. It lives in `rank-and-rent/` for now and shares nothing with `site/` or `crm/`, so it can be split out with `git subtree split` or a plain copy.
-- The disclosure says "licensed provider". Before a site goes live, confirm each rented provider is licensed where the trade requires it, or change the wording.
+- The disclosure wording is fixed (decision 2026-12-25): "We connect you with a local provider. We are a referral service, not the contractor." Do not add claims about licenses or credentials for the site or any provider.
+
+## Portal stack
+
+Each site can run as a tenant of the Kynetic portal (lead intake, call records, AI flows, receptionist config, rank tracking, monthly proof report). See `docs/rank-and-rent/STACK.md`.
