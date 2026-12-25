@@ -13,6 +13,8 @@ build/
 # Repository tests can import files outside the crm-only production context.
 # CI typechecks and runs them from the full checkout before building the image.
 tests/
+# Local-only demo scripts; sample-run.ts imports tests/helpers, which the image context leaves out.
+scripts/demo-generator/
 coverage/
 __tests__/
 __mocks__/
