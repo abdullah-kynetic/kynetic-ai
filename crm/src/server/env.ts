@@ -156,6 +156,8 @@ export const envSchema = z.object({
   PUBLIC_AUDIT_ENABLED: booleanString.default(false),
   // SPEC-S3-07: stub viewer for MMS media in the inbox. Off by default.
   MMS_VIEW_ENABLED: booleanString.default(false),
+  // Outreach tracker (agency workspace). Off by default. It never sends: touches are done by hand.
+  OUTREACH_TRACKER_ENABLED: booleanString.default(false),
   // AU-28. Off until counsel approves the Terms and Privacy wording.
   TERMS_GATE_ENABLED: booleanString.default(false),
   // `stub` is an explicit deployment/test setting; default live mode keeps production fail-closed.

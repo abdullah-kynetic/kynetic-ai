@@ -46,7 +46,8 @@ export const adminAreas: readonly Area[] = [
       { label: 'Half-enriched', href: '/admin/prospecting/half-enriched' },
       { label: 'Fully enriched', href: '/admin/prospecting/fully-enriched' },
       { label: 'Campaigns', href: '/admin/prospecting/campaigns' },
-      { label: 'Human dialer', href: '/admin/prospecting/dialer' }
+      { label: 'Human dialer', href: '/admin/prospecting/dialer' },
+      { label: 'Outreach', href: '/admin/prospecting/outreach' }
     ]
   },
   {
