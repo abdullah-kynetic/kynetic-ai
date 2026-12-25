@@ -62,7 +62,7 @@ describe('SPEC-4-S1-03 section 10 recipe settings screen (T4-A2)', () => {
       invalidConfig: false,
       moduleOff: false,
       lastChange: null,
-      settings: { followUpDays: 2, delayMinutes: 5, maxAttempts: 3 }
+      settings: { followUpDays: 2, delayMinutes: 5, maxAttempts: 4 }
     });
     expect(q.fields.map((f) => f.name)).toEqual(expect.arrayContaining(['followUpDays']));
   });
