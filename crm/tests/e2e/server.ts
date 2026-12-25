@@ -107,7 +107,7 @@ async function main(): Promise<void> {
     values ('cccccccc-0000-4000-8000-000000000063', '11111111-1111-4111-8111-111111111111', ${seeded.a.contactId}, 'fake', 'synthetic-a11y-detail', 'outbound', now(), 'Synthetic accessibility review call')`;
   await db.admin`insert into tenants (id, slug, name, plan, timezone) values ('33333333-3333-4333-8333-333333333333', 'tenant-c', 'Bayou Home Remodeling (demo)', 'founding', 'UTC')`;
   // A ready portal, so the workspace switcher's "View as client" is enabled in browser tests.
-  await db.admin`insert into tenants (id, slug, name, plan, status, timezone) values ('44444444-4444-4444-8444-444444444444', 'ready-roofing', 'Ready Roofing', 'founding', 'active', 'UTC')`;
+  await db.admin`insert into tenants (id, slug, name, plan, status, timezone) values ('44444444-4444-4444-8444-444444444444', 'ready-roofing', 'Ready Roofing (demo)', 'founding', 'active', 'UTC')`;
   await db.admin`update tenants set name = 'Lone Star Kitchen & Bath (demo)', primary_color = '#2563eb', business_hours = ${db.admin.json(
     {
       mon: [{ open: '08:00', close: '17:00' }],
@@ -284,6 +284,28 @@ async function main(): Promise<void> {
       values (${BOOK_TENANT}, ${bookRes!.id}, ${bookSvc!.id}, ${manageContact!.id}, ${start}, ${new Date(start.getTime() + 3_600_000)}, 'alex') returning id`;
     await db.admin`insert into booking_links (tenant_id, appointment_id, purpose, token_hash, expires_at)
       values (${BOOK_TENANT}, ${appt!.id}, 'manage', ${hashManageToken(token)}, ${new Date(upcoming.getTime() + day)})`;
+  }
+
+  // Demo polish: every demo client gets a matching fake owner email and a lifecycle stage that is not
+  // all "Building". Tenant A stays in Building because the board drag spec starts from it.
+  const demoClients: [string, string, string][] = [
+    [IDS.tenantA, 'lone-star-kitchen-bath', 'building'],
+    [IDS.tenantB, 'prairie-window-door', 'live'],
+    ['33333333-3333-4333-8333-333333333333', 'bayou-home-remodeling', 'at_risk'],
+    ['44444444-4444-4444-8444-444444444444', 'ready-roofing', 'at_risk'],
+    [SHOP_TENANT, 'hill-country-collision', 'testing'],
+    [EMPTY_SHOP_TENANT, 'panhandle-body-shop', 'live'],
+    [BOOK_TENANT, 'alamo-city-bath-remodeling', 'testing']
+  ];
+  for (const [tenantId, key, stage] of demoClients) {
+    const email = `${key}-owner@example.test`;
+    await db.admin`update users set email = ${email} where id in
+      (select user_id from memberships where tenant_id = ${tenantId} and role = 'owner')`;
+    await db.admin`insert into invitations (tenant_id, email, role, token_hash, expires_at)
+      select ${tenantId}, ${email}, 'owner', ${`hash-demo-${key}`.padEnd(64, '0').slice(0, 64)}, now() + interval '30 days'
+      where not exists (select 1 from memberships where tenant_id = ${tenantId} and role = 'owner')`;
+    await db.admin`insert into client_lifecycle (tenant_id, stage, updated_by) values (${tenantId}, ${stage}, ${IDS.admin})
+      on conflict (tenant_id) do update set stage = excluded.stage`;
   }
 
   await mkdir('/tmp', { recursive: true });

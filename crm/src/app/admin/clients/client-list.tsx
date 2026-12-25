@@ -59,10 +59,13 @@ function inKind(kind: ClientListKind, row: ClientRow) {
 
 export async function ClientList({
   kind,
-  filters
+  filters,
+  hideTitle = false
 }: {
   kind: ClientListKind;
   filters: ClientListFilters;
+  /** The page already names the list (the view switch sits above it), so the heading is for screen readers only. */
+  hideTitle?: boolean;
 }) {
   const { user, rows: all } = await loadClientRows();
   const q = (filters.q ?? '').trim().toLowerCase();
@@ -74,7 +77,7 @@ export async function ClientList({
   const filtered = Boolean(q || filters.health || filters.stage);
   return (
     <section className='space-y-4 ds:space-y-2' aria-label={titles[kind]}>
-      <h2 className='text-xl font-medium ds:text-base'>{titles[kind]}</h2>
+      <h2 className={hideTitle ? 'sr-only' : 'text-xl font-medium ds:text-base'}>{titles[kind]}</h2>
       <form className='flex flex-wrap items-center gap-2' role='search'>
         <Input
           name='q'

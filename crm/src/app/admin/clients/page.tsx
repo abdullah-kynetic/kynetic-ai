@@ -40,7 +40,7 @@ export default async function ClientsPage({ searchParams }: { searchParams: Sear
           Onboard a client
         </Link>
       </div>
-      {board ? <BoardView /> : <ClientList kind='operations' filters={filters} />}
+      {board ? <BoardView /> : <ClientList kind='operations' filters={filters} hideTitle />}
     </div>
   );
 }

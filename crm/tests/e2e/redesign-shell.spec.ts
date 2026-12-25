@@ -1,6 +1,6 @@
 import { expect, test } from './fixtures';
 
-const READY = 'Ready Roofing';
+const READY = 'Ready Roofing (demo)';
 
 test('admin workspace card opens a searchable switcher with the agency first', async ({
   adminPage: page
