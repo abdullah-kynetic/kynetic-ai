@@ -252,3 +252,18 @@ describe('problem detector (section 2 rules)', () => {
     expect(f.P7.evidence).toEqual(E);
   });
 });
+
+describe('Kangaroo Contractors sample (McKinney TX, from the owner brief)', () => {
+  it('PageSpeed mobile 25/100 with a 4.4 s LCP is a Strong speed problem', () => {
+    const f = detect({
+      pagespeed: {
+        collector: 'pagespeed',
+        status: 'ok',
+        ...base,
+        data: { performance: 25, lcpS: 4.4, cls: 0.1, tbtMs: 100 }
+      }
+    });
+    expect(f.P8).toMatchObject({ found: 'yes', strength: 'Strong' });
+    expect(f.P8.severity).toBeGreaterThanOrEqual(3);
+  });
+});

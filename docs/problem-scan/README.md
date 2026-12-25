@@ -21,3 +21,12 @@ Behind `PROBLEM_SCAN_ENABLED` (off by default). Admin pages: `/admin/problem-sca
 ## Tests
 
 `tests/unit/problem-scan-*.test.ts` (detector rules, scoring and ranking, collectors, hand-off, no-contact guards) and `tests/integration/problem-scan.test.ts` (store, ranking, hand-off from a saved card, isolation, RLS).
+
+## Sample (real Kynetic data)
+
+Kangaroo Contractors, McKinney TX: PageSpeed mobile 25/100, LCP 4.4 s (numbers from Abdullah's brief, covered by a detector test). Open item: the demo generator's committed sample (`docs/demo-generator/sample/problem-card.json`) shows 48/100 and 5.5 s for the same business. The two sets disagree; confirm which is current. Any dollar figure is an estimate, labeled with its sources.
+
+## Run and open items
+
+- Run: set `PROBLEM_SCAN_ENABLED=true` locally (keep `PROVIDER_MODE=stub`, `OUTBOUND_ENABLED=false`), open `/admin/problem-scan`. Checks: `bun run verify` in `crm/`.
+- Open: Treg Ad Library wiring (P9), a background queue for large batches, `GOOGLE_PAGESPEED_API_KEY`, the KI-051 gate-matrix failure (not this PR).
