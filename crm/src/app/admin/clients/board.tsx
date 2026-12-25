@@ -10,8 +10,8 @@ import {
   type DragEndEvent
 } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
-import Link from 'next/link';
-import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
 import { moveClientStageAction } from './actions';
 
 export type ClientStageId =
@@ -55,36 +55,48 @@ const STAGE_TAG: Record<ClientStageId, string> = {
 
 function Card({ card, canMove }: { card: ClientCard; canMove: boolean }) {
   const disabled = !canMove || card.locked;
+  const router = useRouter();
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: card.id,
     disabled
   });
+  // A drag ends with a click on the same button; ignore that one so a move never opens the client.
+  const justDragged = useRef(false);
+  useEffect(() => {
+    if (isDragging) {
+      justDragged.current = true;
+      return;
+    }
+    const t = setTimeout(() => {
+      justDragged.current = false;
+    }, 0);
+    return () => clearTimeout(t);
+  }, [isDragging]);
   return (
     <div
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform) }}
-      className={`bg-card rounded-lg border p-2 text-[13px] leading-snug ${isDragging ? 'z-10 opacity-70 shadow-[var(--ds-shadow-strong)]' : ''}`}
+      className={`bg-card hover:bg-muted/50 rounded-lg border p-2 text-[13px] leading-snug ${isDragging ? 'z-10 opacity-70 shadow-[var(--ds-shadow-strong)]' : ''}`}
     >
       <button
         type='button'
         className={`w-full touch-none text-left focus-visible:ring-2 focus-visible:ring-ring ${disabled ? '' : 'cursor-grab'}`}
         {...attributes}
         {...listeners}
+        onClick={() => {
+          if (!justDragged.current) router.push(`/admin/clients/${card.id}`);
+        }}
       >
         <span className='block px-1 font-medium'>{card.name}</span>
         <span className='text-muted-foreground mt-1 block px-1 text-xs'>
           {card.plan} · Health {card.health}
         </span>
         <span className='sr-only'>
-          {disabled ? 'Locked, cannot change stage' : 'Drag to change client stage'}
+          {disabled
+            ? 'Locked, cannot change stage. Press Enter to open the client.'
+            : 'Drag to change client stage. Press Enter to open the client.'}
         </span>
       </button>
-      <Link
-        href={`/admin/clients/${card.id}`}
-        className='text-primary-text hover:bg-muted mt-1 inline-block rounded px-1 text-xs'
-      >
-        Open client
-      </Link>
     </div>
   );
 }

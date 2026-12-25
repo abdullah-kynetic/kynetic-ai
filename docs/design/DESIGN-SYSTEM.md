@@ -167,3 +167,11 @@ Tight is the rule. Page padding 12px, gap between blocks 8px (12px between colum
 - Whether to keep the Cormorant display font anywhere in the app shell (default here: no).
 - Whether the brand orange should return as a secondary accent for client-facing pages (default here: no).
 - Kanban, filter and command-menu details are from source and docs, not a live session (see the study, section 12).
+
+## Layout patterns added 2026-12-25 (demo follow-up)
+
+- A list page opens on the table. The board is a second view in a Table | Board switch, never the default, so empty stages do not greet the user.
+- Do not repeat in a count row what the columns already show.
+- One tab row per page. Secondary tabs go in a single "More" menu; the current secondary tab is promoted into the row. A record page shows only its own tabs.
+- A row or card opens its record on click; no "Open" link. Keep a real link on the name so the keyboard path stays.
+- Setup-style forms (for example texting registration) sit below the profile and activity, not first.

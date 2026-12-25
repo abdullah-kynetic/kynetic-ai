@@ -6,7 +6,9 @@ export default function ClientsAreaLayout({ children }: { children: React.ReactN
   return (
     <>
       <LookScope />
-      <AreaLayout area={adminAreas[1]!}>{children}</AreaLayout>
+      <AreaLayout area={adminAreas[1]!} detailPattern='^/admin/clients/[0-9a-f-]{36}/?$'>
+        {children}
+      </AreaLayout>
     </>
   );
 }

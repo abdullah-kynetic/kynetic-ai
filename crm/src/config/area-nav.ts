@@ -1,5 +1,6 @@
 /** Area navigation is the single map for sidebar destinations and in-page tabs. */
-export type AreaTab = { label: string; href: string };
+/** `more` tabs sit in one "More" menu; the current one is shown as a normal tab. */
+export type AreaTab = { label: string; href: string; more?: boolean };
 export type Area = {
   title: string;
   href: string;
@@ -23,15 +24,15 @@ export const adminAreas: readonly Area[] = [
     icon: 'teams',
     description: 'Client lifecycle and operations',
     tabs: [
-      { label: 'Board', href: '/admin/clients' },
+      { label: 'All clients', href: '/admin/clients' },
       { label: 'Live', href: '/admin/clients/live' },
       { label: 'Demo', href: '/admin/clients/demo' },
-      { label: 'Churned', href: '/admin/clients/churned' },
-      { label: 'Archived', href: '/admin/clients/archived' },
-      { label: 'Operations', href: '/admin/clients/operations' },
-      { label: 'Health', href: '/admin/clients/health' },
-      { label: 'DB size', href: '/admin/clients/db-size' },
-      { label: 'Cost', href: '/admin/clients/cost' }
+      { label: 'Churned', href: '/admin/clients/churned', more: true },
+      { label: 'Archived', href: '/admin/clients/archived', more: true },
+      { label: 'Operations', href: '/admin/clients/operations', more: true },
+      { label: 'Health', href: '/admin/clients/health', more: true },
+      { label: 'DB size', href: '/admin/clients/db-size', more: true },
+      { label: 'Cost', href: '/admin/clients/cost', more: true }
     ]
   },
   {

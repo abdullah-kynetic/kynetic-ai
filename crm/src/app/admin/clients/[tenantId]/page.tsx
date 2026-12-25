@@ -192,8 +192,6 @@ export default async function ClientOverviewPage({
           </section>
         </div>
         <div>
-          <A2pCard tenantId={tenant.id} tracking={a2p} canEdit={access.role === 'admin'} />
-
           <section className='bg-card rounded-[var(--radius-card)] border p-3'>
             <h2 className='text-sm font-medium'>Booking guarantee</h2>
             <p className='text-muted-foreground mt-1 text-sm'>
@@ -311,6 +309,9 @@ export default async function ClientOverviewPage({
               </ul>
             )}
           </section>
+
+          {/* Texting registration is setup work, so it sits below the profile and activity. */}
+          <A2pCard tenantId={tenant.id} tracking={a2p} canEdit={access.role === 'admin'} />
         </div>
       </div>
     </div>

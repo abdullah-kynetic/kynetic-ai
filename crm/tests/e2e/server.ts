@@ -105,10 +105,10 @@ async function main(): Promise<void> {
 
   await db.admin`insert into calls (id, tenant_id, contact_id, provider, provider_call_id, direction, started_at, summary)
     values ('cccccccc-0000-4000-8000-000000000063', '11111111-1111-4111-8111-111111111111', ${seeded.a.contactId}, 'fake', 'synthetic-a11y-detail', 'outbound', now(), 'Synthetic accessibility review call')`;
-  await db.admin`insert into tenants (id, slug, name, plan, timezone) values ('33333333-3333-4333-8333-333333333333', 'tenant-c', 'Tenant C', 'founding', 'UTC')`;
+  await db.admin`insert into tenants (id, slug, name, plan, timezone) values ('33333333-3333-4333-8333-333333333333', 'tenant-c', 'Bayou Home Remodeling (demo)', 'founding', 'UTC')`;
   // A ready portal, so the workspace switcher's "View as client" is enabled in browser tests.
   await db.admin`insert into tenants (id, slug, name, plan, status, timezone) values ('44444444-4444-4444-8444-444444444444', 'ready-roofing', 'Ready Roofing', 'founding', 'active', 'UTC')`;
-  await db.admin`update tenants set name = 'Synthetic Brand Co', primary_color = '#2563eb', business_hours = ${db.admin.json(
+  await db.admin`update tenants set name = 'Lone Star Kitchen & Bath (demo)', primary_color = '#2563eb', business_hours = ${db.admin.json(
     {
       mon: [{ open: '08:00', close: '17:00' }],
       tue: [{ open: '08:00', close: '17:00' }],
@@ -117,6 +117,9 @@ async function main(): Promise<void> {
       fri: [{ open: '08:00', close: '17:00' }]
     }
   )} where id = ${IDS.tenantA}`;
+  // Realistic, clearly fake client names for the browser demo. Ids and slugs are unchanged.
+  await db.admin`update tenants set name = 'Prairie Window & Door (demo)' where id = ${IDS.tenantB}`;
+  await db.admin`update tenants set name = 'Kynetic AI (demo)' where slug = 'demo-kynetic-agency'`;
   await db.admin`update alex_configs set provider = 'elevenlabs', agent_ref = 'synthetic-e2e-agent', greeting = 'Synthetic greeting', paused = false where tenant_id = ${IDS.tenantA}`;
   await db.admin`insert into integrations (tenant_id, kind, status, last_error, last_error_at, error_count) values (${IDS.tenantA}, 'sms', 'degraded', 'Synthetic integration failure', now(), 2)`;
   await db.admin`insert into calls (tenant_id, contact_id, provider, provider_call_id, direction, started_at, flagged, flagged_at, flag_note) values (${IDS.tenantA}, ${seeded.a.contactId}, 'fake', 'synthetic-admin-review', 'inbound', now(), true, now(), 'Synthetic flagged reason')`;
@@ -225,8 +228,8 @@ async function main(): Promise<void> {
 
   // AA shop track: one shop client with sample data, one with the module on and no data.
   for (const [tenantId, owner, slug, name] of [
-    [SHOP_TENANT, SHOP_OWNER, 'aa-auto-body-shop', 'E2E AA Auto Body Shop'],
-    [EMPTY_SHOP_TENANT, EMPTY_SHOP_OWNER, 'empty-body-shop', 'E2E Shop Without Data']
+    [SHOP_TENANT, SHOP_OWNER, 'aa-auto-body-shop', 'Hill Country Collision (demo)'],
+    [EMPTY_SHOP_TENANT, EMPTY_SHOP_OWNER, 'empty-body-shop', 'Panhandle Body Shop (demo)']
   ] as const) {
     await db.admin`insert into users (id, email, name, email_verified) values
       (${owner}, ${`${slug}-owner@example.test`}, ${`${name} Owner`}, true)`;
@@ -253,7 +256,7 @@ async function main(): Promise<void> {
     ])
   );
   await db.admin`insert into tenants (id, slug, name, plan, status, timezone, business_hours, transfer_number_e164)
-    values (${BOOK_TENANT}, 'book-demo', 'E2E Book Demo', 'founding', 'onboarding', 'America/Chicago',
+    values (${BOOK_TENANT}, 'book-demo', 'Alamo City Bath Remodeling (demo)', 'founding', 'onboarding', 'America/Chicago',
       ${db.admin.json(bookHours)}, '+15555550143')`;
   const [bookRes] = await db.admin`insert into resources (tenant_id, kind, name)
     values (${BOOK_TENANT}, 'calendar', 'Main calendar') returning id`;

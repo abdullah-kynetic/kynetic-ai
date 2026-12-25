@@ -13,7 +13,7 @@ test('admin workspace card opens a searchable switcher with the agency first', a
   const list = page.getByRole('listbox', { name: 'Workspaces' });
   await expect(list).toBeVisible();
   await expect(list.getByRole('option').first()).toContainText('Kynetic AI');
-  await expect(list.getByRole('option', { name: /Synthetic Brand Co/ })).toBeVisible();
+  await expect(list.getByRole('option', { name: 'Lone Star Kitchen & Bath (demo)' })).toBeVisible();
 
   const search = page.getByRole('combobox', { name: 'Search workspaces' });
   await expect(search).toBeFocused();
@@ -101,7 +101,7 @@ test('a building portal can be previewed as the client', async ({ adminPage: pag
   await page.goto('/admin');
   await page.getByRole('button', { name: /Switch workspace/ }).click();
   await expect(
-    page.getByRole('button', { name: 'View as client: Synthetic Brand Co' })
+    page.getByRole('button', { name: 'View as client: Lone Star Kitchen & Bath (demo)' })
   ).toBeEnabled();
 });
 
