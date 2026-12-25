@@ -58,7 +58,7 @@ export function renderDemo(p: Prospect, show: string | null, loom: boolean): { r
     <div class="shell">
       <aside class="side"><div class="brand">${logo(p)}</div>
         <nav aria-label="Systems">${list.map((s) => html`<a href="#${s.id}" data-s="${s.id}" class="nav-i">${s.label}</a>`)}</nav>
-        <div class="side-foot">Demo by Kynetic AI<br>Sample data only</div></aside>
+        <div class="side-foot">Demo by Kynetic AI<br>${p.meta.is_sample ? 'Sample data only' : 'Illustrative screens'}</div></aside>
       <main class="main"><div class="topbar"><div class="bc"></div><span class="grow"></span>${tag(`PROVIDER_MODE=${PROVIDER_MODE} · OUTBOUND_ENABLED=${OUTBOUND_ENABLED}`, 'gray')}</div>
         <div class="content" id="screen"></div>
         <div class="loom-bar"><button class="btn" id="prev">Back</button><div class="dots"></div><button class="btn accent" id="next">Next</button></div></main>
