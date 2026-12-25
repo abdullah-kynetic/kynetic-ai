@@ -12,7 +12,10 @@ export type CollectorName =
   | 'gbp'
   | 'jobs'
   | 'search'
-  | 'size';
+  | 'size'
+  | 'sitehealth'
+  | 'tech'
+  | 'unlighthouse';
 
 /** Uniform collector output. `unknown` means the check could not run and is never treated as "no". */
 export type CollectorResult<D = Record<string, unknown>> = {
