@@ -88,7 +88,7 @@ export const passiveCert: CertFetcher = async (host) => {
       done({
         valid: sock.authorized,
         validTo: cert?.valid_to ? new Date(cert.valid_to).toISOString().slice(0, 10) : null,
-        issuer: cert?.issuer?.O ?? cert?.issuer?.CN ?? null,
+        issuer: [cert?.issuer?.O ?? cert?.issuer?.CN].flat()[0] ?? null,
         error: sock.authorized ? null : String(sock.authorizationError)
       });
     });

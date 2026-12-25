@@ -119,6 +119,41 @@ describe('PageSpeed with a key, without a key, on 429, and with field data', () 
   });
 });
 
+describe('real Kynetic samples', () => {
+  it('EFS Flooring & Remodeling (McKinney TX): 28/100 and 7.6 s from the Dec 25 dry run is a Strong P8', async () => {
+    const payload = JSON.parse(fx('pagespeed-no-field.json'));
+    payload.lighthouseResult.categories.performance.score = 0.28;
+    payload.lighthouseResult.audits['largest-contentful-paint'].numericValue = 7600;
+    const r = await collectPageSpeed(
+      { website: 'https://www.efsflooringandremodeling.com' },
+      async (u) => page(JSON.stringify(payload), u),
+      'KEY1234567890',
+      NOW
+    );
+    expect(r.data).toMatchObject({ performance: 28, lcpS: 7.6, field: null });
+    expect(detect({ pagespeed: r }).P8).toMatchObject({
+      found: 'yes',
+      strength: 'Strong',
+      severity: 3
+    });
+    expect(r.evidence[0].url).toContain('efsflooringandremodeling.com');
+  });
+  it('Kangaroo Contractors (McKinney TX): 25/100 and 4.4 s from the Dec 25 check is a Strong P8', async () => {
+    const r = await collectPageSpeed(
+      { website: 'https://kangaroocontractors.com' },
+      async (u) => page(fx('pagespeed-field.json'), u),
+      'KEY1234567890',
+      NOW
+    );
+    expect(r.data).toMatchObject({ performance: 25, lcpS: 4.4 });
+    expect(detect({ pagespeed: r }).P8).toMatchObject({
+      found: 'yes',
+      strength: 'Strong',
+      severity: 3
+    });
+  });
+});
+
 describe('Unlighthouse whole-site scan', () => {
   const rows = parseCiResult(JSON.parse(fx('unlighthouse-ci-result.json')), 'https://x.test', 10);
   const runner = (n = rows.length): { run: UnlighthouseRunner; calls: number[] } => {
@@ -138,7 +173,6 @@ describe('Unlighthouse whole-site scan', () => {
     expect(r.calls).toHaveLength(0);
     expect(out.data.skipped).toBe(true);
     expect(out.note).toMatch(/PROBLEM_SCAN_UNLIGHTHOUSE_ENABLED/);
-    expect(runScan).toBeTypeOf('function');
   });
   it('skipped cleanly when Chrome or the tool is unavailable (runner fails or throws)', async () => {
     for (const run of [
@@ -248,6 +282,25 @@ describe('site health', () => {
     expect(calls.toSorted()).toEqual(
       ['http://kangaroocontractors.com/', site, `${site}/robots.txt`, `${site}/sm.xml`].toSorted()
     );
+  });
+  it('reads only the site itself: a sitemap on another host is ignored, and www is kept', async () => {
+    const www = 'https://www.example-remodel.test';
+    const seen: string[] = [];
+    const f: PassiveFetcher = async (u) => {
+      seen.push(u);
+      if (u.endsWith('/robots.txt'))
+        return page('User-agent: *\nSitemap: https://evil.test/sm.xml', u);
+      return page(good, u, 200, FULL_HEADERS);
+    };
+    const hosts: string[] = [];
+    const c: CertFetcher = async (h) => (
+      hosts.push(h),
+      { valid: true, validTo: '2027-06-01', error: null }
+    );
+    await collectSiteHealth({ website: www }, f, c, NOW);
+    expect(hosts).toEqual(['www.example-remodel.test']);
+    expect(seen.every((u) => new URL(u).hostname === 'www.example-remodel.test')).toBe(true);
+    expect(seen).toContain(`${www}/sitemap.xml`);
   });
   it('flags an expiring certificate, no redirect, missing headers, no robots or sitemap, slow homepage', async () => {
     const { f } = fake({

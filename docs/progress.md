@@ -1,5 +1,9 @@
 # Progress
 
+## Problem scan free site checks (2026-12-25)
+
+Branch `feature/problem-scan-free-checks` (draft PR against `claude/project-thread-tgquuy`), nothing deployed, `PROVIDER_MODE=stub` and `OUTBOUND_ENABLED=false` untouched, everything behind `PROBLEM_SCAN_ENABLED`. Added PageSpeed real-user (field) data next to the lab numbers, site-health checks (HTTPS, certificate, http to https redirect, security headers, robots.txt, sitemap, slow or broken homepage), tech-stack fingerprints (builder or CMS, booking and chat tools, analytics, old-build signs) and an optional whole-site Lighthouse scan (Unlighthouse, off by default). All feed P8 only; only Weak or judgment-call findings stay Weak, so none can become the primary problem. Live results for Kangaroo Contractors and EFS Flooring & Remodeling are in `docs/problem-scan/samples/`. Details and settings: `docs/problem-scan/README.md`.
+
 ## S4-A1 full SEO system (2026-12-23)
 
 Branch `claude/s4-a1-seo`, migration 1560, nothing deployed, `PROVIDER_MODE=stub` and `OUTBOUND_ENABLED=false` untouched. New module key `seo` and flag `SEO_ENABLED` (both off). Per-client checklist (14 template items), tracked keywords, stub rank and directory checks, monthly report that stays a draft until an admin reviews it. Sends nothing; no AI step. Read-only `GET /api/service/seo` with MCP tool `get_seo_overview`; owner screen at Reputation, SEO. `full_seo` is now "existing" in the catalog readiness map. Spec: `docs/saas/specs/seo/SPEC-SEO-full-seo.md`.

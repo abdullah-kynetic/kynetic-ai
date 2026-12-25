@@ -72,6 +72,8 @@ export async function collectSiteHealth(
       result: { ...base, status: 'unknown', data: {}, evidence: [], note: 'no website' }
     };
   const origin = new URL(url).origin;
+  // Use the exact host the site is served from (www or not), not the bare domain.
+  const hostName = new URL(url).hostname;
   const home = await fetcher(url, { timeoutMs: 20_000 });
   if (home.status === 0)
     return {
@@ -105,7 +107,7 @@ export async function collectSiteHealth(
   // http to https: read the plain-http address and see where it lands.
   let httpRedirects: boolean | null = null;
   if (/^https:/i.test(url)) {
-    const plain = await fetcher(`http://${host}/`, { timeoutMs: 15_000 });
+    const plain = await fetcher(`http://${hostName}/`, { timeoutMs: 15_000 });
     if (plain.status !== 0) {
       try {
         httpRedirects = new URL(plain.finalUrl).protocol === 'https:';
@@ -120,7 +122,15 @@ export async function collectSiteHealth(
   let sitemapOk: boolean | null = null;
   const sitemapFromRobots =
     robots.status === 200 ? /^\s*sitemap:\s*(\S+)/im.exec(robots.text)?.[1] : undefined;
-  const sitemapUrl = sitemapFromRobots ?? `${origin}/sitemap.xml`;
+  // A sitemap named in robots.txt is only read when it is on the same site.
+  const sameSite = (u: string | undefined) => {
+    try {
+      return !!u && new URL(u).hostname === hostName;
+    } catch {
+      return false;
+    }
+  };
+  const sitemapUrl = sameSite(sitemapFromRobots) ? sitemapFromRobots! : `${origin}/sitemap.xml`;
   try {
     const sm = await fetcher(sitemapUrl, { timeoutMs: 10_000 });
     sitemapOk =
@@ -134,7 +144,7 @@ export async function collectSiteHealth(
   let certIssuer: string | null = null;
   let certDaysLeft: number | null = null;
   if (certFetcher && /^https:/i.test(url)) {
-    const c = await certFetcher(host);
+    const c = await certFetcher(hostName);
     if (c.error !== 'refused' && c.error !== 'timeout') {
       certValid = c.valid;
       certValidTo = c.validTo;
