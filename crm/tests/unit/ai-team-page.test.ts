@@ -37,7 +37,8 @@ describe('AI team page', () => {
       '25%',
       '$4,650',
       'Weekly optimization log',
-      'Paused'
+      'Paused',
+      'fake data'
     ])
       expect(html).toContain(text);
   });

@@ -34,6 +34,7 @@ export default function AiTeamPage() {
       pageDescription='Kynetic Remodel, by Kynetic AI. Who is working for you, what they did this week, and what it earned. Demo data only.'
     >
       <div className='flex flex-col gap-6'>
+        <p className='text-muted-foreground text-sm'>{view.businessName}</p>
         <StatTiles
           label='Outcomes'
           tiles={[
@@ -68,6 +69,9 @@ export default function AiTeamPage() {
               {totalActions(view.employees)} actions this week
             </span>
           </h2>
+          {view.employees.length === 0 ? (
+            <p className='text-muted-foreground text-sm'>No AI employees are set up yet.</p>
+          ) : null}
           <ul className='grid gap-3 sm:grid-cols-2 lg:grid-cols-3'>
             {view.employees.map((e) => (
               <li
@@ -100,6 +104,9 @@ export default function AiTeamPage() {
           <h2 id='log' className='text-base font-medium'>
             Weekly optimization log
           </h2>
+          {view.log.length === 0 ? (
+            <p className='text-muted-foreground text-sm'>No changes logged yet this month.</p>
+          ) : null}
           <ol className='bg-card divide-y rounded-[var(--radius-card)] border'>
             {view.log.map((entry) => (
               <li key={`${entry.weekOf}-${entry.employee}`} className='flex flex-col gap-1 p-4'>
