@@ -21,6 +21,9 @@ async function open(w, path = '/') {
   await page.waitForTimeout(1500);
   return { ctx, page, errors, external };
 }
+// The homepage no longer has an audit-overlay button (Book a call goes straight to Cal). The overlay still ships for the audit
+// flow, so the tests open it through the same [data-audit-open] hook it listens for.
+const clickAuditOpen = async (page) => { await page.evaluate(() => { document.querySelector('[data-test-audit-open]')?.remove(); const b = document.createElement('button'); b.setAttribute('data-audit-open', ''); b.setAttribute('data-test-audit-open', ''); b.textContent = 'open'; document.body.append(b); }); await page.locator('[data-test-audit-open]').click(); };
 const visible = (page, sel) => page.locator(sel).evaluateAll((els) => els.filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; }).length);
 
 // Desktop ---------------------------------------------------------------------------------------
@@ -31,7 +34,7 @@ const visible = (page, sel) => page.locator(sel).evaluateAll((els) => els.filter
   ok('home: nav links point at real sections', await page.locator('.np-nav__links a').evaluateAll((as) => as.every((a) => document.querySelector(a.getAttribute('href')))));
   // audit overlay validation
   let reqs = 0; page.on('request', (r) => { if (r.method() === 'POST') reqs++; });
-  await page.locator('#hero a[href*="cal.com"]').first().click(); await page.waitForTimeout(500);
+  await clickAuditOpen(page); await page.waitForTimeout(500);
   const modal = page.locator('.am__step[data-step="1"]');
   ok('audit overlay opens with the contact step', await modal.isVisible());
   await modal.locator('button[type=submit]').click(); await page.waitForTimeout(300);
@@ -57,7 +60,7 @@ const visible = (page, sel) => page.locator(sel).evaluateAll((els) => els.filter
     if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
     bookings.push(JSON.parse(r.request().postData())); r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"status":"success","data":{}}' });
   });
-  const openAudit = async () => { await page.locator('#hero a[href*="cal.com"]').first().click(); await page.waitForTimeout(500); };
+  const openAudit = async () => { await clickAuditOpen(page); await page.waitForTimeout(500); };
   const runFlow = async (investIdx) => {
     await page.evaluate(() => localStorage.clear()); await page.goto(base + '/', { waitUntil: 'load' });
     await openAudit();
@@ -111,6 +114,7 @@ const visible = (page, sel) => page.locator(sel).evaluateAll((els) => els.filter
 {
   const { ctx, page, errors } = await open(390);
   ok('mobile: no horizontal scroll', !(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)));
+  { const before = await page.locator('.am').count(); await page.locator('#hero a[data-no-overlay]').evaluate((a) => a.addEventListener('click', (e) => e.preventDefault(), { once: true })); await page.locator('#hero a[data-no-overlay]').click(); await page.waitForTimeout(600); ok('mobile: Book a call does not open the audit overlay', (await page.locator('.am:visible').count()) === 0 && !(await page.evaluate(() => document.body.innerText.includes('Pick a time for your AI audit')))); }
   ok('mobile: hero free-project button is visible', await page.locator('#hero a.np-btn').isVisible());
   ok('mobile: eight problem cards are shown', (await page.locator('#problems .np-problems li').count()) === 8);
   ok('mobile: no console errors', errors.length === 0, errors.slice(0, 3).join(' | '));
