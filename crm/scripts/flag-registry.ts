@@ -15,6 +15,14 @@ export const FLAG_META: Record<string, { owner: string; turnsOn: string }> = {
     owner: 'Abdullah',
     turnsOn: 'Set true to let staff create per-client Twilio subaccounts (SPEC-1-01). Live change.'
   },
+  DEMO_GENERATOR_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn: 'Set true to show the demo generator admin pages and the worker API (Kynetic Remodel demos). Sends nothing.'
+  },
+  DEMO_SHARE_LINKS_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn: 'Set true, with the demo generator, to serve public /demo/<slug>-<token> share links. Sample data only.'
+  },
   ADMIN_ALERT_EMAIL_ENABLED: {
     owner: 'Abdullah',
     turnsOn: 'Set true to email staff failure alerts and the daily admin digest.'
