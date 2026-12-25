@@ -16,11 +16,10 @@ client, and the page sends nothing and calls no provider.
 - `demo.ts`: the demo roster, outcomes and log, plus `revShareCents` (25% of attributed recovered revenue,
   the founder rev-share) and helpers.
 - `../../app/dashboard/ai-team/page.tsx`: the page. It uses the shared stat tiles, status pill and card look.
-- Names: "Speed to Lead" and "Missed Call Text Back" are separate employees (locked term).
+- Names: "Speed to Lead" includes missed-call text-back (Abdullah's decision, matches #459). It is one employee.
 
 ## Still open
 - Wire real per-client numbers (calls, texts, quotes, attributed revenue) and say how revenue is attributed.
 - No nav entry yet; add one when the flag is turned on for a client.
 - Rev-share wording is a draft and needs counsel review before any client sees a dollar figure.
-- Catalog (#459) folds missed-call text-back into Speed to Lead; this view keeps them separate. Needs a ruling.
 - Rebase on #453 for its CSS look scope.

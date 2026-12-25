@@ -44,18 +44,10 @@ export const DEMO_EMPLOYEES: readonly AiEmployee[] = [
   {
     key: 'speed_to_lead',
     name: 'Speed to Lead',
-    role: 'Answers every new lead within a minute, day or night',
+    role: 'Answers every new lead within a minute, day or night, and texts back missed calls',
     status: 'working',
-    actionsThisWeek: 41,
+    actionsThisWeek: 58,
     lastUpgraded: '2026-12-18'
-  },
-  {
-    key: 'missed_call_text_back',
-    name: 'Missed Call Text Back',
-    role: 'Texts back anyone whose call went unanswered',
-    status: 'working',
-    actionsThisWeek: 17,
-    lastUpgraded: '2026-12-11'
   },
   {
     key: 'quote_follow_up',
@@ -107,7 +99,7 @@ export const DEMO_LOG: readonly OptimizationEntry[] = [
   },
   {
     weekOf: '2026-12-07',
-    employee: 'Missed Call Text Back',
+    employee: 'Speed to Lead',
     change: 'Held the text for 20 seconds so a quick call-back does not trigger it.',
     result: 'Duplicate texts to people already called back dropped to zero.'
   },

@@ -28,7 +28,6 @@ describe('AI team page', () => {
     const html = renderToStaticMarkup(AiTeamPage());
     for (const text of [
       'Speed to Lead',
-      'Missed Call Text Back',
       'Last upgraded',
       'Fast responses',
       'Missed calls saved',
@@ -41,5 +40,6 @@ describe('AI team page', () => {
       'fake data'
     ])
       expect(html).toContain(text);
+    expect(html).not.toContain('Missed Call Text Back');
   });
 });

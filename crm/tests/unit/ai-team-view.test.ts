@@ -23,10 +23,10 @@ describe('Managed AI Team view', () => {
     expect(revShareCents(-5)).toBe(0);
     expect(revShareCents(Number.NaN)).toBe(0);
   });
-  it('roster keeps Speed to Lead and Missed Call Text Back separate', () => {
+  it('roster folds Missed Call Text Back into Speed to Lead', () => {
     const names = DEMO_EMPLOYEES.map((e) => e.name);
     expect(names).toContain('Speed to Lead');
-    expect(names).toContain('Missed Call Text Back');
+    expect(names).not.toContain('Missed Call Text Back');
   });
   it('every employee has a valid last-upgraded date', () => {
     for (const e of DEMO_EMPLOYEES) expect(Number.isNaN(Date.parse(e.lastUpgraded))).toBe(false);
