@@ -8,14 +8,6 @@ import { loadShellContext } from '@/server/shell';
 import { VIEW_AS_COOKIE } from '@/server/impersonation';
 import { cookies, headers } from 'next/headers';
 import { forbidden, redirect } from 'next/navigation';
-import {
-  createSampleRunAction,
-  importRunAction,
-  paidRunAction,
-  setBudgetAction,
-  setGbpItemAction,
-  setupGbpAction
-} from './actions';
 
 export const dynamic = 'force-dynamic';
 
@@ -45,7 +37,6 @@ export default async function SeoPage({
   const grid = await getRankGridOverview(ctx, {
     runId: runParam && /^[0-9a-f-]{36}$/i.test(runParam) ? runParam : undefined
   });
-  const canWrite = shell.role === 'admin' && !shell.viewAs?.readOnly;
   const latest = reports[0];
   const summary = latest?.summary as SeoReportSummary | undefined;
   return (
@@ -145,24 +136,7 @@ export default async function SeoPage({
       </div>
       {grid.enabled && (
         <div className='mt-4'>
-          <RankGridSection
-            data={grid}
-            basePath='/dashboard/reputation/seo'
-            canWrite={canWrite}
-            error={one(query.grid_error)}
-            actions={
-              canWrite
-                ? {
-                    sample: createSampleRunAction,
-                    importRun: importRunAction,
-                    paid: paidRunAction,
-                    budget: setBudgetAction,
-                    gbpSave: setGbpItemAction,
-                    gbpSetup: setupGbpAction
-                  }
-                : undefined
-            }
-          />
+          <RankGridSection data={grid} basePath='/dashboard/reputation/seo' canWrite={false} />
         </div>
       )}
     </PageContainer>

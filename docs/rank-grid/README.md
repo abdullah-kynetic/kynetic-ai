@@ -23,7 +23,7 @@ On the SEO page, under the existing cards, when `RANK_GRID_ENABLED=true` and the
 - **Google Business Profile checklist.** Seven items, each with a status (To do, Doing, Done, Not applicable),
   a note, and who checked it and when.
 
-A Kynetic admin also sees forms to add a run (sample or import), set the paid budget, and change checklist items.
+The client's SEO page is read only. A Kynetic admin works from **Admin > Clients > (client) > Rank grid and GBP** (`/admin/clients/<id>/rank-grid`), which shows the same map plus forms to add a run (sample or import), set the paid budget, and change checklist items. Admin writes go there because view-as is read only by design.
 
 ## Rank grid layout
 
@@ -50,7 +50,7 @@ Google Maps is never scraped.
 
 ### Free path: import
 
-Upload or paste on the SEO page (admin only). Accepted:
+Upload or paste on the admin Rank grid page. Accepted:
 
 - **CSV** with a header row. Columns: `lat` (or `latitude`), `lng` (or `lon`, `longitude`), `rank` (or `position`).
   Optional, read from the first data row: `keyword`, `business`, `center_lat`, `center_lng`, `depth`.
@@ -80,7 +80,7 @@ Needs all of these. Missing any one stops the run before anything is called:
 2. `PROVIDER_MODE=live`. In stub mode the paid provider cannot be built.
 3. `RANK_GRID_DATAFORSEO_LOGIN` and `RANK_GRID_DATAFORSEO_PASSWORD` set in the server environment. No account
    exists and nothing in this repo signs up for one.
-4. The client's own budget (SEO page, admin form, table `rank_grid_settings`): paid lookups allowed, most
+4. The client's own budget (admin Rank grid page, table `rank_grid_settings`): paid lookups allowed, most
    lookups per run, most lookups per month. All start at off and zero.
 
 One lookup is made per spot, so a 19-point run needs 19. If the run needs more than the per-run limit, or
@@ -114,7 +114,7 @@ name as it was then) and when; setting it back to To do clears both. Every chang
 1. Set `RANK_GRID_ENABLED=true` in the server environment (a live change that needs a named yes). It is
    registered in `crm/scripts/flag-registry.ts` and `docs/saas/FLAG-REGISTRY.md`.
 2. Turn on the `seo` module for the client.
-3. As a Kynetic admin, open the client's SEO page (view as the client). Use "Make a sample run", or
+3. As a Kynetic admin, open the client in Admin and choose "Rank grid and GBP". Use "Make a sample run" or
    "Import". Use "Set up the checklist" for the GBP items.
 
 Run the tests (from `crm/`):
@@ -135,7 +135,7 @@ TEST_DATABASE_ADMIN_URL=postgres://postgres:postgres@localhost:5432/postgres \
 | Stats and colour bands | `crm/src/server/rank-grid/stats.ts` |
 | Providers (stub, paid) | `crm/src/server/adapters/rank-grid/index.ts` |
 | Runs, budget, checklist, reads | `crm/src/server/rank-grid/index.ts` |
-| Screen | `crm/src/components/seo/`, `crm/src/app/dashboard/reputation/seo/` |
+| Screens | `crm/src/components/seo/`, client page `crm/src/app/dashboard/reputation/seo/`, admin page `crm/src/app/admin/clients/[tenantId]/rank-grid/` |
 
 Tables: `rank_grid_settings`, `rank_grid_runs`, `rank_grid_points`, `gbp_checklist_items`. Rollback: drop them in
 that order (see the header of the migration). No existing table was changed.
