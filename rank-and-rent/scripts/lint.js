@@ -23,7 +23,7 @@ for (const f of files) {
     if (/\b(test|it|describe)\.(skip|only|todo)\b/.test(text)) problems.push(`${rel}: skipped or focused test`);
     if (/\b(TODO|FIXME|TBD)\b/.test(text)) problems.push(`${rel}: unfinished marker`);
   }
-  if (/\s+$/m.test(text.replace(/\n$/, '')) && /[ \t]+$/m.test(text)) problems.push(`${rel}: trailing whitespace`);
+  if (/[ \t]+$/m.test(text)) problems.push(`${rel}: trailing whitespace`);
   if (text.includes('\u2014')) problems.push(`${rel}: em dash`);
   if (/\bconsole\.log\(.*(token|secret|password)/i.test(text)) problems.push(`${rel}: logs a secret-like value`);
 }
