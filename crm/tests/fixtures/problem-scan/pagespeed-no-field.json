@@ -1,0 +1,24 @@
+{
+  "loadingExperience": {
+    "initial_url": "https://example.test/"
+  },
+  "lighthouseResult": {
+    "fetchTime": "2026-12-25T17:00:00.000Z",
+    "categories": {
+      "performance": {
+        "score": 0.25
+      }
+    },
+    "audits": {
+      "largest-contentful-paint": {
+        "numericValue": 4400
+      },
+      "cumulative-layout-shift": {
+        "numericValue": 0.08
+      },
+      "total-blocking-time": {
+        "numericValue": 820
+      }
+    }
+  }
+}

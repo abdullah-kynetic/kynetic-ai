@@ -1,0 +1,44 @@
+{
+  "loadingExperience": {
+    "id": "https://kangaroocontractors.com/",
+    "metrics": {
+      "LARGEST_CONTENTFUL_PAINT_MS": {
+        "percentile": 4400,
+        "category": "SLOW"
+      },
+      "CUMULATIVE_LAYOUT_SHIFT_SCORE": {
+        "percentile": 12,
+        "category": "AVERAGE"
+      },
+      "INTERACTION_TO_NEXT_PAINT": {
+        "percentile": 310,
+        "category": "AVERAGE"
+      },
+      "FIRST_CONTENTFUL_PAINT_MS": {
+        "percentile": 2900,
+        "category": "SLOW"
+      }
+    },
+    "overall_category": "SLOW",
+    "initial_url": "https://kangaroocontractors.com/"
+  },
+  "lighthouseResult": {
+    "fetchTime": "2026-12-25T17:00:00.000Z",
+    "categories": {
+      "performance": {
+        "score": 0.25
+      }
+    },
+    "audits": {
+      "largest-contentful-paint": {
+        "numericValue": 4400
+      },
+      "cumulative-layout-shift": {
+        "numericValue": 0.08
+      },
+      "total-blocking-time": {
+        "numericValue": 820
+      }
+    }
+  }
+}
