@@ -148,6 +148,8 @@ export const envSchema = z.object({
   COMPOSIO_CALLBACK_SECRET: z.string().min(32).optional(),
   // SPEC-SEO: lets an admin run the SEO rank and citation checks. Off by default; stub provider only.
   SEO_ENABLED: booleanString.default(false),
+  // Managed AI Team client view (/dashboard/ai-team). Demo data only. Off answers 404.
+  MANAGED_AI_TEAM_VIEW_ENABLED: booleanString.default(false),
   SURVEYS_PUBLIC_ENABLED: booleanString.default(false),
   PAGES_PUBLIC_ENABLED: booleanString.default(false),
   // SPEC-S4-A5. Public instant quote calculator and its API. Off answers 503. Sends nothing.
