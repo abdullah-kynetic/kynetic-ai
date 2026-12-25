@@ -1,0 +1,23 @@
+{
+  "example": true,
+  "noindex": true,
+  "service": "Crane Rental",
+  "town": "Laredo",
+  "state": "TX",
+  "phone": "(956) 555-0100",
+  "site_url": "https://laredo-crane-rental.example/",
+  "intro": "Need a crane for a lift in Laredo? Tell us what you need moved and where. We pass your request to a local crane provider who can follow up with you.",
+  "services": [
+    { "name": "Mobile crane rental", "description": "Truck-mounted and rough-terrain cranes for lifts on job sites and yards." },
+    { "name": "Crane with operator", "description": "Ask the provider whether an operator is included for your lift." },
+    { "name": "Equipment and material lifts", "description": "HVAC units, steel, precast, signs and other heavy items." },
+    { "name": "Short-term and multi-day jobs", "description": "Tell the provider your dates when they call you back." }
+  ],
+  "service_areas": ["Laredo", "Rio Bravo", "El Cenizo", "Mines Road area", "Zapata", "Cotulla"],
+  "faqs": [
+    { "q": "Are you the crane company?", "a": "No. This site is a referral service. We connect you with a local provider. The provider, not this site, does the work and sets the price." },
+    { "q": "What should I have ready when I call?", "a": "The weight and size of the load, where it is, where it needs to go, how high it must be lifted, and your preferred dates." },
+    { "q": "Does this site give me a price?", "a": "No. Pricing comes from the provider after they hear the details of your lift." },
+    { "q": "What happens after I send the request form?", "a": "When this site is live, your request goes to a local provider so they can contact you. Calling the number above is usually the fastest way to reach someone." }
+  ]
+}
