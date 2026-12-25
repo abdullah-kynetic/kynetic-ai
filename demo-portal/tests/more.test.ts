@@ -9,7 +9,7 @@ import { parseProspect } from '../src/schema'
 import { renderSite } from '../src/site'
 
 // Same field shapes as a real prospect file (boolean ad flag, primary_problem evidence, extra keys, https photos),
-// with a made-up name so nothing real is committed here. Numbers are the real sample prospect's measured PageSpeed values.
+// with a made-up name so nothing real is committed here. Numbers are the saved sample values (PageSpeed mobile 48/100, LCP 5.5 s).
 const realShape = {
   slug: 'shape-check',
   business: { name: 'Shape Check Contractors', city: 'McKinney', metro: 'DFW', logo_url: 'https://example.com/logo.jpg', year_founded: 1996, project_photos: ['https://example.com/a.jpg', 'https://example.com/b.jpg'], colors: { primary: '#0e3256', accent: '#f5b21b' } },
@@ -17,7 +17,7 @@ const realShape = {
   gap: { estimate_basis: 'Dollar estimate: not confirmed. No sourced benchmark.', estimate_low: null, estimate_high: null },
   modules: ['room_remodel_preview'],
   site_wedge: { enabled: true, room_remodel_preview: true, sample_rooms: ['kitchen', 'bathroom'] },
-  meta: { is_sample: false, primary_problem: { name: 'Slow mobile website', evidence: { pagespeed_mobile_performance: 25, lcp_seconds: 4.4, cls: 0.692, page_weight_kib: 7981, checked_at: '2026-12-25T05:12:14Z', report_url: 'https://pagespeed.web.dev/analysis/x' } } },
+  meta: { is_sample: false, primary_problem: { name: 'Slow mobile website', evidence: { pagespeed_mobile_performance: 48, lcp_seconds: 5.5, checked_at: '2026-12-25T05:12:14Z', report_url: 'https://pagespeed.web.dev/analysis/x' } } },
 }
 
 beforeEach(() => {
@@ -31,13 +31,13 @@ describe('real-shaped prospect file', () => {
     expect(r.ok).toBe(true)
     expect(r.issues).toEqual([])
     expect(r.prospect!.competitor.prospect_meta_ads_active).toBe(0)
-    expect(r.prospect!.meta.site_speed).toMatchObject({ pagespeed_mobile: 25, lcp_seconds: 4.4, checked_at: '2026-12-25' })
+    expect(r.prospect!.meta.site_speed).toMatchObject({ pagespeed_mobile: 48, lcp_seconds: 5.5, checked_at: '2026-12-25' })
   })
   it('overview shows the measured speed (labeled measured), photos, and the not-confirmed estimate line', () => {
     const el = renderDemo(r.prospect!, null, false).root
     document.body.appendChild(el)
-    expect(el.textContent).toContain('25 / 100')
-    expect(el.textContent).toContain('4.4 s')
+    expect(el.textContent).toContain('48 / 100')
+    expect(el.textContent).toContain('5.5 s')
     expect(el.textContent).toContain('Measured with Google PageSpeed Insights, not an estimate')
     expect(el.querySelectorAll('.gallery img')).toHaveLength(2)
     expect(el.textContent).toContain('Dollar estimate: not confirmed')
@@ -47,7 +47,7 @@ describe('real-shaped prospect file', () => {
     const el = document.createElement('div')
     el.innerHTML = renderSite(r.prospect!).value
     expect(el.querySelector('#projects .gallery')).not.toBeNull()
-    expect(el.textContent).toContain('25 / 100')
+    expect(el.textContent).toContain('48 / 100')
   })
   it('a prospect with no speed data shows no speed card', () => {
     const el = renderDemo(parseProspect({ slug: 'x' }).prospect!, null, false).root
