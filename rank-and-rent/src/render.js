@@ -2,10 +2,10 @@
 import { URL_PLACEHOLDER, formatPhone, telHref } from './config.js';
 
 export const DISCLOSURE =
-  'We connect you with a local licensed provider. We are a referral service, not the contractor.';
+  'We connect you with a local provider. We are a referral service, not the contractor.';
 export const FOOTER_DISCLOSURE =
   'This website is a referral service. We are not the contractor and we do not perform the work. ' +
-  'We connect you with a local licensed provider who sets their own prices and does the job. ' +
+  'We connect you with a local provider who sets their own prices and does the job. ' +
   'We are not affiliated with any one business named or implied on this page.';
 
 /** @param {string} s */
