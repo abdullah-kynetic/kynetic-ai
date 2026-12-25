@@ -17,6 +17,8 @@ import {
   type ProblemCard
 } from '@/server/demo-generator/problem-card';
 import * as store from '@/server/demo-generator/store';
+import { toDemoCard, type ScanCard } from '@/server/problem-scan/card';
+import * as scanStore from '@/server/problem-scan/store';
 
 async function staff() {
   if (!getEnv().DEMO_GENERATOR_ENABLED) throw new AppError('NOT_FOUND');
@@ -48,12 +50,25 @@ export async function createManualDemoAction(formData: FormData) {
   const main = text(formData, 'mainProblem');
   const second = text(formData, 'secondProblem');
   if (!isProblem(main)) return back('Pick the main problem.');
-  const card = manualCard({
+  const form = {
     name: text(formData, 'name'),
     website: text(formData, 'website'),
     metro: text(formData, 'metro'),
     mainProblem: main
-  });
+  };
+  // Hand-off from the problem scan: use its evidence while the main problem is still the scan's primary.
+  // A changed main problem falls back to the plain manual card, so evidence never points at the wrong problem.
+  let card: ProblemCard = manualCard(form);
+  const scanId = text(formData, 'scanId');
+  if (scanId && getEnv().PROBLEM_SCAN_ENABLED) {
+    const scanCard = await withPlatform(ctx, async (tx) => {
+      const row = await scanStore.getScan(tx, scanId);
+      return row?.status === 'done' ? (row.card as unknown as ScanCard) : null;
+    });
+    const fromScan = scanCard ? toDemoCard(scanCard) : null;
+    if (fromScan && fromScan.mainProblem === main)
+      card = { ...fromScan, name: form.name, website: form.website, metro: form.metro };
+  }
   if (isProblem(second) && second !== main) {
     card.secondProblem = second;
   }

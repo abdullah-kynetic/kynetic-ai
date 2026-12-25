@@ -25,7 +25,16 @@ const sourceLabel: Record<string, string> = {
 };
 
 /** Lead table with select-all, per-row selection and a DB-only Move to Sales action. */
-export function ProspectTable({ rows, emptyText }: { rows: ProspectItem[]; emptyText: string }) {
+export function ProspectTable({
+  rows,
+  emptyText,
+  problemScan = false
+}: {
+  rows: ProspectItem[];
+  emptyText: string;
+  /** PROBLEM_SCAN_ENABLED: show the Problem scan link on each row. */
+  problemScan?: boolean;
+}) {
   const router = useRouter();
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [message, setMessage] = useState<{
@@ -141,6 +150,20 @@ export function ProspectTable({ rows, emptyText }: { rows: ProspectItem[]; empty
                   >
                     Audit numbers
                   </Link>
+                  {problemScan ? (
+                    <Link
+                      href={`/admin/problem-scan?${new URLSearchParams({
+                        prospectId: row.id,
+                        name: row.businessName,
+                        website: row.website ?? '',
+                        city: row.location.split(',')[0]?.trim() ?? '',
+                        state: row.location.split(',')[1]?.trim() ?? ''
+                      }).toString()}`}
+                      className='text-muted-foreground ml-2 text-xs font-normal underline'
+                    >
+                      Problem scan
+                    </Link>
+                  ) : null}
                 </td>
                 <td className='p-3'>{sourceLabel[row.source] ?? row.source}</td>
                 <td className='p-3'>{row.location || '—'}</td>
