@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "remodeler-sites/site.schema.json",
+  "title": "Remodeler client site config",
+  "description": "One file per client. Every template reads the same schema; the 'template' field only chooses the design. Optional sections are left out of the page when their data is missing. Reviews, ratings, stats, financing and license text render ONLY when present here, so for a real client they must come from the client. src/config.js enforces this schema with clear error messages (this file documents it).",
+  "type": "object",
+  "required": ["template", "business", "contact", "cta", "hero", "services", "city", "state", "seo"],
+  "additionalProperties": false,
+  "properties": {
+    "template": { "enum": ["luxury", "bold", "warm", "minimal", "leadgen"], "description": "Which design renders this client." },
+    "business": {
+      "type": "object", "required": ["name"],
+      "properties": {
+        "name": { "type": "string" },
+        "tagline": { "type": "string" },
+        "logo": { "type": "string", "description": "Path (relative to the client file), inline <svg> text, or omitted for a text wordmark." },
+        "owner_name": { "type": "string" },
+        "owner_photo": { "$ref": "#/$defs/image", "description": "Optional. Path, placeholder:portrait, or image object." },
+        "story": { "type": "string", "description": "Optional. Plain text; blank lines make paragraphs." }
+      }
+    },
+    "colors": {
+      "type": "object",
+      "description": "Hex colours. Each template has its own defaults; anything given here overrides them.",
+      "properties": {
+        "primary": { "$ref": "#/$defs/hex" }, "accent": { "$ref": "#/$defs/hex" }, "background": { "$ref": "#/$defs/hex" },
+        "text": { "$ref": "#/$defs/hex" }, "dark": { "$ref": "#/$defs/hex" }
+      }
+    },
+    "contact": {
+      "type": "object", "required": ["phone"],
+      "properties": {
+        "phone": { "type": "object", "required": ["display"], "properties": { "display": { "type": "string" }, "tel": { "type": "string", "description": "Derived from display when omitted." } } },
+        "email": { "type": "string" },
+        "address": { "description": "Omit for service-area businesses. String or {street, city, state, zip}.", "oneOf": [{ "type": "string" }, { "type": "object" }] },
+        "hours": { "type": "string" }
+      }
+    },
+    "cta": {
+      "type": "object", "required": ["primary"],
+      "properties": {
+        "primary": { "type": "string", "description": "Main button label." },
+        "secondary": { "type": "string" },
+        "booking_url": { "type": "string", "description": "Cal.com or other https link. When empty, buttons scroll to the form." }
+      }
+    },
+    "hero": {
+      "type": "object", "required": ["headline"],
+      "properties": {
+        "headline": { "type": "string" }, "subheadline": { "type": "string" },
+        "image": { "$ref": "#/$defs/image" }, "badge": { "type": "string" },
+        "highlight": { "type": "string", "description": "Optional: one word of the headline to emphasise (used by the bold template)." }
+      }
+    },
+    "services": { "type": "array", "minItems": 1, "items": { "type": "object", "required": ["name"], "properties": { "name": { "type": "string" }, "description": { "type": "string" }, "image": { "$ref": "#/$defs/image" }, "starting_price": { "type": "string" } } } },
+    "projects": { "type": "array", "items": { "type": "object", "required": ["title", "image"], "properties": { "title": { "type": "string" }, "location": { "type": "string" }, "image": { "$ref": "#/$defs/image" }, "before_image": { "$ref": "#/$defs/image" }, "after_image": { "$ref": "#/$defs/image" }, "summary": { "type": "string" }, "facts": { "type": "array", "items": { "type": "object", "properties": { "label": { "type": "string" }, "value": { "type": "string" } } }, "description": "Optional key facts shown on a project card (bold template)." } } } },
+    "before_after": { "type": "array", "items": { "type": "object", "required": ["before", "after"], "properties": { "before": { "$ref": "#/$defs/image" }, "after": { "$ref": "#/$defs/image" }, "caption": { "type": "string" } } } },
+    "reviews": { "type": "array", "items": { "type": "object", "required": ["author", "text"], "properties": { "author": { "type": "string" }, "text": { "type": "string" }, "rating": { "type": "number", "minimum": 1, "maximum": 5 }, "source": { "type": "string" }, "date": { "type": "string" } } } },
+    "rating_summary": { "type": "object", "required": ["rating", "count"], "properties": { "rating": { "type": "number" }, "count": { "type": "integer" }, "source": { "type": "string" } } },
+    "financing": { "type": "object", "properties": { "enabled": { "type": "boolean" }, "headline": { "type": "string" }, "text": { "type": "string" }, "url": { "type": "string" } } },
+    "process": { "type": "array", "items": { "type": "object", "required": ["title"], "properties": { "step": { "type": "string" }, "title": { "type": "string" }, "text": { "type": "string" } } } },
+    "stats": { "type": "array", "items": { "type": "object", "required": ["value", "label"], "properties": { "value": { "type": "string" }, "label": { "type": "string" } } } },
+    "trust_badges": { "type": "array", "items": { "type": "string" }, "description": "Optional short claims such as a license line or warranty. Rendered only when given by the client." },
+    "booking_status": { "type": "string", "description": "Optional pill text such as 'Now booking projects for spring' (warm template)." },
+    "why_us": { "type": "array", "items": { "type": "object", "required": ["title"], "properties": { "title": { "type": "string" }, "text": { "type": "string" } } } },
+    "materials": { "type": "array", "items": { "type": "object", "required": ["name"], "properties": { "name": { "type": "string" }, "text": { "type": "string" } } }, "description": "Optional materials and finishes list (luxury template)." },
+    "service_areas": { "type": "array", "items": { "type": "string" } },
+    "city": { "type": "string" },
+    "state": { "type": "string" },
+    "faqs": { "type": "array", "items": { "type": "object", "required": ["q", "a"], "properties": { "q": { "type": "string" }, "a": { "type": "string" } } } },
+    "offer_bar": { "type": "string" },
+    "seo": {
+      "type": "object", "required": ["site_url"],
+      "properties": { "site_url": { "type": "string", "format": "uri" }, "title": { "type": "string" }, "description": { "type": "string" }, "og_image": { "type": "string" }, "noindex": { "type": "boolean", "description": "Defaults to true for sample sites, false otherwise." } }
+    },
+    "flags": {
+      "type": "object",
+      "properties": { "is_sample": { "type": "boolean" }, "form_enabled": { "type": "boolean", "description": "Only matters when a form endpoint is set at build time (REMODELER_FORM_ENDPOINT). Default false: forms send nothing." } }
+    }
+  },
+  "$defs": {
+    "hex": { "type": "string", "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$" },
+    "image": {
+      "description": "A string (path relative to the client file, or placeholder:<kind>[:before]) or an object {src, alt, width, height, webp?, avif?}.",
+      "oneOf": [{ "type": "string" }, { "type": "object", "required": ["src"], "properties": { "src": { "type": "string" }, "alt": { "type": "string" }, "width": { "type": "integer" }, "height": { "type": "integer" }, "webp": { "type": "string" }, "avif": { "type": "string" } } }]
+    }
+  }
+}

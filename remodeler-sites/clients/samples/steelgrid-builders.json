@@ -1,0 +1,180 @@
+{
+  "template": "bold",
+  "business": {
+    "name": "Steelgrid Builders",
+    "tagline": "Additions, structural remodels and full-gut renovations.",
+    "owner_name": "Dale Kowalski"
+  },
+  "contact": {
+    "phone": {
+      "display": "(972) 555-0177"
+    },
+    "hours": "Mon to Sat, 7am to 6pm"
+  },
+  "cta": {
+    "primary": "Request a bid",
+    "secondary": "See recent builds"
+  },
+  "hero": {
+    "headline": "We build the house you need",
+    "highlight": "build",
+    "subheadline": "Second-storey additions, gut remodels and structural work across Plano, Frisco and McKinney. Written bids, fixed scopes.",
+    "badge": "Plano, TX / General contractor",
+    "image": "placeholder:exterior"
+  },
+  "services": [
+    {
+      "name": "Home additions",
+      "description": "Second storeys, bump-outs and garage conversions, engineered and permitted.",
+      "starting_price": "Bid by scope"
+    },
+    {
+      "name": "Full-gut remodels",
+      "description": "Down to the studs and back up: framing, MEP, drywall and finish."
+    },
+    {
+      "name": "Kitchens and baths",
+      "description": "Layout changes, new plumbing runs and clean, fast installs."
+    },
+    {
+      "name": "Structural repair",
+      "description": "Beam replacement, load-bearing wall removal and foundation-adjacent carpentry."
+    }
+  ],
+  "projects": [
+    {
+      "title": "Cedar Ridge second storey",
+      "location": "Frisco, TX",
+      "image": "placeholder:exterior",
+      "summary": "New primary suite above the garage.",
+      "facts": [
+        {
+          "label": "Type",
+          "value": "Second-storey addition"
+        },
+        {
+          "label": "Location",
+          "value": "Frisco, TX"
+        },
+        {
+          "label": "Scope",
+          "value": "Framing, roof tie-in, MEP, finish"
+        },
+        {
+          "label": "Status",
+          "value": "Sample data"
+        }
+      ]
+    },
+    {
+      "title": "Willow Bend gut remodel",
+      "location": "Plano, TX",
+      "image": "placeholder:kitchen:flip",
+      "summary": "Kitchen and living opened into one room."
+    },
+    {
+      "title": "Stonebridge basement",
+      "location": "McKinney, TX",
+      "image": "placeholder:basement",
+      "summary": "Finished basement with bar and media room."
+    },
+    {
+      "title": "Prairie Creek deck",
+      "location": "Allen, TX",
+      "image": "placeholder:deck",
+      "summary": "Covered deck with new structural posts."
+    }
+  ],
+  "before_after": [
+    {
+      "before": "placeholder:basement:before",
+      "after": "placeholder:basement",
+      "caption": "Stonebridge basement, before and after"
+    }
+  ],
+  "stats": [
+    {
+      "value": "4",
+      "label": "Sample trades in-house"
+    },
+    {
+      "value": "12",
+      "label": "Sample projects shown"
+    },
+    {
+      "value": "48h",
+      "label": "Sample bid turnaround"
+    }
+  ],
+  "process": [
+    {
+      "title": "Site visit",
+      "text": "We measure, photograph and ask the right questions."
+    },
+    {
+      "title": "Written bid",
+      "text": "A line-item scope you can compare."
+    },
+    {
+      "title": "Permits",
+      "text": "Drawings, engineering and permit submission."
+    },
+    {
+      "title": "Build",
+      "text": "Daily site presence and weekly updates."
+    },
+    {
+      "title": "Final walk",
+      "text": "Punch list closed before final payment."
+    }
+  ],
+  "reviews": [
+    {
+      "author": "Sample client",
+      "text": "Sample review text for design preview only.",
+      "rating": 5,
+      "source": "Sample source"
+    },
+    {
+      "author": "Sample client 2",
+      "text": "Another clearly fictional sample review.",
+      "rating": 5
+    }
+  ],
+  "rating_summary": {
+    "rating": 4.9,
+    "count": 87,
+    "source": "Sample source"
+  },
+  "financing": {
+    "enabled": true,
+    "headline": "Financing available",
+    "text": "Sample text: ask about payment plans for larger projects."
+  },
+  "service_areas": [
+    "Plano",
+    "Frisco",
+    "McKinney",
+    "Allen",
+    "Prosper",
+    "The Colony"
+  ],
+  "city": "Plano",
+  "state": "TX",
+  "faqs": [
+    {
+      "q": "How fast can you send a bid?",
+      "a": "Sample answer: within a few business days of the site visit."
+    },
+    {
+      "q": "Are you licensed and insured?",
+      "a": "Sample answer: a real client would state their own licence and insurance details here."
+    }
+  ],
+  "seo": {
+    "site_url": "https://example.com/samples/steelgrid-builders/"
+  },
+  "flags": {
+    "is_sample": true
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "remodeler-sites",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Five conversion-focused static website templates for remodelers, driven by one client config file. No runtime dependencies.",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "build": "node src/cli.js",
+    "preview": "node src/preview.js",
+    "test": "node --test tests/*.test.js",
+    "lint": "node scripts/lint.js",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build",
+    "lighthouse": "node scripts/lighthouse.js",
+    "screenshots": "node scripts/screenshots.js"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "lighthouse": "^12.0.0",
+    "typescript": "^5.6.0"
+  }
+}

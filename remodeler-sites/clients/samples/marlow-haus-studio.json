@@ -1,0 +1,158 @@
+{
+  "template": "minimal",
+  "business": {
+    "name": "Marlow Haus Studio",
+    "tagline": "Considered renovation for Southlake and Colleyville homes.",
+    "owner_name": "Priya Marlow"
+  },
+  "contact": {
+    "phone": {
+      "display": "(817) 555-0163"
+    },
+    "email": "studio@marlowhaus.example",
+    "hours": "Mon to Fri, 9am to 5pm",
+    "address": {
+      "street": "100 Sample Street",
+      "city": "Southlake",
+      "state": "TX",
+      "zip": "76092"
+    }
+  },
+  "cta": {
+    "primary": "Book a consultation",
+    "secondary": "View works",
+    "booking_url": "https://cal.com/example-sample/consult"
+  },
+  "hero": {
+    "headline": "Quiet, precise renovation for modern homes",
+    "highlight": "precise",
+    "subheadline": "A small studio designing and building kitchens, baths and whole-floor renovations across Southlake, Colleyville and Westlake.",
+    "image": "placeholder:living"
+  },
+  "services": [
+    {
+      "name": "Interior renovation",
+      "description": "Whole-floor planning, joinery and finishes, delivered as one coordinated project."
+    },
+    {
+      "name": "Kitchens",
+      "description": "Considered layouts, concealed storage and honest materials."
+    },
+    {
+      "name": "Bathrooms",
+      "description": "Calm, well-lit spaces with simple, lasting detail."
+    },
+    {
+      "name": "Design consultation",
+      "description": "Hourly design advice and drawings before you commit to a build."
+    }
+  ],
+  "projects": [
+    {
+      "title": "Carroll Avenue house",
+      "location": "Southlake, TX",
+      "image": "placeholder:living"
+    },
+    {
+      "title": "Timber Lane kitchen",
+      "location": "Colleyville, TX",
+      "image": "placeholder:kitchen"
+    },
+    {
+      "title": "Westlake bath",
+      "location": "Westlake, TX",
+      "image": "placeholder:bath"
+    },
+    {
+      "title": "Glade Road garden room",
+      "location": "Southlake, TX",
+      "image": "placeholder:deck"
+    }
+  ],
+  "before_after": [
+    {
+      "before": "placeholder:bath:before",
+      "after": "placeholder:bath",
+      "caption": "Westlake bath, before and after"
+    }
+  ],
+  "stats": [
+    {
+      "value": "4.9",
+      "label": "Sample rating shown on cards"
+    },
+    {
+      "value": "3",
+      "label": "Sample towns served"
+    },
+    {
+      "value": "2",
+      "label": "Sample designers on staff"
+    }
+  ],
+  "rating_summary": {
+    "rating": 4.9,
+    "count": 38,
+    "source": "Sample source"
+  },
+  "process": [
+    {
+      "title": "Consult",
+      "text": "We listen and review the house."
+    },
+    {
+      "title": "Design",
+      "text": "Drawings, materials and budget."
+    },
+    {
+      "title": "Build",
+      "text": "Our own crew, one point of contact."
+    },
+    {
+      "title": "Handover",
+      "text": "Walk-through and care guide."
+    }
+  ],
+  "reviews": [
+    {
+      "author": "Sample client",
+      "text": "Sample review text for design preview only.",
+      "rating": 5,
+      "source": "Sample"
+    },
+    {
+      "author": "Sample client 2",
+      "text": "Another clearly fictional sample review.",
+      "rating": 5,
+      "source": "Sample"
+    }
+  ],
+  "financing": {
+    "enabled": false
+  },
+  "service_areas": [
+    "Southlake",
+    "Colleyville",
+    "Westlake",
+    "Grapevine",
+    "Keller"
+  ],
+  "city": "Southlake",
+  "state": "TX",
+  "faqs": [
+    {
+      "q": "Do you take small projects?",
+      "a": "Sample answer: yes, consultations start at one room."
+    },
+    {
+      "q": "Can you work from my architect's drawings?",
+      "a": "Sample answer: yes."
+    }
+  ],
+  "seo": {
+    "site_url": "https://example.com/samples/marlow-haus-studio/"
+  },
+  "flags": {
+    "is_sample": true
+  }
+}

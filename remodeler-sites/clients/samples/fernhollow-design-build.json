@@ -1,0 +1,49 @@
+{
+  "template": "luxury",
+  "business": {
+    "name": "Fernhollow Design-Build",
+    "tagline": "Whole-home design and construction for Dallas-area homes.",
+    "owner_name": "Margaret Ellison",
+    "story": "Fernhollow is a fictional design-build studio created for this sample. We plan the architecture, the interiors and the construction under one roof, so the home you approve on paper is the home that gets built.\n\nThis paragraph is sample copy. A real client supplies their own story."
+  },
+  "contact": { "phone": { "display": "(214) 555-0142" }, "email": "studio@fernhollow.example", "hours": "Studio visits by appointment" },
+  "cta": { "primary": "Start a project", "secondary": "See our projects" },
+  "hero": { "headline": "Homes designed to be lived in for decades", "highlight": "decades", "subheadline": "Architectural remodels and additions in Highland Park, University Park and Preston Hollow.", "badge": "Design-build remodeling", "image": "placeholder:living" },
+  "services": [
+    { "name": "Whole-home renovation", "description": "Structural changes, new floor plans and complete interior renewal, managed as one project." },
+    { "name": "Kitchens", "description": "Custom cabinetry, stone and lighting planned around how you cook and entertain." },
+    { "name": "Primary suites and baths", "description": "Spa-quality bathrooms and dressing rooms with considered detail." },
+    { "name": "Additions", "description": "New wings, second storeys and outdoor living rooms that match the original architecture." }
+  ],
+  "projects": [
+    { "title": "The Lakeview Residence", "location": "Highland Park, TX", "image": "placeholder:living", "summary": "A closed-off 1960s plan opened into one light-filled living space." },
+    { "title": "Oak Lawn Kitchen", "location": "University Park, TX", "image": "placeholder:kitchen", "summary": "Hand-finished cabinetry around a single sculptural island." },
+    { "title": "Preston Hollow Retreat", "location": "Preston Hollow, TX", "image": "placeholder:exterior:flip", "summary": "A new garden elevation and covered terrace." }
+  ],
+  "before_after": [{ "before": "placeholder:kitchen:before", "after": "placeholder:kitchen", "caption": "Oak Lawn Kitchen, before and after" }],
+  "process": [
+    { "title": "Consultation", "text": "We walk the house, listen, and talk through budget and timing." },
+    { "title": "Design", "text": "Drawings, materials and a fixed scope you can read and approve." },
+    { "title": "Build", "text": "One site lead and weekly written updates." },
+    { "title": "Handover", "text": "A final walk-through and a punch list closed out before we leave." }
+  ],
+  "materials": [
+    { "name": "Natural stone", "text": "Honed marble and limestone, selected slab by slab." },
+    { "name": "Solid timber", "text": "Oak and walnut joinery finished by hand." },
+    { "name": "Plaster and lime wash", "text": "Soft, textured walls that change with the light." },
+    { "name": "Unlacquered brass", "text": "Hardware and fittings that age gracefully." }
+  ],
+  "reviews": [
+    { "author": "Sample client A", "text": "Sample testimonial text for design preview only. A real client supplies their own words." },
+    { "author": "Sample client B", "text": "Second sample testimonial, clearly fictional." }
+  ],
+  "financing": { "enabled": false },
+  "service_areas": ["Highland Park", "University Park", "Preston Hollow", "Lakewood", "Bluffview"],
+  "city": "Dallas", "state": "TX",
+  "faqs": [
+    { "q": "How do you price a project?", "a": "Sample answer: after the consultation we prepare a written scope and fixed price." },
+    { "q": "Do you handle permits?", "a": "Sample answer: yes, permitting is part of the design phase." }
+  ],
+  "seo": { "site_url": "https://example.com/samples/fernhollow-design-build/" },
+  "flags": { "is_sample": true }
+}

@@ -1,0 +1,181 @@
+{
+  "template": "leadgen",
+  "business": {
+    "name": "Pinecrest Kitchen & Bath Pros",
+    "tagline": "Fast, clean kitchen and bathroom remodels in Arlington and Mansfield."
+  },
+  "contact": {
+    "phone": {
+      "display": "(682) 555-0191"
+    },
+    "hours": "Quotes within one business day"
+  },
+  "cta": {
+    "primary": "Get my free quote",
+    "secondary": "See before and after"
+  },
+  "offer_bar": "Sample offer: free in-home design visit this month",
+  "hero": {
+    "headline": "Kitchen and bath remodels, done right the first time",
+    "highlight": "done right",
+    "subheadline": "Arlington, Mansfield and Grand Prairie homeowners: get a clear, written quote fast.",
+    "badge": "Free estimates",
+    "image": "placeholder:kitchen"
+  },
+  "trust_badges": [
+    "Sample badge: free written estimates",
+    "Sample badge: clean, tidy job sites",
+    "Sample badge: workmanship promise"
+  ],
+  "stats": [
+    {
+      "value": "5",
+      "label": "Sample remodel types"
+    }
+  ],
+  "rating_summary": {
+    "rating": 4.9,
+    "count": 212,
+    "source": "Sample source"
+  },
+  "services": [
+    {
+      "name": "Kitchen remodeling",
+      "description": "Cabinets, counters, backsplash and lighting.",
+      "image": "placeholder:kitchen:flip",
+      "starting_price": "Sample: free quote"
+    },
+    {
+      "name": "Bathroom remodeling",
+      "description": "Tubs, showers, vanities and tile.",
+      "image": "placeholder:bath"
+    },
+    {
+      "name": "Shower and tub conversions",
+      "description": "Safer, easier-to-use bathing spaces.",
+      "image": "placeholder:bath:flip"
+    },
+    {
+      "name": "Flooring",
+      "description": "Tile, plank and luxury vinyl installed cleanly.",
+      "image": "placeholder:living"
+    },
+    {
+      "name": "Cabinet refacing",
+      "description": "New doors and finishes without a full tear-out.",
+      "image": "placeholder:kitchen"
+    },
+    {
+      "name": "Backsplash and countertops",
+      "description": "A fast update with a big visual change.",
+      "image": "placeholder:kitchen:flip"
+    }
+  ],
+  "before_after": [
+    {
+      "before": "placeholder:kitchen:before",
+      "after": "placeholder:kitchen",
+      "caption": "Kitchen, before and after"
+    },
+    {
+      "before": "placeholder:bath:before",
+      "after": "placeholder:bath",
+      "caption": "Bathroom, before and after"
+    }
+  ],
+  "projects": [
+    {
+      "title": "Kitchen refresh",
+      "location": "Arlington, TX",
+      "image": "placeholder:kitchen"
+    },
+    {
+      "title": "Guest bath",
+      "location": "Mansfield, TX",
+      "image": "placeholder:bath"
+    },
+    {
+      "title": "Primary bath",
+      "location": "Grand Prairie, TX",
+      "image": "placeholder:bath:flip"
+    },
+    {
+      "title": "Open kitchen",
+      "location": "Arlington, TX",
+      "image": "placeholder:kitchen:flip"
+    }
+  ],
+  "process": [
+    {
+      "title": "Request a quote",
+      "text": "Call or send the form."
+    },
+    {
+      "title": "Free visit",
+      "text": "We measure and talk options."
+    },
+    {
+      "title": "Written quote",
+      "text": "A clear price and schedule."
+    },
+    {
+      "title": "Remodel",
+      "text": "Clean work and daily updates."
+    }
+  ],
+  "reviews": [
+    {
+      "author": "Sample customer",
+      "text": "Sample review text for design preview only.",
+      "rating": 5,
+      "source": "Sample"
+    },
+    {
+      "author": "Sample customer 2",
+      "text": "Another clearly fictional sample review.",
+      "rating": 5,
+      "source": "Sample"
+    },
+    {
+      "author": "Sample customer 3",
+      "text": "A third sample review.",
+      "rating": 5,
+      "source": "Sample"
+    }
+  ],
+  "financing": {
+    "enabled": true,
+    "headline": "Sample financing available",
+    "text": "Sample text: ask us about monthly payment options."
+  },
+  "service_areas": [
+    "Arlington",
+    "Mansfield",
+    "Grand Prairie",
+    "Pantego",
+    "Kennedale",
+    "Fort Worth"
+  ],
+  "city": "Arlington",
+  "state": "TX",
+  "faqs": [
+    {
+      "q": "Is the quote really free?",
+      "a": "Sample answer: yes, with no obligation."
+    },
+    {
+      "q": "How long does a bathroom take?",
+      "a": "Sample answer: usually one to two weeks, confirmed in writing."
+    },
+    {
+      "q": "Do you pull permits?",
+      "a": "Sample answer: yes, when the project requires one."
+    }
+  ],
+  "seo": {
+    "site_url": "https://example.com/samples/pinecrest-kitchen-bath-pros/"
+  },
+  "flags": {
+    "is_sample": true
+  }
+}
