@@ -15,8 +15,8 @@ h2{font-size:clamp(1.8rem,4vw,2.7rem)}h3{font-size:1.25rem;font-weight:700}
 .brand-mark{display:grid;place-items:center;width:2.2rem;height:2.2rem;line-height:1;border-radius:8px;background:var(--primary);color:var(--on-primary)}.brand-logo{max-height:42px;width:auto}
 .nav{display:flex;gap:1.3rem;font-weight:600;font-size:.95rem}.nav a{text-decoration:none;padding:.55rem 0;white-space:nowrap}.nav a:hover{color:var(--primary-text);text-decoration:underline;text-underline-offset:.35em}
 .hdr-end{display:flex;gap:.7rem;align-items:center}.btn-phone .ph-ico{font-size:1.1em}
-@media(max-width:899px){.hdr-end .btn-accent,.hdr-end .btn-phone{display:none}.nav{flex-direction:column;gap:0;width:100%;order:4;border-top:1px solid var(--line);margin-top:.4rem}.nav a{padding:.9rem 0;border-bottom:1px solid var(--line)}.menu-btn{margin-left:auto;border-radius:10px;order:3}.brand{order:1}}
-@media(min-width:900px){.nav{flex:1;justify-content:center;gap:1rem}.hdr-in{flex-wrap:nowrap}.brand{white-space:nowrap}}@media(min-width:900px) and (max-width:1219px){.hdr-end .btn-accent{display:none}.brand-name{font-size:1rem}}
+@media(max-width:1199px){.hdr-end .btn-accent,.hdr-end .btn-phone{display:none}.nav{flex-direction:column;gap:0;width:100%;order:4;border-top:1px solid var(--line);margin-top:.4rem}.nav a{padding:.9rem 0;border-bottom:1px solid var(--line)}.menu-btn{margin-left:auto;border-radius:10px;order:3}.brand{order:1}}
+@media(min-width:1200px){.nav{flex:1;justify-content:center;gap:1rem}.hdr-in{flex-wrap:nowrap}.brand{white-space:nowrap}}@media(min-width:1200px) and (max-width:1319px){.hdr-end .btn-accent{display:none}.brand-name{font-size:1rem}}
 .hero{position:relative;background:var(--dark);color:#fff;overflow:hidden}
 .hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.hero-scrim{position:absolute;inset:0;background:rgba(8,14,24,.72)}
 .hero-in{position:relative;display:grid;gap:2rem;padding-block:clamp(2.2rem,6vw,4.5rem)}@media(min-width:960px){.hero-in{grid-template-columns:1.2fr 1fr;gap:3.5rem;align-items:center}}

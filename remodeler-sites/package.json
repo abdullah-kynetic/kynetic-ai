@@ -13,7 +13,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "check": "npm run lint && npm run typecheck && npm test && npm run build",
     "lighthouse": "node scripts/lighthouse.js",
-    "screenshots": "node scripts/screenshots.js"
+    "screenshots": "node scripts/screenshots.js",
+    "audit:browser": "node scripts/browser-audit.js"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

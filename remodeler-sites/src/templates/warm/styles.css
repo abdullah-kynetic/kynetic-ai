@@ -12,8 +12,9 @@ h2{font-size:clamp(1.9rem,4.4vw,3rem)}h3{font-size:1.35rem}
 .brand-mark{display:grid;place-items:center;width:2.3rem;height:2.3rem;line-height:1;border-radius:50% 50% 50% 12%;background:var(--primary);color:var(--on-primary)}.brand-logo{max-height:44px;width:auto}
 .nav{display:flex;gap:.3rem;font-weight:700;font-size:.95rem}.nav a{text-decoration:none;padding:.55rem .95rem;border-radius:999px}.nav a:hover{background:var(--soft2)}
 .hdr-end{display:flex;align-items:center;gap:1rem}.hdr-phone{font-weight:800;text-decoration:none;white-space:nowrap}
-@media(max-width:899px){.hdr-end .btn{display:none}.nav{flex-direction:column;width:100%;order:4;background:#fff;border-radius:20px;padding:.5rem;box-shadow:var(--shadow);margin-top:.4rem}.nav a{padding:.9rem 1rem}.hdr-end{order:2;margin-left:auto}.menu-btn{order:3;border-radius:999px}.brand{order:1}}
-@media(min-width:900px){.nav{flex:1;justify-content:center;gap:0}.nav a{padding:.5rem .7rem;font-size:.9rem}.hdr-in{flex-wrap:nowrap}.brand{font-size:1.15rem;white-space:nowrap}}
+@media(max-width:1199px){.hdr-end .btn{display:none}.nav{flex-direction:column;width:100%;order:4;background:#fff;border-radius:20px;padding:.5rem;box-shadow:var(--shadow);margin-top:.4rem}.nav a{padding:.9rem 1rem}.hdr-end{order:2;margin-left:auto}.menu-btn{order:3;border-radius:999px}.brand{order:1}}
+@media(min-width:1200px) and (max-width:1319px){.hdr-phone{display:none}}
+@media(min-width:1200px){.nav{flex:1;justify-content:center;gap:0;min-width:0}.nav a{padding:.5rem .6rem;font-size:.9rem;white-space:nowrap}.hdr-in{flex-wrap:nowrap}.brand{font-size:1.15rem;white-space:nowrap}}
 .hero{padding-block:clamp(2rem,5vw,4.5rem) clamp(3rem,6vw,5rem)}.hero-in{display:grid;gap:2.5rem}@media(min-width:960px){.hero-in{grid-template-columns:1.05fr 1fr;align-items:center;gap:3.5rem}}
 .pill{display:inline-flex;align-items:center;gap:.6rem;background:#fff;border:1px solid var(--line);padding:.45rem 1rem;border-radius:999px;font-weight:700;font-size:.92rem;margin-bottom:1.2rem;box-shadow:var(--shadow)}.dot{width:.65rem;height:.65rem;border-radius:50%;background:#2e9d5b;box-shadow:0 0 0 4px rgba(46,157,91,.2)}
 .hero h1{font-size:clamp(2.5rem,6.4vw,4.6rem)}.hl{color:var(--primary-text);font-style:italic}

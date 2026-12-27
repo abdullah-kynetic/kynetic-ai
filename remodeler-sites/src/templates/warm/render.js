@@ -7,7 +7,7 @@ import {
 
 /** @param {any} cfg @param {{formEndpoint: string}} opts */
 export function render(cfg, opts) {
-  const nav = navHtml(orderNav(navItems(cfg, { work: 'Our work', services: 'What we do', areas: 'Where we work' }), ['services', 'work', 'reviews', 'areas', 'faq', 'process']));
+  const nav = navHtml(orderNav(navItems(cfg, { work: 'Our work', services: 'What we do', areas: 'Where we work' }).filter(([id]) => id !== 'process'), ['services', 'work', 'reviews', 'areas', 'faq']));
   const hero = cfg.hero;
   const owner = cfg.business.owner_name;
   const first = owner ? owner.trim().split(/\s+/)[0] : '';

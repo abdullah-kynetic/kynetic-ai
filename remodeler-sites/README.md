@@ -35,6 +35,7 @@ npm run build          # builds every client file into dist/<client>/ plus the p
 npm run preview        # serves dist/ locally on http://127.0.0.1:4173 (PORT=... to change)
 npm run check          # lint + typecheck + tests + build
 npm run lighthouse     # Lighthouse (mobile) against the local preview for all samples; add "-- --write" to save LIGHTHOUSE.md
+npm run audit:browser   # Playwright checks at 360 to 1440 px: no external requests, no console errors, no overflow, menu/slider/form work from the keyboard
 npm run screenshots    # 390 px and 1440 px screenshots of every sample and the preview index (needs Playwright)
 ```
 

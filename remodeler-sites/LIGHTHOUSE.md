@@ -5,8 +5,8 @@ Samples are noindex by design, so the "page is indexable" audit is skipped; ever
 
 | Sample | Template | Performance | Accessibility | Best Practices | SEO | LCP | CLS | TBT |
 |---|---|---|---|---|---|---|---|---|
-| fernhollow-design-build | fernhollow | 100 | 100 | 100 | 100 | 1.3 s | 0 | 0 ms |
-| hartwell-daughters-remodeling | hartwell | 100 | 100 | 100 | 100 | 1.4 s | 0 | 0 ms |
-| marlow-haus-studio | marlow | 100 | 100 | 100 | 100 | 1.1 s | 0 | 0 ms |
-| pinecrest-kitchen-bath-pros | pinecrest | 100 | 100 | 100 | 100 | 1.2 s | 0 | 0 ms |
-| steelgrid-builders | steelgrid | 100 | 100 | 100 | 100 | 1.5 s | 0.001 | 0 ms |
+| fernhollow-design-build | luxury | 100 | 100 | 100 | 100 | 1.4 s | 0 | 0 ms |
+| hartwell-daughters-remodeling | warm | 100 | 100 | 100 | 100 | 1.4 s | 0 | 0 ms |
+| marlow-haus-studio | minimal | 100 | 100 | 100 | 100 | 1.1 s | 0 | 0 ms |
+| pinecrest-kitchen-bath-pros | leadgen | 100 | 100 | 100 | 100 | 1.2 s | 0 | 0 ms |
+| steelgrid-builders | bold | 100 | 100 | 100 | 100 | 1.5 s | 0 | 0 ms |
