@@ -187,6 +187,21 @@ def work(issue, evals):
     return None, None, False
 
 
+def notify(title, msg, url=None):
+    """Push to the phone via ntfy. The topic name is the secret: env NTFY_TOPIC, never printed."""
+    topic = os.environ.get("NTFY_TOPIC")
+    if not topic:
+        return
+    h = {"Title": title.encode("ascii", "ignore").decode(), "Priority": "default"}
+    if url:
+        h["Click"] = url
+    try:
+        urllib.request.urlopen(urllib.request.Request(
+            f"{os.environ.get('NTFY_SERVER', 'https://ntfy.sh')}/{topic}", msg.encode(), h), timeout=15)
+    except Exception as e:
+        log({"outcome": "ntfy_error", "err": str(e)[:200]})
+
+
 def process(c, issue, states, labels, evals, apply):
     ident = issue["identifier"]
     print(f"{ident}: {issue['title']}")
@@ -205,6 +220,7 @@ def process(c, issue, states, labels, evals, apply):
     c.graphql(M_COMMENT, {"id": issue["id"], "b": body})
     c.graphql(M_LABELS, {"id": issue["id"], "l": keep + [labels["waiting-on-abdullah"]]})
     c.graphql(M_STATE, {"id": issue["id"], "s": states["Waiting"]})
+    notify(f"{ident} is waiting on you", issue["title"], issue.get("url"))
     print("  done ->", "Waiting")
 
 
