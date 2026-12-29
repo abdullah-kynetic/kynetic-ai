@@ -5,6 +5,7 @@ One job: small stdlib-Python clients. Check here before writing a new script.
 ## Files
 - `retell.py`: Retell API client. Every write is a dry run unless `--apply`.
 - `n8n_backup.py`: exports n8n workflows into `n8n/workflows/`. GET only (but deletes repo files missing from the n8n it queries).
+- `linear_agent/`: Linear board runner (Kynetic OS). Polls cards in Next with `agent-ready`, runs OpenCode free models, posts result, moves to Waiting. Dry run unless `--apply`; see its README.
 
 ## Inputs
 - Env or repo-root `.env`: `RETELL_API_KEY`, `CAL_API_KEY` (retell.py); `N8N_BASE_URL`, `N8N_API_KEY` (n8n_backup.py). Names are in `.env.example`; never print values.
