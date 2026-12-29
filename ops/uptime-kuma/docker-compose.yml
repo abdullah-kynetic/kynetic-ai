@@ -1,0 +1,22 @@
+# Uptime Kuma, DRAFT for KOS-16. Not installed anywhere. Do not run on a server without Abdullah's yes.
+# See docs/runbooks/uptime-kuma-plan.md.
+#
+# - Port is bound to loopback only (127.0.0.1). Public access, if wanted, goes through a reverse proxy
+#   (Caddy) after a DNS yes; never publish the port directly.
+# - Data lives in a named volume. No secrets here: the admin account is created in the web UI on first
+#   visit and alert-channel credentials are entered in the UI, never in this file.
+# - The image tag is pinned to the major version; confirm the exact current tag before install (not confirmed).
+services:
+  uptime-kuma:
+    image: louislam/uptime-kuma:2
+    container_name: uptime-kuma
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3001:3001"
+    volumes:
+      - uptime-kuma-data:/app/data
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  uptime-kuma-data:
