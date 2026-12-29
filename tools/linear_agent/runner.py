@@ -211,7 +211,9 @@ def process(c, issue, states, labels, evals, apply):
 def tick(c, apply):
     states, labels = meta(c)
     evals = open(os.path.join(HERE, "EVALS.md")).read()
-    for issue in c.graphql(Q_PENDING, {"k": TEAM_KEY})["issues"]["nodes"]:
+    cards = c.graphql(Q_PENDING, {"k": TEAM_KEY})["issues"]["nodes"]
+    print(f"{now()} connected to Linear, board OK, {len(cards)} agent-ready card(s) in Next")
+    for issue in cards:
         process(c, issue, states, labels, evals, apply)
 
 
