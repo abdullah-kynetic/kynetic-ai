@@ -31,3 +31,6 @@ No database marker is added by this work (only files under `tools/` and `docs/re
 
 ## Acceptance checks
 See the KOS-86 report in the thread for the command output.
+
+## Update 2026-12-29 (after Abdullah's private-list scan)
+The private-list scan found no full prospect or owner names. Two fixes followed: G3 and G5 gap texts rewritten with invented details and numbers (60 sample reviews, three-week bid), and the A13 test names replaced with `Example ...` placeholders. The unclear G3/G5 item above is resolved. Unit tests: 33 passed (sample-remodeling-demo and -content).
