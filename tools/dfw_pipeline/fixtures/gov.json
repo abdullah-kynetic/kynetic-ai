@@ -1,0 +1,15 @@
+{
+ "usaspending": {
+  "Frisco Design Build": [
+   {
+    "award_id": "SYN-0001",
+    "agency": "SYNTHETIC AGENCY",
+    "amount_usd": 125000,
+    "year": 2024
+   }
+  ]
+ },
+ "sam": {
+  "_unavailable": "SAM.gov API key not configured (fixture)"
+ }
+}

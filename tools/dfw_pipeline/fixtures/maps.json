@@ -1,0 +1,72 @@
+{
+ "kitchen remodeler|Plano": [
+  {
+   "place_id": "SYN-P1",
+   "name": "Example Kitchens",
+   "website": "example.test/",
+   "address": "1 Main Street Suite 4, Plano, TX 75024",
+   "city": "Plano",
+   "state": "TX",
+   "phone": "(214) 555-0100",
+   "rating": 4.7,
+   "review_count": 142,
+   "category": "Kitchen remodeler",
+   "reviews": [
+    {
+     "date": "2026-12-20",
+     "text": "Great kitchen, but they never called back about the permit for weeks.",
+     "owner_reply": false
+    },
+    {
+     "date": "2026-12-05",
+     "text": "Beautiful bath remodel.",
+     "owner_reply": false
+    },
+    {
+     "date": "2026-11-22",
+     "text": "Loved the crew.",
+     "owner_reply": true
+    },
+    {
+     "date": "2026-11-10",
+     "text": "Had to call three times, no response to my first email.",
+     "owner_reply": false
+    },
+    {
+     "date": "2026-10-28",
+     "text": "Solid work.",
+     "owner_reply": false
+    },
+    {
+     "date": "2026-10-15",
+     "text": "Kitchen came out great.",
+     "owner_reply": false
+    }
+   ],
+   "source_url": "https://synthetic.test/maps/1",
+   "found_at": "2026-12-30"
+  },
+  {
+   "place_id": "SYN-P2",
+   "name": "Prairie Home Renovations",
+   "address": "44 Prairie Ln, Plano, TX 75025",
+   "city": "Plano",
+   "state": "TX",
+   "phone": "(972) 555-0199",
+   "rating": 4.2,
+   "review_count": 18,
+   "category": "Home renovation contractor",
+   "source_url": "https://synthetic.test/maps/2",
+   "found_at": "2026-12-30"
+  }
+ ],
+ "remodeling contractor|Irving": [
+  {
+   "place_id": "SYN-P3",
+   "name": "Am One Roofing & Remodel",
+   "address": "8 Pine, Irving, TX 75038",
+   "state": "TX",
+   "category": "Remodeling contractor"
+  }
+ ]
+}

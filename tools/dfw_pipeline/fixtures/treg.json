@@ -1,0 +1,23 @@
+{
+ "quotes": {
+  "emailfinder:free": {
+   "cost_usd": 0,
+   "confirmed_free": true
+  },
+  "emailverify:free": {
+   "cost_usd": 0,
+   "confirmed_free": true
+  },
+  "emailfinder.paid": {
+   "cost_usd": 0.02,
+   "confirmed_free": false
+  }
+ },
+ "emails": {
+  "example.test": "dana@example.test",
+  "frisco-db.test": "chris@frisco-db.test"
+ },
+ "valid": [
+  "dana@example.test"
+ ]
+}

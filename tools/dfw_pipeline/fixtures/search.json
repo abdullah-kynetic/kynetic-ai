@@ -1,0 +1,68 @@
+{
+ "residential remodeling contractor Plano TX": [
+  {
+   "name": "Example Kitchens LLC",
+   "website": "https://www.example.test",
+   "address": "1 Main St, Plano, TX 75024",
+   "city": "Plano",
+   "state": "TX",
+   "category": "Kitchen remodeler",
+   "source_url": "https://synthetic.test/search/1",
+   "found_at": "2026-12-30"
+  },
+  {
+   "name": "AM-1 Roofing & Construction",
+   "website": "https://am1roofing.test",
+   "address": "5 Oak St, Plano, TX 75074",
+   "category": "Roofing and remodeling contractor",
+   "state": "TX"
+  },
+  {
+   "name": "A M 1 Roofing LLC",
+   "website": "https://www.a-m-1-roofing.test",
+   "address": "6 Oak St, Plano, TX 75074",
+   "category": "Remodeling contractor",
+   "state": "TX"
+  },
+  {
+   "name": "Sunshine Kitchens",
+   "website": "https://sunshine-kitchens.test",
+   "address": "2 Bay Rd, Orlando, FL 32801",
+   "state": "FL",
+   "category": "Kitchen remodeler"
+  },
+  {
+   "name": "Okie Home Renovation",
+   "website": "https://okie-reno.test",
+   "address": "3 Elm, Tulsa, OK 74103",
+   "state": "OK",
+   "category": "Home renovation"
+  },
+  {
+   "name": "Lone Star Commercial Construction",
+   "website": "https://lonestar-cc.test",
+   "address": "9 Ind Blvd, Plano, TX 75023",
+   "category": "commercial construction",
+   "state": "TX"
+  },
+  {
+   "name": "Joe's Plumbing",
+   "website": "https://joesplumbing.test",
+   "address": "7 Pipe Ln, Plano, TX",
+   "category": "Plumber",
+   "state": "TX"
+  }
+ ],
+ "home addition general contractor Frisco TX": [
+  {
+   "name": "Frisco Design Build",
+   "website": "https://frisco-db.test",
+   "address": "20 Legacy Dr, Frisco, TX 75034",
+   "city": "Frisco",
+   "state": "TX",
+   "category": "Design-build remodeling and home additions",
+   "source_url": "https://synthetic.test/search/2",
+   "found_at": "2026-12-30"
+  }
+ ]
+}

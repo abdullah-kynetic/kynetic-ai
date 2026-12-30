@@ -1,0 +1,39 @@
+{
+ "https://example.test/": {
+  "markdown": "# Example Kitchens\nResidential kitchen and bathroom remodeling for homeowners. Whole-home remodels and additions. Since 2008. 450 projects completed. We have 12 employees.\nFollow us on facebook.com/examplekitchens and instagram.com/examplekitchens",
+  "html": "<html><script>fbq('init','1')</script><form action='/contact'><input name=email></form><a href='/contact'>Contact</a></html>"
+ },
+ "https://example.test/services": {
+  "markdown": "Kitchen remodeling, bath remodeling, home additions, master suite, whole home renovation for your family.",
+  "html": ""
+ },
+ "https://example.test/about": {
+  "markdown": "Meet Dana Whitfield, owner. Dana started the company in 2008.",
+  "html": ""
+ },
+ "https://example.test/contact": {
+  "markdown": "Contact us\nOffice: 214-555-0100\nDana Whitfield (owner) cell: 214-555-0142\nEstimator Mike mobile 214-555-0177\nMain line 214-555-0100\nSomeone 214-555-0188",
+  "html": ""
+ },
+ "https://frisco-db.test/": {
+  "markdown": "Frisco Design Build. Residential design-build remodeling and custom home additions for homeowners. 25+ years. 60 employees. 900 projects completed.",
+  "html": "<html>gtag('config','AW-123');<script src='https://connect.facebook.net/x'></script><form></form><a href=\"tel:9725550111\">Call</a><script src='https://widget.intercom.io'></script></html>"
+ },
+ "https://frisco-db.test/services": {
+  "markdown": "Whole-home remodels, design-build, additions, kitchens and bathrooms for homeowners.",
+  "html": ""
+ },
+ "https://frisco-db.test/about": {
+  "markdown": "Founded by Chris Marlow. Chris Marlow, owner.",
+  "html": ""
+ },
+ "https://frisco-db.test/contact": {
+  "markdown": "Chris Marlow owner direct cell 469-555-0123\nSales: 469-555-0150",
+  "html": ""
+ },
+ "https://prairie-reno.test/": {
+  "status": "unavailable",
+  "markdown": "",
+  "html": ""
+ }
+}
