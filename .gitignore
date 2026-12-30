@@ -15,3 +15,5 @@ __pycache__/
 
 # Graphify output (regenerate with: graphify update .)
 graphify-out/
+tools/dfw_pipeline/out/
+__pycache__/

@@ -1,0 +1,76 @@
+{
+  "_note": "Provisional defaults (KOS-228). Fit weights and thresholds are placeholders until Abdullah's Muse research updates them. Edit this file, not the code.",
+  "cities": ["Dallas", "Fort Worth", "Arlington", "Irving", "Plano", "Frisco", "Carrollton", "Garland", "McKinney"],
+  "state": "TX",
+  "search_queries": [
+    "residential remodeling contractor {city} TX",
+    "kitchen and bathroom remodeler {city} TX",
+    "home addition general contractor {city} TX"
+  ],
+  "maps_queries": ["remodeling contractor", "kitchen remodeler", "home renovation contractor"],
+  "results_per_query": 10,
+  "estimates": {
+    "listings_per_maps_query": 20,
+    "dedupe_survival": 0.55,
+    "filter_survival": 0.7,
+    "pages_per_business": 4
+  },
+  "credit_costs": {
+    "search_per_10_results": 2,
+    "scrape_page": 1,
+    "maps_listing_page": 5
+  },
+  "budget": {
+    "accounts": [
+      {"name": "blitz", "cap": 1000},
+      {"name": "legend", "cap": 1000}
+    ],
+    "ledger_path": "tools/dfw_pipeline/out/firecrawl_ledger.json"
+  },
+  "exclusions": {
+    "states": ["FL", "OK"],
+    "state_names": ["florida", "oklahoma"]
+  },
+  "keywords": {
+    "include": ["remodel", "renovat", "kitchen", "bath", "addition", "general contractor", "home builder", "custom home", "design build", "design-build"],
+    "commercial_only": ["commercial only", "commercial construction", "tenant finish", "tenant improvement", "retail build-out", "industrial"],
+    "residential": ["homeowner", "residential", "your home", "family", "kitchen", "bathroom", "master suite"],
+    "commercial": ["commercial", "tenant", "office build", "retail", "industrial", "property manager"],
+    "unrelated_trades": ["pest control", "plumbing", "plumber", "hvac", "air conditioning", "landscap", "lawn", "roofing", "roofer", "pool", "fence", "towing", "cleaning", "electrician", "garage door", "locksmith"],
+    "premium_services": ["whole home", "whole-home", "addition", "custom home", "design build", "design-build", "master suite", "second story"]
+  },
+  "scoring": {
+    "weights": {"problem": 0.5, "pay": 0.5},
+    "problem_signals": {
+      "no_live_chat": 1.5,
+      "no_click_to_call": 2.0,
+      "no_contact_form": 2.0,
+      "slow_reply_evidence": 3.0,
+      "ads_with_gaps": 2.0,
+      "high_review_velocity": 1.5,
+      "unanswered_reviews": 1.0
+    },
+    "pay_signals": {
+      "residential_focus": 2.0,
+      "crew_size": 2.0,
+      "job_volume": 1.5,
+      "review_count": 1.5,
+      "ads_running": 2.0,
+      "years_in_business": 1.0,
+      "premium_services": 1.5,
+      "gov_contracts": 1.0
+    },
+    "thresholds": {
+      "crew_size_full": 8,
+      "review_count_full": 100,
+      "review_velocity_full_per_month": 6,
+      "years_full": 10,
+      "job_volume_full": 200,
+      "call_min_overall": 5.0,
+      "call_min_problem": 4.0,
+      "call_min_pay": 4.0
+    },
+    "target_offer": {"setup_usd": 10000, "monthly_usd": 2000}
+  },
+  "live": {"enabled": false}
+}
