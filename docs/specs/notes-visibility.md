@@ -127,6 +127,8 @@ CREATE POLICY tenant_insert ON note_mentions FOR INSERT TO kynetic_app, kynetic_
     AND EXISTS (SELECT 1 FROM notes n WHERE n.id = note_id AND n.visibility = 'client'));
 ```
 
+Dry run (2026-12-30): migration steps 1 to 3 and the select, insert and update policies above were tried on a throwaway local Postgres 16 with a minimal `notes` table and synthetic rows (not the real migrations). Results: the old row was backfilled to `client`; a row inserted without `visibility` became `internal`; an owner context of A saw only the client row; app-role inserts with `internal`, inserts with no `visibility`, and `UPDATE ... SET visibility = 'internal'` were all refused by RLS; an admin view-as context of A saw both rows; the same context on B saw none; an `admin` role without an impersonator saw only the client row. The `note_mentions` policy, the functions and the services were not tried.
+
 Why `app_impersonator_id() IS NOT NULL`: in a tenant context the roles `admin` and `va` only appear in a view-as session, which also sets the impersonator. Requiring both means a worker or service context that ever ran with a Kynetic role by mistake still cannot read internal notes.
 
 Which role reads and writes:
@@ -217,7 +219,7 @@ Not applicable because no provider is called.
 
 | What fails | What the user sees | Logged | Retry | Alert | Repair |
 |---|---|---|---|---|---|
-| A new write path forgets to set `visibility` | The note is internal (hidden from the client) instead of leaking | nothing | no | the grep test T-DEF-02 fails in CI | add `visibility: 'client'` to that path |
+| A new write path forgets to set `visibility` | The row gets the default `'internal'`, so the app-role insert is refused by RLS and the save fails with an error; nothing leaks and nothing is saved as the wrong kind | the database error | no | the source scan T-DEF-02 fails in CI first | add `visibility: 'client'` to that path |
 | A client user guesses an internal note id | `NOT_FOUND` | normal request log | no | none | none needed |
 | Kynetic user loses the role mid-session | `FORBIDDEN` on the next call | `audit` denial | no | none | none |
 | Tenant suspended or offboarded | platform functions return `NOT_FOUND` for that tenant | `audit` | no | none | none |
@@ -323,6 +325,7 @@ Each rule is one row. "Read" covers list, open by id, data viewer, search, expor
 | R44 | internal | any create, edit, delete, publish | audit text | `audit` row has actor, tenant and note id, and no note text | T-AUD-01 |
 | R45 | internal | K-ADM-P | notes count shown to client users on a record | count excludes internal notes | T-CNT-01 |
 | R46 | n/a | permission matrix | `notes.internal.read`, `.write`, `.publish` | cells exactly as section 5 | T-MTX-01 |
+| R47 | client | K-ADM-P, K-VA-P | `editInternalNote`, `deleteInternalNote`, `publishInternalNote` or `listInternalNotes` on CL-1 | `NOT_FOUND` for edit, delete and publish, and not listed; CL-1 unchanged (the platform path touches internal notes only) | T-CLV-12 |
 
 Isolation rows required by the template, one per table changed:
 
@@ -354,7 +357,7 @@ T-EX-01, in `notes-visibility-offline.test.ts`:
 5. No caller can create an internal note through the tenant app path, or make a client note internal (T-CRT-02 to T-CRT-05, T-CLV-10).
 6. Internal notes write no mention, notification or email (T-MEN-01, T-MEN-02).
 7. Existing notes stay client-visible after the migration (T-MIG-01).
-8. Client-visible notes behave exactly as today for every role (T-CLV-01 to T-CLV-11).
+8. Client-visible notes behave exactly as today for every role, and the Kynetic platform path cannot change them (T-CLV-01 to T-CLV-12).
 9. Tenant isolation holds for both kinds (T-ISO-01 to T-ISO-06).
 10. Audit rows for internal notes hold no note text (T-AUD-01).
 
