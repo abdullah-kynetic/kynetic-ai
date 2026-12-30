@@ -234,8 +234,9 @@ describe('SPEC-DEMO-A13 and A14 hygiene', () => {
     'tests/integration/sample-remodeling-booking.test.ts',
     '../docs/saas/specs/demo/SPEC-DEMO.md'
   ];
-  // Built from pieces so this file does not trip its own scan.
-  const publicNames = ['Kitchens' + ' Alive', 'Manta' + ' Construction', '123' + ' Remodeling'];
+  // Obviously fictional placeholders, built from pieces so this file does not trip its own scan.
+  // The real names the demo must avoid live in a private list (DEMO_PRIVATE_NAMES_FILE).
+  const publicNames = ['Example' + ' Remodel Co', 'Example' + ' Builders LLC', 'Example' + ' Kitchens Inc'];
   const protectedNames = ['No' + 'ra', 'Em' + 'ily', 'Restor' + 'ation', 'agent_' + '[0-9a-z]{10}'];
   const read = (f: string) => readFileSync(f, 'utf8');
 
