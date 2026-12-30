@@ -13,12 +13,12 @@ Branch: `t3/command-center-offline-tests`, created from `origin/feature/command-
 
 | File | Covers | Tests |
 |---|---|---|
-| `access.test.ts` | `access.ts`: admin can read a synthetic task; VA and non-admin client are refused FORBIDDEN and the callback and storage are never touched; flag off gives NOT_FOUND (checked before role); `asAgent` pins tenant from the token with the system role | 12 |
+| `access.test.ts` | `access.ts`: admin can read a synthetic task; VA and non-admin client are refused FORBIDDEN and the callback and storage are never touched; flag off gives NOT_FOUND (checked before role); `asAgent` pins tenant from the token with the system role | 10 |
 | `route-auth.test.ts` | `route-auth.ts`: anonymous, malformed, client-token, admin-key, unknown, wrong-secret, revoked, wrong-scope and stop-all callers get 401 and no task data; flag off gives 404 before any DB read; per-token rate limit rules; 429 | 14 |
-| `agent-auth.test.ts` | `agent-auth.ts`: token lookup success and every refusal path (no touch on refusal); owner-only issue/list/revoke refused for non-owner admin, VA, client; name validation; one live token per agent | 27 |
-| `service.test.ts` | `service.ts`: views, overdue, ordering, validation rejected before any write, no-op completion writes no log, reorder checks, `refillTemplates` with a fixed clock | 33 |
-| `periods-extra.test.ts` | `periods.ts`: fixed-clock Chicago midnight, week start Monday, year/leap-year rollover, day-31 monthly in short months, no daily backfill, weekly catch-up cap, creation-day floor | 19 |
-| `key-numbers-access.test.ts` | `key-numbers.ts`: empty data gives 0 counts, "No data" (null) for unreadable active clients and for retainers collected; `loadKeyNumbers` refuses VA/client and flag off; active-client filter | 14 |
+| `agent-auth.test.ts` | `agent-auth.ts`: token lookup success and every refusal path (no touch on refusal); owner-only issue/list/revoke refused for non-owner admin, VA, client; name validation; one live token per agent | 23 |
+| `service.test.ts` | `service.ts`: views, overdue, ordering, validation rejected before any write, no-op completion writes no log, reorder checks, `refillTemplates` with a fixed clock | 32 |
+| `periods-extra.test.ts` | `periods.ts`: fixed-clock Chicago midnight, week start Monday, year/leap-year rollover, day-31 monthly in short months, no daily backfill, weekly catch-up cap, creation-day floor | 18 |
+| `key-numbers-access.test.ts` | `key-numbers.ts`: empty data gives 0 counts, "No data" (null) for unreadable active clients and for retainers collected; `loadKeyNumbers` refuses VA/client and flag off; active-client filter | 13 |
 
 Existing tests kept as they were: `agent-token`, `key-numbers`, `nav-and-migration`, `periods`.
 
