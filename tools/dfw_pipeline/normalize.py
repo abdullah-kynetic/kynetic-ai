@@ -89,7 +89,7 @@ def dedupe(records):
         lead = {"sources": [], "aliases": []}
         for r in grp:
             for f in ("place_id", "name", "address", "city", "state", "phone", "website", "category",
-                      "rating", "review_count", "description"):
+                      "rating", "review_count", "description", "reviews"):
                 if r.get(f) not in (None, "") and lead.get(f) in (None, ""):
                     lead[f] = r[f]
             lead["sources"].append({"source": r.get("source", "unknown"), "url": r.get("source_url", ""),
