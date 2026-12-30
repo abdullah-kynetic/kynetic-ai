@@ -122,7 +122,7 @@ def check_tree(repo, ref):
 
 def check_ref(repo, base, ref, base_entries, base_files):
     """What `ref` adds relative to base, and whether that is self-consistent."""
-    res = {"ref": ref, "added": {}, "errors": [], "warnings": []}
+    res = {"ref": ref, "added": {}, "errors": [], "warnings": [], "whens": {}}
     status = git(repo, "diff", "--name-status", "--no-renames", "%s...%s" % (base, ref), "--", MIG_DIR + "/")
     added_sql, journal_changed = [], False
     for line in status.splitlines():
@@ -157,6 +157,7 @@ def check_ref(repo, base, ref, base_entries, base_files):
         base_whens = [e["when"] for e in base_entries if isinstance(e.get("when"), int)]
         for e in added_entries:
             w = e.get("when")
+            res["whens"][e["tag"]] = w
             if not isinstance(w, int):
                 res["errors"].append("journal entry %s has no integer 'when'" % e["tag"])
             elif base_whens and w <= max(base_whens):
@@ -239,6 +240,14 @@ def run(repo, base, refs, out=sys.stdout):
                 files.setdefault((f, b), []).append(ref)
             for (f, _), rs in sorted(files.items()):
                 print("  %s  (on %s)" % (f, ", ".join(rs)), file=out)
+        seen = {}
+        for r in results:
+            for tag, w in r["whens"].items():
+                seen.setdefault(w, {}).setdefault(tag, []).append(r["ref"])
+        for w, tags in sorted(seen.items(), key=lambda kv: str(kv[0])):
+            if len(tags) > 1:
+                print("\nwarning: different migrations share journal 'when' %s (%s); after one merges, drizzle may skip the other"
+                      % (w, ", ".join(sorted(tags))), file=out)
         for p, f, rs in shared(repo, results):
             print("\nshared (same file, same content, stacked branches, not a collision): %s on %s" % (f, ", ".join(rs)), file=out)
     print("\n%s" % ("FAIL: %d problem(s)" % problems if problems else "OK: no collisions or journal problems"), file=out)

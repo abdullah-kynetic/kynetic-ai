@@ -101,6 +101,15 @@ class Tests(unittest.TestCase):
         self.assertIn("1630_demo.sql", out)
         self.assertIn("1630_rules.sql", out)
 
+    def test_same_when_across_branches_warns(self):
+        self.mk("a", "1630_a")
+        self.mk("b", "1650_b")
+        self.r.checkout_main()
+        # mk() gives both the same 'when' (5000 + len(entries))
+        code, out = run(self.r, ["a", "b"])
+        self.assertEqual(code, 0, out)
+        self.assertIn("share journal 'when'", out)
+
     def test_different_prefixes_ok(self):
         self.mk("a", "1630_a")
         self.mk("b", "1650_b")
