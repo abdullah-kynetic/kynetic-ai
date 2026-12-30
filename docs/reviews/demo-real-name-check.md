@@ -20,7 +20,7 @@ No denylist of real businesses was available. kynetic-brain is not reachable fro
 Suspected: none. Unclear: none from the automated scan.
 
 ## Manual inspection (confirmed by reading)
-- Contacts are generated as a first name plus a last initial (`sample-remodeling.ts`, `nextName`), 8 hero people (Priya, Marcus, Dana R., Kevin L., Erin K., Luis G., Hannah W.) and filler first names such as Alex, Blair, Casey. Not identifying. Allowed.
+- Contacts are generated as a first name plus a last initial (`sample-remodeling.ts`, `nextName`), hero people (e.g. Priya, Marcus, Dana R., Kevin L.) and filler first names such as Alex, Blair, Casey. Not identifying. Allowed.
 - Emails are `<key>@example.com`. Phones are built as `+1<area>555<0100+n>` in code, so the regex cannot see them; the existing unit test SPEC-DEMO-A5 asserts `^\+1[2-9]\d\d555(01\d\d)$`. Allowed, but I did not re-run that jest test here.
 - Tenant names are "Sample Remodeling Co." and "(before)"; the audit board is "Remodeler X"; audit text says "Nothing here can identify the business". Review link is `https://example.com/review`. Allowed.
 - Unclear, for Abdullah: the first-name pool and the hero first names could coincide with real people, but without a last name that is not a finding. The G3/G5 audit gap texts describe a real-looking public audit (a reviewer account, "fewer than 15 Google reviews"); the text names no business. Unclear whether it was derived from a real prospect: only Abdullah can say.
