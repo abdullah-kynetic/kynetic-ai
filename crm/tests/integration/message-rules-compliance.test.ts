@@ -10,6 +10,7 @@ import {
   REVIEW_GATING_WORDS,
   REFERRAL_BANNED_WORDS
 } from '@/server/automations/message-rules';
+import { resetEnvCacheForTests } from '@/server/env';
 import { stopJobs } from '@/server/jobs';
 import {
   decideMissedCall,
@@ -63,13 +64,16 @@ const gateOff = { outboundEnabled: false };
 
 async function withEnvOutbound<T>(value: 'true' | undefined, fn: () => Promise<T>): Promise<T> {
   const before = process.env.OUTBOUND_ENABLED;
+  // getEnv() caches its first parse, so reset it or the flag change is silently ignored.
   if (value) process.env.OUTBOUND_ENABLED = value;
   else delete process.env.OUTBOUND_ENABLED;
+  resetEnvCacheForTests();
   try {
     return await fn();
   } finally {
     if (before === undefined) delete process.env.OUTBOUND_ENABLED;
     else process.env.OUTBOUND_ENABLED = before;
+    resetEnvCacheForTests();
   }
 }
 
@@ -376,6 +380,17 @@ describe('a lead marked STOP (opted out) receives nothing, with outbound ON', ()
       expect((await runRow(run)).status).not.toBe('completed');
     }
     expect(blockedSms.sent).toHaveLength(0);
+    // Control: the same setup for a lead who did NOT send STOP does send, so the zero above means something.
+    const control = await lead({ name: 'Test Lead Control 2' });
+    const controlRun = await newRun(control, auto);
+    const before = liveSms.sent.length;
+    await withEnvOutbound('true', () =>
+      deliverAutomationStep(
+        { tenantId: IDS.tenantA, runId: controlRun },
+        { provider: liveSms, emailProvider: liveEmail, now: NOON }
+      )
+    );
+    expect(liveSms.sent.length).toBe(before + 1);
   });
 
   it('reviews: a queued request for an opted-out customer is cancelled, not sent', async () => {
