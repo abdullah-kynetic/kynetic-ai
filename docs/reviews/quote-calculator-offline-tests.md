@@ -26,6 +26,16 @@ npx tsc --noEmit -p .                                        -> 0 errors mention
 npx prettier --check on the new file                         -> clean after --write
 ```
 
+## Integration run (follow-up, throwaway local Postgres 16, synthetic data)
+
+```
+service postgresql start; set postgres password locally
+cd crm && TEST_DATABASE_ADMIN_URL=postgres://postgres:postgres@localhost:5432/postgres \
+  npx vitest run --config vitest.integration.config.ts tests/integration/quote-calculator.test.ts
+-> 1 file, 10 passed
+```
+The existing integration suite passes against a real database, which supports the fakes' assumptions about `public_quote_calculator()` visibility and unique-key duplicates. The offline fakes themselves are still not compared line by line with the real function.
+
 ## Defects
 
 None found in application behavior. Observations only (not changed):
@@ -34,5 +44,5 @@ None found in application behavior. Observations only (not changed):
 
 ## Not verified
 
-- `crm/tests/integration/quote-calculator.test.ts` and the e2e a11y spec were not run (need Postgres and a browser). The fakes mirror `public_quote_calculator()` and the unique-key behavior by assumption, not against a real database.
+- The e2e a11y spec (`tests/e2e/quote-calculator-a11y.spec.ts`) was not run (needs a browser and a running app).
 - `eslint` could not run (the repo's config format is not found by the installed ESLint).
