@@ -17,6 +17,10 @@ Status: built and tested, **not deployed anywhere**. Nothing here sends, posts o
 
 The template never invents reviews, ratings, years in business, license numbers, addresses, staff, photos or "family owned" claims. The build also rejects config text that contains those kinds of claims.
 
+## Disclosure checks
+
+`npm run disclosure` builds each config in memory and flags a missing referral disclosure, invented reviews or ratings, Google Business Profile claims, "licensed" claims, and the name "Laredo Concrete Contractors". If a page says calls are recorded, a recording notice (`id="recording-notice"`) must come before the first call button. Details: `docs/reviews/rank-rent-disclosure-checks.md`.
+
 ## Requirements
 
 Node 18 or newer. There are no runtime dependencies. `npm install` only adds TypeScript for the type check.
