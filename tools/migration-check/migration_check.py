@@ -234,8 +234,11 @@ def run(repo, base, refs, out=sys.stdout):
         for p, owners in cols:
             problems += 1
             print("\nCOLLISION %s:" % p, file=out)
-            for ref, f, _ in owners:
-                print("  %s adds %s" % (ref, f), file=out)
+            files = {}
+            for ref, f, b in owners:
+                files.setdefault((f, b), []).append(ref)
+            for (f, _), rs in sorted(files.items()):
+                print("  %s  (on %s)" % (f, ", ".join(rs)), file=out)
         for p, f, rs in shared(repo, results):
             print("\nshared (same file, same content, stacked branches, not a collision): %s on %s" % (f, ", ".join(rs)), file=out)
     print("\n%s" % ("FAIL: %d problem(s)" % problems if problems else "OK: no collisions or journal problems"), file=out)
