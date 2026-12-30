@@ -83,7 +83,7 @@ const visible = (page, sel) => page.locator(sel).evaluateAll((els) => els.filter
     await page.waitForTimeout(900);
   };
   await runFlow(0);
-  ok('application: even the lowest investment band reaches the booking calendar', await page.locator('.am [data-step="book"]').isVisible() && (await page.locator('.am .cp__day-btn.is-open').count()) > 3 && !page.url().includes('not-a-fit'));
+  ok('application: even the lowest investment band reaches the booking calendar', await page.locator('.am [data-step="book"]').isVisible() && (await page.locator(".am .cp__day-btn.is-open").count()) >= 1 && !page.url().includes('not-a-fit'));
   ok('application: low budget is flagged but the answers are sent', posts.length === 1 && posts[0].lowBudget === true && posts[0].message.includes('LOW BUDGET') && posts[0].answers.invest === 'Under $5,000' && posts[0].phone === '2015550123' && posts[0].answers.niche === 'Other: Pest control' && posts[0].website === 'testco.com' && posts[0].company === 'Test Co');
   await page.keyboard.press('Escape'); await page.waitForTimeout(200);
   await openAudit();

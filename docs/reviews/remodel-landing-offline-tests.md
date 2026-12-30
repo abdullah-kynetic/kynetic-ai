@@ -36,12 +36,12 @@ CHROME_PATH=/opt/pw-browsers/chromium node tests/functional.mjs
 |---|---|
 | `npm run test:offline` (build, then offline suite) | 64/64 passed |
 | `node tests/pages.mjs` | 33/33 passed, 0 failed |
-| `node tests/functional.mjs` | 29/30 passed (1 failure, see D1) |
+| `node tests/functional.mjs` | 29/30 passed before the D1 fix, 30/30 after |
 
 The known `ai_daily_cap` failure did not occur, because these tests do not touch it.
 
 ## Defects (reported, not fixed)
-- D1 (test, not app): existing `tests/functional.mjs` check "application: even the lowest investment band reaches the booking calendar" fails when run on 2026-12-30. It requires more than 3 open weekday slots in the current calendar month, and only 2 weekdays (Dec 30 and 31) remain. The booking calendar itself shows (the next four checks, which book from the same flow, pass). The check is date-dependent and will fail in the last days of any month. Suggested fix: relax to `>= 1` or freeze the clock. Not changed here.
+- D1 (test, not app): existing `tests/functional.mjs` check "application: even the lowest investment band reaches the booking calendar" fails when run on 2026-12-30. It requires more than 3 open weekday slots in the current calendar month, and only 2 weekdays (Dec 30 and 31) remain. The booking calendar itself shows (the next four checks, which book from the same flow, pass). The check is date-dependent and will fail in the last days of any month. Suggested fix: relax to `>= 1` or freeze the clock. Fixed in a follow-up commit (test code only): the check now requires at least 1 open day.
 - D2 (observation): the homepage has no visible control that opens the audit overlay. It opens only through `[data-audit-open]`, `#audit` or the skip link, so the overlay is only reachable by those hooks. Likely intentional (the preview sends Book a call straight to Cal); noted for review.
 
 ## Not verified
