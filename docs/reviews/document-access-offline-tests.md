@@ -26,7 +26,7 @@ bunx vitest run tests/unit/documents-pdf-file.test.ts
   -> 1 file, 11 tests passed
 bunx vitest run --config vitest.integration.config.ts \
   tests/integration/document-access-offline.test.ts tests/integration/documents-m9.test.ts
-  -> 2 files, 26 tests passed (15 new + 2 existing in m9 + the rest of the new file)
+  -> 2 files, 26 tests passed (24 new, 2 existing in documents-m9)
 ```
 
 `bunx tsc --noEmit` reported no errors in document files.
