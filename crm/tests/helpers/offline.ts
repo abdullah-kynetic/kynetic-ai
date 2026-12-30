@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, vi } from 'vitest';
+import { afterEach, beforeEach, vi } from "vitest";
 
 // Makes any unmocked outbound network call fail the test. Postgres on localhost goes through
 // the `postgres` driver's own socket, not these entry points, so database tests are unaffected.
@@ -11,18 +11,18 @@ export class NetworkBlockedError extends Error {
 export function blockNetwork(): void {
   beforeEach(() => {
     vi.stubGlobal(
-      'fetch',
+      "fetch",
       vi.fn(async (input: unknown) => {
         throw new NetworkBlockedError(`fetch ${String(input)}`);
-      })
+      }),
     );
     vi.stubGlobal(
-      'XMLHttpRequest',
+      "XMLHttpRequest",
       class {
         constructor() {
-          throw new NetworkBlockedError('XMLHttpRequest');
+          throw new NetworkBlockedError("XMLHttpRequest");
         }
-      }
+      },
     );
   });
   afterEach(() => {
