@@ -86,7 +86,7 @@ export const AUDIT_GAPS: readonly AuditGap[] = [
   },
   {
     id: 'G3',
-    seen: 'A public review describes an estimate that was never sent and calls that were not returned. One reviewer’s account, not a measured fact.',
+    seen: 'Two invented sample reviews mention a bid that took three weeks to arrive and a voicemail nobody returned. Made-up wording for the demo, not a measured fact.',
     system: 'Quote follow-up'
   },
   {
@@ -96,7 +96,7 @@ export const AUDIT_GAPS: readonly AuditGap[] = [
   },
   {
     id: 'G5',
-    seen: 'Fewer than 15 Google reviews after several years in business, the newest about a year old, and no owner replies.',
+    seen: 'About 60 sample Google reviews, most of them over two years old, and an owner reply on only a few. Invented numbers for the demo.',
     system: 'Review requests'
   },
   {
