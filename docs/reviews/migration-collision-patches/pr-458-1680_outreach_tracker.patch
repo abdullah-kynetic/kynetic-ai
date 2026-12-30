@@ -1,0 +1,37 @@
+From bdb5a401c000cff4c9108c7f9e11a3c896680f97 Mon Sep 17 00:00:00 2001
+From: abdullah-kynetic <abdullah@kyneticai.com>
+Date: Wed, 30 Dec 2026 14:48:54 +0000
+Subject: [PATCH] Renumber migration 1640_outreach_tracker to
+ 1680_outreach_tracker (collision fix)
+
+---
+ ...{1640_outreach_tracker.sql => 1680_outreach_tracker.sql} | 0
+ crm/drizzle/meta/_journal.json                              | 6 +++---
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+ rename crm/drizzle/{1640_outreach_tracker.sql => 1680_outreach_tracker.sql} (100%)
+
+diff --git a/crm/drizzle/1640_outreach_tracker.sql b/crm/drizzle/1680_outreach_tracker.sql
+similarity index 100%
+rename from crm/drizzle/1640_outreach_tracker.sql
+rename to crm/drizzle/1680_outreach_tracker.sql
+diff --git a/crm/drizzle/meta/_journal.json b/crm/drizzle/meta/_journal.json
+index a1e76b8c..c0d77b1d 100644
+--- a/crm/drizzle/meta/_journal.json
++++ b/crm/drizzle/meta/_journal.json
+@@ -1144,10 +1144,10 @@
+       "breakpoints": true
+     },
+     {
+-      "idx": 159,
++      "idx": 164,
+       "version": "7",
+-      "when": 1799448003001,
+-      "tag": "1640_outreach_tracker",
++      "when": 1799534402000,
++      "tag": "1680_outreach_tracker",
+       "breakpoints": true
+     }
+   ]
+-- 
+2.43.0
+

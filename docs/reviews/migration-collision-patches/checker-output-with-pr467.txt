@@ -1,0 +1,29 @@
+base origin/main: 163 migrations, 163 journal entries
+  warning (existing on base): journal has 8 duplicate idx values (drizzle ignores idx; tag and when matter)
+  warning (existing on base): journal 'when' is not increasing in 4 places
+
+origin/pr/457 adds: 1630_demo_generator.sql
+
+origin/pr/462 adds: 1630_demo_generator.sql, 1640_problem_scan.sql, 1641_problem_scan_worker.sql
+
+origin/pr/459 adds: 1650_catalog_playbook_alignment.sql
+
+origin/pr/465 adds: 1660_rank_grid.sql
+
+origin/pr/467 adds: 1630_lead_sites.sql
+
+refs/remotes/tmp/new454 adds: 1670_command_center.sql
+
+refs/remotes/tmp/new458 adds: 1680_outreach_tracker.sql
+
+refs/remotes/tmp/new466 adds: 1690_message_rules.sql
+
+COLLISION 1630:
+  1630_demo_generator.sql  (on origin/pr/457, origin/pr/462)
+  1630_lead_sites.sql  (on origin/pr/467)
+
+warning: different migrations share journal 'when' 1799448002001 (1630_demo_generator, 1630_lead_sites, 1650_catalog_playbook_alignment); after one merges, drizzle may skip the other
+
+shared (same file, same content, stacked branches, not a collision): 1630_demo_generator.sql on origin/pr/457, origin/pr/462
+
+FAIL: 1 problem(s)

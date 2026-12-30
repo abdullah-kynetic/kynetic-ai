@@ -1,0 +1,37 @@
+From 87f49e0ed18e946e4aa40b14da1b1464a078b29b Mon Sep 17 00:00:00 2001
+From: abdullah-kynetic <abdullah@kyneticai.com>
+Date: Wed, 30 Dec 2026 14:48:52 +0000
+Subject: [PATCH] Renumber migration 1640_command_center to 1670_command_center
+ (collision fix)
+
+---
+ .../{1640_command_center.sql => 1670_command_center.sql}    | 0
+ crm/drizzle/meta/_journal.json                              | 6 +++---
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+ rename crm/drizzle/{1640_command_center.sql => 1670_command_center.sql} (100%)
+
+diff --git a/crm/drizzle/1640_command_center.sql b/crm/drizzle/1670_command_center.sql
+similarity index 100%
+rename from crm/drizzle/1640_command_center.sql
+rename to crm/drizzle/1670_command_center.sql
+diff --git a/crm/drizzle/meta/_journal.json b/crm/drizzle/meta/_journal.json
+index 8315357f..a2f1db20 100644
+--- a/crm/drizzle/meta/_journal.json
++++ b/crm/drizzle/meta/_journal.json
+@@ -1144,10 +1144,10 @@
+       "breakpoints": true
+     },
+     {
+-      "idx": 158,
++      "idx": 163,
+       "version": "7",
+-      "when": 1799448002001,
+-      "tag": "1640_command_center",
++      "when": 1799534401000,
++      "tag": "1670_command_center",
+       "breakpoints": true
+     }
+   ]
+-- 
+2.43.0
+

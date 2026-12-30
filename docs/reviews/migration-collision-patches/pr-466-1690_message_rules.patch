@@ -1,0 +1,37 @@
+From 3e76c342180654ea598cd86a144148afee0b77ad Mon Sep 17 00:00:00 2001
+From: abdullah-kynetic <abdullah@kyneticai.com>
+Date: Wed, 30 Dec 2026 14:48:55 +0000
+Subject: [PATCH] Renumber migration 1630_message_rules to 1690_message_rules
+ (collision fix)
+
+---
+ .../{1630_message_rules.sql => 1690_message_rules.sql}      | 0
+ crm/drizzle/meta/_journal.json                              | 6 +++---
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+ rename crm/drizzle/{1630_message_rules.sql => 1690_message_rules.sql} (100%)
+
+diff --git a/crm/drizzle/1630_message_rules.sql b/crm/drizzle/1690_message_rules.sql
+similarity index 100%
+rename from crm/drizzle/1630_message_rules.sql
+rename to crm/drizzle/1690_message_rules.sql
+diff --git a/crm/drizzle/meta/_journal.json b/crm/drizzle/meta/_journal.json
+index 236cf626..f86db0e9 100644
+--- a/crm/drizzle/meta/_journal.json
++++ b/crm/drizzle/meta/_journal.json
+@@ -1144,10 +1144,10 @@
+       "breakpoints": true
+     },
+     {
+-      "idx": 158,
++      "idx": 165,
+       "version": "7",
+-      "when": 1799448002001,
+-      "tag": "1630_message_rules",
++      "when": 1799534403000,
++      "tag": "1690_message_rules",
+       "breakpoints": true
+     }
+   ]
+-- 
+2.43.0
+
