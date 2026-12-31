@@ -158,7 +158,7 @@ Real texts and calls go out only if `PROVIDER_MODE=live` and `OUTBOUND_ENABLED=t
 Owner: A = Abdullah runs it, C = Claude prepares or reads. Every step marked "yes" needs Abdullah's named yes first.
 
 ### Before the day (decisions and prerequisites)
-- [ ] **D-a. Staging first or not (A).** `PHASE-0-PLAN.md` says P0-14 starts only after P0-09 (staging on the Oracle box), P0-12 (gate matrix, done in #301) and P0-17 (line merge, done). P0-09 is still open, and rollout step E1 asks for a run on synthetic data first. Either run staging (`staging.md`) or record a conscious skip.
+- [x] **D-a. Staging first or not (A).** Decided 2026-12-31 (Abdullah, "Skip staging"): P0-09 staging is consciously skipped for this deploy. `PHASE-0-PLAN.md` puts P0-09 before P0-14 and rollout step E1 asks for a synthetic data run first; both are waived for P0-14 only. Why it is acceptable: there are no live paying clients, the migration run is all or nothing, the deploy tool takes a dump first, and preflight P5 checks the one known failure in advance. P0-09 itself stays open.
 - [ ] **D-b. The 9 deploy checks (A).** `STATUS.md` says the check list in `scripts/verify-deploy.sh` waits for your confirmation.
 - [ ] **D-c. The named yes (A).** "Deploy `<40 character sha>` to production, with the 90 migrations 1100 to 1620." A short sha is refused (`bad sha`, seen 2026-11-20).
 
