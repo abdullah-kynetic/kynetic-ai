@@ -135,7 +135,7 @@ These are for other industries and have no portal use: crypto, health and fitnes
 
 **Added 2026-12-31 at Abdullah's ask:** a picture of the finished product, its journeys and performance targets (`00-finished-product.md`), and a verification loop in the shared rules. Two numbers there are my proposals, not his decisions yet: P4 (no route's JavaScript grows more than 10% over its baseline, new routes at most 200 KB gzip) and the data counts in P5 beyond 10,000 contacts.
 
-Each one says what it means for you and for your clients, then my pick. D9 and D10 were added on 2026-12-31 with the rollout phases and are not answered yet.
+Each one says what it means for you and for your clients, then my pick. D9 and D10 were added on 2026-12-31 with the rollout phases. **Answered 2026-12-31:** Abdullah said "Yes to all three" to D9 (no per client switch), D10 (back end catch up P0-14 ships first, as its own deploy) and merging this plan into `main`.
 
 **D1. Approve this plan as the spec before any code.**
 For you: the repo's protocol says no code without an approved spec, and this plan becomes that spec. Nothing gets built until you say yes, and Claude Code follows it part by part. For clients: nothing changes for them until you merge and later deploy. My pick: approve it, with any changes you want first.
