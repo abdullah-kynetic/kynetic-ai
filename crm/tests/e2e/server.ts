@@ -11,6 +11,7 @@ import { E2E_INVOICE_TOKEN, E2E_QUOTE_TOKEN } from './money-links';
 import { CAL_APPOINTMENTS, E2E_MANAGE_PAST_TOKEN, E2E_MANAGE_TOKEN } from './booking-links';
 import { hashToken as hashManageToken } from '../../src/server/appointments/booking-links';
 import { seedShopDemo } from '../../src/server/db/seed/shop-demo';
+import { seedSampleRemodeling } from '../../src/server/demo/sample-remodeling-seed';
 import { seedShopPipeline } from '../helpers/shop';
 
 const port = Number(process.env.E2E_PORT ?? 3100);
@@ -25,6 +26,8 @@ const vaStoragePath = join('/tmp', 'kynetic-crm-e2e-va.json');
 const enrolStoragePath = join('/tmp', 'kynetic-crm-e2e-enrol.json');
 const shopStoragePath = join('/tmp', 'kynetic-crm-e2e-shop.json');
 const emptyShopStoragePath = join('/tmp', 'kynetic-crm-e2e-shop-empty.json');
+const sampleStoragePath = join('/tmp', 'kynetic-crm-e2e-sample.json');
+const SAMPLE_OWNER = 'cccccccc-0000-4000-8000-0000000000f3';
 const SHOP_TENANT = '55555555-5555-4555-8555-555555555555';
 const EMPTY_SHOP_TENANT = '66666666-6666-4666-8666-666666666666';
 const SHOP_OWNER = 'cccccccc-0000-4000-8000-0000000000f1';
@@ -37,7 +40,7 @@ let child: ReturnType<typeof spawn> | undefined;
 
 // Authenticated synthetic storage state. Production builds never enable persona switching.
 async function sessionState(
-  persona: 'owner' | 'staff' | 'admin' | 'va' | 'shop' | 'emptyShop'
+  persona: 'owner' | 'staff' | 'admin' | 'va' | 'shop' | 'emptyShop' | 'sample'
 ): Promise<string> {
   const userId = {
     owner: IDS.ownerA,
@@ -45,7 +48,8 @@ async function sessionState(
     admin: IDS.admin,
     va: IDS.va,
     shop: SHOP_OWNER,
-    emptyShop: EMPTY_SHOP_OWNER
+    emptyShop: EMPTY_SHOP_OWNER,
+    sample: SAMPLE_OWNER
   }[persona];
   const token = randomBytes(32).toString('hex');
   await db!.admin`insert into sessions (user_id, token, expires_at, two_factor_verified_at)
@@ -244,6 +248,13 @@ async function main(): Promise<void> {
     values (${SHOP_TENANT}, 'elevenlabs', 'synthetic-e2e-shop-agent', 'Thanks for calling AA Auto Body.',
       ${JSON.stringify(['What year, make and model is the car?', 'Is this an insurance claim?'])}::jsonb, '+15555550142', false)`;
 
+  // S1-02..06 sample remodeler demo: the seed makes the tenant, this adds a synthetic owner to sign in as.
+  await db.admin`insert into users (id, email, name, email_verified) values
+    (${SAMPLE_OWNER}, 'sample-owner@example.test', 'Sample Owner', true)`;
+  await seedSampleRemodeling(db.admin, { apply: true });
+  await db.admin`insert into memberships (tenant_id, user_id, role)
+    select id, ${SAMPLE_OWNER}, 'owner' from tenants where slug = 'sample-remodeling'`;
+
   // SPEC-2-02 public booking page: one active business with a public service open every day.
   const BOOK_TENANT = '77777777-7777-4777-8777-777777777777';
   const bookHours = Object.fromEntries(
@@ -300,6 +311,7 @@ async function main(): Promise<void> {
   await writeFile(vaStoragePath, await sessionState('va'));
   await writeFile(shopStoragePath, await sessionState('shop'));
   await writeFile(emptyShopStoragePath, await sessionState('emptyShop'));
+  await writeFile(sampleStoragePath, await sessionState('sample'));
   await writeFile(
     enrolStoragePath,
     JSON.stringify({

@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { loadClientBuildState, loadSetupProgress } from '@/server/admin';
 import { loadShellContext } from '@/server/shell';
+import { isSampleDemoSlug } from '@/server/demo/sample-remodeling';
 import { getBusinessSettings } from '@/server/settings/business';
 import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
@@ -204,30 +205,35 @@ export default async function DashboardPage({
           </div>
         </div>
       )}
-      <div className='mt-4 rounded-[var(--radius-card)] bg-card p-4 sm:p-5 border'>
-        <p className='font-medium'>Booking guarantee</p>
-        <p className='text-muted-foreground mt-1 text-sm'>
-          20% more booked appointments than last month, measured over 30 days.
-        </p>
-        {guaranteeCard ? (
-          <>
-            <p className='mt-2 text-sm'>
-              Last month: {guaranteeCard.baseline}. Target: {guaranteeCard.target}. Booked in this
-              window: {guaranteeCard.booked}. {guaranteeCard.daysLeft} days left.
-            </p>
-            <div className='bg-muted mt-3 h-2 rounded'>
-              <div
-                className='bg-primary h-2 rounded'
-                style={{ width: `${guaranteeCard.percent}%` }}
-              />
-            </div>
-          </>
-        ) : (
-          <p className='text-muted-foreground mt-2 text-sm'>
-            Not set yet. Kynetic enters last month&apos;s booked appointments before this starts.
+      {!isSampleDemoSlug(shell?.tenant?.slug) && (
+        <div
+          className='mt-4 rounded-[var(--radius-card)] bg-card p-4 sm:p-5 border'
+          data-testid='guarantee-card'
+        >
+          <p className='font-medium'>Booking guarantee</p>
+          <p className='text-muted-foreground mt-1 text-sm'>
+            20% more booked appointments than last month, measured over 30 days.
           </p>
-        )}
-      </div>
+          {guaranteeCard ? (
+            <>
+              <p className='mt-2 text-sm'>
+                Last month: {guaranteeCard.baseline}. Target: {guaranteeCard.target}. Booked in this
+                window: {guaranteeCard.booked}. {guaranteeCard.daysLeft} days left.
+              </p>
+              <div className='bg-muted mt-3 h-2 rounded'>
+                <div
+                  className='bg-primary h-2 rounded'
+                  style={{ width: `${guaranteeCard.percent}%` }}
+                />
+              </div>
+            </>
+          ) : (
+            <p className='text-muted-foreground mt-2 text-sm'>
+              Not set yet. Kynetic enters last month&apos;s booked appointments before this starts.
+            </p>
+          )}
+        </div>
+      )}
     </PageContainer>
   );
 }

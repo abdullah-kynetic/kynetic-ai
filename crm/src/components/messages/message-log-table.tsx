@@ -1,3 +1,4 @@
+import { NotSentBadge } from '@/components/demo/not-sent-badge';
 import { StatusBadge, type StatusTone } from '@/components/ui/badge';
 import {
   Table,
@@ -21,7 +22,7 @@ const STATUS: Record<MessageStatus, { label: string; tone: StatusTone }> = {
 
 const when = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' });
 
-export function MessageLogTable({ rows }: { rows: MessageLogRow[] }) {
+export function MessageLogTable({ rows, demo = false }: { rows: MessageLogRow[]; demo?: boolean }) {
   return (
     <Table scrollLabel='Messages'>
       <caption className='sr-only'>Messages, newest first</caption>
@@ -50,14 +51,19 @@ export function MessageLogTable({ rows }: { rows: MessageLogRow[] }) {
                 </div>
               </TableCell>
               <TableCell>
-                {r.channel === 'sms' ? 'Text' : 'Email'}, {inbound ? 'received' : 'sent'}
+                {r.channel === 'sms' ? 'Text' : 'Email'},{' '}
+                {inbound ? 'received' : demo ? 'drafted' : 'sent'}
               </TableCell>
               <TableCell className='max-w-md'>
                 {r.subject && <div className='font-medium'>{r.subject}</div>}
                 <div className='text-muted-foreground truncate'>{r.preview}</div>
               </TableCell>
               <TableCell>
-                <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
+                {demo && r.direction === 'outbound' ? (
+                  <NotSentBadge />
+                ) : (
+                  <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
+                )}
                 {r.errorSummary && (
                   <div className='text-destructive mt-1 text-xs'>{r.errorSummary}</div>
                 )}

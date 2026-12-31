@@ -18,6 +18,8 @@ import {
   type ReviewTrendRange
 } from '@/server/reviews';
 import { loadShellContext } from '@/server/shell';
+import { isSampleDemoSlug } from '@/server/demo/sample-remodeling';
+import { NotSentBadge } from '@/components/demo/not-sent-badge';
 import type { Metadata } from 'next';
 import { cookies, headers } from 'next/headers';
 import Link from 'next/link';
@@ -265,9 +267,13 @@ export default async function ReviewsPage({
                     {request.channel === 'sms' ? 'Text' : 'Email'}
                   </TableCell>
                   <TableCell>
-                    <Badge variant={request.status === 'queued' ? 'info' : 'neutral'}>
-                      {request.status}
-                    </Badge>
+                    {isSampleDemoSlug(tenant.slug) ? (
+                      <NotSentBadge />
+                    ) : (
+                      <Badge variant={request.status === 'queued' ? 'info' : 'neutral'}>
+                        {request.status}
+                      </Badge>
+                    )}
                   </TableCell>
                   <TableCell className='whitespace-nowrap'>
                     {timeLabel(request.requestedAt)}

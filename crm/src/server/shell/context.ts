@@ -17,7 +17,14 @@ export type ShellContext = {
   /** Kynetic staff keep their Kynetic role; client users carry their tenant role. */
   role: ShellRole;
   /** Null for Kynetic staff who are not acting inside a tenant. */
-  tenant: { id: string; name: string; logoUrl: string | null; primaryColor: string | null } | null;
+  tenant: {
+    id: string;
+    name: string;
+    /** Used to recognise the sample demo tenants (S1-03). Optional so test doubles need not set it. */
+    slug?: string;
+    logoUrl: string | null;
+    primaryColor: string | null;
+  } | null;
   /** Plain data for ModulesProvider (DC-057). */
   modules: { keys: ModuleKey[]; crmLevel: CrmLevel | null };
   /** Set while a Kynetic user is viewing this tenant as the client (F-57); drives the banner. */
@@ -33,9 +40,12 @@ export type ShellDeps = {
   getUser: (headers: Headers) => Promise<AuthUser | null>;
   /** The tenants the user belongs to, active ones only, in a stable order. */
   listMemberships: (userId: string) => Promise<{ tenantId: string; role: 'owner' | 'staff' }[]>;
-  loadTenant: (
-    ctx: TenantContextInput
-  ) => Promise<{ name: string; logoUrl: string | null; primaryColor: string | null } | null>;
+  loadTenant: (ctx: TenantContextInput) => Promise<{
+    name: string;
+    slug?: string;
+    logoUrl: string | null;
+    primaryColor: string | null;
+  } | null>;
   loadModules: (ctx: TenantContextInput) => Promise<ShellContext['modules']>;
   /** The caller's open view-as session for this cookie, if any. */
   resolveViewAs?: (user: AuthUser, cookie: string | undefined) => Promise<ActiveViewAs | null>;
@@ -73,6 +83,7 @@ const defaultDeps: ShellDeps = {
       tx
         .select({
           name: schema.tenants.name,
+          slug: schema.tenants.slug,
           logoUrl: schema.tenants.logoUrl,
           primaryColor: schema.tenants.primaryColor
         })
