@@ -1,0 +1,94 @@
+{
+  "hex": [
+    {
+      "file": "src/app/global-error.tsx",
+      "line": "background: '#FAF8F5',",
+      "values": ["#FAF8F5"],
+      "reason": "Must render when the root layout and theme failed to load."
+    },
+    {
+      "file": "src/app/global-error.tsx",
+      "line": "color: '#14100C'",
+      "values": ["#14100C"],
+      "reason": "Must render when the root layout and theme failed to load."
+    },
+    {
+      "file": "src/app/global-error.tsx",
+      "line": "<p style={{ color: '#5C5650', marginBottom: '1.25rem' }}>",
+      "values": ["#5C5650"],
+      "reason": "Must render when the root layout and theme failed to load."
+    },
+    {
+      "file": "src/app/global-error.tsx",
+      "line": "border: '1px solid #857D72',",
+      "values": ["#857D72"],
+      "reason": "Must render when the root layout and theme failed to load."
+    },
+    {
+      "file": "src/app/global-error.tsx",
+      "line": "background: '#14100C',",
+      "values": ["#14100C"],
+      "reason": "Must render when the root layout and theme failed to load."
+    },
+    {
+      "file": "src/app/global-error.tsx",
+      "line": "color: '#FFFFFF',",
+      "values": ["#FFFFFF"],
+      "reason": "Must render when the root layout and theme failed to load."
+    },
+    {
+      "file": "src/app/layout.tsx",
+      "line": "themeColor: '#faf8f5',",
+      "values": ["#faf8f5"],
+      "reason": "Browser theme-color meta tag, which cannot read a CSS variable."
+    },
+    {
+      "file": "src/app/admin/clients/new/onboarding-form.tsx",
+      "line": "type='color' defaultValue='#d9662a'",
+      "values": ["#d9662a"],
+      "reason": "Data: starting value of the client's chosen color (a color input needs hex)."
+    },
+    {
+      "file": "src/app/dashboard/settings/branding/branding-form.tsx",
+      "line": "placeholder='#d9662a'",
+      "values": ["#d9662a"],
+      "reason": "Data: example of the hex text a client types for their color."
+    },
+    {
+      "file": "src/components/forms/fields/color-field.tsx",
+      "line": "placeholder='#000000'",
+      "values": ["#000000"],
+      "reason": "Data: example of the hex text a user types into a color field."
+    },
+    {
+      "file": "src/components/field/visit-screen.tsx",
+      "line": "ctx.strokeStyle = '#281F1C';",
+      "values": ["#281F1C"],
+      "reason": "Data: ink saved into the signature image. A canvas cannot read a CSS variable, and the ink must not turn light in dark mode."
+    },
+    {
+      "file": "src/components/ui/chart.tsx",
+      "line": "[&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-border/50",
+      "values": ["#ccc", "#fff", "#ccc", "#ccc", "#fff"],
+      "reason": "Selectors that match the Recharts default colors in order to replace them with tokens."
+    }
+  ],
+  "modeIndependentTokens": {
+    "--font-": "Typefaces are the same in both modes.",
+    "--radius": "Corner sizes are the same in both modes.",
+    "--shadow-x": "Shadow geometry is the same in both modes.",
+    "--shadow-y": "Shadow geometry is the same in both modes.",
+    "--shadow-blur": "Shadow geometry is the same in both modes.",
+    "--shadow-spread": "Shadow geometry is the same in both modes.",
+    "--shadow-opacity": "Shadow strength is the same in both modes.",
+    "--shadow-color": "Base shadow color is the same in both modes.",
+    "--shadow-2xs": "Elevation steps are the same in both modes.",
+    "--shadow-xs": "Elevation steps are the same in both modes.",
+    "--shadow-sm": "Elevation steps are the same in both modes.",
+    "--shadow": "Elevation steps are the same in both modes.",
+    "--shadow-md": "Elevation steps are the same in both modes.",
+    "--shadow-lg": "Elevation steps are the same in both modes.",
+    "--shadow-xl": "Elevation steps are the same in both modes.",
+    "--shadow-2xl": "Elevation steps are the same in both modes."
+  }
+}
