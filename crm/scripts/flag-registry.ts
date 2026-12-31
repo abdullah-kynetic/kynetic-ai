@@ -157,6 +157,16 @@ export const FLAG_META: Record<string, { owner: string; turnsOn: string }> = {
     turnsOn:
       'Set true to let visitors attach photos to hosted forms (SPEC-5-06). Real tenants only after his yes; PDFs stay off per form until a scanner is chosen (OQ-5-11).'
   },
+  RANK_GRID_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn:
+      'Set true to show the local rank grid heatmap and the Google Business Profile checklist on the SEO screen, and to let a Kynetic admin add runs. Each business also needs the seo module. Stub sample data and file import only; sends nothing.'
+  },
+  RANK_GRID_PAID_PROVIDER_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn:
+      'Set true to allow a paid rank lookup provider (DataForSEO) for the rank grid. Also needs PROVIDER_MODE=live, credentials, a per-client budget in the client rank grid settings, and a named yes. Each lookup costs money. Live change.'
+  },
   SEO_ENABLED: {
     owner: 'Abdullah',
     turnsOn:

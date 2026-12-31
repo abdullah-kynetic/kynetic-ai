@@ -474,3 +474,6 @@ Found 2026-12-16 by P0-01. Flow map row L1 (L4, L10 mapped by S3-02; D2, D6, G1,
 
 ### KI-050: Open PRs that add tests for pending ids fail spec-trace until they delete the line (low, 2026-12-17)
 Since T0-T, a test for an id listed in `docs/saas/specs/phase-<n>/TRACE-PENDING.txt` makes `spec-trace` fail ("now has a test: remove it"). PRs opened before T0-T merged (#342) need to delete their newly tested ids from the phase list when they rebase on main.
+
+### KI-052: SEO page crashes on a monthly report with an empty summary (low, 2026-12-25)
+Found while taking rank grid screenshots. `crm/src/app/dashboard/reputation/seo/page.tsx` reads `summary.highlights.map(...)`; the shared test fixture inserts a report with summary `{}`, which makes the page throw. Real reports always carry highlights (built by `buildSeoSummary`), so only fixture data triggers it. Not fixed here; not on the rank grid path.

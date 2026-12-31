@@ -289,6 +289,12 @@ async function seedTenant(
   await admin`insert into seo_rank_snapshots (tenant_id, keyword_id, captured_on, position, source) values (${t}, ${seoKw.id}, date '2020-01-01', 5, 'stub')`;
   await admin`insert into seo_citations (tenant_id, directory, status, checked_on, source) values (${t}, 'Fixture directory', 'listed', date '2020-01-01', 'stub')`;
   await admin`insert into seo_reports (tenant_id, period_start, summary) values (${t}, date '2020-01-01', '{}'::jsonb)`;
+  // SPEC-SEO addendum: one row in each rank grid and GBP table, so the isolation checks see both tenants.
+  await admin`insert into rank_grid_settings (tenant_id) values (${t})`;
+  const [gridRun] =
+    await admin`insert into rank_grid_runs (tenant_id, keyword, grid_shape, point_count, radius_miles, center_lat, center_lng, ran_on, source, provider, is_sample) values (${t}, 'fixture keyword', 'hex', 7, 3, 33.2, -96.6, date '2020-01-01', 'sample', 'stub', true) returning id`;
+  await admin`insert into rank_grid_points (tenant_id, run_id, point_index, lat, lng, status, rank) values (${t}, ${gridRun.id}, 0, 33.2, -96.6, 'ranked', 4)`;
+  await admin`insert into gbp_checklist_items (tenant_id, item_key, title) values (${t}, 'fixture_gbp', 'Fixture GBP item')`;
   const [auto] =
     await admin`insert into automations (tenant_id, kind, template_key, name) values (${t}, 'template', 'speed_to_lead', 'Speed to lead') returning id`;
   await admin`insert into automation_steps (tenant_id, automation_id, position, channel) values (${t}, ${auto.id}, 1, 'sms')`;

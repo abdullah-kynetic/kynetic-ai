@@ -634,3 +634,7 @@ Branch `claude/project-thread-mupdvh`, migration 1402, repo only, not deployed, 
 ### 2026-12-23: S4-A2 AI receptionist, inbound only (SPEC-S4-A2)
 
 Branch `claude/s4-a2`, migration 1570, repo only, not deployed, flag `AI_RECEPTIONIST_ENABLED` off, module `ai_receptionist` added and switched on for no client. Settings (answer mode, greeting, what it may say, handoff number, escalation words), call log and ordered transcript through a stub voice provider with one inbound-only method. Escalation hands off or asks for a callback; price questions always become a callback and never get a number. A "needs a person" list keeps every handed-off call until staff review it. A test reads the module source and the provider to prove it cannot place a call. No Retell or ElevenLabs write. Spec: `docs/saas/specs/stage4/SPEC-S4-A2-ai-receptionist.md`.
+
+### 2026-12-25: Local rank grid and GBP checklist (SPEC-SEO addendum)
+
+Branch `feature/rank-grid-gbp`, migration 1660, repo only, not deployed, flags `RANK_GRID_ENABLED` and `RANK_GRID_PAID_PROVIDER_ENABLED` off. Per-client heatmap and GBP checklist on the SEO page, built on the SEO module and its `seo` module switch. Hex (default) and square grid layouts, stub sample data (labelled), CSV or JSON import (including a best-effort legends-geogrid reader), and a paid DataForSEO path that is off, needs live mode and credentials, and stops before any call when the per-client budget would be passed. Not tested against a real account. See `docs/rank-grid/README.md`.

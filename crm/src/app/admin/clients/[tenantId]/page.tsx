@@ -101,7 +101,8 @@ export default async function ClientOverviewPage({
               ['Import', `${base}/imports`],
               ['Webhooks', `${base}/webhooks`],
               ['Tokens and Presence', `${base}/service-tokens`],
-              ['Online presence', `${base}/presence`]
+              ['Online presence', `${base}/presence`],
+              ['Rank grid and GBP', `${base}/rank-grid`]
             ].map(([label, href]) => (
               <Link
                 key={href}

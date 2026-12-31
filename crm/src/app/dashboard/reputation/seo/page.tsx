@@ -1,5 +1,7 @@
 import { PortalPageContainer as PageContainer } from '@/components/layout/page-container';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { RankGridSection } from '@/components/seo/rank-grid-section';
+import { getRankGridOverview } from '@/server/rank-grid';
 import { getSeoOverview, type SeoReportSummary } from '@/server/seo';
 import { isModuleEnabled } from '@/server/modules';
 import { loadShellContext } from '@/server/shell';
@@ -11,7 +13,14 @@ export const dynamic = 'force-dynamic';
 
 const label = (s: string) => s.replaceAll('_', ' ');
 
-export default async function SeoPage() {
+const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+
+export default async function SeoPage({
+  searchParams
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const query = await searchParams;
   const [cookieStore, requestHeaders] = await Promise.all([cookies(), headers()]);
   const shell = await loadShellContext(
     requestHeaders,
@@ -24,6 +33,10 @@ export default async function SeoPage() {
   const ctx = { tenantId: shell.tenant.id, userId: shell.user.id, role: shell.role };
   if (!(await isModuleEnabled(ctx, 'seo'))) forbidden();
   const { checklist, keywords, citations, reports } = await getSeoOverview(ctx);
+  const runParam = one(query.run);
+  const grid = await getRankGridOverview(ctx, {
+    runId: runParam && /^[0-9a-f-]{36}$/i.test(runParam) ? runParam : undefined
+  });
   const latest = reports[0];
   const summary = latest?.summary as SeoReportSummary | undefined;
   return (
@@ -121,6 +134,11 @@ export default async function SeoPage() {
           </CardContent>
         </Card>
       </div>
+      {grid.enabled && (
+        <div className='mt-4'>
+          <RankGridSection data={grid} basePath='/dashboard/reputation/seo' canWrite={false} />
+        </div>
+      )}
     </PageContainer>
   );
 }
