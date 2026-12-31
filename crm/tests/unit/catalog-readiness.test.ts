@@ -33,6 +33,11 @@ describe('SPEC-PR-03 catalog readiness', () => {
     expect(Object.keys(CATALOG_READINESS).sort()).toEqual([...NINE].sort());
   });
 
+  it('SPEC-PR-03-A4 bundled systems name the catalog row they are sold inside', () => {
+    expect(readinessFor('ai_receptionist')!.bundledInto).toBe('speed_to_lead');
+    expect(readinessFor('estimate_reminders')!.bundledInto).toBe('quote_follow_up');
+  });
+
   it('SPEC-PR-03-A3 an unknown key has no readiness', () => {
     expect(readinessFor('hand_added_system')).toBeNull();
   });

@@ -36,6 +36,8 @@ export type CatalogItem = {
   anchorMonthlyCents: number | null;
   needsConsent: boolean;
   status: 'draft' | 'approved';
+  /** core = on the Phase 1 menu, add_on = sold on top, custom_project = a custom-project wedge. */
+  placement: 'core' | 'add_on' | 'custom_project';
   sortOrder: number;
   updatedAt: string;
 };
@@ -67,11 +69,13 @@ const itemFields = {
   anchorSetupCents: cents.nullable(),
   anchorMonthlyCents: cents.nullable(),
   needsConsent: z.boolean(),
+  placement: z.enum(['core', 'add_on', 'custom_project']),
   sortOrder: z.number().int().min(0).max(10_000)
 };
 const itemCreate = z.strictObject({
   key: z.string().regex(/^[a-z][a-z0-9_]{1,59}$/),
-  ...itemFields
+  ...itemFields,
+  placement: itemFields.placement.default('core')
 });
 const itemUpdate = z
   .strictObject({ id: z.uuid(), ...itemFields })
@@ -103,6 +107,7 @@ const ITEM_COLUMNS: Record<string, string> = {
   anchorSetupCents: 'anchor_setup_cents',
   anchorMonthlyCents: 'anchor_monthly_cents',
   needsConsent: 'needs_consent',
+  placement: 'placement',
   sortOrder: 'sort_order'
 };
 
@@ -148,6 +153,7 @@ type ItemRow = {
   anchor_monthly_cents: number | null;
   needs_consent: boolean;
   status: 'draft' | 'approved';
+  placement: 'core' | 'add_on' | 'custom_project';
   sort_order: number;
   updated_at: string;
 };
@@ -162,6 +168,7 @@ const mapItem = (r: ItemRow): CatalogItem => ({
   anchorMonthlyCents: r.anchor_monthly_cents,
   needsConsent: r.needs_consent,
   status: r.status,
+  placement: r.placement,
   sortOrder: r.sort_order,
   updatedAt: String(r.updated_at)
 });
@@ -256,8 +263,8 @@ export async function createCatalogItem(
     caller,
     async (tx, tenantId) => {
       const rows = await tx.execute<ItemRow>(
-        sql`insert into pricing_catalog_items(tenant_id,key,name,phase,setup_cents,monthly_cents,anchor_setup_cents,anchor_monthly_cents,needs_consent,sort_order,updated_by)
-          values(${tenantId},${i.key},${i.name},${i.phase},${i.setupCents},${i.monthlyCents},${i.anchorSetupCents},${i.anchorMonthlyCents},${i.needsConsent},${i.sortOrder},${caller.id})
+        sql`insert into pricing_catalog_items(tenant_id,key,name,phase,setup_cents,monthly_cents,anchor_setup_cents,anchor_monthly_cents,needs_consent,placement,sort_order,updated_by)
+          values(${tenantId},${i.key},${i.name},${i.phase},${i.setupCents},${i.monthlyCents},${i.anchorSetupCents},${i.anchorMonthlyCents},${i.needsConsent},${i.placement},${i.sortOrder},${caller.id})
           on conflict(tenant_id,key) do nothing returning *`
       );
       if (!rows[0]) throw new AppError('CONFLICT');
@@ -339,8 +346,8 @@ export async function setCatalogItemStatus(
 }
 
 /**
- * SPEC-PR-02: make sure the nine Phase 1 systems exist for this workspace. The rows come from the
- * database function in migration 1495; this code holds no price. Existing rows are never overwritten,
+ * SPEC-PR-02: make sure the seven Phase 1 catalog systems exist for this workspace. The rows come from the
+ * database function (latest in migration 1650); this code holds no price. Existing rows are never overwritten,
  * so an edit survives. Returns how many rows were added.
  */
 export async function ensurePhase1Catalog(

@@ -21,18 +21,16 @@ const EXPECTED: Record<string, [number, number, string]> = {
   speed_to_lead: [300000, 60000, 'draft'],
   review_requests: [100000, 20000, 'draft'],
   full_seo: [250000, 100000, 'draft'],
-  ai_receptionist: [200000, 50000, 'draft'],
-  estimate_reminders: [50000, 10000, 'draft'],
   referral_requests: [100000, 20000, 'draft'],
   quote_calculator: [250000, 30000, 'draft']
 };
 
 describe('SPEC-PR-02 Phase 1 catalog seed', () => {
-  it('SPEC-PR-02-A1 seeds nine rows with the exact prices and draft marks', async () => {
-    expect(await ensurePhase1Catalog(caller, { db: a.db })).toBe(9);
+  it('SPEC-PR-02-A1 seeds seven rows with the exact prices, draft marks and placements', async () => {
+    expect(await ensurePhase1Catalog(caller, { db: a.db })).toBe(7);
     const items = await listPricingCatalog(caller, { db: a.db });
     const rows = items.filter((i) => i.key in EXPECTED);
-    expect(rows).toHaveLength(9);
+    expect(rows).toHaveLength(7);
     for (const i of rows) {
       const [setup, monthly, status] = EXPECTED[i.key]!;
       expect([i.setupCents, i.monthlyCents, i.status, i.phase]).toEqual([
@@ -42,6 +40,17 @@ describe('SPEC-PR-02 Phase 1 catalog seed', () => {
         1
       ]);
     }
+  });
+
+  it('SPEC-PR-02-A1b receptionist and estimate reminders have no row; SEO is an add-on and the calculator a wedge', async () => {
+    const items = await listPricingCatalog(caller, { db: a.db });
+    const keys = items.map((i) => i.key);
+    expect(keys).not.toContain('ai_receptionist');
+    expect(keys).not.toContain('estimate_reminders');
+    const place = Object.fromEntries(items.map((i) => [i.key, i.placement]));
+    expect(place.full_seo).toBe('add_on');
+    expect(place.quote_calculator).toBe('custom_project');
+    expect(place.speed_to_lead).toBe('core');
   });
 
   it('SPEC-PR-02-A2 reactivation requires documented consent and no other system does', async () => {

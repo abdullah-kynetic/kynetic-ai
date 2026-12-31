@@ -9,6 +9,11 @@ import {
   type CatalogItem
 } from '@/server/agency/pricing';
 import { readinessFor, readinessLabel } from '@/server/agency/catalog-readiness';
+import {
+  MANAGED_AI_TEAM_NOTE,
+  PLACEMENT_LABEL,
+  PLACEMENT_ORDER
+} from '@/server/agency/catalog-placement';
 import { CONSENT_LABEL } from '@/server/proposals/consent-flag';
 import { LIST_PRICE_NOTE } from '@/server/proposals/lines';
 import { agencyCaller } from '../caller';
@@ -63,7 +68,7 @@ function ItemForm({ item }: { item?: CatalogItem }) {
         />
       </label>
       <label htmlFor={`pr-monthly-${k}`}>
-        Monthly (USD)
+        Managed AI Team, monthly (USD)
         <Input
           id={`pr-monthly-${k}`}
           name='monthly'
@@ -117,6 +122,21 @@ function ItemForm({ item }: { item?: CatalogItem }) {
           min='0'
           defaultValue={item?.sortOrder ?? 0}
         />
+      </label>
+      <label htmlFor={`pr-place-${k}`}>
+        Placement
+        <select
+          id={`pr-place-${k}`}
+          name='placement'
+          defaultValue={item?.placement ?? 'core'}
+          className='border-input h-9 w-full rounded-md border bg-transparent px-2'
+        >
+          {(Object.keys(PLACEMENT_LABEL) as CatalogItem['placement'][]).map((p) => (
+            <option key={p} value={p}>
+              {PLACEMENT_LABEL[p]}
+            </option>
+          ))}
+        </select>
       </label>
       <label htmlFor={`pr-consent-${k}`}>
         <input
@@ -177,29 +197,39 @@ export default async function AgencyPricing() {
       <section className='agency-panel space-y-3'>
         <h2 className='font-medium'>Phase 1 systems</h2>
         <p>{LIST_PRICE_NOTE}</p>
-        {items.map((item) => (
-          <article key={item.id} className='space-y-2'>
-            <h3>
-              {item.name} · {item.status === 'approved' ? 'Approved' : 'Draft'}
-            </h3>
-            <p>
-              Readiness: {readinessLabel(readinessFor(item.key))}
-              {item.needsConsent ? ` · ${CONSENT_LABEL}` : ''}
-            </p>
-            <ItemForm item={item} />
-            <form action={setCatalogStatusAction}>
-              <input type='hidden' name='id' value={item.id} />
-              <input
-                type='hidden'
-                name='status'
-                value={item.status === 'approved' ? 'draft' : 'approved'}
-              />
-              <Button type='submit' variant='outline'>
-                {item.status === 'approved' ? 'Return to draft' : 'Approve price'}
-              </Button>
-            </form>
-          </article>
-        ))}
+        <p>{MANAGED_AI_TEAM_NOTE}</p>
+        {PLACEMENT_ORDER.map((place) =>
+          items.some((i) => i.placement === place) ? (
+            <section key={place} className='space-y-3'>
+              <h3 className='font-medium'>{PLACEMENT_LABEL[place]}</h3>
+              {items
+                .filter((i) => i.placement === place)
+                .map((item) => (
+                  <article key={item.id} className='space-y-2'>
+                    <h4>
+                      {item.name} · {item.status === 'approved' ? 'Approved' : 'Draft'}
+                    </h4>
+                    <p>
+                      Readiness: {readinessLabel(readinessFor(item.key))}
+                      {item.needsConsent ? ` · ${CONSENT_LABEL}` : ''}
+                    </p>
+                    <ItemForm item={item} />
+                    <form action={setCatalogStatusAction}>
+                      <input type='hidden' name='id' value={item.id} />
+                      <input
+                        type='hidden'
+                        name='status'
+                        value={item.status === 'approved' ? 'draft' : 'approved'}
+                      />
+                      <Button type='submit' variant='outline'>
+                        {item.status === 'approved' ? 'Return to draft' : 'Approve price'}
+                      </Button>
+                    </form>
+                  </article>
+                ))}
+            </section>
+          ) : null
+        )}
         {items.length === 0 ? <p>No systems yet. Add the first one below.</p> : null}
         <h3>Add a system</h3>
         <ItemForm />

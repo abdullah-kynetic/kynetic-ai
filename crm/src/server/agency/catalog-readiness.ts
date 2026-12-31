@@ -5,13 +5,15 @@ export type Readiness = {
   /** Module keys (src/server/modules/keys.ts) that deliver it. Empty when catalog only, or when the system has no module key of its own (estimate_reminders). */
   modules: string[];
   note: string;
+  /** Catalog key this system is sold inside, when it no longer has its own catalog row. */
+  bundledInto?: string;
 };
 
 export const CATALOG_READINESS: Record<string, Readiness> = {
   speed_to_lead: {
     status: 'existing',
     modules: ['alex_core', 'missed_call_textback'],
-    note: 'Speed to lead with missed-call text-back bundled'
+    note: 'Speed to Lead with missed-call text-back and inbound call answering bundled'
   },
   quote_follow_up: {
     status: 'existing',
@@ -31,17 +33,19 @@ export const CATALOG_READINESS: Record<string, Readiness> = {
   full_seo: {
     status: 'existing',
     modules: ['seo'],
-    note: 'Full SEO module: checklist, rank and listing checks, monthly report (flag off)'
+    note: 'Add-on. Full SEO module: checklist, rank and listing checks, monthly report (flag off)'
   },
   ai_receptionist: {
     status: 'existing',
     modules: ['ai_receptionist'],
-    note: 'AI receptionist module: inbound calls only, stub voice provider (flag off)'
+    note: 'Bundled into Speed to Lead. AI receptionist module: inbound calls only, stub voice provider (flag off)',
+    bundledInto: 'speed_to_lead'
   },
   estimate_reminders: {
     status: 'existing',
     modules: [],
-    note: 'Estimate reminders ride on booking; no module key of its own, a per-client setting turns it on (flag off)'
+    note: 'Grouped under quote follow-up. Rides on booking; no module key of its own, a per-client setting turns it on (flag off)',
+    bundledInto: 'quote_follow_up'
   },
   referral_requests: {
     status: 'existing',
@@ -51,7 +55,7 @@ export const CATALOG_READINESS: Record<string, Readiness> = {
   quote_calculator: {
     status: 'existing',
     modules: ['quote_calculator'],
-    note: 'Quote calculator module: embeddable estimate page (flag off)'
+    note: 'Custom-project wedge. Quote calculator module: embeddable estimate page (flag off)'
   }
 };
 

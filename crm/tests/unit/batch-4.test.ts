@@ -168,7 +168,11 @@ describe('proposal pricing lines', () => {
         monthlyCents: 120000,
         installments: [175000, 175000]
       })
-    ).toEqual(['Setup: $3,500', 'Setup paid in 2 parts: $1,750, $1,750', 'Monthly: $1,200']);
+    ).toEqual([
+      'Setup: $3,500',
+      'Setup paid in 2 parts: $1,750, $1,750',
+      'Managed AI Team: $1,200 a month'
+    ]);
     expect(pricingLines({ setupCents: 50000, monthlyCents: null, installments: [] })).toEqual([
       'Setup: $500',
       'No monthly fee'
