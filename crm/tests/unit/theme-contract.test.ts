@@ -33,9 +33,7 @@ function scan(pattern: RegExp): Hit[] {
 
 const show = (h: Hit) => `${h.file}:${h.line} ${h.values.join(' ')}`;
 const covers = (entry: (typeof allow.hex)[number], h: Hit) =>
-  entry.file === h.file &&
-  h.text.includes(entry.line) &&
-  entry.values.join() === h.values.join();
+  entry.file === h.file && h.text.includes(entry.line) && entry.values.join() === h.values.join();
 
 /** Custom properties declared in the first block that starts with `selector {`. */
 function tokens(css: string, selector: string): Set<string> {
