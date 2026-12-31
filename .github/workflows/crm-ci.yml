@@ -92,6 +92,10 @@ jobs:
         env:
           CI: 'true'
           TEST_DATABASE_ADMIN_URL: postgres://postgres:postgres@localhost:5432/postgres
+      - run: bun run test:e2e:command-center
+        env:
+          CI: 'true'
+          TEST_DATABASE_ADMIN_URL: postgres://postgres:postgres@localhost:5432/postgres
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

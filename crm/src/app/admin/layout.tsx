@@ -9,11 +9,12 @@ import { listAdminTenantOverview } from '@/server/admin';
 import { AGENCY_SYNTHETIC_SLUG } from '@/server/agency/constants';
 import { DEMO_CLIENT_PROFILES } from '@/server/db/seed/demo-client-profiles';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
-import { adminNavGroups } from '@/config/nav-config';
+import { adminNavGroups, withCommandCenterNav } from '@/config/nav-config';
 import { visibleNavGroups } from '@/config/nav-registry';
 import { decideAdminAccess } from '@/server/admin';
 import { resolveViewAs, VIEW_AS_COOKIE } from '@/server/impersonation';
 import { roleLabel } from '@/server/shell';
+import { commandCenterEnabled } from '@/server/command-center/access';
 import type { Metadata } from 'next';
 import { cookies, headers } from 'next/headers';
 import { forbidden, redirect, unauthorized } from 'next/navigation';
@@ -44,8 +45,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   const defaultOpen = cookieStore.get('sidebar_state')?.value !== 'false';
   const { user, role } = access;
+  // The Command Center only exists while its flag is on, and only for the admin role.
   const groups = visibleNavGroups(
-    adminNavGroups,
+    commandCenterEnabled() ? withCommandCenterNav(adminNavGroups) : adminNavGroups,
     { keys: new Set(['platform']), crmLevel: null },
     role
   );

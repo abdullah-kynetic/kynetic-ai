@@ -3,6 +3,7 @@
 @import 'tw-animate-css';
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant ds (html[data-look='ds'] &);
 
 /* Base UI exposes orientation as data-orientation="…"; the base-nova
    components style it via these shorthand variants. */

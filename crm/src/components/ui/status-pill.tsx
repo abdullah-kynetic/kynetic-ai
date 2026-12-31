@@ -20,6 +20,7 @@ const dotTone: Record<Tone, string> = {
 export function StatusPill({ tone, children }: { tone: Tone; children: ReactNode }) {
   return (
     <span
+      data-slot='status-pill'
       className={cn(
         'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium',
         pillTone[tone]

@@ -4,6 +4,8 @@ const port = Number(process.env.E2E_PORT ?? 3100);
 
 export default defineConfig({
   testDir: './tests/e2e',
+  // Command Center specs need COMMAND_CENTER_ENABLED, which is off in the shared run (see test:e2e:command-center).
+  testIgnore: process.env.E2E_COMMAND_CENTER ? [] : ['**/command-center.spec.ts'],
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,

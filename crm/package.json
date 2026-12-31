@@ -18,6 +18,7 @@
     "test": "vitest run",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "test:e2e": "playwright test",
+    "test:e2e:command-center": "E2E_COMMAND_CENTER=1 E2E_PORT=3101 playwright test tests/e2e/command-center.spec.ts",
     "e2e:server": "bun tests/e2e/server.ts",
     "demo": "bun tests/demo/serve.ts",
     "check": "bun run typecheck && bun run lint && bun run format:check && bun run test",

@@ -187,6 +187,11 @@ export const FLAG_META: Record<string, { owner: string; turnsOn: string }> = {
     turnsOn:
       'Set true to show message pictures as stub tiles in the inbox (SPEC-S3-07). The portal never loads the provider media address; real storage and scanning wait for OQ-1-07-1.'
   },
+  COMMAND_CENTER_ENABLED: {
+    owner: 'Abdullah',
+    turnsOn:
+      "Set true to show the admin Command Center (tasks, repeating tasks, key numbers) and to let agent task tokens call /api/command-center/tasks. Off hides the page and answers 404. Sends nothing and calls no provider."
+  },
   BOOKING_PUBLIC_ENABLED: {
     owner: 'Abdullah',
     turnsOn:

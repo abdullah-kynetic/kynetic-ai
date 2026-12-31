@@ -1,0 +1,260 @@
+/* Portal design system look (docs/design/DESIGN-SYSTEM.md). Demo stage: applied only where an area
+   layout mounts <LookScope>, which sets data-look="ds" on <html>. Our own tokens, rebuilt from the
+   values in docs/design/TWENTY-STUDY.md. Nothing here is copied from Twenty's source (AGPL). */
+
+html[data-look='ds'][data-theme='kynetic'] {
+  /* Neutral surfaces */
+  --ds-bg-primary: #ffffff;
+  --ds-bg-secondary: #fcfcfc;
+  --ds-bg-tertiary: #f1f1f1;
+  --ds-bg-quaternary: #ebebeb;
+  --ds-wash-light: rgb(0 0 0 / 4%);
+  --ds-wash-medium: rgb(0 0 0 / 8%);
+  --ds-border-light: #f1f1f1;
+  --ds-border-medium: #ebebeb;
+  --ds-border-strong: #d6d6d6;
+  /* Text. Tertiary is darker than Twenty's #999 so small text keeps 4.5:1 on white (WCAG 2.2 AA). */
+  --ds-text-primary: #333333;
+  --ds-text-secondary: #666666;
+  --ds-text-tertiary: #6b6b6b;
+  --ds-text-light: #b3b3b3;
+  --ds-inverted-bg: #333333;
+  --ds-inverted-text: #ffffff;
+  --ds-accent: #4562d6;
+  --ds-accent-hover: #3b57cc;
+  --ds-accent-text: #3d4cb8;
+  --ds-accent-tint: #eef1fd;
+  --ds-danger: #c13b36;
+  --ds-danger-tint: #fdecec;
+  --ds-success: #1e7a46;
+  --ds-warning: #8a5a06;
+  --ds-overlay: rgb(0 0 0 / 72%);
+  --ds-shadow-light: 0 2px 4px rgb(0 0 0 / 4%), 0 0 4px rgb(0 0 0 / 8%);
+  --ds-shadow-strong: 2px 4px 16px rgb(0 0 0 / 16%), 0 2px 4px rgb(0 0 0 / 8%);
+  --ds-control-h: 2rem;
+  --ds-row-h: 2rem;
+
+  /* Remap the shared shadcn names so every existing component picks the look up. */
+  --background: var(--ds-bg-primary);
+  --foreground: var(--ds-text-primary);
+  --card: var(--ds-bg-primary);
+  --card-foreground: var(--ds-text-primary);
+  --popover: var(--ds-bg-primary);
+  --popover-foreground: var(--ds-text-primary);
+  --primary: var(--ds-inverted-bg);
+  --primary-foreground: var(--ds-inverted-text);
+  --secondary: var(--ds-bg-tertiary);
+  --secondary-foreground: var(--ds-text-primary);
+  --muted: var(--ds-bg-tertiary);
+  --muted-foreground: var(--ds-text-secondary);
+  --accent: var(--ds-bg-tertiary);
+  --accent-foreground: var(--ds-text-primary);
+  --destructive: var(--ds-danger);
+  --border: var(--ds-border-medium);
+  /* Form-control borders stay 3:1 against the surface (WCAG 1.4.11), unlike Twenty's faint input border. */
+  --input: #8f8f8f;
+  --ring: var(--ds-accent);
+  --primary-text: var(--ds-accent-text);
+  --info: var(--ds-accent-text);
+  --surface-sunken: var(--ds-bg-tertiary);
+  --chart-1: var(--ds-accent);
+  --chart-2: #666666;
+  --chart-3: #999999;
+  --chart-4: #b3b3b3;
+  --chart-5: var(--ds-success);
+  --sidebar: var(--ds-bg-tertiary);
+  --sidebar-foreground: var(--ds-text-primary);
+  --sidebar-primary: var(--ds-inverted-bg);
+  --sidebar-primary-foreground: var(--ds-inverted-text);
+  --sidebar-accent: #e6e6e6;
+  --sidebar-accent-foreground: var(--ds-text-primary);
+  --sidebar-border: var(--ds-border-medium);
+  --sidebar-ring: var(--ds-accent);
+  --font-display: var(--font-sans);
+  --font-serif: var(--font-sans);
+  --radius: 0.5rem;
+  --radius-card: 0.5rem;
+  --radius-panel: 0.5rem;
+  --radius-control: 0.5rem;
+  --shadow-popover: var(--ds-shadow-strong);
+}
+
+html[data-look='ds'][data-theme='kynetic'].dark {
+  --ds-bg-primary: #171717;
+  --ds-bg-secondary: #1b1b1b;
+  --ds-bg-tertiary: #1d1d1d;
+  --ds-bg-quaternary: #222222;
+  --ds-wash-light: rgb(255 255 255 / 6%);
+  --ds-wash-medium: rgb(255 255 255 / 10%);
+  --ds-border-light: #1d1d1d;
+  --ds-border-medium: #2a2a2a;
+  --ds-border-strong: #484848;
+  --ds-text-primary: #ebebeb;
+  --ds-text-secondary: #b3b3b3;
+  --ds-text-tertiary: #8c8c8c;
+  --ds-text-light: #666666;
+  --ds-inverted-bg: #ebebeb;
+  --ds-inverted-text: #171717;
+  --ds-accent: #4562d6;
+  --ds-accent-hover: #5871e0;
+  --ds-accent-text: #a1b0ff;
+  --ds-accent-tint: #1a2446;
+  --ds-danger: #ff8a80;
+  --ds-danger-tint: #3a1b1a;
+  --ds-success: #6fbf8e;
+  --ds-warning: #f2b552;
+  --ds-shadow-light: 0 2px 4px rgb(0 0 0 / 30%), 0 0 4px rgb(0 0 0 / 40%);
+  --ds-shadow-strong: 2px 4px 16px rgb(0 0 0 / 50%), 0 2px 4px rgb(0 0 0 / 40%);
+  --input: #6b6b6b;
+  --chart-2: #b3b3b3;
+  --chart-3: #818181;
+  --chart-4: #666666;
+  --sidebar-accent: #272727;
+  --ring: #7d93ff;
+  --sidebar-ring: #7d93ff;
+}
+
+/* Page frame: gray page and sidebar, white content card with a 1px border. */
+html[data-look='ds'] [data-slot='sidebar-wrapper'] {
+  background: var(--ds-bg-tertiary);
+}
+html[data-look='ds'] [data-slot='sidebar-inset'] {
+  background: var(--ds-bg-primary);
+  border: 1px solid var(--ds-border-medium);
+  border-radius: 0.5rem;
+  box-shadow: none;
+  margin: 0.5rem 0.5rem 0.5rem 0;
+}
+html[data-look='ds'] [data-slot='sidebar-container'] {
+  border: 0;
+}
+
+/* Controls are 32px with a fine pointer; touch keeps the 44px target (FE-0). */
+@media (pointer: fine) {
+  html[data-look='ds'] [data-slot='button']:not(.size-11) {
+    min-height: var(--ds-control-h);
+    height: var(--ds-control-h);
+    padding-inline: 0.5rem;
+  }
+  html[data-look='ds'] [data-slot='button'][class*='min-h-11'] {
+    min-height: var(--ds-control-h);
+  }
+  html[data-look='ds'] [data-slot='input'],
+  html[data-look='ds'] [data-slot='select-trigger'] {
+    min-height: var(--ds-control-h);
+    height: var(--ds-control-h);
+  }
+}
+html[data-look='ds'] [data-slot='button'] {
+  border-radius: 0.5rem;
+  font-weight: 500;
+}
+/* Default button: neutral outline. The near-black fill is kept for the page's main action only. */
+html[data-look='ds'] [data-slot='button'].bg-card,
+html[data-look='ds'] [data-slot='button'][class*='border-input'] {
+  border-color: var(--ds-border-medium);
+  color: var(--ds-text-secondary);
+}
+html[data-look='ds'] [data-slot='button'].bg-card:hover,
+html[data-look='ds'] [data-slot='button'][class*='border-input']:hover {
+  background: var(--ds-bg-tertiary);
+  color: var(--ds-text-primary);
+}
+
+/* Tag tints: a pale fill with matching darker text, never a solid block. */
+html[data-look='ds'][data-theme='kynetic'] {
+  --ds-tag-blue-bg: #e5ebfd;
+  --ds-tag-blue-text: #2f43a8;
+  --ds-tag-orange-bg: #fdecd9;
+  --ds-tag-orange-text: #8a4a05;
+  --ds-tag-green-bg: #e1f3e8;
+  --ds-tag-green-text: #1a6a3d;
+  --ds-tag-red-bg: #fde6e5;
+  --ds-tag-red-text: #a52f2a;
+  --ds-tag-gray-bg: #ececec;
+  --ds-tag-gray-text: #4d4d4d;
+  --ds-tag-purple-bg: #efe8fb;
+  --ds-tag-purple-text: #5b3fa3;
+}
+html[data-look='ds'][data-theme='kynetic'].dark {
+  --ds-tag-blue-bg: #1a2446;
+  --ds-tag-blue-text: #a1b0ff;
+  --ds-tag-orange-bg: #3a2610;
+  --ds-tag-orange-text: #f2b552;
+  --ds-tag-green-bg: #12301f;
+  --ds-tag-green-text: #6fd39a;
+  --ds-tag-red-bg: #3a1b1a;
+  --ds-tag-red-text: #ff9a92;
+  --ds-tag-gray-bg: #262626;
+  --ds-tag-gray-text: #c4c4c4;
+  --ds-tag-purple-bg: #2a2142;
+  --ds-tag-purple-text: #c4b0f5;
+}
+
+/* Top bar: 48px, ghost icon buttons. */
+html[data-look='ds'] [data-slot='sidebar-inset'] > header {
+  height: 3rem;
+  border-bottom: 1px solid var(--ds-border-light);
+  background: var(--ds-bg-primary);
+  border-radius: 0.5rem 0.5rem 0 0;
+}
+@media (pointer: fine) {
+  html[data-look='ds'] [data-slot='sidebar-inset'] > header [data-slot='button'],
+  html[data-look='ds'] [data-slot='sidebar-inset'] > header button {
+    width: var(--ds-control-h);
+    height: var(--ds-control-h);
+    min-height: 0;
+    min-width: 0;
+    border-color: transparent;
+    background: transparent;
+    border-radius: 0.5rem;
+  }
+  html[data-look='ds'] [data-slot='sidebar-inset'] > header [data-slot='button']:hover,
+  html[data-look='ds'] [data-slot='sidebar-inset'] > header button:hover {
+    background: var(--ds-wash-light);
+  }
+  html[data-look='ds'] [data-slot='sidebar-inset'] [class*='min-h-11'] {
+    min-height: var(--ds-control-h);
+  }
+  /* Area tabs keep a 40px bar (Twenty tab height). */
+  html[data-look='ds'] [data-slot='sidebar-inset'] nav[aria-label$=' pages'] a {
+    min-height: 2.5rem;
+  }
+  html[data-look='ds'] [data-slot='sidebar-menu-button'] {
+    height: var(--ds-control-h);
+    min-height: var(--ds-control-h);
+  }
+}
+
+/* Sidebar rows: 32px, radius 4, quiet icons, no heavy pill. */
+html[data-look='ds'] [data-slot='sidebar-menu-button'] {
+  border-radius: 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+html[data-look='ds'] [data-slot='sidebar-menu-button'] svg {
+  color: var(--ds-text-tertiary);
+}
+html[data-look='ds'] [data-slot='sidebar-menu-button'][data-active='true'] {
+  background: var(--ds-wash-medium);
+  color: var(--ds-text-primary);
+}
+html[data-look='ds'] [data-slot='sidebar-menu-button'][data-active='true'] svg {
+  color: var(--ds-text-primary);
+}
+
+/* Tags: 20px, radius 4. */
+html[data-look='ds'] [data-slot='status-pill'] {
+  height: 1.25rem;
+  border-radius: 0.25rem;
+  padding-block: 0;
+  padding-inline: 0.5rem;
+}
+
+/* Page title and subtitle in the content card. */
+html[data-look='ds'] [data-slot='sidebar-inset'] h1 {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
