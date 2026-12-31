@@ -21,7 +21,7 @@ import { useFilteredNavGroups } from '@/hooks/use-nav';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Icons } from '../icons';
-import { useKBar } from 'kbar';
+import { useOpenSearch } from '@/components/kbar';
 import { initials } from '@/lib/workspaces';
 
 export type SidebarFooterLink = { title: string; url: string; icon: keyof typeof Icons };
@@ -32,11 +32,11 @@ const ACTIVE_MARKER =
   'rounded-lg data-active:bg-sidebar-accent data-active:text-sidebar-accent-foreground data-active:shadow-[inset_0_0_0_1px_var(--sidebar-border)] data-active:[&>svg]:text-primary-text';
 
 function SidebarSearch() {
-  const { query } = useKBar();
+  const openSearch = useOpenSearch();
   return (
     <button
       type='button'
-      onClick={query.toggle}
+      onClick={openSearch}
       className='bg-card text-muted-foreground border-border hover:bg-card/70 focus-visible:ring-sidebar-ring flex min-h-9 w-full items-center gap-2 rounded-lg border px-2.5 text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none group-data-[collapsible=icon]:hidden'
     >
       <Icons.search aria-hidden className='size-4' />
