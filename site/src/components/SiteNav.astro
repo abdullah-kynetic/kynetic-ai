@@ -1,15 +1,16 @@
 ---
-const { cal, base = '' } = Astro.props;
+const { cal, mail, base = '' } = Astro.props;
+const cta = mail ?? `${base}#book`;
 ---
     <header class="np-nav">
       <div class="np-nav__pill">
-        <a class="np-nav__logo" href="/" aria-label="Kynetic AI home"><img class="np-nav__word" src="/brand/wordmark-a-light.svg" alt="Kynetic AI" width="124" height="28" /><img class="np-nav__mark" src="/brand/mark-orange.svg" alt="" width="28" height="28" aria-hidden="true" /></a>
+        <a class="np-nav__logo np-nav__brand" href="/" aria-label="Kynetic Remodel, by Kynetic AI, home"><img class="np-nav__brandmark" src="/brand/mark-orange.svg" alt="" width="28" height="28" aria-hidden="true" /><span class="np-nav__name"><b>Kynetic Remodel</b><span class="np-sr">, </span><small>by Kynetic AI</small></span></a>
         <nav class="np-nav__links" aria-label="Page sections">
-          <a href={`${base}#why`}>Why now</a>
-          <a href={`${base}#change`}>What changes</a>
-          <a href={`${base}#services`}>Services</a>
+          <a href={`${base}#problems`}>Problems we fix</a>
+          <a href={`${base}#project`}>Free project</a>
           <a href={`${base}#how`}>How it works</a>
+          <a href={`${base}#sample`}>Sample</a>
         </nav>
-        <a class="np-btn np-btn--primary np-btn--sm" href={cal}>Book an audit</a>
+        <a class="np-btn np-btn--primary np-btn--sm" href={cta}>See your free custom project</a>
       </div>
     </header>

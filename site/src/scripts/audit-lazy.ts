@@ -4,7 +4,7 @@ export function initAuditLazy() {
   let modal: Promise<void> | undefined;
   let ready = false;
   const load = () => (modal ??= import('./audit-modal').then((m) => { m.initAuditModal(); ready = true; }));
-  const isAudit = (t: EventTarget | null) => (t as HTMLElement | null)?.closest?.('a[href*="cal.com/abdullah-kyneticai"], [data-audit-open]');
+  const isAudit = (t: EventTarget | null) => (t as HTMLElement | null)?.closest?.('a[href*="cal.com/abdullah-kyneticai"]:not([data-no-overlay]), [data-audit-open]');
   const warm = (e: Event) => { if (isAudit(e.target)) load(); };
   document.addEventListener('pointerover', warm, { passive: true });
   document.addEventListener('focusin', warm);
