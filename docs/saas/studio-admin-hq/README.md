@@ -51,6 +51,73 @@ What the finished portal looks like, the 11 journeys (J1 to J11) and the 7 perfo
 
 The shared hard rules are in [00-shared-rules.md](00-shared-rules.md). They include the verification loop: build, test, check every Done when item, journey and target one at a time, fix, rerun, up to 3 passes, then stop and mark the PR BLOCKED with the exact gap. Every prompt already includes the rules in full, so a Claude Code session needs only the one prompt.
 
+## Rollout phases
+
+The 13 parts group into five phases. Phases A to D are the build, done in Claude Code from the prompts in this folder. Phase E is what happens after the code is merged, and it is plan only: every deploy, server, DNS and provider step in it stays Abdullah's, and it reuses the portal's existing runbooks instead of new steps.
+
+A phase starts only when the one before it has passed its exit gate. "PASS" means the verification loop (shared rule 15) wrote PASS with proof for that item. J and P refer to `00-finished-product.md`.
+
+### Phase A. Foundation (Parts 1 and 2, one after the other)
+
+- **Part 1** theme guard and performance baseline, then **Part 2** shell.
+- **Exit gate:** both PRs merged by Abdullah. `crm/tests/perf/baseline.json` is on `main` with today's numbers. The new shell passes J4, J7 (shell only), J8, J9, J10 and J11. P1 to P4 show no route worse than its baseline, and P6 has zero serious or critical findings.
+- **If the gate fails:** fix on the same part's branch. No screen part starts on a shell that fails its gate.
+
+### Phase B. Client screens (Parts 3 to 10, two at a time)
+
+Ordered by what a remodeler feels first: answering leads fast, then booking, then getting paid.
+
+| Step | Parts (run together) | Why this order |
+|---|---|---|
+| B1 | 4 Inbox and 3 Pipeline | Speed to Lead and the lead board are the first thing a remodeler uses every day (J1, J2) |
+| B2 | 5 Calendar and 10 Dashboards | Booking estimates, and the owner's morning check (J2, J4) |
+| B3 | 6 Money and 9 Tasks | Quotes, invoices, deposits, follow ups (J3, J4) |
+| B4 | 7 Team and roles and 8 Documents | Needed, but used less often (J5, J6) |
+
+- **Exit gate for each step:** both PRs merged, each with a full PASS table. After B4, one check on `main` runs J1 to J6 and J11 end to end, and P1 to P5 show no route worse than its baseline.
+- **If a part is BLOCKED:** the other part in the same step still merges if it passes. The blocked part waits for Abdullah's answer; the next step can start, because Parts 3 to 10 do not depend on each other.
+
+### Phase C. Kynetic HQ (Parts 11 and 12, one after the other)
+
+- **Part 11** agents, usage and the Command tab (PR #454 restyled), then **Part 12** blockers and build log, with Content Lab after its own spec is approved.
+- **Exit gate:** both merged. J7 passes for an admin, J9 shows HQ forbidden for a VA, HQ never renders for a client or in view-as. P7 holds for the HQ reads. The Content Lab spec is either approved and built, or recorded as deferred.
+
+### Phase D. Final pass (Part 13)
+
+- **Exit gate:** on `main`, J1 to J11 all PASS. P1 to P7 are met, or each miss is written down as a known gap that Abdullah has accepted in writing. No open PR from this plan is marked BLOCKED. Screenshots and docs are updated. This is the "ready to ship" point. Nothing is live yet.
+
+### Phase E. Rollout after merge (plan only)
+
+**E0. Prerequisite: production catches up first.** Today production runs an older commit and is many migrations behind `main` (`docs/STATUS.md`). The first big deploy (P0-14 in `docs/saas/PHASE-0-PLAN.md`) brings all of that back end live and needs Abdullah's named yes. The Studio Admin screens should go out in a later, separate deploy, so that if something breaks it is clear whether the back end catch up or the new screens caused it. (Decision D10.)
+
+**E1. Preview or staging check.** Run the finished `main` on synthetic data before production, using what already exists: the per branch preview workflow (`.github/workflows/crm-preview.yml`, off until Abdullah sets `PREVIEW_ENABLED` and its secrets) or staging on the Oracle box (`docs/runbooks/staging.md`, which Abdullah runs).
+- **Gate:** the same test counts as CI on that commit, J1 to J11 pass by hand on the seed personas, and `bun run test:perf` meets P1 to P3 there. Real client data never goes to staging (DN-14).
+
+**E2. Production deploy.** Follow `docs/runbooks/deploy.md` exactly: Abdullah names the 40 character commit, the deploy tool takes the pre deploy dump, runs migrations, switches the app and worker, and checks health; then `scripts/verify-deploy.sh <sha>` runs its 9 checks.
+- **Gate:** all 9 checks PASS, including `PROVIDER_MODE=stub` and `OUTBOUND_ENABLED=false` unchanged. Turning outbound on is its own separate yes and is not part of this rollout.
+
+**E3. Kynetic's own use first.** For 5 working days, Abdullah and Taha run the agency on it: Today, Sales, Money, Kynetic HQ every morning, and the client screens through tenant zero and the demo clients (view as).
+- **Gate:** no blocker found in J7 to J10, Kynetic HQ shows real numbers that match `/admin/usage`, the monitoring rules in `docs/runbooks/monitoring.md` stay quiet, and no new failed jobs.
+
+**E4. First real client.** The first client who signs gets the new screens at onboarding (`docs/runbooks/client-onboarding.md`). Before the owner gets a login, Abdullah walks J1 to J6 in view as for that client.
+- **Gate:** one week with no client facing bug and no support request caused by the new screens.
+
+**E5. Every client after that.** Each new client gets the same screens at onboarding. Demo clients are reseeded (`docs/runbooks/demo-clients-seed.md`) so sales demos show the new look.
+
+**Why no per client switch:** there are no live paying clients yet, so the new screens reach everyone at once, and E3 (Kynetic first) and E4 (one client) happen in time order rather than through a setting. A per client "new look" switch would mean keeping two versions of every screen. (Decision D9.)
+
+### Rolling back
+
+Parts 1 to 11 change screens only, with no migrations, so going back is going back to the previous app image.
+- **Deploy fails its health check:** the deploy tool puts the previous images back by itself (`docs/runbooks/deploy.md`).
+- **Deploy passes but something is wrong:** `docs/runbooks/rollback.md`, section "When a deploy passed its health check but is wrong". Needs Abdullah's yes, because it restarts the live app and worker.
+- **A database problem:** `docs/runbooks/rollback.md` and `restore.md`. A forward fix is usually safer. A restore needs Abdullah's yes naming the dump file and its time.
+- **Part 12 is the exception if the Content Lab table is approved:** its migration cannot be undone, so its rollback is a forward fix.
+
+### Steps that need Abdullah's yes
+
+Merging each PR from this plan. Turning on the preview workflow or bringing up staging. Every production deploy, named by commit. Any rollback that restarts the live app, and any restore. Any change to `runtime.env` (including outbound and feature flags such as a `KYNETIC_HQ_ENABLED` flag if Part 11 adds one). Any DNS, Caddy or provider step. Giving the first client their login.
+
 ## How to run it in Claude Code
 
 1. Approve this plan (D1), and answer the decisions below that the part needs.
@@ -68,7 +135,7 @@ These are for other industries and have no portal use: crypto, health and fitnes
 
 **Added 2026-12-31 at Abdullah's ask:** a picture of the finished product, its journeys and performance targets (`00-finished-product.md`), and a verification loop in the shared rules. Two numbers there are my proposals, not his decisions yet: P4 (no route's JavaScript grows more than 10% over its baseline, new routes at most 200 KB gzip) and the data counts in P5 beyond 10,000 contacts.
 
-Each one says what it means for you and for your clients, then my pick.
+Each one says what it means for you and for your clients, then my pick. D9 and D10 were added on 2026-12-31 with the rollout phases and are not answered yet.
 
 **D1. Approve this plan as the spec before any code.**
 For you: the repo's protocol says no code without an approved spec, and this plan becomes that spec. Nothing gets built until you say yes, and Claude Code follows it part by part. For clients: nothing changes for them until you merge and later deploy. My pick: approve it, with any changes you want first.
@@ -93,6 +160,12 @@ For you: today's agent and usage reads are written per client. Showing all clien
 
 **D8. One branch per part, or one big branch.**
 For you: one branch per part means 13 small PRs you can check one at a time and stop at any point. One big branch means one huge PR that is hard to review and blocks everything if one screen breaks. For clients: none. My pick: one branch per part, as in the table.
+
+**D9. A per client "new look" switch, or everyone at once.**
+For you: a switch would let you turn the new screens on for one client at a time, but every screen would exist in two versions that both have to be kept working and tested. Since no paying client is live yet, the same safety comes from time order: Kynetic uses it first, then the first client gets it at onboarding. For clients: they only ever see one portal, the new one. My pick: no switch, everyone at once, in the time order of Phase E.
+
+**D10. Ship the back end catch up (P0-14) before the new screens.**
+For you: production is many migrations behind `main` today. Shipping the back end catch up first, on its own, means that if anything breaks you know which change caused it, and each deploy stays small enough to roll back. It does mean two deploys and two named yeses. For clients: none are live, so nobody waits. My pick: P0-14 first, then the Studio Admin screens as their own deploy after Phase D.
 
 ## Questions logged by build sessions
 
