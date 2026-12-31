@@ -1,0 +1,23 @@
+{
+  "example": true,
+  "noindex": true,
+  "service": "Septic Service",
+  "town": "Tyler",
+  "state": "TX",
+  "phone": "[TRACKING NUMBER]",
+  "site_url": "[SITE URL]",
+  "intro": "Septic tank trouble in Tyler? Describe the problem and we pass your request to a local septic provider who can follow up with you.",
+  "services": [
+    { "name": "Septic tank pumping", "description": "Routine pumping and cleaning of residential tanks." },
+    { "name": "Septic inspections", "description": "Ask the provider about inspections, for example before a home sale." },
+    { "name": "Septic repairs", "description": "Slow drains, backups, standing water or odors near the tank or field." },
+    { "name": "New system questions", "description": "Ask the provider about installation or replacement." }
+  ],
+  "service_areas": ["Tyler", "Whitehouse", "Lindale", "Bullard", "Flint", "Chandler"],
+  "faqs": [
+    { "q": "Are you a septic company?", "a": "No. This site is a referral service. We connect you with a local provider. The provider, not this site, does the work and sets the price." },
+    { "q": "What are signs I may need septic service?", "a": "Slow drains, gurgling pipes, sewage smells, wet spots in the yard, or backups in the house are common reasons people call." },
+    { "q": "Can you tell me what it will cost?", "a": "No. Pricing comes from the provider after they hear about your system and the problem." },
+    { "q": "What happens after I send the request form?", "a": "When this site is live, your request goes to a local provider so they can contact you. Calling the number above is usually the fastest way to reach someone." }
+  ]
+}

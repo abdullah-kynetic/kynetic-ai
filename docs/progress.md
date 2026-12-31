@@ -634,3 +634,7 @@ Branch `claude/project-thread-mupdvh`, migration 1402, repo only, not deployed, 
 ### 2026-12-23: S4-A2 AI receptionist, inbound only (SPEC-S4-A2)
 
 Branch `claude/s4-a2`, migration 1570, repo only, not deployed, flag `AI_RECEPTIONIST_ENABLED` off, module `ai_receptionist` added and switched on for no client. Settings (answer mode, greeting, what it may say, handoff number, escalation words), call log and ordered transcript through a stub voice provider with one inbound-only method. Escalation hands off or asks for a callback; price questions always become a callback and never get a number. A "needs a person" list keeps every handed-off call until staff review it. A test reads the module source and the provider to prove it cannot place a call. No Retell or ElevenLabs write. Spec: `docs/saas/specs/stage4/SPEC-S4-A2-ai-receptionist.md`.
+
+### 2026-12-25: Rank and rent page template (`rank-and-rent/`)
+
+Branch `feature/rank-and-rent-template`, repo only, draft PR, not deployed. Static one-page lead site generator: one JSON config per site, validated build, mobile-first page with tap-to-call and sticky call bar, referral-service disclosure top and footer, FAQPage-only structured data (no LocalBusiness), per-site noindex, form that sends nothing unless a build env switch is on. Two example configs (Laredo crane rental, Tyler septic service), clearly marked as examples and not research picks. Notes: `rank-and-rent/README.md`.
