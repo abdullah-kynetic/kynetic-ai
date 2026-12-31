@@ -1,0 +1,162 @@
+{
+  "template": "warm",
+  "business": {
+    "name": "Hartwell & Daughters Remodeling",
+    "tagline": "A Garland family remodeling company, sample edition.",
+    "owner_name": "Ruth Hartwell",
+    "owner_photo": "placeholder:portrait",
+    "story": "This is a fictional sample business. Ruth and her two daughters run Hartwell & Daughters out of a small Garland workshop, and they answer their own phone.\n\nSample story copy goes here. A real client supplies their own words, and nothing like this is written for them."
+  },
+  "contact": {
+    "phone": {
+      "display": "(469) 555-0128"
+    },
+    "email": "hello@hartwell-daughters.example",
+    "hours": "Mon to Fri, 8am to 5pm"
+  },
+  "cta": {
+    "primary": "Book a free visit",
+    "secondary": "See our work",
+    "booking_url": "https://cal.com/example-sample/visit"
+  },
+  "booking_status": "Now booking projects for spring",
+  "hero": {
+    "headline": "Remodeling that feels like family",
+    "highlight": "family",
+    "subheadline": "Kitchens, baths and living spaces for Garland, Rowlett and Richardson homes, with the same faces from first visit to final walk-through.",
+    "image": "placeholder:kitchen:flip"
+  },
+  "services": [
+    {
+      "name": "Kitchen remodels",
+      "description": "New layouts, cabinets, counters and lighting, planned around how your family really cooks.",
+      "image": "placeholder:kitchen"
+    },
+    {
+      "name": "Bathroom updates",
+      "description": "Walk-in showers, tubs, tile and vanities, finished cleanly.",
+      "image": "placeholder:bath"
+    },
+    {
+      "name": "Living areas",
+      "description": "Open up a wall, add built-ins, refresh floors and paint.",
+      "image": "placeholder:living"
+    },
+    {
+      "name": "Decks and patios",
+      "description": "Outdoor spaces built to last through Texas summers.",
+      "image": "placeholder:deck"
+    }
+  ],
+  "projects": [
+    {
+      "title": "The Miller kitchen",
+      "location": "Garland, TX",
+      "image": "placeholder:kitchen",
+      "summary": "Sample project summary."
+    },
+    {
+      "title": "Rowlett primary bath",
+      "location": "Rowlett, TX",
+      "image": "placeholder:bath:flip",
+      "summary": "Sample project summary."
+    },
+    {
+      "title": "Richardson family room",
+      "location": "Richardson, TX",
+      "image": "placeholder:living:flip",
+      "summary": "Sample project summary."
+    }
+  ],
+  "before_after": [
+    {
+      "before": "placeholder:living:before",
+      "after": "placeholder:living",
+      "caption": "Family room, before and after"
+    }
+  ],
+  "reviews": [
+    {
+      "author": "Sample customer",
+      "text": "Sample review text for design preview only. It is not a real customer.",
+      "rating": 5,
+      "source": "Sample"
+    },
+    {
+      "author": "Sample customer 2",
+      "text": "Another clearly fictional sample review.",
+      "rating": 5,
+      "source": "Sample"
+    },
+    {
+      "author": "Sample customer 3",
+      "text": "A third sample review to show the layout.",
+      "rating": 4,
+      "source": "Sample"
+    }
+  ],
+  "rating_summary": {
+    "rating": 4.8,
+    "count": 64,
+    "source": "Sample source"
+  },
+  "why_us": [
+    {
+      "title": "You always know who is in your home",
+      "text": "The same small crew, introduced to you before day one."
+    },
+    {
+      "title": "Honest, written quotes",
+      "text": "A plain-language scope and price, with no surprises."
+    },
+    {
+      "title": "We clean up every day",
+      "text": "Your home stays livable while we work."
+    }
+  ],
+  "process": [
+    {
+      "title": "Say hello",
+      "text": "Call or book a visit."
+    },
+    {
+      "title": "Walk-through and quote",
+      "text": "We look at the space and write it up."
+    },
+    {
+      "title": "Build",
+      "text": "Daily updates and a tidy site."
+    }
+  ],
+  "financing": {
+    "enabled": true,
+    "headline": "Payment options",
+    "text": "Sample text: ask us about spreading the cost of a larger project."
+  },
+  "service_areas": [
+    "Garland",
+    "Rowlett",
+    "Richardson",
+    "Sachse",
+    "Wylie",
+    "Mesquite"
+  ],
+  "city": "Garland",
+  "state": "TX",
+  "faqs": [
+    {
+      "q": "Do you offer free estimates?",
+      "a": "Sample answer: yes, the first visit is free."
+    },
+    {
+      "q": "How long does a kitchen take?",
+      "a": "Sample answer: it depends on scope; we give a schedule in writing."
+    }
+  ],
+  "seo": {
+    "site_url": "https://example.com/samples/hartwell-daughters-remodeling/"
+  },
+  "flags": {
+    "is_sample": true
+  }
+}
