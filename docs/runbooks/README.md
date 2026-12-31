@@ -5,6 +5,7 @@ Every procedure here that touches the server, a bucket, a provider or a client's
 | Runbook | Use it when |
 |---|---|
 | [deploy.md](deploy.md) | Shipping a `main` commit (full 40-character sha only, KI-043) to portal.kyneticai.com |
+| [p0-14-deploy-checklist.md](p0-14-deploy-checklist.md) | The first big deploy (P0-14): production catches up from `9574f06a` to `main`, 90 migrations, prepared 2026-12-31 |
 | [rollback.md](rollback.md) | A deploy went bad, or the last good app and worker images must come back |
 | [restore.md](restore.md) | The database must be recovered, or the restore drill is due |
 | [incident.md](incident.md) | Something may have leaked, sent wrongly, or broken for clients |

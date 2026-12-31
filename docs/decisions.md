@@ -336,3 +336,11 @@ Differences between the code and the pricing decisions found in GBrain (Dec 17 t
 (6) Minimum term: the Dec 18 note says it starts at go-live and the Dec 22 pricing text says setup time plus 90 days. The code has `MINIMUM_TERM_DAYS = 90` counted from go-live. Matches the Dec 22 text, not the Dec 18 wording.
 (7) Payback and the scenario multipliers (1.5x and 2x) are as in the research; the payback formula itself is not specified there.
 (8) The research says "ROI uses full job revenue" and the floor is half the anchor with no cap; the code matches (ratio cap setting defaults to none).
+
+## 2026-12-31: P0-14 deploy skips the Oracle staging run (Abdullah)
+
+Decided: "Skip staging". The back end catch up deploy (P0-14, rollout step E0, decision D10) goes ahead without the P0-09 staging run on the Oracle box and without the E1 synthetic data check. The waiver covers P0-14 only; P0-09 stays open. Why: no live paying clients yet, the 90 migrations (1100 to 1620) run all or nothing, the deploy tool takes a pre deploy dump, and the read only preflight in `docs/runbooks/p0-14-deploy-checklist.md` (P5) checks the one known failure (overlapping appointments, migration 1141) before the deploy. The deploy itself still needs a named yes on a 40 character commit.
+
+## 2026-12-31: the 9 deploy checks are confirmed (Abdullah)
+
+Decided: "Yes, use them". The nine checks in `scripts/verify-deploy.sh` (health 200 and status ok, database ok, worker ok, deploy tool shows the target commit, pre deploy dump present and not empty, applied migrations equal the repo journal, `PROVIDER_MODE=stub` and `OUTBOUND_ENABLED=false`, sign-in and admin operations respond, no new failed jobs) are the after deploy gate for P0-14 and later deploys, as written. This closes the "awaits Abdullah's confirmation" note in `docs/STATUS.md`.
