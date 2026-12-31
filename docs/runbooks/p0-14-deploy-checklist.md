@@ -159,7 +159,7 @@ Owner: A = Abdullah runs it, C = Claude prepares or reads. Every step marked "ye
 
 ### Before the day (decisions and prerequisites)
 - [x] **D-a. Staging first or not (A).** Decided 2026-12-31 (Abdullah, "Skip staging"): P0-09 staging is consciously skipped for this deploy. `PHASE-0-PLAN.md` puts P0-09 before P0-14 and rollout step E1 asks for a synthetic data run first; both are waived for P0-14 only. Why it is acceptable: there are no live paying clients, the migration run is all or nothing, the deploy tool takes a dump first, and preflight P5 checks the one known failure in advance. P0-09 itself stays open.
-- [ ] **D-b. The 9 deploy checks (A).** `STATUS.md` says the check list in `scripts/verify-deploy.sh` waits for your confirmation.
+- [x] **D-b. The 9 deploy checks (A).** Confirmed 2026-12-31 (Abdullah, "Yes, use them"): the nine checks in `scripts/verify-deploy.sh` are the after deploy gate, as written.
 - [ ] **D-c. The named yes (A).** "Deploy `<40 character sha>` to production, with the 90 migrations 1100 to 1620." A short sha is refused (`bad sha`, seen 2026-11-20).
 
 ### Preflight on the day (read only)
