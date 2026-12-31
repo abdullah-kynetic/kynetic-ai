@@ -40,7 +40,7 @@ export function ClientRoiView({ roi }: { roi: ClientRoi }) {
       {roi.flag && (
         <p
           role='status'
-          className='rounded-[var(--radius-control)] border border-amber-500 p-3 text-sm'
+          className='rounded-[var(--radius-control)] border border-warning p-3 text-sm'
         >
           Below the price floor after the ten-times check. Abdullah decides before this goes in a
           proposal.
