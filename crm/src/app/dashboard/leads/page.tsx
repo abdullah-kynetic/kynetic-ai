@@ -5,7 +5,7 @@ import { NoAccess } from '@/components/ui/states';
 import { contactsActorScope } from '@/server/contacts';
 import { listStagesWithCounts } from '@/server/deals';
 import { AppError } from '@/server/errors';
-import { CountChart } from '../metrics-charts';
+import { CountChart } from '../count-chart';
 import { loadAreaMetrics, percentLabel } from '../area-data';
 
 export const dynamic = 'force-dynamic';
