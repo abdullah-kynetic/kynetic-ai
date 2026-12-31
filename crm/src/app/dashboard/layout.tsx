@@ -1,3 +1,4 @@
+import { HydrationBoundary } from '@/components/perf/hydration-boundary';
 import { navGroups } from '@/config/nav-config';
 import { clientNavFor } from '@/config/shop-nav';
 import { StaticWorkspaceCard } from '@/components/workspace/workspace-card';
@@ -118,25 +119,31 @@ export default async function DashboardLayout({ children }: { children: React.Re
               >
                 Skip to content
               </a>
-              <AppSidebar
-                groups={groups}
-                role={shell.role}
-                workspace={
-                  <StaticWorkspaceCard
-                    name={shell.tenant?.name ?? 'Kynetic AI'}
-                    detail={shell.tenant ? 'Client portal' : 'Agency admin'}
-                    logoUrl={shell.tenant?.logoUrl}
-                  />
-                }
-                footerLinks={[]}
-                user={{ ...shell.user, roleLabel: roleLabel(shell.role) }}
-              />
-              <SidebarInset id='main-content' tabIndex={-1} className='scroll-mt-16'>
-                <Header
+              <HydrationBoundary>
+                <AppSidebar
+                  groups={groups}
+                  role={shell.role}
+                  workspace={
+                    <StaticWorkspaceCard
+                      name={shell.tenant?.name ?? 'Kynetic AI'}
+                      detail={shell.tenant ? 'Client portal' : 'Agency admin'}
+                      logoUrl={shell.tenant?.logoUrl}
+                    />
+                  }
+                  footerLinks={[]}
                   user={{ ...shell.user, roleLabel: roleLabel(shell.role) }}
-                  adminHref={adminHref}
                 />
-                {shell.tenant ? children : <NoClientSelected />}
+              </HydrationBoundary>
+              <SidebarInset id='main-content' tabIndex={-1} className='scroll-mt-16'>
+                <HydrationBoundary>
+                  <Header
+                    user={{ ...shell.user, roleLabel: roleLabel(shell.role) }}
+                    adminHref={adminHref}
+                  />
+                </HydrationBoundary>
+                <HydrationBoundary>
+                  {shell.tenant ? children : <NoClientSelected />}
+                </HydrationBoundary>
               </SidebarInset>
             </SidebarProvider>
           </KBar>

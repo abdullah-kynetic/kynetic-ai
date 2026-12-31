@@ -1,3 +1,4 @@
+import { HydrationBoundary } from '@/components/perf/hydration-boundary';
 import KBar from '@/components/kbar';
 import AppSidebar from '@/components/layout/app-sidebar';
 import Header from '@/components/layout/header';
@@ -69,21 +70,25 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           >
             Skip to content
           </a>
-          <AppSidebar
-            groups={groups}
-            workspace={
-              workspaces ? (
-                <WorkspaceSwitcher workspaces={workspaces} />
-              ) : (
-                <StaticWorkspaceCard name='Kynetic AI' detail='Support' />
-              )
-            }
-            footerLinks={[]}
-            user={{ name: user.name, email: user.email, roleLabel: roleText }}
-          />
+          <HydrationBoundary>
+            <AppSidebar
+              groups={groups}
+              workspace={
+                workspaces ? (
+                  <WorkspaceSwitcher workspaces={workspaces} />
+                ) : (
+                  <StaticWorkspaceCard name='Kynetic AI' detail='Support' />
+                )
+              }
+              footerLinks={[]}
+              user={{ name: user.name, email: user.email, roleLabel: roleText }}
+            />
+          </HydrationBoundary>
           <SidebarInset id='main-content' tabIndex={-1} className='scroll-mt-16'>
-            <Header user={{ name: user.name, email: user.email, roleLabel: roleText }} />
-            {children}
+            <HydrationBoundary>
+              <Header user={{ name: user.name, email: user.email, roleLabel: roleText }} />
+            </HydrationBoundary>
+            <HydrationBoundary>{children}</HydrationBoundary>
           </SidebarInset>
         </SidebarProvider>
       </KBar>
