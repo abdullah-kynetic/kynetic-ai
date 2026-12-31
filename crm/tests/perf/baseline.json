@@ -26,9 +26,7 @@
       "interactionMs": 16,
       "scriptBytes": 427967,
       "interaction": "change the date range",
-      "misses": [
-        "P2 TBT"
-      ]
+      "misses": ["P2 TBT"]
     },
     "/dashboard/pipeline": {
       "at": "/dashboard/leads/pipeline",
@@ -38,9 +36,7 @@
       "interactionMs": 176,
       "scriptBytes": 341134,
       "interaction": "open a card's stage menu",
-      "misses": [
-        "P2 TBT"
-      ]
+      "misses": ["P2 TBT"]
     },
     "/dashboard/messages": {
       "at": "/dashboard/bookings/messages",
@@ -60,9 +56,7 @@
       "interactionMs": 16,
       "scriptBytes": 317992,
       "interaction": "switch to agenda view",
-      "misses": [
-        "P2 TBT"
-      ]
+      "misses": ["P2 TBT"]
     },
     "/dashboard/money/invoices": {
       "at": "/dashboard/money/invoices",

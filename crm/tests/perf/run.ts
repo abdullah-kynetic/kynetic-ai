@@ -17,4 +17,7 @@ const result = spawnSync(
   ],
   { stdio: 'inherit', env: { ...process.env, ...(update ? { PERF_UPDATE_BASELINE: '1' } : {}) } }
 );
+// The repo's format check covers JSON, so format what an update just wrote.
+if (update && result.status === 0)
+  spawnSync('bunx', ['oxfmt', '--write', 'tests/perf/baseline.json'], { stdio: 'inherit' });
 process.exit(result.status ?? 1);
