@@ -1,5 +1,9 @@
 # Progress
 
+## SA-01 theme guard and performance baseline (2026-12-31)
+
+Branch `t3/sa-01-theme-guard`, draft PR #470, not merged, nothing deployed, `PROVIDER_MODE=stub` and `OUTBOUND_ENABLED=false` untouched. The last 3 raw Tailwind color classes now use tokens (3 to 0). 16 hex values stay, each in `crm/tests/unit/theme-contract.allow.json` with a reason. New `theme-contract.test.ts`. New `bun run test:perf` (P1 to P4, phone profile, 11 routes) with `crm/tests/perf/baseline.json` recorded on `main` at `328852b`. `verify:e2e` passed. `test:perf` does not pass: blocking time misses, see KI-057.
+
 ## S4-A1 full SEO system (2026-12-23)
 
 Branch `claude/s4-a1-seo`, migration 1560, nothing deployed, `PROVIDER_MODE=stub` and `OUTBOUND_ENABLED=false` untouched. New module key `seo` and flag `SEO_ENABLED` (both off). Per-client checklist (14 template items), tracked keywords, stub rank and directory checks, monthly report that stays a draft until an admin reviews it. Sends nothing; no AI step. Read-only `GET /api/service/seo` with MCP tool `get_seo_overview`; owner screen at Reputation, SEO. `full_seo` is now "existing" in the catalog readiness map. Spec: `docs/saas/specs/seo/SPEC-SEO-full-seo.md`.
