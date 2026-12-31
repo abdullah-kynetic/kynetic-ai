@@ -33,7 +33,7 @@ Each part is its own branch and its own draft PR into `main`, so you can review 
 
 | # | Part | Branch | Needs merged first | Size |
 |---|---|---|---|---|
-| 1 | [Theme guard](01-theme-guard.md): remove the last raw colors, add a theme contract test | `t3/sa-01-theme-guard` | nothing | Small |
+| 1 | [Theme guard and performance baseline](01-theme-guard.md): remove the last raw colors, add a theme contract test, build the perf harness and record today's numbers | `t3/sa-01-theme-guard` | nothing | Medium |
 | 2 | [Shell](02-shell.md): sidebar, header, search, layout controls, notices file | `t3/sa-02-shell` | Part 1 | Medium |
 | 3 | [Pipeline board](03-pipeline.md): deals kanban and opportunities table | `t3/sa-03-pipeline` | Part 2 | Medium |
 | 4 | [Inbox](04-inbox.md): texting inbox in the mail and chat layout | `t3/sa-04-inbox` | Part 2 | Medium |
@@ -47,7 +47,9 @@ Each part is its own branch and its own draft PR into `main`, so you can review 
 | 12 | [Kynetic HQ, part B](12-hq-content-buildlog.md): blockers and build log, Content Lab | `t3/sa-12-hq-content-buildlog` | Part 11, and your answer to D5 | Medium |
 | 13 | [Final pass](13-final-pass.md): full test run, screenshots, contrast check, docs | `t3/sa-13-final-pass` | all parts you approved | Small |
 
-The shared hard rules are in [00-shared-rules.md](00-shared-rules.md). Every prompt already includes them in full, so a Claude Code session needs only the one prompt.
+What the finished portal looks like, the 11 journeys (J1 to J11) and the 7 performance targets (P1 to P7) are in [00-finished-product.md](00-finished-product.md). Each part's "Done when" names the journeys and targets it must pass.
+
+The shared hard rules are in [00-shared-rules.md](00-shared-rules.md). They include the verification loop: build, test, check every Done when item, journey and target one at a time, fix, rerun, up to 3 passes, then stop and mark the PR BLOCKED with the exact gap. Every prompt already includes the rules in full, so a Claude Code session needs only the one prompt.
 
 ## How to run it in Claude Code
 
@@ -63,6 +65,8 @@ These are for other industries and have no portal use: crypto, health and fitnes
 ## Decisions for Abdullah
 
 **Approved 2026-12-31:** Abdullah approved this plan as the build spec and all 8 picks below (his words: "Approve all 8 picks"). So: D1 plan approved; D2 rewrite onto the portal's own libraries, no new packages; D3 staff get sidebar collapse and content width, clients get no layout controls; D4 PR #453 stays study only, PR #454 is restyled and becomes the Command tab of Kynetic HQ; D5 Content Lab uses a CSV upload (its table and import get their own spec first); D6 build HQ on existing data; D7 new read only functions in `crm/src/server/hq/` are allowed, with tests; D8 one branch per part. Still open: the build log source in Part 12 (pick: link to GitHub).
+
+**Added 2026-12-31 at Abdullah's ask:** a picture of the finished product, its journeys and performance targets (`00-finished-product.md`), and a verification loop in the shared rules. Two numbers there are my proposals, not his decisions yet: P4 (no route's JavaScript grows more than 10% over its baseline, new routes at most 200 KB gzip) and the data counts in P5 beyond 10,000 contacts.
 
 Each one says what it means for you and for your clients, then my pick.
 
