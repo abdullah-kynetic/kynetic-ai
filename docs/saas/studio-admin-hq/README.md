@@ -2,7 +2,7 @@
 type: plan
 title: Portal on Studio Admin screens, plus a Kynetic HQ section
 updated: 2026-12-31
-status: DRAFT for Abdullah's approval (no code yet)
+status: APPROVED by Abdullah on 2026-12-31 (plan only, code is built part by part in Claude Code)
 ---
 
 # Portal on Studio Admin screens, plus a Kynetic HQ section
@@ -61,6 +61,8 @@ The shared hard rules are in [00-shared-rules.md](00-shared-rules.md). Every pro
 These are for other industries and have no portal use: crypto, health and fitness, patient monitoring, logistics, ecommerce, products, POS, academy, HR, infrastructure, the legacy dashboards, coming soon, and the second auth page style. The portal's sign in and sign up pages stay as they are (they are tied to Better Auth and two factor). The productivity, finance and analytics dashboards are used only as a parts box for cards and charts in Parts 10 and 11.
 
 ## Decisions for Abdullah
+
+**Approved 2026-12-31:** Abdullah approved this plan as the build spec and all 8 picks below (his words: "Approve all 8 picks"). So: D1 plan approved; D2 rewrite onto the portal's own libraries, no new packages; D3 staff get sidebar collapse and content width, clients get no layout controls; D4 PR #453 stays study only, PR #454 is restyled and becomes the Command tab of Kynetic HQ; D5 Content Lab uses a CSV upload (its table and import get their own spec first); D6 build HQ on existing data; D7 new read only functions in `crm/src/server/hq/` are allowed, with tests; D8 one branch per part. Still open: the build log source in Part 12 (pick: link to GitHub).
 
 Each one says what it means for you and for your clients, then my pick.
 

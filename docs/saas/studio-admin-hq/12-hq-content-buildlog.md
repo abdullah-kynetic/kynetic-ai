@@ -33,7 +33,7 @@ Add the last two Founder OS ideas to HQ.
 ```
 You are building Part 12 (Kynetic HQ, part B: blockers, build log and Content Lab) of the plan in docs/saas/studio-admin-hq/ in the abdullah-kynetic/kynetic-ai repo. Branch: t3/sa-12-hq-content-buildlog from origin/main (Part 11 must be merged; if it is not, stop and say so).
 
-Abdullah's answers (fill these in before pasting): D5 Content Lab source = [a CSV upload / b Composio / c wait]. Build log source = [GitHub link / copy into image].
+Abdullah's answers (fill these in before pasting): D5 Content Lab source = a CSV upload (approved 2026-12-31; spec first). Build log source = [GitHub link / copy into image].
 
 Task: read docs/saas/studio-admin-hq/12-hq-content-buildlog.md and do what it says. Build the Blockers tab from existing read only data, each blocker with a count and a link to the screen that fixes it. For the build log, follow the answer above; do not change the Dockerfile unless the answer says copy into image. For Content Lab: if D5 is c, leave it out. If D5 is a, first write a short spec for the posts table and CSV import in docs/saas/specs/ using docs/saas/SPEC-TEMPLATE.md, commit it, and stop there for Abdullah's approval; build it only if the prompt says the spec is approved. If D5 is b, stop: a live connector needs its own yes.
 

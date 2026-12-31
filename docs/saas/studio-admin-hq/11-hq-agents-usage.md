@@ -36,7 +36,7 @@ Agents (list of AI workers, what each is doing, what waits for review), Usage (t
 ```
 You are building Part 11 (Kynetic HQ, part A: agents and AI usage) of the plan in docs/saas/studio-admin-hq/ in the abdullah-kynetic/kynetic-ai repo. Branch: t3/sa-11-hq-agents-usage from origin/main (Part 2 must be merged; if it is not, stop and say so).
 
-Abdullah's answers (fill these in before pasting): D4 Command Center inside HQ = [yes or no]. D6 build on existing data only = [yes or no]. D7 new read only HQ server functions allowed = [yes or no].
+Abdullah's answers (approved 2026-12-31): D4 Command Center inside HQ = yes. D6 build on existing data only = yes. D7 new read only HQ server functions allowed = yes.
 
 Task: read docs/saas/studio-admin-hq/11-hq-agents-usage.md and do what it says, following the answers above. Build /admin/hq with the Agents and Usage tabs (and Command if D4 is yes, restyling PR #454's Command Center onto kynetic.css; do not change #454's branch, bring its code over as new commits on your branch and say so). HQ approves and sends nothing; every waiting item links to the screen where a person decides today. Admin only, never in view-as. If D7 is yes, rule 9 below is relaxed only for new read only functions in crm/src/server/hq/ with tests that prove they write nothing and refuse VA and client users; still no schema, migration or RLS change.
 
