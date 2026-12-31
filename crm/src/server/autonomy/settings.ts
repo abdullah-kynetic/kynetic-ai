@@ -239,6 +239,11 @@ export async function setAiPausedForContact(
     },
     { db: opts.db }
   );
+  // Human takeover: while it is on, no automation run may text this contact.
+  if (paused) {
+    const { cancelContactRuns } = await import('../automations/worker');
+    await cancelContactRuns(ctx.tenantId, contactId, 'human_takeover', { db: opts.db as never });
+  }
 }
 
 /** "Pause AI for everyone": stops AI texts and calls through the existing Alex pause. */

@@ -62,7 +62,7 @@ export const tenantMissedCallSettings = pgTable('tenant_missed_call_settings', {
     .references(() => tenants.id, { onDelete: 'restrict' }),
   enabled: boolean().notNull().default(false),
   body: text(),
-  delaySeconds: integer('delay_seconds').notNull().default(60),
+  delaySeconds: integer('delay_seconds').notNull().default(5),
   windowMinutes: integer('window_minutes').notNull().default(240),
   updatedBy: uuid('updated_by'),
   updatedAt: ts('updated_at').notNull().defaultNow()
@@ -81,6 +81,15 @@ export const missedCallTextbacks = pgTable('missed_call_textbacks', {
   skipReason: text('skip_reason'),
   messageId: uuid('message_id'),
   scheduledFor: ts('scheduled_for').notNull(),
+  /** Why the text is held (migration 1630), for example `quiet_hours`. */
+  holdReason: text('hold_reason'),
+  /** What the caller chose at the start: keep going by text, leave a message, or talk to the team. */
+  callerChoice: text('caller_choice'),
+  /** True when a person must look at this call, for example an unknown line type. */
+  flaggedForPerson: boolean('flagged_for_person').notNull().default(false),
+  /** Short in-app summary for the owner. Never sent by email or text. */
+  ownerSummary: text('owner_summary'),
+  ownerSummaryAt: ts('owner_summary_at'),
   createdAt: ts('created_at').notNull().defaultNow()
 });
 

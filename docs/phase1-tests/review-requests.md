@@ -17,3 +17,6 @@ Job: every customer whose job or visit is completed gets one request with the cl
 ## Open points
 - A job-completion trigger waits for the jobs module; today only `appointment.updated` with status `completed` fires. Long jobs must mark only the final visit complete.
 - Check the 90-day constant in `auto.ts` against the recipe before launch (both say 90).
+
+## Message rules (2026-12-25)
+Draft rules from the free-tools research are in `docs/message-rules/README.md` and `crm/src/server/automations/message-rules.ts`, with tests in `crm/tests/unit/message-rules.test.ts` and `crm/tests/integration/message-rules.test.ts`. Wording there is draft until Abdullah approves it.

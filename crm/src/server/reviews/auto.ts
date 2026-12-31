@@ -9,6 +9,7 @@ import { getWorkerDb } from '../db/client';
 import { subscribe, type EventEnvelope } from '../events';
 import { withTenant, type TenantContextInput } from '../tenancy';
 import { enqueueReviewSend } from './send';
+import { reviewAskEligible } from '../automations/message-rules';
 
 // SPEC-2-07. Every customer whose job or appointment is completed is asked for a review.
 // There is no star filtering: nothing in this file reads a rating, sentiment or score to decide
@@ -180,7 +181,12 @@ export function registerReviewAutoSubscriber(): void {
   const handle = async (env: EventEnvelope) => {
     const id = env.payload.appointmentId;
     if (typeof id !== 'string') return;
-    if (env.name === 'appointment.updated' && env.payload.status !== 'completed') return;
+    // Only completed jobs are asked; the duplicate check in autoRequestReview covers "not asked yet".
+    if (
+      env.name === 'appointment.updated' &&
+      !reviewAskEligible({ status: String(env.payload.status ?? ''), alreadyAsked: false })
+    )
+      return;
     const ctx: TenantContextInput = { tenantId: env.tenantId, role: 'system' };
     await withTenant(
       ctx,

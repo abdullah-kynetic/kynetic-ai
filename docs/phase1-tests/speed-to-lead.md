@@ -17,3 +17,6 @@ Job: a new inbound lead gets a text and a call back within about a minute. Recip
 ## Open points
 - Recipe S1 says "within about a minute"; no test pins the number yet. R1 good-enough sets it at 60 s median in stub.
 - Missed calls count toward this system's value model (decision of 2026-12-23, S4-C2). That is pricing, not behavior, and is not tested here.
+
+## Message rules (2026-12-25)
+Draft rules from the free-tools research are in `docs/message-rules/README.md` and `crm/src/server/automations/message-rules.ts`, with tests in `crm/tests/unit/message-rules.test.ts` and `crm/tests/integration/message-rules.test.ts`. Wording there is draft until Abdullah approves it.

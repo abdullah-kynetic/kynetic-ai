@@ -16,3 +16,6 @@ Job: reminders for booked estimate visits, through the outbound gate. Spec: `doc
 
 ## Open points
 - No module key: the per-client setting is the switch. Readiness map shows it as existing with no module key (see SPEC-PR-03).
+
+## Message rules (2026-12-25)
+Draft rules from the free-tools research are in `docs/message-rules/README.md` and `crm/src/server/automations/message-rules.ts`, with tests in `crm/tests/unit/message-rules.test.ts` and `crm/tests/integration/message-rules.test.ts`. Wording there is draft until Abdullah approves it.

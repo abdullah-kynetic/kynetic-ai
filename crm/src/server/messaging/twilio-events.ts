@@ -23,6 +23,7 @@ import { readSmsCredentials } from './accounts';
 import { sendSms } from './sms';
 import { defaultReply, loadTemplates } from './templates';
 import { currentRun } from '../runs';
+import { recordCallerChoiceFromReply } from '../missed-call/caller-choice';
 
 // F-74, F-30, SECURITY 3.3. The routes verify the signature and store the event; this processor
 // runs in the worker. The tenant comes from our own number mapping (SECURITY 3.6 item 6).
@@ -296,6 +297,8 @@ async function applyInbound(
         actor: { type: 'system' },
         payload: { messageId: stored.id, contactId }
       });
+      // Missed-call text-back: a clear TEXT, MESSAGE or CALL reply is recorded as the caller's choice.
+      if (contactId) await recordCallerChoiceFromReply(tx, contactId, ev.body ?? '');
 
       const [tenant] = await tx
         .select({ name: tenants.name, phone: tenants.transferNumberE164 })

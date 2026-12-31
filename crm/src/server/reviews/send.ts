@@ -1,3 +1,4 @@
+import { trackedReviewLink } from '../automations/message-rules';
 import { and, eq, isNull } from 'drizzle-orm';
 import type { EmailProvider } from '../adapters/email';
 import type { SmsProvider } from '../adapters/sms/types';
@@ -129,7 +130,12 @@ export async function sendReviewRequest(
     return 'no_link';
   }
 
-  const text = reviewMessage(found.row.firstName, found.business, found.url);
+  // Every customer gets the same Google link, made unique per customer. No rating or sentiment check.
+  const text = reviewMessage(
+    found.row.firstName,
+    found.business,
+    trackedReviewLink(found.url, found.row.id)
+  );
   const base = {
     contactId: found.row.contactId,
     module: 'opm' as const,

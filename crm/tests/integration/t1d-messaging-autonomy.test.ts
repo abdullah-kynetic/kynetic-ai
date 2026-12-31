@@ -82,6 +82,7 @@ async function newContact(consent: boolean, opts: { origin?: string } = {}) {
           tenantId: IDS.tenantA,
           firstName: `T1D ${seq}`,
           primaryPhoneE164: `+1555555${String(5000 + seq)}`,
+          phoneLineType: 'mobile',
           leadOrigin: opts.origin ?? 'inbound_inquiry'
         })
         .returning(),
@@ -376,12 +377,12 @@ describe('SPEC-1-08 missed-call text-back', () => {
     expect(
       await saveMissedCallSettings(
         ctx.ownerA(),
-        { enabled: true, body: 'Hi from {business}!', delaySeconds: 120 },
+        { enabled: true, body: 'Hi from {business}!', delaySeconds: 20 },
         db
       )
     ).toEqual({ ok: true });
     const s = await getMissedCallSettings(ctx.ownerA(), db);
-    expect(s).toMatchObject({ enabled: true, delaySeconds: 120, body: 'Hi from {business}!' });
+    expect(s).toMatchObject({ enabled: true, delaySeconds: 20, body: 'Hi from {business}!' });
   });
 
   it('SPEC-1-08-A1 a missed call yields one text after the configured delay', async () => {
@@ -391,7 +392,7 @@ describe('SPEC-1-08 missed-call text-back', () => {
     const d = await decide(callId);
     expect(d).toMatchObject({
       status: 'scheduled',
-      scheduledFor: new Date(MIDDAY.getTime() + 120_000)
+      scheduledFor: new Date(MIDDAY.getTime() + 20_000)
     });
     expect(provider.sent).toHaveLength(0);
     const rowId = (d as { rowId: string }).rowId;
@@ -404,7 +405,7 @@ describe('SPEC-1-08 missed-call text-back', () => {
 
   it('SPEC-1-08-A2 a second missed call from the same caller in the window yields no second text', async () => {
     const provider = new TestSmsProvider();
-    await saveMissedCallSettings(ctx.ownerA(), { enabled: true, delaySeconds: 0 }, db);
+    await saveMissedCallSettings(ctx.ownerA(), { enabled: true, delaySeconds: 5 }, db);
     const c = await newContact(true);
     const first = await decide(await caller(c.id, MIDDAY, 'mc-a2-1'));
     const second = await decide(
@@ -440,12 +441,12 @@ describe('SPEC-1-08 missed-call text-back', () => {
     expect(rows).toEqual([{ status: 'skipped', skip_reason: 'no_contact' }]);
   });
 
-  it('SPEC-1-08-A4 a text due in quiet hours waits inside the window and is skipped outside it', async () => {
+  it('SPEC-1-08-A4 a text due in quiet hours is held until the window opens, whatever the window setting, and the reason is recorded', async () => {
     const provider = new TestSmsProvider();
     // Window 1440 minutes (a day): 22:00 PDT waits for 08:00 the next morning, which is inside the window.
     await saveMissedCallSettings(
       ctx.ownerA(),
-      { enabled: true, delaySeconds: 0, windowMinutes: 1440 },
+      { enabled: true, delaySeconds: 5, windowMinutes: 1440 },
       db
     );
     const c = await newContact(true);
@@ -454,23 +455,29 @@ describe('SPEC-1-08 missed-call text-back', () => {
     const rowId = (d as { rowId: string }).rowId;
     const out = await run(rowId, provider, new Date('2026-10-26T17:30:00Z'));
     expect(out.status).toBe('sent');
-    // A 15 minute window cannot reach 08:00 tomorrow, so the text is skipped for quiet hours.
+    // Message rules: even a 15 minute window setting holds the text until the contact window opens.
     await saveMissedCallSettings(
       ctx.ownerA(),
-      { enabled: true, delaySeconds: 0, windowMinutes: 15 },
+      { enabled: true, delaySeconds: 5, windowMinutes: 15 },
       db
     );
     const c2 = await newContact(true);
     const night = new Date('2026-10-27T05:00:00Z');
     const d2 = await decide(await caller(c2.id, night, 'mc-a4-out'));
     const row2 = (d2 as { rowId: string }).rowId;
-    expect((await run(row2, provider, night)).status).toBe('skipped');
-    expect(await status(row2)).toEqual({ status: 'skipped', skip_reason: 'quiet_hours' });
+    expect(await run(row2, provider, night)).toEqual({
+      status: 'rescheduled',
+      reason: 'quiet_hours'
+    });
+    expect(await status(row2)).toEqual({ status: 'scheduled', skip_reason: null });
+    const [held] = await sql()`select hold_reason from missed_call_textbacks where id = ${row2}`;
+    expect(held!.hold_reason).toBe('quiet_hours');
+    expect(provider.sent).toHaveLength(1); // only the in-window text from above
   });
 
   it('SPEC-1-08-A6 a STOP during the delay cancels the text', async () => {
     const provider = new TestSmsProvider();
-    await saveMissedCallSettings(ctx.ownerA(), { enabled: true, delaySeconds: 60 }, db);
+    await saveMissedCallSettings(ctx.ownerA(), { enabled: true, delaySeconds: 30 }, db);
     const c = await newContact(true);
     const d = await decide(await caller(c.id, MIDDAY, 'mc-a6'));
     const rowId = (d as { rowId: string }).rowId;
@@ -485,13 +492,13 @@ describe('SPEC-1-08 missed-call text-back', () => {
   });
 
   it('SPEC-1-08-A5 the same caller number in two clients is handled independently', async () => {
-    await sql()`insert into tenant_missed_call_settings (tenant_id, enabled, delay_seconds) values (${IDS.tenantB}, true, 0)
-      on conflict (tenant_id) do update set enabled = true, delay_seconds = 0`;
+    await sql()`insert into tenant_missed_call_settings (tenant_id, enabled, delay_seconds) values (${IDS.tenantB}, true, 5)
+      on conflict (tenant_id) do update set enabled = true, delay_seconds = 5`;
     const [bContact] =
       await sql()`select id, primary_phone_e164 from contacts where tenant_id = ${IDS.tenantB} limit 1`;
     const [aContact] =
       await sql()`select id from contacts where tenant_id = ${IDS.tenantA} limit 1`;
-    await sql()`update contacts set primary_phone_e164 = '+15555559999' where id in (${bContact!.id}, ${aContact!.id})`;
+    await sql()`update contacts set primary_phone_e164 = '+15555559999', phone_line_type = 'mobile' where id in (${bContact!.id}, ${aContact!.id})`;
     const [aCall] =
       await sql()`insert into calls (tenant_id, contact_id, provider, provider_call_id, direction, started_at, outcome)
       values (${IDS.tenantA}, ${aContact!.id}, 'fake', 'mc-a5-a', 'inbound', ${MIDDAY.toISOString()}, 'no_answer') returning id`;

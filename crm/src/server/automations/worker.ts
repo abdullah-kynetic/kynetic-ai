@@ -5,8 +5,11 @@ import {
   automationSteps,
   automations,
   automationTemplates,
-  pipelineStages
+  contacts,
+  pipelineStages,
+  tenants
 } from '../db/schema';
+import { planSendTime, QUOTE_FOLLOWUP_MAX, takeoverStopsAutomation } from './message-rules';
 import { enqueue, registerWorker } from '../jobs';
 import { getSmsProvider } from '../messaging/provider';
 import { sendSms } from '../messaging';
@@ -153,6 +156,31 @@ export function registerAutomationSubscribers() {
   );
 }
 
+/** Fills the merge fields a step body may hold. Anything else in braces is left out, never sent as typed. */
+export function renderStepBody(
+  body: string,
+  vars: { firstName: string; businessName: string; serviceName?: string }
+): string {
+  return body.replace(/\{\{\s*([a-zA-Z]+)\s*\}\}/g, (_m, key: string) =>
+    key === 'firstName'
+      ? vars.firstName
+      : key === 'businessName'
+        ? vars.businessName
+        : key === 'serviceName'
+          ? (vars.serviceName ?? 'your project')
+          : ''
+  );
+}
+
+/**
+ * Quote follow-up never sends more than the recipe's `maxAttempts` (default and ceiling four). A
+ * stored count of zero or none means the template has no cap of its own (the shop steps).
+ */
+export function quoteFollowUpCapReached(configMax: unknown, stepsAlreadySent: number): boolean {
+  if (typeof configMax !== 'number') return false;
+  return stepsAlreadySent >= Math.min(configMax, QUOTE_FOLLOWUP_MAX);
+}
+
 export async function deliverAutomationStep(
   job: AutomationStepJob,
   deps: {
@@ -176,7 +204,8 @@ export async function deliverAutomationStep(
         .select({
           step: automationSteps,
           template: automationTemplates,
-          templateKey: automations.templateKey
+          templateKey: automations.templateKey,
+          config: automations.config
         })
         .from(automationSteps)
         .innerJoin(automations, eq(automations.id, automationSteps.automationId))
@@ -231,6 +260,47 @@ export async function deliverAutomationStep(
     await markRun(job, run.id, 'stopped_module_off', 'module_disabled');
     return;
   }
+  // Human takeover: while a person owns the conversation, automation stops for this contact.
+  const [live] = await withTenant(
+    { tenantId: job.tenantId, role: 'system' },
+    (tx) =>
+      tx
+        .select({
+          aiPausedAt: contacts.aiPausedAt,
+          firstName: contacts.firstName,
+          timezone: contacts.timezone
+        })
+        .from(contacts)
+        .where(eq(contacts.id, run.contactId))
+        .limit(1),
+    { db }
+  );
+  if (live && takeoverStopsAutomation(live)) {
+    await markRun(job, run.id, 'cancelled', 'human_takeover');
+    return;
+  }
+  if (
+    step.templateKey === 'quote_followup' &&
+    quoteFollowUpCapReached(
+      (step.config as Record<string, unknown> | null)?.maxAttempts,
+      run.currentStep - 1
+    )
+  ) {
+    await withTenant(
+      { tenantId: job.tenantId, role: 'system' },
+      (tx) =>
+        tx
+          .update(automationRuns)
+          .set({
+            status: 'completed',
+            nextRunAt: null,
+            updatedAt: new Date().toISOString()
+          })
+          .where(eq(automationRuns.id, run.id)),
+      { db }
+    );
+    return;
+  }
   if (step.step.channel === 'email') {
     // SPEC-6-03: the same email step the HTTP send endpoint runs, gated and exactly once per step.
     let outcome: StepOutcome;
@@ -265,12 +335,21 @@ export async function deliverAutomationStep(
   )
     ? (step.template?.moduleKey as AutomationModule)
     : 'quote_followup';
+  const [tenantRow] = await withTenant(
+    { tenantId: job.tenantId, role: 'system' },
+    (tx) =>
+      tx.select({ name: tenants.name }).from(tenants).where(eq(tenants.id, job.tenantId)).limit(1),
+    { db }
+  );
   const result = await sendSms(
     { tenantId: job.tenantId, role: 'system' },
     {
       contactId: run.contactId,
       module: outboundModule,
-      body: step.step.body,
+      body: renderStepBody(step.step.body, {
+        firstName: live?.firstName || 'there',
+        businessName: tenantRow?.name ?? 'us'
+      }),
       idempotencyKey: `automation:${run.id}:${step.step.position}`,
       actor: { type: 'automation' }
     },
@@ -339,7 +418,16 @@ async function advanceRun(
           ? quoteFollowUpWhen(new Date(run.createdAt), next.delay)
           : new Date(Date.now() + next.delay * 60_000)
         : null;
-      const nextAt = scheduled && scheduled.getTime() < Date.now() ? new Date() : scheduled;
+      let nextAt = scheduled && scheduled.getTime() < Date.now() ? new Date() : scheduled;
+      // Quiet hours: a step due outside 08:00 to 21:00 lead-local moves to the next open time.
+      if (nextAt) {
+        const [c] = await tx
+          .select({ timezone: contacts.timezone })
+          .from(contacts)
+          .where(eq(contacts.id, run.contactId))
+          .limit(1);
+        nextAt = planSendTime(nextAt, c?.timezone).at;
+      }
       await tx
         .update(automationRuns)
         .set({

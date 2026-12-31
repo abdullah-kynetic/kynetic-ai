@@ -19,12 +19,15 @@ import type { OutboundGateOpts } from '../outbound';
 import { listScheduledTenants } from '../schedules';
 import { withTenant } from '../tenancy';
 import { createBookingLink } from '../appointments/booking-links';
+import { ESTIMATE_REMINDER_OFFSETS_MINUTES } from '../automations/message-rules';
 import { deliver, fmtWhen, planReminderTimes, STALE_MINUTES } from '../appointments/reminders';
 
 // SPEC-ER-01 estimate reminders. Reuses the booking reminder planner and sender: planning is event
 // driven and idempotent (unique appointment, due_at); every send goes through deliver(), which uses
 // sendSms and sendEmailToContact and so passes the outbound gate (consent, quiet hours, kill switches).
 
+// Defaults are 24 hours and 2 hours before the visit (message-rules.ts ESTIMATE_REMINDER_OFFSETS_MINUTES).
+export const DEFAULT_ESTIMATE_OFFSETS_MINUTES = ESTIMATE_REMINDER_OFFSETS_MINUTES;
 export const ESTIMATE_PLAN_SUBSCRIBER = 'estimate-reminders-plan';
 export const ESTIMATE_SWEEP_CRON = '*/5 * * * *';
 const MIN = 60_000;

@@ -202,8 +202,8 @@ describe('M7 F-79/F-80/F-81 module acceptance', () => {
     await tdb.admin`insert into tenant_modules (tenant_id, module_key, enabled) values (${IDS.tenantA}, 'missed_call_textback', true)
       on conflict (tenant_id, module_key) do update set enabled = true`;
     // SPEC-1-08: the text is opt-in per client and goes out from the delayed job, not from the event.
-    await tdb.admin`insert into tenant_missed_call_settings (tenant_id, enabled, delay_seconds) values (${IDS.tenantA}, true, 0)
-      on conflict (tenant_id) do update set enabled = true, delay_seconds = 0`;
+    await tdb.admin`insert into tenant_missed_call_settings (tenant_id, enabled, delay_seconds) values (${IDS.tenantA}, true, 5)
+      on conflict (tenant_id) do update set enabled = true, delay_seconds = 5`;
     const [consentedCall] =
       await tdb.admin`insert into calls (tenant_id, contact_id, provider, provider_call_id, direction, started_at, outcome)
       values (${IDS.tenantA}, ${a!.contactId}, 'fake', 'f81-consented', 'inbound', ${at.toISOString()}, 'no_answer') returning id`;
@@ -213,6 +213,7 @@ describe('M7 F-79/F-80/F-81 module acceptance', () => {
     const [blockedCall] =
       await tdb.admin`insert into calls (tenant_id, contact_id, provider, provider_call_id, direction, started_at, outcome)
       values (${IDS.tenantA}, ${noConsent!.id}, 'fake', 'f81-blocked', 'inbound', ${at.toISOString()}, 'no_answer') returning id`;
+    await tdb.admin`update contacts set phone_line_type = 'mobile' where id in (${a!.contactId}, ${noConsent!.id})`;
     const scheduled: string[] = [];
     registerMissedCallTextbackSubscriber({
       db: worker,
