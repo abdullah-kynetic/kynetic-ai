@@ -8,6 +8,11 @@ const B = '22222222-2222-2222-2222-222222222222';
 
 // Tables created by the gap-check additions and seed reference tables; not rows of the Entities table.
 const EXTRA_TABLES = [
+  // Demo generator (platform-level, no tenant id), migration 1630.
+  'demo_clients',
+  'demo_views',
+  'demo_build_jobs',
+  'demo_notifications',
   'thread_assignments',
   'message_templates',
   'data_viewer_views',

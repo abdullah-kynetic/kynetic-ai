@@ -11,6 +11,7 @@ import { E2E_INVOICE_TOKEN, E2E_QUOTE_TOKEN } from './money-links';
 import { CAL_APPOINTMENTS, E2E_MANAGE_PAST_TOKEN, E2E_MANAGE_TOKEN } from './booking-links';
 import { hashToken as hashManageToken } from '../../src/server/appointments/booking-links';
 import { seedShopDemo } from '../../src/server/db/seed/shop-demo';
+import { seedE2eDemoGenerator } from './demo-generator-seed';
 import { seedShopPipeline } from '../helpers/shop';
 
 const port = Number(process.env.E2E_PORT ?? 3100);
@@ -318,8 +319,12 @@ async function main(): Promise<void> {
     })
   );
 
+  await seedE2eDemoGenerator(db, IDS.admin);
+
   const env = {
     ...process.env,
+    DEMO_GENERATOR_ENABLED: 'true',
+    DEMO_SHARE_LINKS_ENABLED: 'true',
     APP_BASE_URL: baseUrl,
     DATABASE_URL: db.urls.app,
     DATABASE_URL_AUTH: db.authUrl,

@@ -13,6 +13,8 @@ const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 const MACHINE_PREFIXES = [
   '/api/hooks/',
   '/api/service/',
+  // Demo generator build worker: bearer token from the environment, and the route refuses without it.
+  '/api/demo-worker/',
   '/api/email/unsubscribe',
   '/api/tools/connections/callback'
 ];

@@ -1,0 +1,18 @@
+:root {
+  --brand-primary: #1f6f5c;
+  --accent-color: #e0a030;
+  --text: #222;
+}
+.btn-primary {
+  background-color: #1f6f5c;
+  color: #fff;
+}
+.site-header {
+  background: #ffffff;
+}
+.footer {
+  background: #14211d;
+}
+.cta {
+  background: rgb(224, 160, 48);
+}

@@ -1,0 +1,48 @@
+{
+  "meta": {
+    "is_sample": false,
+    "placeholder": false,
+    "data_checked_on": "2026-12-25"
+  },
+  "slug": "kangaroo-contractors",
+  "audit": {},
+  "cta_url": "https://www.kyneticai.com",
+  "business": {
+    "city": "McKinney",
+    "name": "Kangaroo Contractors",
+    "metro": "dfw",
+    "colors": {
+      "dark": "#281f1c",
+      "text": "#1a1a1a",
+      "accent": "#d9662a",
+      "primary": "#267a48",
+      "background": "#ffffff"
+    },
+    "rating": 4.9,
+    "website": "https://kangaroocontractors.com",
+    "logo_url": null,
+    "specialties": [],
+    "review_count": 219,
+    "logo_data_uri": null,
+    "phone_display": "",
+    "project_photos": [],
+    "owner_first_name": "",
+    "logo_fallback_text": "Kangaroo Contractors"
+  },
+  "competitor": {
+    "ads": [],
+    "name": "EFS Flooring & Remodeling",
+    "months_running": null,
+    "meta_ads_active": null,
+    "anonymize_in_public": true,
+    "prospect_meta_ads_active": null
+  },
+  "brand_check": {
+    "reason": "Screenshots were not available in this run.",
+    "confidence": "not_checked"
+  },
+  "brand_sources": {
+    "name": "https://kangaroocontractors.com/ (page title)",
+    "primary_color": "https://kangaroocontractors.com/ (most used color)"
+  }
+}

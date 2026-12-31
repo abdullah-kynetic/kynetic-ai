@@ -1,0 +1,84 @@
+{
+  "proof": {
+    "facts": [
+      "Mobile PageSpeed score: 48 out of 100 (largest content loads in 5.5 seconds)",
+      "219 Google reviews, rated 4.9",
+      "A nearby competitor: 353 reviews",
+      "A nearby competitor: 301 reviews"
+    ],
+    "items": [
+      {
+        "url": "https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fkangaroocontractors.com",
+        "date": "2026-12-24",
+        "text": "Google PageSpeed Insights"
+      }
+    ],
+    "statement": "On Google's mobile speed test, your website scores 48 out of 100.",
+    "existingToolNote": "The site already uses a booking tool (calendly)."
+  },
+  "module": {
+    "rooms": [
+      {
+        "key": "kitchen",
+        "label": "Kitchen",
+        "options": [
+          "White shaker cabinets",
+          "Quartz counters",
+          "Dark island",
+          "Warm oak floor"
+        ]
+      },
+      {
+        "key": "bathroom",
+        "label": "Bathroom",
+        "options": [
+          "Walk-in shower",
+          "Tile surround",
+          "Floating vanity",
+          "Matte black fixtures"
+        ]
+      }
+    ],
+    "layout": "room_preview",
+    "currentSite": {
+      "url": "https://kangaroocontractors.com",
+      "screenshot": null,
+      "placeholder": true
+    },
+    "projectPhotos": []
+  },
+  "version": 1,
+  "estimate": {
+    "low": null,
+    "high": null,
+    "label": "Dollar estimate: not confirmed",
+    "inputs": [],
+    "status": "not_confirmed",
+    "context": "The PageSpeed result is the proof. A conversion impact in dollars is not confirmed.",
+    "formula": "",
+    "headline": null,
+    "disclaimer": "Estimates only, based on your audit numbers and industry benchmarks. Not a guarantee. Results vary.",
+    "assumptions": [
+      "There is no sourced basis for a dollar figure on this problem yet."
+    ]
+  },
+  "loomScript": "# Loom script: Kangaroo Contractors (60 to 90 seconds, face on camera)\n\n[0:00 to 0:10] Face on camera. \"Hi there, I'm Abdullah. I looked at Kangaroo Contractors and built something specific for you. It's about 60 seconds.\"\n[0:10 to 0:25] Proof beat. \"Here's what I noticed: On Google's mobile speed test, your website scores 48 out of 100.\" Show the source link on screen.\n[0:25 to 0:40] Building-it beat. \"So I built this for you.\" Show the demo being built, or the build clip.\n[0:40 to 1:00] The fix. Open the share link and walk through: Room remodel preview site. Put your current site next to the new one, then pick a room.\n[1:00 to 1:08] Second problem, one sentence only. \"One more thing I noticed: missed calls. We can look at that after this.\"\n[1:18 to 1:30] Soft close. \"If you'd like to see a free custom project for Kangaroo Contractors, tap the button: See your free custom project. No pressure either way.\"\n\nBrand line on screen: Kynetic Remodel, by Kynetic AI.",
+  "moduleKind": "room_preview",
+  "generatedBy": "deterministic",
+  "mainProblem": "P8",
+  "moduleTitle": "Room remodel preview site",
+  "placeholders": [
+    "Current site screenshot: PLACEHOLDER",
+    "Room images: Sample image (add the business project photos to replace them)"
+  ],
+  "loomChecklist": [
+    "Open the share link and check the brand, logo and colors for Kangaroo Contractors.",
+    "Check only the main problem module shows, and no other system appears.",
+    "Check the mobile view at 390 px wide.",
+    "Check every dollar figure says Sample or Estimate, and the estimate line is on screen.",
+    "Record 60 to 90 seconds with your face on camera (Cap or OBS): proof, building it, current vs new, one sentence on the second problem, estimate only if sourced, soft close.",
+    "Save the Loom link on the demo client page.",
+    "Send it by hand. Nothing is sent by the portal."
+  ],
+  "secondProblemLine": "One more thing I noticed: missed calls. We can look at that after this."
+}
