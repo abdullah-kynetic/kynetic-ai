@@ -172,3 +172,8 @@ For you: production is many migrations behind `main` today. Shipping the back en
 Claude Code sessions add any back end question they hit here, with the part number.
 
 - Part 1: `/admin/clients/[tenantId]/presence` errors when the client's presence module is off (KI-058). Should the server function return "module off" so the screen can say so?
+- Part 2 (design, not back end): `DESIGN_SYSTEM.md` and this plan keep an espresso sidebar in both themes; root `DESIGN.md` describes a light sidebar with search inside it. Part 2 followed the plan (one separate commit). Which should stand?
+- Part 2: contact search (`/api/search`) answers 403 for agency staff, so their palette lists pages only. Should staff get a search across clients?
+- Part 3: deals have no priority field, so the board has no priority chips. Should one be added (a migration)?
+- Part 3: the deal page has no "create quote" action and the new quote page does not take a deal, so J3's first step ("from the deal, create a quote") cannot be done. Should a later part add it?
+- Part 3: with 500 open deals the board misses the blocking time and tap budgets, mostly because the server sends every deal to the browser. Should each column load its own page from the server (a back end change)?

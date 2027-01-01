@@ -20,3 +20,9 @@ export function readBoardFilters(raw: RawSearchParams): BoardFilters {
   if (candidate.source && source.success) out.source = candidate.source;
   return out;
 }
+
+export type BoardViewName = 'board' | 'table';
+
+/** The board or table choice (`?view=table`). Anything else is the board. */
+export const readBoardView = (raw: RawSearchParams): BoardViewName =>
+  first(raw.view) === 'table' ? 'table' : 'board';

@@ -26,15 +26,20 @@ export function BoardFilterBar({
     const next = new URLSearchParams(params.toString());
     if (value) next.set(key, value);
     else next.delete(key);
+    next.delete('page');
     const qs = next.toString();
     router.replace(qs ? `${pathname}?${qs}` : pathname);
   };
+
+  // Clearing the filters keeps the board or table choice.
+  const clear = () =>
+    router.replace(params.get('view') === 'table' ? `${pathname}?view=table` : pathname);
 
   return (
     <form
       role='search'
       aria-label='Filter deals'
-      className='flex flex-wrap items-center gap-3 pb-3'
+      className='flex flex-wrap items-center gap-3'
       onSubmit={(e) => e.preventDefault()}
     >
       <label className='flex items-center gap-2 text-sm'>
@@ -60,7 +65,7 @@ export function BoardFilterBar({
         </NativeSelect>
       </label>
       {ownerId || source ? (
-        <Button type='button' variant='ghost' size='sm' onClick={() => router.replace(pathname)}>
+        <Button type='button' variant='ghost' size='sm' onClick={clear}>
           Clear filters
         </Button>
       ) : null}
