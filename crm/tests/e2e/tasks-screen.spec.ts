@@ -130,6 +130,24 @@ test('the task table filters, keeps its filters, edits, completes and deletes', 
   await page.getByRole('button', { name: 'Undo' }).last().click();
   await expect(titles(page)).toHaveCount(3);
 
+  // Keyboard: a filter opens, ticks and closes; a task opens its sheet and gives focus back.
+  await page.goto(list);
+  await filter(page, 'Status').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('menu')).toBeVisible();
+  await expect(page.getByRole('menuitemcheckbox', { name: /Overdue/ })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/status=overdue/);
+  await page.keyboard.press('Escape');
+  await expect(filter(page, 'Status')).toBeFocused();
+  const first = titles(page).first();
+  await expect(titles(page)).toHaveCount(1);
+  await first.locator('..').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog', { name: 'Edit task' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog', { name: 'Edit task' })).toBeHidden();
+
   // On a phone the table is a list with 44 px targets and nothing scrolls sideways.
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 844 });
