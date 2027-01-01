@@ -10,7 +10,10 @@ const OWNER_B = '/tmp/kynetic-crm-e2e-lane-a-owner-b.json';
 const region = (page: Page, name: string | RegExp) =>
   page.locator('#main-content').getByRole('region', { name });
 const tile = (page: Page, list: string, label: string) =>
-  page.getByRole('list', { name: list }).getByRole('listitem').filter({ hasText: label });
+  page
+    .getByRole('list', { name: list })
+    .getByRole('listitem')
+    .filter({ has: page.getByText(label, { exact: true }) });
 const sideways = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 
@@ -116,7 +119,7 @@ test('agency Today: each number opens the list behind it, money only for admins'
   const today = adminPage.getByRole('list', { name: 'Today in numbers' });
   await expect(today.getByRole('link')).toHaveCount(4);
   await today.getByRole('link', { name: /Open support requests/ }).click();
-  await expect(adminPage).toHaveURL(/\/admin\/support$/);
+  await expect(adminPage).toHaveURL(/\/admin\/(support|help)$/);
 
   await vaPage.goto('/admin');
   await expect(

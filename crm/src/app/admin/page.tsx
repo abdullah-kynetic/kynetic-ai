@@ -116,7 +116,7 @@ export default async function AdminHomePage() {
               {data.needsYouNow.notices.length ||
               data.needsYouNow.agencyAlerts.length ||
               data.needsYouNow.failedJobs.length ? (
-                <ul className='divide-y text-sm [&>li]:py-2'>
+                <ul className='divide-y text-sm [&>li]:py-2 max-md:[&>li]:py-0.5'>
                   {data.needsYouNow.notices.map((notice) => (
                     <li key={notice.id}>{notice.title}</li>
                   ))}
@@ -148,7 +148,7 @@ export default async function AdminHomePage() {
               data.salesToday.dialer.callbacksDue.length ||
               data.salesToday.leads.length ||
               data.salesToday.flaggedCalls.length ? (
-                <ul className='divide-y text-sm [&>li]:py-2'>
+                <ul className='divide-y text-sm [&>li]:py-2 max-md:[&>li]:py-0.5'>
                   {data.salesToday.dialer.next ? (
                     <li>
                       <TodayLink href='/admin/prospecting/dialer'>
@@ -189,7 +189,7 @@ export default async function AdminHomePage() {
             }}
           >
             {data.clientsNeedingAttention.length ? (
-              <ul className='divide-y text-sm [&>li]:py-2'>
+              <ul className='divide-y text-sm [&>li]:py-2 max-md:[&>li]:py-0.5'>
                 {data.clientsNeedingAttention.map((client) => (
                   <li key={client.tenantId}>
                     <TodayLink href={`/admin/clients/${client.tenantId}`}>{client.name}</TodayLink>{' '}
