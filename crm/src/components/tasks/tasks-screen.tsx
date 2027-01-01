@@ -1,30 +1,49 @@
 // Adapted from next-shadcn-admin-dashboard-baseui (MIT, Copyright (c) 2024 Mohammed Arham Khan). See crm/THIRD_PARTY_NOTICES.md.
 'use client';
 
-import { DataTable } from '@/components/data-table/data-table';
-import { DataTableColumnHeader } from '@/components/data-table/data-table-column-header';
-import { DataTableToolbar } from '@/components/data-table/data-table-toolbar';
+// The toolbar, filters and table of Studio Admin's tasks screen on the portal's table primitives.
+// Search, filters, sort and page size live in the address (nuqs) under the keys the portal's data
+// table writes, and the server does the filtering and paging. components/data-table itself is not
+// used: its toolbar and hook add over 100 KB of JavaScript to this route (target P4).
+
 import { Badge, StatusBadge, type StatusTone } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
+import { Input } from '@/components/ui/input';
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { EmptyState } from '@/components/ui/states';
-import { useDataTable } from '@/hooks/use-data-table';
-import type { DataTableFeatures } from '@/lib/data-table-features';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow
+} from '@/components/ui/table';
 import { cn } from '@/lib/utils';
 import type { Assignee, TaskPriority } from '@/server/tasks';
-import { type ColumnDef } from '@tanstack/react-table';
-import { IconDots, IconSearch } from '@tabler/icons-react';
+import {
+  IconChevronDown,
+  IconChevronUp,
+  IconDots,
+  IconFilter,
+  IconSearch,
+  IconSelector,
+  IconSettings,
+  IconX
+} from '@tabler/icons-react';
 import Link from 'next/link';
-import { parseAsInteger, useQueryState } from 'nuqs';
+import { debounce, parseAsString, useQueryStates } from 'nuqs';
 import * as React from 'react';
 import type { ListedTask } from './list';
-import type { TaskStatus } from './search-params';
+import { TASK_PAGE_SIZES, type TaskSortField, type TaskStatus } from './constants';
 import { TaskItem, TaskList, useTaskActions, type TaskGroup } from './task-list';
 
 const STATUS: Record<TaskStatus, { label: string; group: string; tone: StatusTone }> = {
@@ -34,152 +53,337 @@ const STATUS: Record<TaskStatus, { label: string; group: string; tone: StatusTon
 };
 const PRIORITY: Record<TaskPriority, string> = { low: 'Low', normal: 'Normal', high: 'High' };
 
-type Row = ListedTask & { due: string };
-type Actions = Pick<ReturnType<typeof useTaskActions>, 'complete' | 'edit' | 'remove'>;
+const COLUMNS = [
+  { id: 'status', label: 'Status' },
+  { id: 'due', label: 'Due' },
+  { id: 'priority', label: 'Priority' },
+  { id: 'assignee', label: 'Assigned to' }
+] as const;
+type ColumnId = (typeof COLUMNS)[number]['id'];
 
-function buildColumns(
-  actions: Actions,
-  currentUserId: string,
-  counts: { status: Record<string, number>; priority: Record<string, number> }
-): ColumnDef<DataTableFeatures, Row>[] {
-  return [
-    {
-      id: 'done',
-      header: () => <span className='sr-only'>Done</span>,
-      cell: ({ row }) => (
-        <Checkbox
-          aria-label={`Complete: ${row.original.title}`}
-          checked={false}
-          onCheckedChange={() => void actions.complete(row.original)}
-        />
-      ),
-      enableSorting: false,
-      enableHiding: false,
-      size: 56
-    },
-    {
-      id: 'title',
-      accessorKey: 'title',
-      header: ({ column }) => <DataTableColumnHeader column={column} label='Task' />,
-      cell: ({ row }) => (
-        <button
-          type='button'
-          onClick={() => actions.edit(row.original)}
-          className='hover:bg-muted/50 flex min-h-11 w-full min-w-48 flex-col items-start justify-center gap-0.5 rounded-md px-2 text-left whitespace-normal'
-        >
-          <span className='text-sm font-medium break-words'>{row.original.title}</span>
-          {row.original.contactName && (
-            <span className='text-muted-foreground text-xs'>{row.original.contactName}</span>
-          )}
-        </button>
-      ),
-      enableColumnFilter: true,
-      enableHiding: false,
-      meta: { label: 'Task', placeholder: 'Search tasks', variant: 'text' },
-      size: 320
-    },
-    {
-      id: 'status',
-      accessorKey: 'status',
-      header: 'Status',
-      cell: ({ row }) => (
-        <StatusBadge tone={STATUS[row.original.status].tone}>
-          {STATUS[row.original.status].label}
-        </StatusBadge>
-      ),
-      enableColumnFilter: true,
-      enableSorting: false,
-      meta: {
-        label: 'Status',
-        variant: 'multiSelect',
-        options: Object.entries(STATUS).map(([value, s]) => ({
-          value,
-          label: s.label,
-          count: counts.status[value] ?? 0
-        }))
-      },
-      size: 130
-    },
-    {
-      id: 'due',
-      accessorKey: 'due',
-      header: ({ column }) => <DataTableColumnHeader column={column} label='Due' />,
-      cell: ({ row }) => <span className='text-sm tabular-nums'>{row.original.due}</span>,
-      meta: { label: 'Due' },
-      size: 160
-    },
-    {
-      id: 'priority',
-      accessorKey: 'priority',
-      header: ({ column }) => <DataTableColumnHeader column={column} label='Priority' />,
-      cell: ({ row }) =>
-        row.original.priority === 'high' ? (
-          <Badge variant='warning'>High</Badge>
-        ) : (
-          <span className='text-muted-foreground text-sm'>
-            {PRIORITY[row.original.priority as TaskPriority]}
-          </span>
-        ),
-      enableColumnFilter: true,
-      meta: {
-        label: 'Priority',
-        variant: 'multiSelect',
-        options: Object.entries(PRIORITY)
-          .toReversed()
-          .map(([value, label]) => ({ value, label, count: counts.priority[value] ?? 0 }))
-      },
-      size: 110
-    },
-    {
-      id: 'assignee',
-      accessorFn: (t) => t.assigneeName ?? '',
-      header: 'Assigned to',
-      cell: ({ row }) => (
-        <span className='text-muted-foreground text-sm'>
-          {row.original.assigneeId === currentUserId
-            ? 'You'
-            : (row.original.assigneeName ?? 'Unassigned')}
-        </span>
-      ),
-      enableSorting: false,
-      meta: { label: 'Assigned to' },
-      size: 140
-    },
-    {
-      id: 'actions',
-      header: () => <span className='sr-only'>Actions</span>,
-      cell: ({ row }) => (
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <Button
-                variant='ghost'
-                size='icon'
-                aria-label={`Actions for: ${row.original.title}`}
-              />
-            }
+type Option = { value: string; label: string; count: number };
+
+const keys = {
+  title: parseAsString,
+  status: parseAsString,
+  priority: parseAsString,
+  sort: parseAsString,
+  perPage: parseAsString,
+  page: parseAsString
+};
+
+function useListState() {
+  const [, startTransition] = React.useTransition();
+  return useQueryStates(keys, { shallow: false, history: 'replace', startTransition });
+}
+type ListState = ReturnType<typeof useListState>;
+
+/** A multi choice filter, as in Studio Admin's task toolbar. */
+function FilterMenu({
+  label,
+  options,
+  value,
+  onChange
+}: {
+  label: string;
+  options: Option[];
+  value: string | null;
+  onChange: (value: string | null) => void;
+}) {
+  const selected = value ? value.split(',') : [];
+  const chosen = options.filter((o) => selected.includes(o.value));
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button variant='outline' className={cn(chosen.length ? 'bg-muted' : 'border-dashed')} />
+        }
+      >
+        <IconFilter aria-hidden='true' />
+        {label}
+        {chosen.length > 0 && (
+          <Badge variant='neutral'>
+            {chosen.length === 1 ? chosen[0]!.label : `${chosen.length} selected`}
+          </Badge>
+        )}
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align='start' className='w-48'>
+        {options.map((o) => (
+          <DropdownMenuCheckboxItem
+            key={o.value}
+            className='min-h-11'
+            checked={selected.includes(o.value)}
+            closeOnClick={false}
+            onCheckedChange={(on) => {
+              const next = options
+                .map((x) => x.value)
+                .filter((v) => (v === o.value ? on : selected.includes(v)));
+              onChange(next.join(',') || null);
+            }}
           >
-            <IconDots aria-hidden='true' />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align='end' className='w-40'>
-            <DropdownMenuItem className='min-h-11' onClick={() => actions.edit(row.original)}>
-              Edit
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              className='min-h-11'
-              variant='destructive'
-              onClick={() => void actions.remove(row.original)}
+            <span className='flex-1'>{o.label}</span>
+            <span className='text-muted-foreground text-xs tabular-nums'>{o.count}</span>
+          </DropdownMenuCheckboxItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+function Toolbar({
+  props,
+  state,
+  hidden,
+  onToggleColumn
+}: {
+  props: TasksScreenProps;
+  state: ListState;
+  hidden: ReadonlySet<ColumnId>;
+  onToggleColumn: (id: ColumnId) => void;
+}) {
+  const [query, setQuery] = state;
+  const filtered = Boolean(query.title || query.status || query.priority);
+  return (
+    <div className='flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between'>
+      <div className='flex flex-wrap items-center gap-2'>
+        <Input
+          type='search'
+          aria-label='Search tasks'
+          placeholder='Search tasks'
+          className='w-full sm:w-56'
+          value={query.title ?? ''}
+          onChange={(e) =>
+            void setQuery(
+              { title: e.target.value || null, page: null },
+              { limitUrlUpdates: debounce(300) }
+            )
+          }
+        />
+        <FilterMenu
+          label='Status'
+          value={query.status}
+          onChange={(status) => void setQuery({ status, page: null })}
+          options={Object.entries(STATUS).map(([value, s]) => ({
+            value,
+            label: s.label,
+            count: props.counts.status[value] ?? 0
+          }))}
+        />
+        <FilterMenu
+          label='Priority'
+          value={query.priority}
+          onChange={(priority) => void setQuery({ priority, page: null })}
+          options={(['high', 'normal', 'low'] as const).map((value) => ({
+            value,
+            label: PRIORITY[value],
+            count: props.counts.priority[value] ?? 0
+          }))}
+        />
+        {filtered && (
+          <Button
+            variant='outline'
+            className='border-dashed'
+            aria-label='Reset filters'
+            onClick={() => void setQuery({ title: null, status: null, priority: null, page: null })}
+          >
+            <IconX aria-hidden='true' /> Reset
+          </Button>
+        )}
+      </div>
+      <div className='flex items-center gap-2'>
+        <nav aria-label='Task view' className='flex gap-1'>
+          {(['table', 'groups'] as const).map((v) => (
+            <Link
+              key={v}
+              href={props.hrefs[v]}
+              aria-current={props.view === v ? 'page' : undefined}
+              className={cn(
+                buttonVariants({ variant: 'outline' }),
+                props.view === v && 'bg-muted font-semibold'
+              )}
             >
-              Delete
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      ),
-      enableSorting: false,
-      enableHiding: false,
-      size: 64
-    }
-  ];
+              {v === 'table' ? 'Table' : 'Groups'}
+            </Link>
+          ))}
+        </nav>
+        {props.view === 'table' && (
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={<Button variant='outline' className='hidden md:inline-flex' />}
+            >
+              <IconSettings aria-hidden='true' /> Columns
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align='end' className='w-44'>
+              {COLUMNS.map((c) => (
+                <DropdownMenuCheckboxItem
+                  key={c.id}
+                  className='min-h-11'
+                  checked={!hidden.has(c.id)}
+                  closeOnClick={false}
+                  onCheckedChange={() => onToggleColumn(c.id)}
+                >
+                  {c.label}
+                </DropdownMenuCheckboxItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function SortHead({
+  field,
+  label,
+  state,
+  className
+}: {
+  field: TaskSortField;
+  label: string;
+  state: ListState;
+  className?: string;
+}) {
+  const [query, setQuery] = state;
+  const [sortField, direction] = (query.sort ?? 'due.asc').split('.');
+  const active = sortField === field;
+  const Icon = !active ? IconSelector : direction === 'desc' ? IconChevronDown : IconChevronUp;
+  return (
+    <TableHead
+      className={className}
+      aria-sort={active ? (direction === 'desc' ? 'descending' : 'ascending') : 'none'}
+    >
+      <Button
+        variant='ghost'
+        size='sm'
+        className='text-foreground -ms-2.5 hover:no-underline'
+        onClick={() =>
+          void setQuery({
+            sort: `${field}.${active && direction !== 'desc' ? 'desc' : 'asc'}`,
+            page: null
+          })
+        }
+      >
+        {label}
+        <Icon aria-hidden='true' />
+      </Button>
+    </TableHead>
+  );
+}
+
+function TaskTable({
+  rows,
+  dueText,
+  currentUserId,
+  actions,
+  state,
+  hidden
+}: {
+  rows: ListedTask[];
+  dueText: Record<string, string>;
+  currentUserId: string;
+  actions: ReturnType<typeof useTaskActions>;
+  state: ListState;
+  hidden: ReadonlySet<ColumnId>;
+}) {
+  return (
+    <div className='hidden overflow-hidden rounded-lg border md:block'>
+      <Table aria-label='Tasks'>
+        <TableHeader className='bg-muted'>
+          <TableRow>
+            <TableHead className='w-14'>
+              <span className='sr-only'>Done</span>
+            </TableHead>
+            <SortHead field='title' label='Task' state={state} />
+            {!hidden.has('status') && <TableHead>Status</TableHead>}
+            {!hidden.has('due') && <SortHead field='due' label='Due' state={state} />}
+            {!hidden.has('priority') && (
+              <SortHead field='priority' label='Priority' state={state} />
+            )}
+            {!hidden.has('assignee') && <TableHead>Assigned to</TableHead>}
+            <TableHead className='w-16'>
+              <span className='sr-only'>Actions</span>
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map((t) => (
+            <TableRow key={t.id}>
+              <TableCell>
+                <Checkbox
+                  aria-label={`Complete: ${t.title}`}
+                  checked={false}
+                  onCheckedChange={() => void actions.complete(t)}
+                />
+              </TableCell>
+              <TableCell className='w-full whitespace-normal'>
+                <button
+                  type='button'
+                  onClick={() => actions.edit(t)}
+                  className='hover:bg-muted/50 flex min-h-11 w-full min-w-40 flex-col items-start justify-center gap-0.5 rounded-md px-2 text-left'
+                >
+                  <span className='text-sm font-medium break-words'>{t.title}</span>
+                  {t.contactName && (
+                    <span className='text-muted-foreground text-xs'>{t.contactName}</span>
+                  )}
+                </button>
+              </TableCell>
+              {!hidden.has('status') && (
+                <TableCell>
+                  <StatusBadge tone={STATUS[t.status].tone}>{STATUS[t.status].label}</StatusBadge>
+                </TableCell>
+              )}
+              {!hidden.has('due') && (
+                <TableCell className='tabular-nums'>
+                  {/* The status column already says "Overdue", so the date stands alone here. */}
+                  {(dueText[t.id] ?? '').replace(/^(Overdue: |Due )/, '')}
+                </TableCell>
+              )}
+              {!hidden.has('priority') && (
+                <TableCell>
+                  {t.priority === 'high' ? (
+                    <Badge variant='warning'>High</Badge>
+                  ) : (
+                    <span className='text-muted-foreground'>
+                      {PRIORITY[t.priority as TaskPriority]}
+                    </span>
+                  )}
+                </TableCell>
+              )}
+              {!hidden.has('assignee') && (
+                <TableCell className='text-muted-foreground max-w-40 truncate'>
+                  {t.assigneeId === currentUserId ? 'You' : (t.assigneeName ?? 'Unassigned')}
+                </TableCell>
+              )}
+              <TableCell>
+                <DropdownMenu>
+                  <DropdownMenuTrigger
+                    render={
+                      <Button variant='ghost' size='icon' aria-label={`Actions for: ${t.title}`} />
+                    }
+                  >
+                    <IconDots aria-hidden='true' />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align='end' className='w-40'>
+                    <DropdownMenuItem className='min-h-11' onClick={() => actions.edit(t)}>
+                      Edit
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      className='min-h-11'
+                      variant='destructive'
+                      onClick={() => void actions.remove(t)}
+                    >
+                      Delete
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
 }
 
 export type TasksScreenProps = {
@@ -208,54 +412,17 @@ export type TasksScreenProps = {
 };
 
 export function TasksScreen(props: TasksScreenProps) {
-  const { rows, dueText, currentUserId, counts } = props;
+  const { rows, dueText, currentUserId } = props;
   const actions = useTaskActions(props);
-  const actionsRef = React.useRef(actions);
-  React.useLayoutEffect(() => {
-    actionsRef.current = actions;
-  });
-
-  const data = React.useMemo<Row[]>(
-    () =>
-      rows
-        .filter((t) => !actions.done.has(t.id))
-        // The status column already says "Overdue", so the date stands alone here.
-        .map((t) => ({ ...t, due: (dueText[t.id] ?? '').replace(/^(Overdue: |Due )/, '') })),
-    [rows, dueText, actions.done]
-  );
-  // The columns are built once; their handlers reach the latest actions through the ref.
-  const handlers = React.useMemo<Actions>(
-    () => ({
-      complete: (t) => actionsRef.current.complete(t),
-      edit: (t) => actionsRef.current.edit(t),
-      remove: (t) => actionsRef.current.remove(t)
-    }),
-    []
-  );
-  const columns = React.useMemo(
-    () => buildColumns(handlers, currentUserId, counts),
-    [handlers, currentUserId, counts]
-  );
-  const [, startTransition] = React.useTransition();
-  const { table } = useDataTable({
-    data,
-    columns,
-    pageCount: props.pageCount,
-    shallow: false,
-    startTransition,
-    getRowId: (t) => t.id,
-    enableRowSelection: false,
-    initialState: {
-      sorting: [{ id: 'due', desc: false }],
-      pagination: { pageIndex: 0, pageSize: props.perPage }
-    }
-  });
-
-  // Completing or filtering can leave the address past the last page.
-  const [urlPage, setUrlPage] = useQueryState('page', parseAsInteger);
-  React.useEffect(() => {
-    if (urlPage && urlPage > props.pageCount) void setUrlPage(props.pageCount);
-  }, [urlPage, props.pageCount, setUrlPage]);
+  const state = useListState();
+  const [hidden, setHidden] = React.useState<ReadonlySet<ColumnId>>(new Set());
+  const toggleColumn = (id: ColumnId) =>
+    setHidden((cur) => {
+      const next = new Set(cur);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+  const visible = rows.filter((t) => !actions.done.has(t.id));
 
   const groups: TaskGroup[] = (Object.keys(STATUS) as TaskStatus[]).map((key) => ({
     key,
@@ -265,40 +432,29 @@ export function TasksScreen(props: TasksScreenProps) {
     total: props.groupTotals[key] ?? 0
   }));
 
-  const toolbar = (
-    <DataTableToolbar table={table} className='flex-col gap-2 p-0 sm:flex-row'>
-      <nav aria-label='Task view' className='flex gap-1'>
-        {(['table', 'groups'] as const).map((v) => (
-          <Link
-            key={v}
-            href={props.hrefs[v]}
-            aria-current={props.view === v ? 'page' : undefined}
-            className={cn(
-              buttonVariants({ variant: 'outline' }),
-              props.view === v && 'bg-muted font-semibold'
-            )}
-          >
-            {v === 'table' ? 'Table' : 'Groups'}
-          </Link>
-        ))}
+  const pager = props.total > TASK_PAGE_SIZES[0] && (
+    <div className='flex flex-wrap items-center justify-between gap-2 md:justify-end md:gap-6'>
+      <label className='text-muted-foreground flex items-center gap-2 text-sm'>
+        Rows per page
+        <NativeSelect
+          value={String(props.perPage)}
+          onChange={(e) => void state[1]({ perPage: e.target.value, page: null })}
+        >
+          {TASK_PAGE_SIZES.map((n) => (
+            <NativeSelectOption key={n} value={String(n)}>
+              {n}
+            </NativeSelectOption>
+          ))}
+        </NativeSelect>
+      </label>
+      <nav aria-label='Pages' className='flex items-center gap-2'>
+        <PageLink href={props.hrefs.previous} label='Previous' />
+        <span className='text-muted-foreground text-sm tabular-nums'>
+          Page {props.page} of {props.pageCount}
+        </span>
+        <PageLink href={props.hrefs.next} label='Next' />
       </nav>
-    </DataTableToolbar>
-  );
-
-  const pager = props.pageCount > 1 && (
-    <nav
-      aria-label='Pages'
-      className={cn(
-        'flex items-center justify-between gap-2',
-        props.view === 'table' && 'md:hidden'
-      )}
-    >
-      <PageLink href={props.hrefs.previous} label='Previous' />
-      <span className='text-muted-foreground text-sm tabular-nums'>
-        Page {props.page} of {props.pageCount}
-      </span>
-      <PageLink href={props.hrefs.next} label='Next' />
-    </nav>
+    </div>
   );
 
   let body: React.ReactNode;
@@ -342,7 +498,7 @@ export function TasksScreen(props: TasksScreenProps) {
     body = (
       <>
         <ul aria-label='Tasks' className='divide-y rounded-lg border md:hidden'>
-          {data.map((t) => (
+          {visible.map((t) => (
             <TaskItem
               key={t.id}
               task={t}
@@ -354,15 +510,24 @@ export function TasksScreen(props: TasksScreenProps) {
             />
           ))}
         </ul>
+        <TaskTable
+          rows={visible}
+          dueText={dueText}
+          currentUserId={currentUserId}
+          actions={actions}
+          state={state}
+          hidden={hidden}
+        />
         {pager}
-        <DataTable table={table} aria-label='Tasks' autoHeight className='hidden md:flex' />
       </>
     );
   }
 
   return (
     <div className='flex min-w-0 flex-col gap-4'>
-      {props.open > 0 && toolbar}
+      {props.open > 0 && (
+        <Toolbar props={props} state={state} hidden={hidden} onToggleColumn={toggleColumn} />
+      )}
       <p className='sr-only' role='status' aria-live='polite'>
         {props.total === 1 ? '1 task' : `${props.total.toLocaleString('en-US')} tasks`}
       </p>

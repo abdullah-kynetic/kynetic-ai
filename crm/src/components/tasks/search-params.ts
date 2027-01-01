@@ -1,18 +1,17 @@
 import { TASK_PRIORITIES, type TaskPriority } from '@/server/tasks/schemas';
 import { getSortingStateParser, parseColumnFilter } from '@/lib/data-table-parsers';
+import {
+  TASK_PAGE_SIZE,
+  TASK_PAGE_SIZES,
+  TASK_SORT_FIELDS,
+  TASK_STATUSES,
+  type TaskSortField,
+  type TaskStatus
+} from './constants';
 
 // URL state for /dashboard/tasks. The keys are the ones useDataTable writes (`title`, `status`,
 // `priority`, `sort`, `page`, `perPage`) plus `scope` (mine or the whole team) and `view`. A pasted
 // address rebuilds the same list; anything malformed falls back to the default.
-
-export const TASK_STATUSES = ['overdue', 'today', 'upcoming'] as const;
-export type TaskStatus = (typeof TASK_STATUSES)[number];
-
-export const TASK_SORT_FIELDS = ['title', 'due', 'priority'] as const;
-export type TaskSortField = (typeof TASK_SORT_FIELDS)[number];
-
-export const TASK_PAGE_SIZES = [10, 20, 30, 40, 50] as const;
-export const TASK_PAGE_SIZE = 20;
 
 export type TaskView = {
   scope: 'mine' | 'all';

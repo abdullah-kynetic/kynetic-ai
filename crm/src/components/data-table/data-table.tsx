@@ -36,8 +36,6 @@ import {
 interface DataTableProps<TData extends RowData> extends React.ComponentProps<'div'> {
   table: ReactTable<DataTableFeatures, TData, unknown>;
   actionBar?: React.ReactNode;
-  /** Take the height of the rows (short pages) instead of filling the space and scrolling inside. */
-  autoHeight?: boolean;
 }
 
 export function DataTable<TData extends RowData>({
@@ -47,7 +45,6 @@ export function DataTable<TData extends RowData>({
   className,
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledBy,
-  autoHeight,
   ...props
 }: DataTableProps<TData>) {
   const dir = useDirection();
@@ -62,12 +59,7 @@ export function DataTable<TData extends RowData>({
       {children}
       {/* Local layout patch: table fills the remaining page height and scrolls on both axes */}
       <div className='relative flex flex-1'>
-        <div
-          className={cn(
-            'isolate flex overflow-hidden rounded-lg border',
-            autoHeight ? 'w-full min-w-0' : 'absolute inset-0'
-          )}
-        >
+        <div className='absolute inset-0 isolate flex overflow-hidden rounded-lg border'>
           {/* ui/table's overflow-x wrapper would trap the sticky header; let ScrollArea own both axes */}
           <ScrollArea className='h-full w-full [&_[data-slot=table-container]]:overflow-visible'>
             <DataTableLayout table={table} aria-label={ariaLabel} aria-labelledby={ariaLabelledBy}>

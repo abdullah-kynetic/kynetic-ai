@@ -26,7 +26,10 @@ async function addTask(page: Page, title: string, due: string, priority: string)
 }
 
 const filter = (page: Page, name: string) =>
-  page.locator('[data-slot="data-table-toolbar"]').getByRole('button', { name, exact: true });
+  page
+    .locator('#main-content')
+    .getByRole('button', { name: new RegExp(`^${name}`) })
+    .first();
 const table = (page: Page) => page.getByRole('table', { name: 'Tasks' });
 const titles = (page: Page) =>
   table(page).locator('tbody tr td:nth-child(2) button > span:first-child');
@@ -56,7 +59,7 @@ test('the task table filters, keeps its filters, edits, completes and deletes', 
 
   // Status and priority filters live in the address and survive a reload.
   await filter(page, 'Status').click();
-  await page.getByRole('option', { name: /Overdue/ }).click();
+  await page.getByRole('menuitemcheckbox', { name: /Overdue/ }).click();
   await page.keyboard.press('Escape');
   await expect(page).toHaveURL(/status=overdue/);
   await expect(titles(page)).toHaveText([LATE]);
@@ -67,12 +70,25 @@ test('the task table filters, keeps its filters, edits, completes and deletes', 
 
   await page.goto(list);
   await filter(page, 'Priority').click();
-  await page.getByRole('option', { name: /Low/ }).click();
+  await page.getByRole('menuitemcheckbox', { name: /Low/ }).click();
   await page.keyboard.press('Escape');
   await expect(page).toHaveURL(/priority=low/);
   await expect(titles(page)).toHaveText([ANY]);
   await page.reload();
   await expect(titles(page)).toHaveText([ANY]);
+
+  // The search box and the column sort write the address too.
+  await page.goto(`${PATH}?scope=all`);
+  await page.getByRole('searchbox', { name: 'Search tasks' }).fill(`${MARK} order`);
+  await expect(page).toHaveURL(/title=SA09/);
+  await expect(titles(page)).toHaveText([SOON]);
+  await page.goto(list);
+  await table(page).getByRole('button', { name: 'Task', exact: true }).click();
+  await expect(page).toHaveURL(/sort=title\.asc/);
+  await expect(titles(page)).toHaveText([LATE, SOON, ANY]);
+  await table(page).getByRole('button', { name: 'Task', exact: true }).click();
+  await expect(page).toHaveURL(/sort=title\.desc/);
+  await expect(titles(page)).toHaveText([ANY, SOON, LATE]);
 
   // Nothing matches.
   await page.goto(`${list}&status=today`);
@@ -128,8 +144,8 @@ test('the task table filters, keeps its filters, edits, completes and deletes', 
   await expect(table(page)).toBeHidden();
   await filter(page, 'Status').click();
   // The list scales in as it opens, so measure until it has settled.
-  await expect(page.getByRole('option').first()).toBeVisible();
-  for (const option of await page.getByRole('option').all())
+  await expect(page.getByRole('menuitemcheckbox').first()).toBeVisible();
+  for (const option of await page.getByRole('menuitemcheckbox').all())
     await expect
       .poll(async () => (await option.boundingBox())!.height)
       .toBeGreaterThanOrEqual(43.5);

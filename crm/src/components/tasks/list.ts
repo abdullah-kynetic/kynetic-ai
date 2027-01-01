@@ -1,5 +1,6 @@
 import type { MyTasks, TaskPriority, TaskRow } from '@/server/tasks';
-import type { TaskStatus, TaskView } from './search-params';
+import type { TaskStatus } from './constants';
+import type { TaskView } from './search-params';
 
 // The table and the grouped view of /dashboard/tasks: filter, sort and page the groups that
 // listMyTasks returns. Done on the server so a long list is never sent to the browser whole.
