@@ -97,13 +97,17 @@ function DataTablePaginationContent<TData extends RowData>({
       )}
       {...props}
     >
-      <div role='status' className='text-sm whitespace-nowrap text-muted-foreground'>
-        {selectedRowCount} {selectedRowCount === 1 ? 'row' : 'rows'} selected
-        {selectedRowCount > visibleSelectedRowCount
-          ? ` (${selectedRowCount - visibleSelectedRowCount} not shown)`
-          : ''}
-        .
-      </div>
+      {table.options.enableRowSelection === false ? (
+        <div />
+      ) : (
+        <div role='status' className='text-sm whitespace-nowrap text-muted-foreground'>
+          {selectedRowCount} {selectedRowCount === 1 ? 'row' : 'rows'} selected
+          {selectedRowCount > visibleSelectedRowCount
+            ? ` (${selectedRowCount - visibleSelectedRowCount} not shown)`
+            : ''}
+          .
+        </div>
+      )}
       <div className='flex items-center gap-2 sm:gap-6 lg:gap-8'>
         <div className='hidden items-center gap-2 sm:flex'>
           <p id={pageSizeLabelId} className='text-sm font-medium whitespace-nowrap'>
