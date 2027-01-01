@@ -91,13 +91,13 @@ export default async function ReputationOverviewPage() {
         </section>
       )}
       <div className='flex flex-wrap gap-4 text-sm'>
-        <Link className='text-primary underline' href='/dashboard/reputation/reviews'>
+        <Link className='text-primary-text underline' href='/dashboard/reputation/reviews'>
           Open reviews
         </Link>
-        <Link className='text-primary underline' href='/dashboard/reputation/referrals'>
+        <Link className='text-primary-text underline' href='/dashboard/reputation/referrals'>
           Open referrals
         </Link>
-        <Link className='text-primary underline' href='/dashboard/reputation/presence'>
+        <Link className='text-primary-text underline' href='/dashboard/reputation/presence'>
           Open online presence
         </Link>
       </div>

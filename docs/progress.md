@@ -1,5 +1,9 @@
 # Progress
 
+## SA-01 theme guard, speed and accessibility (2026-12-31)
+
+Branch `t3/sa-01-theme-guard`, PR #470, nothing deployed, `PROVIDER_MODE=stub` and `OUTBOUND_ENABLED=false` untouched, no migration, no new package. Raw Tailwind color classes 3 to 0; 16 hex values stay, each with a reason in `crm/tests/unit/theme-contract.allow.json`. New `bun run test:perf` (11 routes, phone profile) with a baseline from `main` at `328852b`. Speed: all 11 routes now meet P1 to P4. Blocking time on `/dashboard` 510 to 98 ms, pipeline 259 to 119, appointments 213 to 100, team settings 259 to 117; dashboard JavaScript 418 to 306 KB. Accessibility: 320 px screens no longer scroll sideways on the ones found, touch targets and 16 px fields on phones, one page heading, labelled main navigation, readable link color. Last run before merge: `verify:e2e` all pass (1355 unit, 2119 integration with 2 skipped, 377 browser with 6 skipped), `test:perf` pass, GitHub `check` and `e2e` pass.
+
 ## S4-A1 full SEO system (2026-12-23)
 
 Branch `claude/s4-a1-seo`, migration 1560, nothing deployed, `PROVIDER_MODE=stub` and `OUTBOUND_ENABLED=false` untouched. New module key `seo` and flag `SEO_ENABLED` (both off). Per-client checklist (14 template items), tracked keywords, stub rank and directory checks, monthly report that stays a draft until an admin reviews it. Sends nothing; no AI step. Read-only `GET /api/service/seo` with MCP tool `get_seo_overview`; owner screen at Reputation, SEO. `full_seo` is now "existing" in the catalog readiness map. Spec: `docs/saas/specs/seo/SPEC-SEO-full-seo.md`.

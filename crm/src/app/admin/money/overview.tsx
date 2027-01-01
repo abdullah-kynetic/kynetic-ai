@@ -62,10 +62,10 @@ export function MoneyDashboard({ data }: { data: MoneyOverview }) {
             automatically.
           </p>
           <div className='flex gap-4 text-sm'>
-            <Link className='text-primary underline' href='/admin/money/billing'>
+            <Link className='text-primary-text underline' href='/admin/money/billing'>
               Open Billing
             </Link>
-            <Link className='text-primary underline' href='/admin/money/finance'>
+            <Link className='text-primary-text underline' href='/admin/money/finance'>
               Open Finance
             </Link>
           </div>
@@ -96,7 +96,7 @@ export function MoneyDashboard({ data }: { data: MoneyOverview }) {
               </div>
             ))}
           </dl>
-          <Link className='text-primary text-sm underline' href='/admin/money/invoices'>
+          <Link className='text-primary-text text-sm underline' href='/admin/money/invoices'>
             See all invoices
           </Link>
         </section>

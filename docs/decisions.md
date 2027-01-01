@@ -2,6 +2,14 @@
 
 Business decision log, entries newest first. Since 2026-11-12 the portal (`crm/`) is the source of truth for lead, client and call data; Twenty notes below are the archived copy (read-only per `CLAUDE.md`, reported removed 2026-11-15 in project memory: flag both). On a mismatch, flag both values. Do not reopen these without asking. Current choices not logged here as D-numbers (GoHighLevel-style multi-tenant SaaS direction 2026-12-09, tenant zero, the 2026-12-15 consent and observability decisions, Phase 0 approval 2026-12-16) are in `docs/STATUS.md` and `docs/saas/DECISIONS-NEEDED.md`.
 
+## SA-01 theme guard choices (2026-12-31)
+
+No new D-number. The build session chose these; Abdullah can change them. The ROI price-floor box uses the `warning` token, so its border is darker than the old amber. The kanban column uses `bg-muted`. Font, radius and shadow tokens are listed as the same in both modes; `--scrim` got an explicit dark value equal to the light one. The perf harness keeps the plan's route names as keys and loads the screen each one lands on. A budget miss fails the run even when the baseline already has it.
+
+Abdullah, 2026-12-31: fix the slow screens and make the portal as fast and accessible as possible on any device; no budget loosened. Use Studio Admin's sizing across devices; its header and frame layout is Part 2's work. The dashboard daily trend is now a server drawn SVG instead of a chart library, and the command palette loads when the browser is idle.
+
+Abdullah, 2026-12-31: every Studio Admin part is merged with GitHub "Squash and merge", one Verified commit per part, no rewriting of pushed history, no signing keys on the build machine. This differs from the merge-commit rule in `CLAUDE.md` and `AGENTS.md`, which are not edited yet.
+
 ## Away mode is off the shop (2026-11-30)
 
 No new D-number. Abdullah, 2026-11-30 4:50 PM PT: remove Away mode from the shop completely (sidebar, page, send-summary, and the outbound deny). Do not migrate or delete an existing away row. Connections moves under Settings as a tab. `/dashboard/shop/connections` redirects there. This does not change outbound flags and does not deploy.

@@ -110,7 +110,7 @@ export default async function AdminSupportPage({
           <ul className='mt-2 grid gap-1 text-sm'>
             {alerts.map((alert) => (
               <li key={alert.id}>
-                <Link href={alert.link ?? '/admin/support'} className='underline'>
+                <Link href={alert.link ?? '/admin/support'} className='underline tap-target'>
                   {alert.tenantName}: {alert.body ?? alert.title}
                 </Link>
               </li>
@@ -125,7 +125,10 @@ export default async function AdminSupportPage({
           {rows.map((row) => (
             <li key={row.id} className='rounded border p-3'>
               <div className='flex flex-wrap items-center justify-between gap-2'>
-                <Link className='font-medium underline' href={`/admin/support/${row.id}`}>
+                <Link
+                  className='font-medium underline tap-target'
+                  href={`/admin/support/${row.id}`}
+                >
                   {row.subject}
                 </Link>
                 <span className='text-sm'>{statusLabel(row.status)}</span>

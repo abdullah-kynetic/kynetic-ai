@@ -122,7 +122,7 @@ Merging each PR from this plan. Turning on the preview workflow or bringing up s
 
 1. Approve this plan (D1), and answer the decisions below that the part needs.
 2. Open a Claude Code session on `abdullah-kynetic/kynetic-ai` and paste the prompt from the part's file.
-3. When it reports, look at its draft PR, its test numbers and its screenshots. Merge it yourself if you are happy (merge commit, as the repo rules say). Merging is not deploying.
+3. When it reports, look at its draft PR, its test numbers and its screenshots. Merge it yourself if you are happy, with "Squash and merge" (your 2026-12-31 rule for these parts: one Verified commit per part). Merging is not deploying.
 4. Start the next part. Parts 3 to 10 can go two at a time once Part 2 is merged.
 
 ## Studio Admin screens we skip
@@ -171,4 +171,4 @@ For you: production is many migrations behind `main` today. Shipping the back en
 
 Claude Code sessions add any back end question they hit here, with the part number.
 
-- (none yet)
+- Part 1: `/admin/clients/[tenantId]/presence` errors when the client's presence module is off (KI-058). Should the server function return "module off" so the screen can say so?

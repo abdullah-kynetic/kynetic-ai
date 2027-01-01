@@ -21,7 +21,7 @@ export default async function LeadsPage() {
         <h2 className='font-medium'>Not in contact yet ({fresh.length})</h2>
         <p className='text-muted-foreground text-sm'>
           Prospects are found and enriched in{' '}
-          <Link className='underline' href='/admin/prospecting'>
+          <Link className='underline tap-target' href='/admin/prospecting'>
             Prospecting
           </Link>
           . When you book an audit, they move to Audit pending on the pipeline.

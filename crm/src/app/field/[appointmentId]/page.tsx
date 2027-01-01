@@ -10,5 +10,10 @@ export default async function VisitPage({
 }) {
   const { appointmentId } = await params;
   if (!UUID.test(appointmentId)) notFound();
-  return <VisitScreen appointmentId={appointmentId} />;
+  return (
+    <>
+      <h1 className='sr-only'>Visit</h1>
+      <VisitScreen appointmentId={appointmentId} />
+    </>
+  );
 }

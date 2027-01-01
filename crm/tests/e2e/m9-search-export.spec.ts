@@ -111,3 +111,12 @@ test('F-39 saved synthetic branding appears in settings and across portal routes
     );
   }
 });
+
+test('F-37 Ctrl+K opens the palette', async ({ authenticatedPage }) => {
+  await authenticatedPage.goto('/dashboard');
+  await expect(authenticatedPage.getByRole('button', { name: /Jump to/ })).toBeVisible();
+  await expect(async () => {
+    await authenticatedPage.keyboard.press('Control+k');
+    await expect(authenticatedPage.getByRole('combobox')).toBeVisible({ timeout: 1000 });
+  }).toPass();
+});

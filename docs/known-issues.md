@@ -5,6 +5,15 @@
 > The portal in `crm/` is the source of truth for lead, client and call data. `CLAUDE.md` says Twenty is a frozen read-only safety copy; project memory says it was removed on 2026-11-15 and `crm.kyneticai.com` returns 502. Both values are recorded here and the mismatch is not resolved. The old `COMPLETION-PLAN.md` is historical evidence, not a plan.
 
 ## Open
+### KI-058: Admin client presence page errors when the module is off (low)
+Found 2026-12-31 by SA-01. `/admin/clients/[tenantId]/presence` shows "Something went wrong" for a client without the `opm` module, because `listPresence` throws `ModuleDisabledError`. It should say the module is off. Not changed.
+
+### KI-059: Accessibility not yet checked by hand (medium)
+Found 2026-12-31 by SA-01. The checks were axe, page width and target size on the static and linked detail routes. Not done: keyboard order and focus across screens, a real screen reader, a real phone or tablet, 200% zoom. Some checkboxes and small links are still under 44 px; not re-counted after the last fixes.
+
+### KI-057: Blocking time on the phone profile (fixed 2026-12-31)
+SA-01 recorded misses on `/dashboard`, pipeline, appointments, team settings and documents, then fixed them: the shell hydrates in smaller pieces, the daily trend no longer ships a chart library and the command palette loads later. One run on the final code: 98 to 137 ms on all 11 routes (target 200); pipeline card menu 176 ms, the thinnest margin. The shared 4 CPU machine is noisy, so compare more than one run. Do not put page content or the sidebar inside a Suspense boundary to gain speed: 403 pages then answer 200 and content needs JavaScript.
+
 ### KI-055: Custom domains are built but cannot be turned on yet (medium)
 Found 2026-12-17 by T7-A. SPEC-7-05 is built and tested with stub DNS and TLS behind `CUSTOM_DOMAINS_ENABLED=false`. Turning it on needs Abdullah's named yes on the edge (second public address or 443 open, OQ-7-01 option A), the `hosts.kyneticai.com` DNS record, the Caddy on-demand TLS block, `HOST_ASK_SECRET` and `CUSTOM_DOMAIN_PUBLIC_IPS`. Real DNS checks also follow `PROVIDER_MODE=live`. Steps: `docs/saas/specs/phase-7/BUILD-NOTES-T7-A.md`. The admin Domains tab and the `host_cert_failed` and `ask_flood` alerts are T7-B work.
 

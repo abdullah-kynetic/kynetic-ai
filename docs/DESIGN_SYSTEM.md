@@ -108,6 +108,7 @@ Fonts are self-hosted via `next/font` (Decided (recommended option approved); th
 ### Tokens in code
 
 - `tokens.css` is the source. Implementation maps `--k-*` onto the shadcn/ui variable names (`--background`, `--foreground`, `--card`, `--primary`, `--primary-foreground`, `--muted-foreground`, `--border`, `--destructive`, `--ring`). Components consume the shadcn names; no component may hard-code a hex value. This mapping is my recommended option; the starter's shadcn variable names are the only given fact.
+- `crm/tests/unit/theme-contract.test.ts` fails on a raw Tailwind palette class or an unlisted hex value in any `.tsx` file, and on a light-mode token with no dark value; exceptions, each with a reason, are in `theme-contract.allow.json` beside it.
 - The starter ships its own theme presets. Decided 2026-10-25 (recommended option approved: remove all starter themes/presets in M0; the portal has exactly the Kynetic tokens plus tenant primary override).
 - Tenant override: `tenants.primary_color` (spec data model) is injected as CSS variables on the app shell element (server-rendered, so there is no flash of the wrong color). See "Per-client branding".
 

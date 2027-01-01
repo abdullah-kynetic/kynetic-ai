@@ -15,7 +15,7 @@ export default async function SalesStagesPage() {
         <p className='text-muted-foreground text-sm'>
           Add a synthetic prospect in Prospecting to begin tracking a deal.
         </p>
-        <Link className='text-primary underline' href='/admin/prospecting'>
+        <Link className='text-primary-text underline' href='/admin/prospecting'>
           Open Prospecting
         </Link>
       </section>

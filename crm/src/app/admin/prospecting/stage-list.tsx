@@ -45,7 +45,7 @@ export async function StageList({ stage, search }: { stage: ProspectStage; searc
         <p className='text-muted-foreground text-sm'>
           Create the synthetic agency workspace on the Funnel page to start adding prospects.
         </p>
-        <Link href='/admin/prospecting' className='text-primary underline'>
+        <Link href='/admin/prospecting' className='text-primary-text underline'>
           Open the funnel
         </Link>
       </section>
