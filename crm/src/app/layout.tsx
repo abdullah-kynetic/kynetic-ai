@@ -44,11 +44,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </>
       ) : null}
       <body className='bg-background overflow-x-hidden overscroll-none font-sans antialiased'>
-        {/* Own template: the default one has role="bar", which is not an ARIA role. */}
+        {/* The library finds its bar by role="bar", which is not an ARIA role, so the bar is also
+            hidden from screen readers. Removing the role breaks every client-side navigation. */}
         <NextTopLoader
           color='var(--primary)'
           showSpinner={false}
-          template='<div class="bar" role="presentation"><div class="peg"></div></div>'
+          template='<div class="bar" role="bar" aria-hidden="true"><div class="peg"></div></div>'
         />
         <NuqsAdapter>
           {/* Light by default; the choice is the user's, so the system setting is never followed (DC-040). */}

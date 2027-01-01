@@ -38,3 +38,14 @@ for (const [who, paths] of [
     }
   });
 }
+
+test('a tap on a link moves to the next screen with no script error', async ({
+  authenticatedPage: page
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('/dashboard/bookings/messages');
+  await page.locator('#main-content a[href*="thread="]').first().click();
+  await expect(page).toHaveURL(/thread=/);
+  expect(errors).toEqual([]);
+});
