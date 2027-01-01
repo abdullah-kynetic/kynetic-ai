@@ -172,3 +172,7 @@ For you: production is many migrations behind `main` today. Shipping the back en
 Claude Code sessions add any back end question they hit here, with the part number.
 
 - Part 1: `/admin/clients/[tenantId]/presence` errors when the client's presence module is off (KI-058). Should the server function return "module off" so the screen can say so?
+- Part 2 (design, not back end): `DESIGN_SYSTEM.md` and this plan keep an espresso sidebar in both themes; root `DESIGN.md` describes a light sidebar with search inside it. Part 2 followed the plan (one separate commit). Which should stand?
+- Part 2: contact search (`/api/search`) answers 403 for agency staff, so their palette lists pages only. Should staff get a search across clients?
+- Part 7: the permission map lets client staff pause Alex and set call hours (`alex.pause_and_hours`), but the Alex settings screen lets only the owner (KI-090). Which is right?
+- Part 7: the client team invite stores the invitation but sends no email (KI-091). Should it be wired to the mailer?

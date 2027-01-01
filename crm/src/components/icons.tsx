@@ -46,6 +46,8 @@ import {
   IconInfoCircle,
   IconItalic,
   IconLayoutDashboard,
+  IconLayoutGrid,
+  IconList,
   IconLayoutKanban,
   IconLayoutSidebar,
   IconLoader2,
@@ -124,6 +126,8 @@ export const Icons = {
   chevronsUpDown: IconSelector,
 
   // Layout
+  list: IconList,
+  grid: IconLayoutGrid,
   dashboard: IconLayoutDashboard,
   kanban: IconLayoutKanban,
   panelLeft: IconLayoutSidebar,

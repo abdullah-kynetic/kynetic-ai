@@ -1,5 +1,13 @@
 # Progress
 
+## SA-07 Team and roles (2027-01-01), BLOCKED on one speed number
+
+Branch `t3/sa-07-team-roles`, PR #478 (draft), stacks on PR #473 (merge that first). Nothing deployed, `PROVIDER_MODE=stub` and `OUTBOUND_ENABLED=false` untouched, no migration, no new package, no permission rule or back end change. The client team page and `/admin/users` have a table and card layout, search and filters, paging, and a read only roles table built from the permission map. Screenshots: `docs/saas/studio-admin-hq/shots/07-team-roles/`. Checks: `verify` pass (1368 unit, 2119 integration with 2 skipped), browser 399 pass with 6 skipped. `test:perf` fails on blocking time on a busy shared machine, including team settings at 201 ms against 200 (KI-093).
+
+## SA-02 Studio Admin frame (2027-01-01)
+
+Branch `t3/sa-02-shell`, PR #473 (draft), nothing deployed, `PROVIDER_MODE=stub` and `OUTBOUND_ENABLED=false` untouched, no migration, no new package, no server function changed. New frame for admin, VA and client: grouped sidebar (espresso in both themes, cream logo chip, 3 px marker), search moved to the top bar, account menu in the header and sidebar foot. Staff get sidebar collapse and content width, saved in cookies read on the server; clients get neither. `crm/THIRD_PARTY_NOTICES.md` added. Screenshots: `docs/saas/studio-admin-hq/shots/02-shell/`.
+
 ## SA-01 theme guard, speed and accessibility (2026-12-31)
 
 Branch `t3/sa-01-theme-guard`, PR #470, nothing deployed, `PROVIDER_MODE=stub` and `OUTBOUND_ENABLED=false` untouched, no migration, no new package. Raw Tailwind color classes 3 to 0; 16 hex values stay, each with a reason in `crm/tests/unit/theme-contract.allow.json`. New `bun run test:perf` (11 routes, phone profile) with a baseline from `main` at `328852b`. Speed: all 11 routes now meet P1 to P4. Blocking time on `/dashboard` 510 to 98 ms, pipeline 259 to 119, appointments 213 to 100, team settings 259 to 117; dashboard JavaScript 418 to 306 KB. Accessibility: 320 px screens no longer scroll sideways on the ones found, touch targets and 16 px fields on phones, one page heading, labelled main navigation, readable link color. Last run before merge: `verify:e2e` all pass (1355 unit, 2119 integration with 2 skipped, 377 browser with 6 skipped), `test:perf` pass, GitHub `check` and `e2e` pass.

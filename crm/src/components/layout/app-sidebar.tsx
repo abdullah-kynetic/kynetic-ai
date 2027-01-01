@@ -1,97 +1,65 @@
+// Adapted from next-shadcn-admin-dashboard-baseui (MIT, Copyright (c) 2024 Mohammed Arham Khan). See crm/THIRD_PARTY_NOTICES.md.
 'use client';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useEffect } from 'react';
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
-  SidebarGroup,
-  SidebarGroupLabel,
   SidebarHeader,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarMenuSub,
-  SidebarMenuSubButton,
-  SidebarMenuSubItem,
-  SidebarRail
+  SidebarRail,
+  useSidebar
 } from '@/components/ui/sidebar';
 import { navGroups as clientNavGroups } from '@/config/nav-config';
-import type { NavGroup } from '@/types';
+import type { NavGroup as NavGroupConfig } from '@/types';
 import { useFilteredNavGroups } from '@/hooks/use-nav';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { Icons } from '../icons';
-import { useOpenSearch } from '@/components/kbar';
-import { initials } from '@/lib/workspaces';
+import { NavGroup, sidebarGroups } from './nav-group';
+import { NavUser } from './nav-user';
+import type { AccountMenuProps } from './user-menu';
 
-export type SidebarFooterLink = { title: string; url: string; icon: keyof typeof Icons };
-export type SidebarUser = { name: string | null; email: string; roleLabel: string };
-
-// Active item: a surface step with a hairline, and the accent only on its icon. Quiet chrome.
-const ACTIVE_MARKER =
-  'rounded-lg data-active:bg-sidebar-accent data-active:text-sidebar-accent-foreground data-active:shadow-[inset_0_0_0_1px_var(--sidebar-border)] data-active:[&>svg]:text-primary-text';
-
-function SidebarSearch() {
-  const openSearch = useOpenSearch();
-  return (
-    <button
-      type='button'
-      onClick={openSearch}
-      className='bg-card text-muted-foreground border-border hover:bg-card/70 focus-visible:ring-sidebar-ring flex min-h-9 w-full items-center gap-2 rounded-lg border px-2.5 text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none group-data-[collapsible=icon]:hidden'
-    >
-      <Icons.search aria-hidden className='size-4' />
-      <span className='flex-1 text-left'>Jump to</span>
-      <kbd
-        aria-hidden
-        className='bg-card text-muted-foreground rounded-[6px] border px-1.5 font-mono text-[11px] leading-5'
-      >
-        ⌘K
-      </kbd>
-    </button>
-  );
+/** On a phone the sidebar is a drawer: following a link in it closes it. */
+function useCloseDrawerOnNavigation() {
+  const pathname = usePathname();
+  const { setOpenMobile } = useSidebar();
+  useEffect(() => setOpenMobile(false), [pathname, setOpenMobile]);
 }
 
 export default function AppSidebar({
   workspace,
   groups = clientNavGroups,
   role,
-  footerLinks = [],
-  user
+  account,
+  collapsible = true
 }: {
   /** Static card for client users, the switcher for admins (rendered by the layout). */
   workspace: React.ReactNode;
-  footerLinks?: SidebarFooterLink[];
-  user: SidebarUser;
+  account: AccountMenuProps;
   /** The signed-in role, so owner-only entries hide for everyone else. */
   role?: string;
   /** Defaults to the client portal registry; the admin shell passes its own (M8a-01). */
-  groups?: NavGroup[];
+  groups?: NavGroupConfig[];
+  /** Staff only (D3): whether the desktop sidebar can be collapsed by dragging or clicking its edge. */
+  collapsible?: boolean;
 }) {
-  const pathname = usePathname();
-  const filteredGroups = useFilteredNavGroups(groups, role);
-  const areaActive = (url: string) =>
-    pathname === url ||
-    (url !== '/admin' && url !== '/dashboard' && pathname.startsWith(`${url}/`));
+  const filteredGroups = sidebarGroups(useFilteredNavGroups(groups, role));
+  useCloseDrawerOnNavigation();
 
   return (
     <Sidebar collapsible='icon'>
       <nav aria-label='Main' className='flex min-h-0 flex-1 flex-col'>
-        <SidebarHeader className='gap-3 p-3 group-data-[collapsible=icon]:items-center'>
+        <SidebarHeader className='gap-3 p-3 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:px-2'>
           <Link
             href='/'
             aria-label='Kynetic AI'
-            className='focus-visible:ring-sidebar-ring rounded-md px-1 focus-visible:ring-2 focus-visible:outline-none'
+            className='focus-visible:ring-sidebar-ring flex min-h-11 items-center rounded-md px-1 focus-visible:ring-2 focus-visible:outline-none group-data-[collapsible=icon]:min-w-11 group-data-[collapsible=icon]:justify-center'
           >
             {/* eslint-disable @next/next/no-img-element -- static brand SVGs */}
             <img
-              src='/brand/wordmark-ink.svg'
-              alt=''
-              className='h-4 w-auto dark:hidden group-data-[collapsible=icon]:hidden'
-            />
-            <img
               src='/brand/wordmark-cream.svg'
               alt=''
-              className='hidden h-4 w-auto dark:block group-data-[collapsible=icon]:hidden'
+              className='h-4 w-auto group-data-[collapsible=icon]:hidden'
             />
             <img
               src='/brand/k-orange.svg'
@@ -101,104 +69,17 @@ export default function AppSidebar({
             {/* eslint-enable @next/next/no-img-element */}
           </Link>
           {workspace}
-          <SidebarSearch />
         </SidebarHeader>
         <SidebarContent className='overflow-x-hidden'>
           {filteredGroups.map((group) => (
-            <SidebarGroup key={group.label || 'ungrouped'} className='py-0'>
-              {group.label && <SidebarGroupLabel>{group.label}</SidebarGroupLabel>}
-              <SidebarMenu>
-                {group.items.map((item) => {
-                  const Icon = item.icon ? Icons[item.icon] : Icons.logo;
-                  return item?.items && item?.items?.length > 0 ? (
-                    <Collapsible
-                      key={item.title}
-                      defaultOpen={item.isActive}
-                      render={<SidebarMenuItem />}
-                    >
-                      <CollapsibleTrigger
-                        render={
-                          <SidebarMenuButton
-                            tooltip={item.title}
-                            isActive={areaActive(item.url)}
-                            className={`group/collapsible ${ACTIVE_MARKER}`}
-                          />
-                        }
-                      >
-                        {item.icon && <Icon />}
-                        <span>{item.title}</span>
-                        <Icons.chevronRight className='ml-auto transition-transform duration-200 group-data-panel-open/collapsible:rotate-90' />
-                      </CollapsibleTrigger>
-                      <CollapsibleContent>
-                        <SidebarMenuSub>
-                          {item.items?.map((subItem) => (
-                            <SidebarMenuSubItem key={subItem.title}>
-                              <SidebarMenuSubButton
-                                render={<Link href={subItem.url} aria-label={subItem.title} />}
-                                isActive={pathname === subItem.url}
-                              >
-                                <span>{subItem.title}</span>
-                              </SidebarMenuSubButton>
-                            </SidebarMenuSubItem>
-                          ))}
-                        </SidebarMenuSub>
-                      </CollapsibleContent>
-                    </Collapsible>
-                  ) : (
-                    <SidebarMenuItem key={item.title}>
-                      <SidebarMenuButton
-                        render={<Link href={item.url} aria-label={item.title} />}
-                        tooltip={item.title}
-                        isActive={areaActive(item.url)}
-                        className={ACTIVE_MARKER}
-                      >
-                        <Icon />
-                        <span>{item.title}</span>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  );
-                })}
-              </SidebarMenu>
-            </SidebarGroup>
+            <NavGroup key={group.label || 'ungrouped'} group={group} />
           ))}
         </SidebarContent>
-        <SidebarFooter className='gap-1 p-3'>
-          <SidebarMenu>
-            {footerLinks.map((link) => {
-              const Icon = Icons[link.icon];
-              return (
-                <SidebarMenuItem key={link.title}>
-                  <SidebarMenuButton
-                    render={<Link href={link.url} aria-label={link.title} />}
-                    tooltip={link.title}
-                    isActive={pathname === link.url}
-                    className={ACTIVE_MARKER}
-                  >
-                    <Icon />
-                    <span>{link.title}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              );
-            })}
-          </SidebarMenu>
-          <div
-            data-slot='user-card'
-            className='bg-card border-border flex items-center gap-2.5 rounded-lg border p-2 group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:p-0'
-          >
-            <span
-              aria-hidden
-              className='bg-secondary text-secondary-foreground flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-medium'
-            >
-              {initials(user.name ?? user.email)}
-            </span>
-            <span className='flex min-w-0 flex-col leading-tight group-data-[collapsible=icon]:hidden'>
-              <span className='truncate text-sm font-medium'>{user.name ?? user.email}</span>
-              <span className='text-muted-foreground truncate text-xs'>{user.roleLabel}</span>
-            </span>
-          </div>
+        <SidebarFooter className='p-3 group-data-[collapsible=icon]:px-2'>
+          <NavUser {...account} />
         </SidebarFooter>
       </nav>
-      <SidebarRail />
+      {collapsible && <SidebarRail />}
     </Sidebar>
   );
 }

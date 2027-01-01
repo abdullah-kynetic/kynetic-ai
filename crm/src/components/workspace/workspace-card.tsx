@@ -1,7 +1,7 @@
 import { initials } from '@/lib/workspaces';
 import { cn } from '@/lib/utils';
 
-/** Square logo or initials tile. A client logo sits on white so any artwork stays legible. */
+/** Square logo or initials tile. A client logo sits on cream so dark artwork stays legible. */
 export function WorkspaceTile({
   name,
   logoUrl,
@@ -16,7 +16,8 @@ export function WorkspaceTile({
       aria-hidden
       className={cn(
         'bg-primary text-primary-foreground flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-md text-xs font-medium',
-        logoUrl && 'bg-card ring-border ring-1',
+        // A client's logo sits on the cream chip (DESIGN_SYSTEM "Shell chrome"), also on espresso.
+        logoUrl && 'bg-logo-chip ring-border ring-1',
         className
       )}
     >
@@ -57,7 +58,7 @@ export function StaticWorkspaceCard({
   return (
     <div
       data-slot='workspace-card'
-      className='bg-card border-border flex items-center gap-2.5 rounded-lg border p-2.5 group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:p-0'
+      className='bg-card border-border flex items-center gap-2.5 rounded-lg border p-2.5 group-data-[collapsible=icon]:size-11 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:p-0'
     >
       <WorkspaceTile name={name} logoUrl={logoUrl} />
       <WorkspaceText name={name} detail={detail} />

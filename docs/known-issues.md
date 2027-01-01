@@ -5,6 +5,21 @@
 > The portal in `crm/` is the source of truth for lead, client and call data. `CLAUDE.md` says Twenty is a frozen read-only safety copy; project memory says it was removed on 2026-11-15 and `crm.kyneticai.com` returns 502. Both values are recorded here and the mismatch is not resolved. The old `COMPLETION-PLAN.md` is historical evidence, not a plan.
 
 ## Open
+### KI-093: Blocking time over 200 ms on the shared build machine (medium)
+Found 2027-01-01 by SA-07. The last `test:perf` run measured `/dashboard/settings/team` at 201 ms and `/admin/users` at 198 ms against a 200 ms budget; `/dashboard`, pipeline, appointments, invoices and `/admin`, which SA-07 did not change, measured 215 to 301 ms. Numbers move by 100 ms or more between runs. Alternating 12 load runs of the SA-02 base and this branch gave medians of 228 and 205 (base) against 198 and 206 (branch) for team, and 222 and 193 against 198 and 213 for users. Not loosened. Re-measure on a quiet machine or in CI before merge.
+
+### KI-090: The permission map lets staff pause Alex, the screen does not (low)
+Found 2027-01-01 by SA-07. `alex.pause_and_hours` allows owner and staff, but nothing asks for it: the Alex settings screen and action require `alex.settings.client` (owner). The new roles table shows the map's "Yes" for staff with a note that only the owner can do it today. Not changed (no permission or back end change in this part).
+
+### KI-091: The client team invite sends no email (medium)
+Found 2027-01-01 by SA-07 reading the code. `POST /api/settings/team/invites` stores the invitation and returns; the raw token `inviteStaff` returns is not handed to any mailer, although the route comment says an adapter sends it. The button still says "Send invite", as before. Predates SA-07; not changed.
+
+### KI-092: The roles table shows the map, not every check in the code (low)
+Found 2027-01-01 by SA-07. The table asks `can()` for each action, so it matches `MATRIX`. Several actions (for example `audit.read`, `backups.read`, `billing.manage`, `support.manage`) are not asked through `can()` by any screen, so a screen with its own role check could differ from the table. Only KI-090 was found to differ; the others were not checked one by one.
+
+### KI-060: Contact search refuses agency staff (low)
+Found 2027-01-01 by SA-02. The command palette calls `/api/search` for admin and VA too, and gets 403, so they see page results only and the browser console logs the refusal. This predates SA-02; the placeholder now says "Search pages" for staff. Not changed.
+
 ### KI-058: Admin client presence page errors when the module is off (low)
 Found 2026-12-31 by SA-01. `/admin/clients/[tenantId]/presence` shows "Something went wrong" for a client without the `opm` module, because `listPresence` throws `ModuleDisabledError`. It should say the module is off. Not changed.
 

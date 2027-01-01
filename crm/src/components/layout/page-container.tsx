@@ -1,3 +1,4 @@
+// Adapted from next-shadcn-admin-dashboard-baseui (MIT, Copyright (c) 2024 Mohammed Arham Khan). See crm/THIRD_PARTY_NOTICES.md.
 import React from 'react';
 import { PageHeader } from './page-header';
 import { Heading } from '../ui/heading';
@@ -59,7 +60,7 @@ export default function PageContainer({
 
   if (redesign && pageTitle) {
     return (
-      <div className='mx-auto flex w-full max-w-7xl min-w-0 flex-1 flex-col gap-6 px-4 pt-2 pb-8 md:px-6 md:pt-4'>
+      <div className='mx-auto flex w-full max-w-(--content-max,80rem) min-w-0 flex-1 flex-col gap-6 px-4 pt-2 pb-8 md:px-6 md:pt-4'>
         <PageHeader title={pageTitle} description={pageDescription} actions={pageHeaderAction} />
         {content}
       </div>
