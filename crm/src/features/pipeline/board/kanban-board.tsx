@@ -189,7 +189,13 @@ export function KanbanBoardView({ data, canWrite }: { data: BoardData; canWrite:
                     data-testid={`stage-${stage.name}`}
                   >
                     {shown.map((deal) => (
-                      <KanbanItem key={deal.id} value={deal.id} disabled={!canWrite}>
+                      <KanbanItem
+                        key={deal.id}
+                        value={deal.id}
+                        disabled={!canWrite}
+                        // Read only (view as): the cards stay readable and their links still open.
+                        className='pointer-events-auto opacity-100'
+                      >
                         {card(deal, canWrite)}
                       </KanbanItem>
                     ))}
