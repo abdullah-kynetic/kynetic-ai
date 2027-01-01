@@ -164,7 +164,7 @@ export function PipelineCard({
     >
       <div className='flex items-start justify-between gap-1'>
         <div className='min-w-0'>
-          {href ?? <h3 className='truncate font-medium'>{name}</h3>}
+          {href ?? <h3 className='line-clamp-2 font-medium break-words'>{name}</h3>}
           {detail && <p className='text-muted-foreground truncate'>{detail}</p>}
         </div>
         {canMove && move && (

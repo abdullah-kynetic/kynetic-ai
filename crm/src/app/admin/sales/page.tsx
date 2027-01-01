@@ -11,10 +11,14 @@ import { ViewSwitch } from '@/features/pipeline/board/view-switch';
 import { readBoardView, type RawSearchParams } from '@/features/pipeline/board/search-params';
 import type { AgencyRow } from './agency-table';
 import { AgencyTableView } from './agency-table-view';
+import { cn } from '@/lib/utils';
 import { ColumnWindow, PipelineCard, PipelineColumn, PipelineDnd } from './pipeline-dnd';
 import { CloseLinkButton } from './close-link-button';
 import { listUpcomingAuditCalls } from '@/server/agency/close-call';
 import { sendInviteAction, setDealColumnAction, startBuildingAction } from './actions';
+
+/** Lets a long action label wrap inside a narrow board card. */
+const wrapLabel = 'h-auto min-h-9 w-full py-1.5 whitespace-normal pointer-coarse:min-h-11';
 
 export const dynamic = 'force-dynamic';
 
@@ -132,7 +136,7 @@ export default async function PipelinePage({
         <AgencyTableView rows={tableRows} canMove={canMove} />
       ) : (
         <PipelineDnd canMove={canMove}>
-          <div className='relative -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 xl:grid-cols-5'>
+          <div className='relative -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 xl:grid-cols-[repeat(5,minmax(15rem,1fr))] xl:overflow-x-auto'>
             {PIPELINE_COLUMNS.map((column) => {
               const deals = sales.deals.filter((d) => d.column === column);
               const here = clients.filter((c) => CLIENT_COLUMN[c.stage] === column);
@@ -159,7 +163,7 @@ export default async function PipelinePage({
                       >
                         {d.column === 'audit_pending' ? (
                           <form action={setDealColumnAction.bind(null, d.dealId, 'proposal')}>
-                            <Button type='submit' variant='outline' size='sm'>
+                            <Button type='submit' variant='outline' size='sm' className={wrapLabel}>
                               Audit done, start proposal
                             </Button>
                           </form>
@@ -169,7 +173,10 @@ export default async function PipelinePage({
                               Scope of work, proposal, contract and demo.
                             </p>
                             <Link
-                              className={buttonVariants({ variant: 'default', size: 'sm' })}
+                              className={cn(
+                                buttonVariants({ variant: 'default', size: 'sm' }),
+                                wrapLabel
+                              )}
                               href={createHref(d)}
                             >
                               Create the client account
@@ -202,7 +209,7 @@ export default async function PipelinePage({
                         <h3 className='font-medium'>
                           <Link
                             href={`/admin/clients/${c.tenantId}/build`}
-                            className='block truncate hover:underline pointer-coarse:py-3'
+                            className='line-clamp-2 break-words hover:underline pointer-coarse:py-3'
                           >
                             {c.name}
                           </Link>
@@ -222,7 +229,7 @@ export default async function PipelinePage({
                             Account is ready. Nothing has been sent to the owner.
                           </p>
                           <form action={startBuildingAction.bind(null, c.tenantId)}>
-                            <Button type='submit' size='sm'>
+                            <Button type='submit' size='sm' className={wrapLabel}>
                               Signed and paid: start building
                             </Button>
                           </form>
@@ -230,7 +237,7 @@ export default async function PipelinePage({
                       )}
                       {c.stage === 'building' && (
                         <form action={sendInviteAction.bind(null, c.tenantId)}>
-                          <Button type='submit' variant='outline' size='sm'>
+                          <Button type='submit' variant='outline' size='sm' className={wrapLabel}>
                             Send the owner invite
                           </Button>
                         </form>
