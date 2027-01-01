@@ -75,7 +75,12 @@ export default function Palette({
   return (
     <KBarProvider actions={actions} options={{ callbacks: { onQueryChange: setSearchQuery } }}>
       <ContactSearchActions searchQuery={searchQuery} />
-      <KBarComponent />
+      {/* Contact search answers only inside a client workspace; agency staff search pages. */}
+      <KBarComponent
+        placeholder={
+          role && role !== 'admin' && role !== 'va' ? 'Search pages and contacts' : 'Search pages'
+        }
+      />
       <Ready onReady={onReady} />
     </KBarProvider>
   );
@@ -136,7 +141,7 @@ function Ready({ onReady }: { onReady: (toggle: () => void) => void }) {
   return null;
 }
 
-const KBarComponent = () => {
+const KBarComponent = ({ placeholder }: { placeholder: string }) => {
   useThemeSwitching();
 
   return (
@@ -147,12 +152,12 @@ const KBarComponent = () => {
             <div className='bg-muted focus-within:ring-ring flex items-center gap-2 rounded-lg px-3 focus-within:ring-2'>
               <Icons.search aria-hidden className='text-muted-foreground size-4 shrink-0' />
               <KBarSearch
-                defaultPlaceholder='Search pages and contacts'
+                defaultPlaceholder={placeholder}
                 className='placeholder:text-muted-foreground h-11 w-full border-none bg-transparent text-sm outline-hidden focus:ring-0 focus:outline-hidden max-md:text-base'
               />
             </div>
           </div>
-          <div className='h-80 max-h-[50vh]'>
+          <div className='h-80'>
             <RenderResults />
           </div>
           <div className='text-muted-foreground flex items-center gap-3 border-t px-3 py-2 text-xs'>
