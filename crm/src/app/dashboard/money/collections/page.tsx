@@ -59,11 +59,13 @@ export default async function CollectionsPage() {
         </p>
       ) : null}
       {cases.length === 0 ? (
-        <p>No overdue invoices have reminders yet.</p>
+        <p className='bg-card text-muted-foreground rounded-xl border p-6 text-sm'>
+          No overdue invoices have reminders yet.
+        </p>
       ) : (
         <ul className='grid gap-3'>
           {cases.map((c) => (
-            <li key={c.id} className='bg-card grid gap-2 rounded-lg border p-3'>
+            <li key={c.id} className='bg-card grid gap-2 rounded-xl border p-4'>
               <div className='flex flex-wrap items-center justify-between gap-2'>
                 <span className='font-medium'>Opened {longDate(c.openedAt)}</span>
                 <StatusPill tone='neutral'>{c.status}</StatusPill>
@@ -83,7 +85,7 @@ export default async function CollectionsPage() {
         </ul>
       )}
       {policy ? (
-        <section className='grid gap-2'>
+        <section className='bg-card grid gap-2 rounded-xl border p-4'>
           <h3 className='font-medium'>Reminder rules</h3>
           <PolicyForm policy={policy} />
         </section>

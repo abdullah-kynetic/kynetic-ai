@@ -17,7 +17,9 @@ export default async function TaxSettingsPage() {
   return (
     <div className='grid gap-4'>
       <h2 className='text-lg font-medium'>Tax settings</h2>
-      <TaxForm initial={s} canEdit={isOwner} />
+      <div className='bg-card max-w-2xl rounded-xl border p-4 sm:p-6'>
+        <TaxForm initial={s} canEdit={isOwner} />
+      </div>
     </div>
   );
 }

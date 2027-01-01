@@ -63,19 +63,22 @@ export default async function InvoicesPage({
           note: `${data.invoices.filter((i) => i.status === s).length} invoices`
         }))}
       />
-      <nav aria-label='Invoice status filter' className='flex flex-wrap gap-2 text-sm'>
-        {[['', 'All'], ...Object.entries(word)].map(([value, label]) => (
-          <Link
-            key={value || 'all'}
-            href={value ? `?status=${value}` : '?'}
-            aria-current={filter === value ? 'page' : undefined}
-            className={`inline-flex min-h-11 items-center rounded-full border px-4 ${filter === value ? 'bg-foreground text-background' : 'bg-card'}`}
-          >
-            {label}
-          </Link>
-        ))}
-      </nav>
       <div className='bg-card overflow-hidden rounded-[var(--radius-card)] border'>
+        <nav
+          aria-label='Invoice status filter'
+          className='flex flex-wrap gap-2 border-b p-3 text-sm'
+        >
+          {[['', 'All'], ...Object.entries(word)].map(([value, label]) => (
+            <Link
+              key={value || 'all'}
+              href={value ? `?status=${value}` : '?'}
+              aria-current={filter === value ? 'page' : undefined}
+              className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border px-4 ${filter === value ? 'bg-foreground text-background' : 'bg-card'}`}
+            >
+              {label}
+            </Link>
+          ))}
+        </nav>
         <Table scrollLabel='Invoices table'>
           <TableHeader className='bg-surface-sunken'>
             <TableRow>
