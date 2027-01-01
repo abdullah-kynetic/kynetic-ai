@@ -17,8 +17,9 @@ beforeAll(async () => {
   db = createDb(tdb.app);
   globalDb.__kyneticDb = db;
   process.env.DATABASE_URL = tdb.urls.app;
-  await tdb.admin`insert into contacts (tenant_id, first_name)
-    select ${IDS.tenantA}, 'Scale ' || n from generate_series(1, 10000) n`;
+  await tdb.admin`insert into contacts (tenant_id, first_name, primary_phone_e164)
+    select ${IDS.tenantA}, 'Scale ' || n, '+1555' || lpad(n::text, 7, '0')
+    from generate_series(1, 10000) n`;
   // Five texts in each of 2,000 conversations, the newest one unread.
   await tdb.admin`insert into messages
       (tenant_id, contact_id, channel, direction, actor_type, from_address, to_address, body, status, created_at)
