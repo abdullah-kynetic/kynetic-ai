@@ -7,7 +7,10 @@ import { agencyCaller } from '../agency/caller';
 import { loadClientRows } from '../clients/rows';
 import { StartViewAsForm } from '../view-as/start-form';
 import { AGENCY_SYNTHETIC_SLUG } from '@/server/agency/constants';
-import { PipelineCard, PipelineColumn, PipelineDnd } from './pipeline-dnd';
+import { ViewSwitch } from '@/features/pipeline/board/view-switch';
+import { readBoardView, type RawSearchParams } from '@/features/pipeline/board/search-params';
+import { AgencyTable, type AgencyRow } from './agency-table';
+import { ColumnWindow, PipelineCard, PipelineColumn, PipelineDnd } from './pipeline-dnd';
 import { CloseLinkButton } from './close-link-button';
 import { listUpcomingAuditCalls } from '@/server/agency/close-call';
 import { sendInviteAction, setDealColumnAction, startBuildingAction } from './actions';
@@ -32,9 +35,11 @@ const INVITE_NOTE: Record<string, string> = {
 export default async function PipelinePage({
   searchParams
 }: {
-  searchParams: Promise<{ invite?: string }>;
+  searchParams: Promise<RawSearchParams>;
 }) {
-  const { invite } = await searchParams;
+  const params = await searchParams;
+  const invite = typeof params.invite === 'string' ? params.invite : undefined;
+  const view = readBoardView(params);
   const caller = await agencyCaller();
   const workspace = await getAgencyWorkspace(caller);
   const [{ rows, user }, sales] = await Promise.all([
@@ -46,15 +51,46 @@ export default async function PipelinePage({
   const clients = rows.filter(
     (r) => r.slug !== AGENCY_SYNTHETIC_SLUG && !r.isDemo && r.stage in CLIENT_COLUMN
   );
+  const createHref = (d: (typeof sales.deals)[number]) =>
+    `/admin/clients/new?deal=${d.dealId}&name=${encodeURIComponent(d.name)}&email=${encodeURIComponent(d.email ?? '')}`;
+  const tableRows: AgencyRow[] = PIPELINE_COLUMNS.flatMap((column, stageOrder) => [
+    ...sales.deals
+      .filter((d) => d.column === column)
+      .map((d): AgencyRow => ({
+        kind: 'deal',
+        id: d.dealId,
+        column,
+        createHref: createHref(d),
+        name: d.name,
+        email: d.email,
+        stage: COLUMN_LABELS[column],
+        stageOrder
+      })),
+    ...clients
+      .filter((c) => CLIENT_COLUMN[c.stage] === column)
+      .map((c): AgencyRow => ({
+        kind: 'client',
+        id: c.tenantId,
+        column,
+        name: c.name,
+        email: null,
+        stage: c.stage === 'at_risk' ? 'At risk' : COLUMN_LABELS[column],
+        stageOrder,
+        href: `/admin/clients/${c.tenantId}/build`
+      }))
+  ]);
   return (
     <div className='flex min-w-0 flex-col gap-4'>
-      <p className='text-muted-foreground text-[15px]'>
-        Everyone you are in contact with. People who have not answered, or said no, are on the{' '}
-        <Link className='underline tap-target' href='/admin/sales/leads'>
-          Leads tab
-        </Link>
-        .
-      </p>
+      <div className='flex flex-wrap items-center justify-between gap-3'>
+        <p className='text-muted-foreground min-w-0 text-[15px]'>
+          Everyone you are in contact with. People who have not answered, or said no, are on the{' '}
+          <Link className='underline tap-target' href='/admin/sales/leads'>
+            Leads tab
+          </Link>
+          .
+        </p>
+        <ViewSwitch />
+      </div>
       {invite && INVITE_NOTE[invite] && (
         <p role='status' className='bg-secondary rounded-lg p-3 text-sm'>
           {INVITE_NOTE[invite]}
@@ -91,117 +127,126 @@ export default async function PipelinePage({
           </ul>
         </section>
       )}
-      <PipelineDnd canMove={canMove}>
-        <div className='-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 xl:grid-cols-5'>
-          {PIPELINE_COLUMNS.map((column) => {
-            const deals = sales.deals.filter((d) => d.column === column);
-            const here = clients.filter((c) => CLIENT_COLUMN[c.stage] === column);
-            return (
-              <PipelineColumn
-                key={column}
-                column={column}
-                label={COLUMN_LABELS[column]}
-                count={deals.length + here.length}
-              >
-                {deals.map((d) => (
-                  <PipelineCard
-                    key={d.dealId}
-                    name={d.name}
-                    canMove={canMove}
-                    data={{
-                      kind: 'deal',
-                      id: d.dealId,
-                      column: d.column,
-                      createHref: `/admin/clients/new?deal=${d.dealId}&name=${encodeURIComponent(d.name)}&email=${encodeURIComponent(d.email ?? '')}`
-                    }}
-                  >
-                    <span className='font-medium'>{d.name}</span>
-                    {d.email && <span className='text-muted-foreground text-xs'>{d.email}</span>}
-                    {d.column === 'audit_pending' ? (
-                      <form action={setDealColumnAction.bind(null, d.dealId, 'proposal')}>
-                        <Button type='submit' variant='outline' size='sm'>
-                          Audit done, start proposal
-                        </Button>
-                      </form>
-                    ) : (
-                      <>
-                        <p className='text-muted-foreground text-xs'>
-                          Scope of work, proposal, contract and demo.
-                        </p>
-                        <Link
-                          className={buttonVariants({ variant: 'default', size: 'sm' })}
-                          href={`/admin/clients/new?deal=${d.dealId}&name=${encodeURIComponent(d.name)}&email=${encodeURIComponent(d.email ?? '')}`}
-                        >
-                          Create the client account
-                        </Link>
-                        <form
-                          action={setDealColumnAction.bind(null, d.dealId, 'declined')}
-                          className='grid gap-2'
-                        >
-                          <Input
-                            name='reason'
-                            aria-label={`Why ${d.name} declined`}
-                            placeholder='Why they declined'
-                            required
-                          />
-                          <Button type='submit' variant='outline' size='sm'>
-                            Declined
-                          </Button>
-                        </form>
-                      </>
-                    )}
-                  </PipelineCard>
-                ))}
-                {here.map((c) => (
-                  <PipelineCard
-                    key={c.tenantId}
-                    name={c.name}
-                    canMove={canMove}
-                    data={{ kind: 'client', id: c.tenantId, column }}
-                  >
-                    <Link
-                      href={`/admin/clients/${c.tenantId}/build`}
-                      className='grid gap-1 hover:underline tap-target'
+      {view === 'table' ? (
+        <AgencyTable rows={tableRows} canMove={canMove} />
+      ) : (
+        <PipelineDnd canMove={canMove}>
+          <div className='-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 xl:grid-cols-5'>
+            {PIPELINE_COLUMNS.map((column) => {
+              const deals = sales.deals.filter((d) => d.column === column);
+              const here = clients.filter((c) => CLIENT_COLUMN[c.stage] === column);
+              return (
+                <PipelineColumn
+                  key={column}
+                  column={column}
+                  label={COLUMN_LABELS[column]}
+                  count={deals.length + here.length}
+                >
+                  <ColumnWindow label={COLUMN_LABELS[column]}>
+                    {deals.map((d) => (
+                      <PipelineCard
+                        key={d.dealId}
+                        name={d.name}
+                        detail={d.email}
+                        canMove={canMove}
+                        data={{
+                          kind: 'deal',
+                          id: d.dealId,
+                          column: d.column,
+                          createHref: createHref(d)
+                        }}
+                      >
+                        {d.column === 'audit_pending' ? (
+                          <form action={setDealColumnAction.bind(null, d.dealId, 'proposal')}>
+                            <Button type='submit' variant='outline' size='sm'>
+                              Audit done, start proposal
+                            </Button>
+                          </form>
+                        ) : (
+                          <>
+                            <p className='text-muted-foreground text-xs'>
+                              Scope of work, proposal, contract and demo.
+                            </p>
+                            <Link
+                              className={buttonVariants({ variant: 'default', size: 'sm' })}
+                              href={createHref(d)}
+                            >
+                              Create the client account
+                            </Link>
+                            <form
+                              action={setDealColumnAction.bind(null, d.dealId, 'declined')}
+                              className='grid gap-2'
+                            >
+                              <Input
+                                name='reason'
+                                aria-label={`Why ${d.name} declined`}
+                                placeholder='Why they declined'
+                                required
+                              />
+                              <Button type='submit' variant='outline' size='sm'>
+                                Declined
+                              </Button>
+                            </form>
+                          </>
+                        )}
+                      </PipelineCard>
+                    ))}
+                  </ColumnWindow>
+                  {here.map((c) => (
+                    <PipelineCard
+                      key={c.tenantId}
+                      name={c.name}
+                      detail={`${c.stage === 'at_risk' ? 'At risk' : COLUMN_LABELS[column]} · client account`}
+                      href={
+                        <h3 className='font-medium'>
+                          <Link
+                            href={`/admin/clients/${c.tenantId}/build`}
+                            className='block truncate hover:underline pointer-coarse:py-3'
+                          >
+                            {c.name}
+                          </Link>
+                        </h3>
+                      }
+                      canMove={canMove}
+                      data={{ kind: 'client', id: c.tenantId, column }}
                     >
-                      <span className='font-medium'>{c.name}</span>
-                      <span className='text-muted-foreground text-xs'>
-                        {c.stage === 'at_risk' ? 'At risk' : COLUMN_LABELS[column]} · client account
-                      </span>
-                    </Link>
-                    <StartViewAsForm
-                      tenantId={c.tenantId}
-                      tenantName={c.name}
-                      reasonRequired={user.kyneticRole !== 'admin'}
-                    />
-                    {c.stage === 'proposal' && (
-                      <>
-                        <p className='text-muted-foreground text-xs'>
-                          Account is ready. Nothing has been sent to the owner.
-                        </p>
-                        <form action={startBuildingAction.bind(null, c.tenantId)}>
-                          <Button type='submit' size='sm'>
-                            Signed and paid: start building
+                      <StartViewAsForm
+                        tenantId={c.tenantId}
+                        tenantName={c.name}
+                        reasonRequired={user.kyneticRole !== 'admin'}
+                      />
+                      {c.stage === 'proposal' && (
+                        <>
+                          <p className='text-muted-foreground text-xs'>
+                            Account is ready. Nothing has been sent to the owner.
+                          </p>
+                          <form action={startBuildingAction.bind(null, c.tenantId)}>
+                            <Button type='submit' size='sm'>
+                              Signed and paid: start building
+                            </Button>
+                          </form>
+                        </>
+                      )}
+                      {c.stage === 'building' && (
+                        <form action={sendInviteAction.bind(null, c.tenantId)}>
+                          <Button type='submit' variant='outline' size='sm'>
+                            Send the owner invite
                           </Button>
                         </form>
-                      </>
-                    )}
-                    {c.stage === 'building' && (
-                      <form action={sendInviteAction.bind(null, c.tenantId)}>
-                        <Button type='submit' variant='outline' size='sm'>
-                          Send the owner invite
-                        </Button>
-                      </form>
-                    )}
-                  </PipelineCard>
-                ))}
-                {deals.length + here.length === 0 && (
-                  <p className='text-muted-foreground text-xs'>Nobody here.</p>
-                )}
-              </PipelineColumn>
-            );
-          })}
-        </div>
-      </PipelineDnd>
+                      )}
+                    </PipelineCard>
+                  ))}
+                  {deals.length + here.length === 0 && (
+                    <p className='text-muted-foreground rounded-lg border border-dashed p-3 text-center'>
+                      Nobody here.
+                    </p>
+                  )}
+                </PipelineColumn>
+              );
+            })}
+          </div>
+        </PipelineDnd>
+      )}
     </div>
   );
 }
