@@ -5,6 +5,18 @@
 > The portal in `crm/` is the source of truth for lead, client and call data. `CLAUDE.md` says Twenty is a frozen read-only safety copy; project memory says it was removed on 2026-11-15 and `crm.kyneticai.com` returns 502. Both values are recorded here and the mismatch is not resolved. The old `COMPLETION-PLAN.md` is historical evidence, not a plan.
 
 ## Open
+### KI-100: Documents have no size and no contact on screen (low)
+Found 2027-01-01 by SA-08. `listTenantDocuments` returns id, kind, title and date only, and `tenant_documents` has no size or contact column, so the screen shows neither and groups by kind only. The plan asked for size. A size needs a new column (migration); not done.
+
+### KI-101: Signed out API calls answer 500, not 401 (low)
+Found 2027-01-01 by SA-08. `GET /api/documents/<id>/download` with no session answers 500. By reading the code, `requireUser` throws `UnauthenticatedError`, which is not an `AppError`, so `errorResponse` maps it to INTERNAL; routes that use it the same way are likely affected (not checked). Nothing is returned. Predates SA-08. Not changed.
+
+### KI-102: The documents screen has no loading skeleton of its own (low)
+Found 2027-01-01 by SA-08. While it loads, the dashboard's fallback shows ("Dashboard", "Loading metrics and charts"). Not changed: page content is not to be put in a new Suspense boundary.
+
+### KI-103: The documents list is paged on screen, not in the query (low)
+Found 2027-01-01 by SA-08. The server reads every current document of the client, then renders 24. At 1,000 documents the read is far under 500 ms; a much larger library would want `limit` and search in the query.
+
 ### KI-060: Contact search refuses agency staff (low)
 Found 2027-01-01 by SA-02. The command palette calls `/api/search` for admin and VA too, and gets 403, so they see page results only and the browser console logs the refusal. This predates SA-02; the placeholder now says "Search pages" for staff. Not changed.
 

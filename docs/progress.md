@@ -1,5 +1,11 @@
 # Progress
 
+## SA-08 Documents screen (2027-01-01)
+
+Branch `t3/sa-08-documents`, PR #479 (draft, stacks on #473, merge after it), nothing deployed, `PROVIDER_MODE=stub` and `OUTBOUND_ENABLED=false` untouched, no migration, no new package, no server function, access rule, signing or storage setting changed. `/dashboard/help/documents` now has the Studio Admin file manager look: search by title, one folder per document kind with count and newest date, grid and list views, PDF icon, date added, Download, 24 files per page. Search, folder, view and page live in the address bar. Screenshots: `docs/saas/studio-admin-hq/shots/08-documents/`.
+
+Checks: `verify:e2e` passed (1365 unit, 2120 integration with 2 skipped, 400 browser with 6 skipped); GitHub `check` and `e2e` passed on 04d1d96c. The first push failed `e2e` (a second heading containing "Documents" broke `m9-documents.spec.ts`, plus two mistakes in the new spec); fixed. `test:perf` does not pass on this machine: blocking time on the documents route was 229 to 303 ms against 197 to 315 ms on the #473 base in the same runs (budget 200). LCP, CLS, tap and JavaScript (312 KB, +1.6% on the Part 1 baseline) are inside budget, also with 1,000 documents.
+
 ## SA-02 Studio Admin frame (2027-01-01)
 
 Branch `t3/sa-02-shell`, PR #473 (draft), nothing deployed, `PROVIDER_MODE=stub` and `OUTBOUND_ENABLED=false` untouched, no migration, no new package, no server function changed. New frame for admin, VA and client: grouped sidebar (espresso in both themes, cream logo chip, 3 px marker), search moved to the top bar, account menu in the header and sidebar foot. Staff get sidebar collapse and content width, saved in cookies read on the server; clients get neither. `crm/THIRD_PARTY_NOTICES.md` added. Screenshots: `docs/saas/studio-admin-hq/shots/02-shell/`.

@@ -174,3 +174,5 @@ Claude Code sessions add any back end question they hit here, with the part numb
 - Part 1: `/admin/clients/[tenantId]/presence` errors when the client's presence module is off (KI-058). Should the server function return "module off" so the screen can say so?
 - Part 2 (design, not back end): `DESIGN_SYSTEM.md` and this plan keep an espresso sidebar in both themes; root `DESIGN.md` describes a light sidebar with search inside it. Part 2 followed the plan (one separate commit). Which should stand?
 - Part 2: contact search (`/api/search`) answers 403 for agency staff, so their palette lists pages only. Should staff get a search across clients?
+- Part 8: documents store no file size and no contact, so the screen shows neither and groups by kind only (KI-100). Add a size column?
+- Part 8: a signed out call to the download route answers 500 instead of 401 (KI-101). Fix it in the back end?
