@@ -2,6 +2,7 @@
 
 import { useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
+import { IconLock } from '@tabler/icons-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { NativeSelect } from '@/components/ui/native-select';
@@ -49,9 +50,12 @@ export function ReplyBox({
 
   if (disabledReason) {
     return (
-      <p role='status' className='text-muted-foreground border-t p-4 text-sm'>
-        {disabledReason}
-      </p>
+      <div className='bg-muted flex items-start gap-2 border-t p-4 text-sm'>
+        <IconLock aria-hidden='true' className='mt-0.5 size-4 shrink-0' />
+        <p role='status' className='min-w-0'>
+          {disabledReason}
+        </p>
+      </div>
     );
   }
   return (
