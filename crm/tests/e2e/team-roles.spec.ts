@@ -89,7 +89,11 @@ test('J5 the owner invites staff, sees the roles and revokes the invite', async 
   await expect(roles.locator('[data-action="tenant.delete"]')).toHaveCount(0);
   await expect(roles.locator('input, button, select')).toHaveCount(0);
 
-  await page.getByRole('tab', { name: 'Members' }).click();
+  // Arrow keys move between the two tabs, and only the selected one is in the tab order.
+  await page.getByRole('tab', { name: 'Roles' }).press('ArrowLeft');
+  await expect(page.getByRole('tab', { name: 'Members' })).toBeFocused();
+  await expect(page.getByRole('tab', { name: 'Members' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tab', { name: 'Roles' })).toHaveAttribute('tabindex', '-1');
   await page.getByRole('searchbox', { name: 'Search team' }).fill('new.helper');
   await expect(page.getByRole('status').filter({ hasText: '1 person' })).toBeVisible();
   await row.getByRole('button', { name: 'Revoke' }).click();
@@ -202,5 +206,6 @@ test('P6 J11 the agency users page passes the scan at both sizes in both themes'
   adminPage: page
 }) => {
   test.setTimeout(240_000);
-  await scan(page, '/admin/settings/team', 'users', ['Users', 'Roles']);
+  // The search keeps the screenshots to the made up `a` client and the VAs.
+  await scan(page, '/admin/settings/team?q=a%40example', 'users', ['Users', 'Roles']);
 });
