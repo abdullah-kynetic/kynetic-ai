@@ -5,6 +5,9 @@
 > The portal in `crm/` is the source of truth for lead, client and call data. `CLAUDE.md` says Twenty is a frozen read-only safety copy; project memory says it was removed on 2026-11-15 and `crm.kyneticai.com` returns 502. Both values are recorded here and the mismatch is not resolved. The old `COMPLETION-PLAN.md` is historical evidence, not a plan.
 
 ## Open
+### KI-093: Blocking time over 200 ms on the shared build machine (medium)
+Found 2027-01-01 by SA-07. The last `test:perf` run measured `/dashboard/settings/team` at 201 ms and `/admin/users` at 198 ms against a 200 ms budget; `/dashboard`, pipeline, appointments, invoices and `/admin`, which SA-07 did not change, measured 215 to 301 ms. Numbers move by 100 ms or more between runs. Alternating 12 load runs of the SA-02 base and this branch gave medians of 228 and 205 (base) against 198 and 206 (branch) for team, and 222 and 193 against 198 and 213 for users. Not loosened. Re-measure on a quiet machine or in CI before merge.
+
 ### KI-090: The permission map lets staff pause Alex, the screen does not (low)
 Found 2027-01-01 by SA-07. `alex.pause_and_hours` allows owner and staff, but nothing asks for it: the Alex settings screen and action require `alex.settings.client` (owner). The new roles table shows the map's "Yes" for staff with a note that only the owner can do it today. Not changed (no permission or back end change in this part).
 
