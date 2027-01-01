@@ -44,7 +44,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </>
       ) : null}
       <body className='bg-background overflow-x-hidden overscroll-none font-sans antialiased'>
-        <NextTopLoader color='var(--primary)' showSpinner={false} />
+        {/* Own template: the default one has role="bar", which is not an ARIA role. */}
+        <NextTopLoader
+          color='var(--primary)'
+          showSpinner={false}
+          template='<div class="bar" role="presentation"><div class="peg"></div></div>'
+        />
         <NuqsAdapter>
           {/* Light by default; the choice is the user's, so the system setting is never followed (DC-040). */}
           <ThemeProvider
