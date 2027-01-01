@@ -6,6 +6,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
   useTransition,
@@ -233,6 +234,9 @@ export function CalendarInteractions({
     }
   };
 
+  // Stable, so opening the sheet does not render every chip again.
+  const card = useMemo(() => ({ canEdit, phone, open: setOpenId }), [canEdit, phone]);
+
   const alert = banner ? (
     <p role='alert' className='border-destructive rounded border p-3 text-sm'>
       {banner}
@@ -240,7 +244,7 @@ export function CalendarInteractions({
   ) : null;
 
   return (
-    <CalendarContext.Provider value={{ canEdit, phone, open: setOpenId }}>
+    <CalendarContext.Provider value={card}>
       <div className='grid min-w-0 gap-3' {...drop}>
         {!canEdit ? <p className='rounded border p-3 text-sm'>{READ_ONLY_TEXT}</p> : null}
         {opened ? null : alert}

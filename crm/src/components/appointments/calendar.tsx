@@ -194,13 +194,13 @@ export function AppointmentsCalendar({
             </p>
             <div className='flex flex-wrap gap-2'>
               <a
-                className={buttonVariants({ variant: 'outline' })}
+                className={cn(buttonVariants({ variant: 'outline' }))}
                 href={calendarHref('day', date, hidden)}
               >
                 Open day view
               </a>
               <a
-                className={buttonVariants({ variant: 'outline' })}
+                className={cn(buttonVariants({ variant: 'outline' }))}
                 href={calendarHref('agenda', date, hidden)}
               >
                 Open agenda
