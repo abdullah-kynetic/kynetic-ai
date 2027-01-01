@@ -2,7 +2,7 @@ import { PortalPageContainer as PageContainer } from '@/components/layout/page-c
 import { EmptyState } from '@/components/ui/states';
 import { KanbanBoardView } from '@/features/pipeline/board/kanban-board';
 import { BoardFilterBar } from '@/features/pipeline/board/board-filters';
-import { DealTable } from '@/features/pipeline/board/deal-table';
+import { DealTableView } from '@/features/pipeline/board/deal-table-view';
 import {
   readBoardFilters,
   readBoardView,
@@ -71,7 +71,7 @@ export default async function PipelinePage({
             description='Your pipeline is set up when your account is created. Contact Kynetic if it is missing.'
           />
         ) : shownAs === 'table' ? (
-          <DealTable canWrite={canWrite} data={data} />
+          <DealTableView canWrite={canWrite} data={data} />
         ) : (
           <KanbanBoardView canWrite={canWrite} data={data} />
         )}

@@ -9,7 +9,8 @@ import { StartViewAsForm } from '../view-as/start-form';
 import { AGENCY_SYNTHETIC_SLUG } from '@/server/agency/constants';
 import { ViewSwitch } from '@/features/pipeline/board/view-switch';
 import { readBoardView, type RawSearchParams } from '@/features/pipeline/board/search-params';
-import { AgencyTable, type AgencyRow } from './agency-table';
+import type { AgencyRow } from './agency-table';
+import { AgencyTableView } from './agency-table-view';
 import { ColumnWindow, PipelineCard, PipelineColumn, PipelineDnd } from './pipeline-dnd';
 import { CloseLinkButton } from './close-link-button';
 import { listUpcomingAuditCalls } from '@/server/agency/close-call';
@@ -128,10 +129,10 @@ export default async function PipelinePage({
         </section>
       )}
       {view === 'table' ? (
-        <AgencyTable rows={tableRows} canMove={canMove} />
+        <AgencyTableView rows={tableRows} canMove={canMove} />
       ) : (
         <PipelineDnd canMove={canMove}>
-          <div className='-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 xl:grid-cols-5'>
+          <div className='relative -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 xl:grid-cols-5'>
             {PIPELINE_COLUMNS.map((column) => {
               const deals = sales.deals.filter((d) => d.column === column);
               const here = clients.filter((c) => CLIENT_COLUMN[c.stage] === column);
