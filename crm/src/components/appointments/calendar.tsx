@@ -11,7 +11,6 @@ import { KIND_CHIP, KIND_LABEL } from './appointment-types';
 import {
   AppointmentCard,
   CalendarInteractions,
-  nameOf,
   type CalendarActions,
   type InteractiveItem
 } from './calendar-interactive';
@@ -234,7 +233,7 @@ export function AppointmentsCalendar({
             <p>No appointments in this window.</p>
             <p>
               {items.length > 0
-                ? 'Turn a type back on under Show to see them.'
+                ? 'Turn a type back on under Booked by to see them.'
                 : 'Booked estimates show up here.'}
             </p>
           </div>
@@ -344,7 +343,7 @@ function MonthGrid({
                       <span className='block truncate font-semibold tabular-nums'>
                         {when.label}
                       </span>
-                      <span className='block truncate'>{nameOf(item)}</span>
+                      <span className='block truncate'>{item.contactName ?? 'Appointment'}</span>
                       <span className='sr-only'>{KIND_LABEL[item.kind]}</span>
                     </a>
                   </li>

@@ -114,7 +114,7 @@ export function KindFilter({
   return (
     <section aria-labelledby='calendar-filters' className='grid gap-1'>
       <h3 id='calendar-filters' className='text-sm font-medium'>
-        Show
+        Booked by
       </h3>
       <ul>
         {APPOINTMENT_KINDS.map((kind) => {

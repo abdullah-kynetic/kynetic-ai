@@ -1,16 +1,17 @@
 // The appointment types shown as colored chips and side panel filters: where a booking came from.
 // Read from fields every appointment already has (`source`, `booked_by`). Color is never the only
 // signal: the type's name is on the chip for screen readers, in the detail sheet and in the filter.
+// No name may contain "book": the chip is a button, and "Book" is the booking form's button.
 
 export type AppointmentKind = 'team' | 'phone' | 'online' | 'auto';
 
 export const APPOINTMENT_KINDS: AppointmentKind[] = ['team', 'phone', 'online', 'auto'];
 
 export const KIND_LABEL: Record<AppointmentKind, string> = {
-  team: 'Booked by your team',
+  team: 'Your team',
   phone: 'Phone assistant',
-  online: 'Booked online',
-  auto: 'Added automatically'
+  online: 'Online',
+  auto: 'Automatic'
 };
 
 /** Soft tint and a solid left edge from the theme's chart tokens; the text stays `foreground`. */
