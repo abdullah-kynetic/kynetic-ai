@@ -2,7 +2,6 @@
 'use client';
 
 import { Icons } from '@/components/icons';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { LAYOUT_COOKIE_MAX_AGE } from '@/lib/layout-preferences';
 import { initials, PEOPLE_VIEW_COOKIE, type PeopleView } from '@/lib/people-view';
@@ -53,9 +52,13 @@ export function ViewSwitch({
 export function Person({ name, email }: { name: string | null; email: string }) {
   return (
     <div className='flex min-w-0 items-center gap-3 in-[td]:min-w-56'>
-      <Avatar size='lg' aria-hidden='true'>
-        <AvatarFallback>{initials(name || email)}</AvatarFallback>
-      </Avatar>
+      {/* A plain circle: there is never a photo, and the shared Avatar costs hydration on every row. */}
+      <span
+        aria-hidden='true'
+        className='bg-muted text-muted-foreground border-border flex size-10 shrink-0 items-center justify-center rounded-full border text-sm'
+      >
+        {initials(name || email)}
+      </span>
       <div className='min-w-0 wrap-anywhere whitespace-normal'>
         <div className='font-medium'>{name || email}</div>
         {name ? <div className='text-muted-foreground text-xs'>{email}</div> : null}

@@ -169,6 +169,8 @@ test('The admin sees users in both layouts and the full roles table', async ({
   await page.getByRole('button', { name: 'Invite user' }).click();
   await expect(page.getByRole('dialog').getByLabel('Client')).toBeVisible();
   await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Invite user' })).toBeFocused();
 
   await page.getByRole('tab', { name: 'Roles' }).click();
   const roles = page.getByRole('region', { name: 'What each role can do' });

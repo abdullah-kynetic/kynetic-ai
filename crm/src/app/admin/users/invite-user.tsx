@@ -11,14 +11,17 @@ export function InviteUser({ tenants }: { tenants: { id: string; name: string }[
   return (
     <>
       <Button onClick={() => setOpen(true)}>Invite user</Button>
-      <Modal
-        title='Invite a client user'
-        description='They get access to the client you choose, as an owner or as staff.'
-        isOpen={open}
-        onClose={() => setOpen(false)}
-      >
-        <InviteForm tenants={tenants} />
-      </Modal>
+      {/* Mounted on first use: the closed dialog would only add work to the first load. */}
+      {open && (
+        <Modal
+          title='Invite a client user'
+          description='They get access to the client you choose, as an owner or as staff.'
+          isOpen={open}
+          onClose={() => setOpen(false)}
+        >
+          <InviteForm tenants={tenants} />
+        </Modal>
+      )}
     </>
   );
 }
