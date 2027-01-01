@@ -1,5 +1,9 @@
 # Progress
 
+## SA-04 Studio Admin inbox (2027-01-01)
+
+Branch `t3/sa-04-inbox`, PR #475 (draft, stacks on #473, merge that first), nothing deployed, `PROVIDER_MODE=stub` and `OUTBOUND_ENABLED=false` untouched, no migration, no new package, no server function changed. The client and agency inboxes are now list, conversation and details on a CSS grid; a phone shows one at a time. Client details use the existing contact read. Search narrows only the conversations on screen. With 2,000 conversations and 10,000 contacts the messages screen measured LCP 1.20 s, CLS 0, blocking 120 ms, tap 64 ms. Open: held or refused texts never appear in a conversation, so J1 and J2 pass only in part (questions in the plan README), KI-064, KI-065. Screenshots: `docs/saas/studio-admin-hq/shots/04-inbox/`.
+
 ## SA-02 Studio Admin frame (2027-01-01)
 
 Branch `t3/sa-02-shell`, PR #473 (draft), nothing deployed, `PROVIDER_MODE=stub` and `OUTBOUND_ENABLED=false` untouched, no migration, no new package, no server function changed. New frame for admin, VA and client: grouped sidebar (espresso in both themes, cream logo chip, 3 px marker), search moved to the top bar, account menu in the header and sidebar foot. Staff get sidebar collapse and content width, saved in cookies read on the server; clients get neither. `crm/THIRD_PARTY_NOTICES.md` added. Screenshots: `docs/saas/studio-admin-hq/shots/02-shell/`.
