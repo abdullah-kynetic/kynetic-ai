@@ -12,6 +12,7 @@ import { CAL_APPOINTMENTS, E2E_MANAGE_PAST_TOKEN, E2E_MANAGE_TOKEN } from './boo
 import { hashToken as hashManageToken } from '../../src/server/appointments/booking-links';
 import { seedShopDemo } from '../../src/server/db/seed/shop-demo';
 import { seedShopPipeline } from '../helpers/shop';
+import { seedBoardDeals } from './board-seed';
 
 const port = Number(process.env.E2E_PORT ?? 3100);
 const baseUrl = `http://localhost:${port}`;
@@ -216,6 +217,16 @@ async function main(): Promise<void> {
   await db.admin`update import_batches set committed_at = now() where id = ${importBatch.id}`;
   await db.admin`insert into backup_runs (kind, status, size_bytes, offsite_key, restore_test_passed)
     values ('restore_test', 'ok', 4096, 'backups/synthetic/test.dump.enc', true)`;
+
+  // SA-03: client B gets a board with more than one page of cards, to move and page through.
+  await seedBoardDeals(db.admin, IDS.tenantB, 12, { title: 'Paging sample', stages: 1 });
+  // P5: `PERF_DEALS=500 bun run test:perf` measures the pipeline with that many open deals.
+  if (process.env.PERF_DEALS)
+    await seedBoardDeals(db.admin, IDS.tenantA, Number(process.env.PERF_DEALS), {
+      title: 'Sample job',
+      stages: 6,
+      ownerId: IDS.ownerA
+    });
 
   // The shared fixture lists a build system for every client; the e2e clients use the normal portal.
   await db.admin`delete from client_build_systems`;
