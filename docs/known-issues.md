@@ -5,6 +5,12 @@
 > The portal in `crm/` is the source of truth for lead, client and call data. `CLAUDE.md` says Twenty is a frozen read-only safety copy; project memory says it was removed on 2026-11-15 and `crm.kyneticai.com` returns 502. Both values are recorded here and the mismatch is not resolved. The old `COMPLETION-PLAN.md` is historical evidence, not a plan.
 
 ## Open
+### KI-064: A typed reply stays in the box when you open another conversation (medium)
+The reply box is not reset between conversations, so a draft written for one person is still there for the next. It was like this before SA-04 and SA-04 left the box as it was. Sending is off today (`OUTBOUND_ENABLED=false`); fix before it is turned on (give `ReplyBox` a key per conversation).
+
+### KI-065: A conversation over 500 texts shows the oldest 500 (low)
+`getThread` in `crm/src/server/inbox` sorts oldest first and stops at 500, so the newest texts of a very long conversation are not shown. Found while building SA-04; no back end change made.
+
 ### KI-060: Contact search refuses agency staff (low)
 Found 2027-01-01 by SA-02. The command palette calls `/api/search` for admin and VA too, and gets 403, so they see page results only and the browser console logs the refusal. This predates SA-02; the placeholder now says "Search pages" for staff. Not changed.
 
