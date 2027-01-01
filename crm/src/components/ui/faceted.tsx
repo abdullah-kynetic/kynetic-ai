@@ -481,7 +481,7 @@ interface FacetedItemProps extends React.ComponentProps<typeof CommandPrimitive.
   value: string;
 }
 
-function FacetedItem({ value, onSelect, ...props }: FacetedItemProps) {
+function FacetedItem({ value, onSelect, className, ...props }: FacetedItemProps) {
   const store = useFacetedStore('FacetedItem');
   const isSelected = useFacetedStoreSelector(store, (state) =>
     getIsValueSelected(state.value, state.multiple, value)
@@ -492,6 +492,8 @@ function FacetedItem({ value, onSelect, ...props }: FacetedItemProps) {
       data-slot='faceted-item'
       data-checked={isSelected || undefined}
       aria-checked={isSelected}
+      // A 44px target on phones and touch screens.
+      className={cn('max-md:min-h-11 pointer-coarse:min-h-11', className)}
       onSelect={() => {
         if (onSelect) {
           onSelect(value);
@@ -541,7 +543,10 @@ function FacetedClear({
       <FacetedGroup>
         <FacetedCommandItem
           data-slot='faceted-clear'
-          className={cn('justify-center text-center', className)}
+          className={cn(
+            'justify-center text-center max-md:min-h-11 pointer-coarse:min-h-11',
+            className
+          )}
           onSelect={(value) => {
             onSelect?.(value);
             store.clear();
