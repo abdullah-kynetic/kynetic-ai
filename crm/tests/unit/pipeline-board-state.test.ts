@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   COLUMN_PAGE,
+  dropSpot,
   columnStats,
   mergeWindow,
   moveCard,
@@ -123,5 +124,25 @@ describe('SA-03 card window (P5)', () => {
     expect(readBoardView({ view: 'table' })).toBe('table');
     expect(readBoardView({ view: 'list' })).toBe('board');
     expect(readBoardView({})).toBe('board');
+  });
+});
+
+describe('SA-03 keyboard drop', () => {
+  const cols: Columns = {
+    s1: [deal('a', 's1', 1), deal('b', 's1', 1), deal('c', 's1', 1)],
+    s2: [deal('d', 's2', 1)],
+    s3: []
+  };
+
+  it('goes to the bottom of a column, above a card in another column, or takes its place', () => {
+    expect(dropSpot(cols, 'a', 's3')).toEqual({ stageId: 's3' });
+    expect(dropSpot(cols, 'a', 'd')).toEqual({ stageId: 's2', afterDealId: null });
+    expect(dropSpot(cols, 'a', 'c')).toEqual({ stageId: 's1', afterDealId: 'c' });
+    expect(dropSpot(cols, 'c', 'b')).toEqual({ stageId: 's1', afterDealId: 'a' });
+  });
+
+  it('does nothing when dropped where it started', () => {
+    expect(dropSpot(cols, 'a', 's1')).toBeNull();
+    expect(dropSpot(cols, 'a', 'a')).toBeNull();
   });
 });

@@ -39,6 +39,9 @@ test('board and table show the same deals and filters, and the view is in the ad
   const context = await browser.newContext({ storageState: OWNER_B });
   const page = await context.newPage();
   await page.goto('/dashboard/pipeline?source=referral');
+  // More than one page of referral deals: show them all on the board before comparing.
+  await page.getByRole('button', { name: /^Show \d+ more of \d+ in New$/ }).click();
+  await expect(page.getByRole('article')).toHaveCount(6);
   const onBoard = (await page.getByRole('article').getByRole('link').allInnerTexts()).toSorted();
   expect(onBoard.length).toBeGreaterThan(0);
   await views(page).getByRole('link', { name: 'Table' }).click();
@@ -56,7 +59,7 @@ test('board and table show the same deals and filters, and the view is in the ad
   await page.getByRole('button', { name: 'Clear filters' }).click();
   await expect(page).toHaveURL(/\?view=table$/);
   await views(page).getByRole('link', { name: 'Board' }).click();
-  await expect(page.getByRole('region', { name: 'New', exact: true })).toBeVisible();
+  await expect(column(page, 'New')).toBeVisible();
   await context.close();
 });
 
@@ -68,9 +71,9 @@ test('a column shows one page of cards, and a card moved past it stays in view',
   await page.goto('/dashboard/pipeline');
   // Twelve sample deals and the shared fixture's one.
   const cards = column(page, 'New').getByRole('article');
-  await expect(cards).toHaveCount(10);
+  await expect(cards).toHaveCount(5);
   await page.getByRole('button', { name: /^Show \d+ more of \d+ in New$/ }).click();
-  await expect.poll(() => cards.count()).toBeGreaterThan(10);
+  await expect.poll(() => cards.count()).toBeGreaterThan(5);
   await context.close();
 });
 
@@ -88,6 +91,28 @@ test('a table move saves through the same action and shows on the board', async 
   await context.close();
 });
 
+test('the stage menu opens and closes by keyboard and keeps focus', async ({ browser }) => {
+  const context = await browser.newContext({ storageState: OWNER_B });
+  const page = await context.newPage();
+  await page.goto('/dashboard/pipeline');
+  const trigger = card(page, 'Contacted', 'Paging sample 001').getByRole('button', {
+    name: 'Move Paging sample 001 to stage'
+  });
+  // A key press before hydration does nothing, so retry until the menu opens.
+  await expect(async () => {
+    await trigger.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('menu')).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('menu')).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+  // It opens again the same way.
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('menu')).toBeVisible();
+  await context.close();
+});
+
 test('a card moves with the keyboard alone and the move is saved', async ({ browser }) => {
   const context = await browser.newContext({ storageState: OWNER_B });
   const page = await context.newPage();
@@ -100,9 +125,12 @@ test('a card moves with the keyboard alone and the move is saved', async ({ brow
   await expect(async () => {
     await handle.focus();
     await page.keyboard.press('Space');
-    await expect(page.getByText(/Picked up item/)).toBeAttached({ timeout: 1000 });
+    await expect(handle).toHaveAttribute('aria-pressed', 'true', { timeout: 1000 });
   }).toPass();
+  // The drag code measures the columns just after the lift.
+  await page.waitForTimeout(500);
   await page.keyboard.press('ArrowLeft');
+  await page.waitForTimeout(500);
   const saved = page.waitForResponse((r) => r.request().method() === 'POST');
   await page.keyboard.press('Space');
   await saved;

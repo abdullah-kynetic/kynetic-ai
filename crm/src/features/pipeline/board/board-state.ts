@@ -27,6 +27,26 @@ export const sameSpot = (a: Spot | null, b: Spot | null) =>
   a !== null && b !== null && a.stageId === b.stageId && a.afterDealId === b.afterDealId;
 
 /**
+ * Where a keyboard drag drops a card: over a column it goes to the bottom; over a card in another
+ * column it goes above that card; within its own column it takes that card's place.
+ */
+export function dropSpot(
+  cols: Columns,
+  dealId: string,
+  overId: string
+): { stageId: string; afterDealId?: string | null } | null {
+  if (cols[overId]) {
+    return spotOf(cols, dealId)?.stageId === overId ? null : { stageId: overId };
+  }
+  const from = locate(cols, dealId);
+  const over = locate(cols, overId);
+  if (!from || !over || overId === dealId) return null;
+  const down = from.stageId === over.stageId && from.index < over.index;
+  const before = cols[over.stageId]![over.index - 1];
+  return { stageId: over.stageId, afterDealId: down ? overId : (before?.id ?? null) };
+}
+
+/**
  * Moves a card to `stageId`, right after `afterDealId` (null = top). Leave `afterDealId` undefined
  * to drop it at the bottom, which is what the "Move to stage" menu does.
  */
@@ -59,7 +79,7 @@ export function columnStats(deals: BoardDeal[]): { count: number; totalCents: nu
 }
 
 /** Cards a column renders before "Show more", so a board with hundreds of deals stays light (P5). */
-export const COLUMN_PAGE = 10;
+export const COLUMN_PAGE = 5;
 
 export type Limits = Record<string, number>;
 

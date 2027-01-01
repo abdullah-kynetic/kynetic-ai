@@ -22,6 +22,7 @@ import type { BoardDeal } from '@/server/deals/pipelines';
 import { boardCardClass, boardColumnClass, ColumnHeader, DueDate, Owner } from './board-parts';
 import {
   columnStats,
+  dropSpot,
   COLUMN_PAGE,
   mergeWindow,
   sameSpot,
@@ -108,6 +109,13 @@ export function KanbanBoardView({ data, canWrite }: { data: BoardData; canWrite:
     requestMove(dealId, { stageId });
   };
 
+  const dropByKeyboard = (dealId: string, overId: string) => {
+    const to = dropSpot(colsRef.current, dealId, overId);
+    if (!to) return;
+    setPinned((prev) => new Set(prev).add(dealId));
+    requestMove(dealId, to);
+  };
+
   const toggle = (stageId: string) =>
     setCollapsed((prev) => {
       const next = new Set(prev);
@@ -139,11 +147,18 @@ export function KanbanBoardView({ data, canWrite }: { data: BoardData; canWrite:
         onDragStart={() => {
           dragStart.current = { cols: colsRef.current, limits: windowRef.current.limits };
         }}
-        onDragEnd={(e) => finishDrag(String(e.active.id), e.over !== null)}
+        onDragEnd={(e) => {
+          // The kanban ignores keyboard drags (their key press is already handled), so place the
+          // card here.
+          if (e.activatorEvent instanceof KeyboardEvent && e.over) {
+            dragStart.current = null;
+            dropByKeyboard(String(e.active.id), String(e.over.id));
+          } else finishDrag(String(e.active.id), e.over !== null);
+        }}
         onDragCancel={(e) => finishDrag(String(e.active.id), false)}
       >
         <KanbanBoard
-          className='min-h-0 flex-1 snap-x snap-mandatory items-start gap-3 overflow-x-auto pb-3'
+          className='relative min-h-0 flex-1 snap-x snap-mandatory items-start gap-3 overflow-x-auto pb-3'
           aria-label='Pipeline stages'
         >
           {data.stages.map((stage) => {
@@ -157,6 +172,7 @@ export function KanbanBoardView({ data, canWrite }: { data: BoardData; canWrite:
               <HydrationBoundary key={stage.id}>
                 <KanbanColumn
                   value={stage.id}
+                  role='group'
                   aria-label={stage.name}
                   className={cn(
                     boardColumnClass,
