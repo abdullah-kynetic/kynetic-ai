@@ -285,8 +285,12 @@ export function AppointmentCard({ item, label }: { item: InteractiveItem; label:
       title={canEdit ? undefined : READ_ONLY_TEXT}
       onClick={() => open(item.id)}
     >
-      <span className='font-semibold tabular-nums'>{label}</span> · {nameOf(item)} ·{' '}
-      <span>{STATUS_TEXT[item.status] ?? item.status}</span>
+      <span className='font-semibold tabular-nums'>{label}</span> · {nameOf(item)}
+      {/* "Scheduled" is the normal case: said, not drawn, so a week column stays readable. */}
+      <span className={item.status === 'scheduled' ? 'sr-only' : undefined}>
+        {' · '}
+        {STATUS_TEXT[item.status] ?? item.status}
+      </span>
       <span className='sr-only'> · {KIND_LABEL[item.kind]}</span>
     </button>
   );
