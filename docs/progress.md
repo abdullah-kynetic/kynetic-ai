@@ -1,5 +1,15 @@
 # Progress
 
+## SA-08 Documents screen (2027-01-01)
+
+Branch `t3/sa-08-documents`, PR #479 (draft, stacks on #473, merge after it), nothing deployed, `PROVIDER_MODE=stub` and `OUTBOUND_ENABLED=false` untouched, no migration, no new package, no server function, access rule, signing or storage setting changed. `/dashboard/help/documents` now has the Studio Admin file manager look: search by title, one folder per document kind with count and newest date, grid and list views, PDF icon, date added, Download, 24 files per page. Search, folder, view and page live in the address bar. Screenshots: `docs/saas/studio-admin-hq/shots/08-documents/`.
+
+Checks: `verify:e2e` passed (1365 unit, 2120 integration with 2 skipped, 400 browser with 6 skipped); GitHub `check` and `e2e` passed on 04d1d96c. The first push failed `e2e` (a second heading containing "Documents" broke `m9-documents.spec.ts`, plus two mistakes in the new spec); fixed. `test:perf` does not pass on this machine: blocking time on the documents route was 229 to 303 ms against 197 to 315 ms on the #473 base in the same runs (budget 200). LCP, CLS, tap and JavaScript (312 KB, +1.6% on the Part 1 baseline) are inside budget, also with 1,000 documents.
+
+## SA-02 Studio Admin frame (2027-01-01)
+
+Branch `t3/sa-02-shell`, PR #473 (draft), nothing deployed, `PROVIDER_MODE=stub` and `OUTBOUND_ENABLED=false` untouched, no migration, no new package, no server function changed. New frame for admin, VA and client: grouped sidebar (espresso in both themes, cream logo chip, 3 px marker), search moved to the top bar, account menu in the header and sidebar foot. Staff get sidebar collapse and content width, saved in cookies read on the server; clients get neither. `crm/THIRD_PARTY_NOTICES.md` added. Screenshots: `docs/saas/studio-admin-hq/shots/02-shell/`.
+
 ## SA-01 theme guard, speed and accessibility (2026-12-31)
 
 Branch `t3/sa-01-theme-guard`, PR #470, nothing deployed, `PROVIDER_MODE=stub` and `OUTBOUND_ENABLED=false` untouched, no migration, no new package. Raw Tailwind color classes 3 to 0; 16 hex values stay, each with a reason in `crm/tests/unit/theme-contract.allow.json`. New `bun run test:perf` (11 routes, phone profile) with a baseline from `main` at `328852b`. Speed: all 11 routes now meet P1 to P4. Blocking time on `/dashboard` 510 to 98 ms, pipeline 259 to 119, appointments 213 to 100, team settings 259 to 117; dashboard JavaScript 418 to 306 KB. Accessibility: 320 px screens no longer scroll sideways on the ones found, touch targets and 16 px fields on phones, one page heading, labelled main navigation, readable link color. Last run before merge: `verify:e2e` all pass (1355 unit, 2119 integration with 2 skipped, 377 browser with 6 skipped), `test:perf` pass, GitHub `check` and `e2e` pass.

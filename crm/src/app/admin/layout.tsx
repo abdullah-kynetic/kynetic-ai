@@ -2,6 +2,8 @@ import { HydrationBoundary } from '@/components/perf/hydration-boundary';
 import KBar from '@/components/kbar';
 import AppSidebar from '@/components/layout/app-sidebar';
 import Header from '@/components/layout/header';
+import { LayoutPreferencesProvider } from '@/components/layout/layout-preferences-provider';
+import { layoutPreferences } from '@/lib/layout-preferences';
 import { ModulesProvider } from '@/components/modules/module-gate';
 import { StaticWorkspaceCard } from '@/components/workspace/workspace-card';
 import { WorkspaceSwitcher } from '@/components/workspace/workspace-switcher';
@@ -10,6 +12,7 @@ import { listAdminTenantOverview } from '@/server/admin';
 import { AGENCY_SYNTHETIC_SLUG } from '@/server/agency/constants';
 import { DEMO_CLIENT_PROFILES } from '@/server/db/seed/demo-client-profiles';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
+import { SIDEBAR_SIZE } from '@/components/layout/sidebar-size';
 import { adminNavGroups } from '@/config/nav-config';
 import { visibleNavGroups } from '@/config/nav-registry';
 import { decideAdminAccess } from '@/server/admin';
@@ -43,7 +46,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   });
   if (viewAs.kind === 'active') redirect('/dashboard');
 
-  const defaultOpen = cookieStore.get('sidebar_state')?.value !== 'false';
+  // Every admin page is staff only, so the layout choices apply (D3).
+  const layout = layoutPreferences((name) => cookieStore.get(name)?.value, true);
   const { user, role } = access;
   const groups = visibleNavGroups(
     adminNavGroups,
@@ -58,12 +62,17 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           hiddenSlugs: new Set([AGENCY_SYNTHETIC_SLUG])
         })
       : null;
-  const roleText = roleLabel(role);
+  const account = {
+    user: { name: user.name, email: user.email, roleLabel: roleLabel(role) },
+    settingsHref: '/admin/settings',
+    // The Help area is the support (VA) one.
+    helpHref: role === 'va' ? '/admin/help' : undefined
+  };
   return (
     // The admin side is platform-only and takes no tenant (DESIGN_SYSTEM: Kynetic orange chrome).
     <ModulesProvider modules={{ keys: ['platform'], crmLevel: null }}>
       <KBar groups={groups}>
-        <SidebarProvider defaultOpen={defaultOpen}>
+        <SidebarProvider defaultOpen={layout.sidebarOpen} style={SIDEBAR_SIZE}>
           <a
             href='#main-content'
             className='bg-background ring-ring sr-only rounded-md px-3 py-2 text-sm font-medium shadow focus:not-sr-only focus:absolute focus:top-2 focus:start-2 focus:z-50 focus:ring-2'
@@ -79,14 +88,15 @@ export default async function AdminLayout({ children }: { children: React.ReactN
                 <StaticWorkspaceCard name='Kynetic AI' detail='Support' />
               )
             }
-            footerLinks={[]}
-            user={{ name: user.name, email: user.email, roleLabel: roleText }}
+            account={account}
           />
           <SidebarInset id='main-content' tabIndex={-1} className='scroll-mt-16'>
-            <HydrationBoundary>
-              <Header user={{ name: user.name, email: user.email, roleLabel: roleText }} />
-            </HydrationBoundary>
-            {children}
+            <LayoutPreferencesProvider initialContentWidth={layout.contentWidth}>
+              <HydrationBoundary>
+                <Header account={account} layoutControls />
+              </HydrationBoundary>
+              {children}
+            </LayoutPreferencesProvider>
           </SidebarInset>
         </SidebarProvider>
       </KBar>
