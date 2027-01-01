@@ -5,6 +5,12 @@
 > The portal in `crm/` is the source of truth for lead, client and call data. `CLAUDE.md` says Twenty is a frozen read-only safety copy; project memory says it was removed on 2026-11-15 and `crm.kyneticai.com` returns 502. Both values are recorded here and the mismatch is not resolved. The old `COMPLETION-PLAN.md` is historical evidence, not a plan.
 
 ## Open
+### KI-080: The running total on a new quote or invoice is worked out in the browser (low)
+Found 2027-01-01 by SA-06; the behaviour predates it. The form's "Subtotal, tax, total" line uses floating point in the browser, while the server uses exact integer half-up math, so a fractional quantity can differ by a cent from the saved document. The form also accepts a tax rate over 25%, which the server refuses on save. The new paper preview computes nothing. Removing the line needs a server preview function (a question for Abdullah).
+
+### KI-081: Quote and invoice amounts do not appear on the deal or the dashboard (medium)
+Found 2027-01-01 by SA-06. Journey J3 expects the money pages, the deal and the dashboard to show the same amounts. Neither the deal panel nor the client dashboard reads quotes or invoices, and no screen starts a quote from a deal (the new quote form sets no deal). The money pages agree to the cent. Needs a server read and a screen; not built.
+
 ### KI-060: Contact search refuses agency staff (low)
 Found 2027-01-01 by SA-02. The command palette calls `/api/search` for admin and VA too, and gets 403, so they see page results only and the browser console logs the refusal. This predates SA-02; the placeholder now says "Search pages" for staff. Not changed.
 
