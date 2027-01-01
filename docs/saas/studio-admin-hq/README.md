@@ -172,3 +172,7 @@ For you: production is many migrations behind `main` today. Shipping the back en
 Claude Code sessions add any back end question they hit here, with the part number.
 
 - Part 1: `/admin/clients/[tenantId]/presence` errors when the client's presence module is off (KI-058). Should the server function return "module off" so the screen can say so?
+- Part 2 (design, not back end): `DESIGN_SYSTEM.md` and this plan keep an espresso sidebar in both themes; root `DESIGN.md` describes a light sidebar with search inside it. Part 2 followed the plan (one separate commit). Which should stand?
+- Part 2: contact search (`/api/search`) answers 403 for agency staff, so their palette lists pages only. Should staff get a search across clients?
+- Part 9: the tasks page has no read for done tasks, so its status filter is Overdue, Due today and Upcoming. Should it also list done tasks? That needs a new server function.
+- Part 9 (design, not back end): the table is the default and the grouped view is `?view=groups`. Should the groups be the default?

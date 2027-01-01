@@ -5,6 +5,15 @@
 > The portal in `crm/` is the source of truth for lead, client and call data. `CLAUDE.md` says Twenty is a frozen read-only safety copy; project memory says it was removed on 2026-11-15 and `crm.kyneticai.com` returns 502. Both values are recorded here and the mismatch is not resolved. The old `COMPLETION-PLAN.md` is historical evidence, not a plan.
 
 ## Open
+### KI-110: The shared data table is heavy (medium)
+Found 2027-01-01 by SA-09. Using `DataTable`, `DataTableToolbar` and `useDataTable` on `/dashboard/tasks` took the route from 315 to 442 KB of transferred JavaScript and blocking time from 108 to 240 ms on the phone profile (target: at most 10% growth). The parser's zod chunk alone was about 31 KB, and the toolbar imports the date, slider and command filters even when unused. The tasks page does not use them. `/dashboard/contacts` still does and is not one of the measured routes. Not changed.
+
+### KI-111: A "task due" notification does not open its task (low)
+Found 2027-01-01 by SA-09, reading the code. `deliverTaskDue` links to `/dashboard/tasks?task=<id>`, and the page has never read `task`. It shows the list (soonest first), which now has pages. Not changed.
+
+### KI-060: Contact search refuses agency staff (low)
+Found 2027-01-01 by SA-02. The command palette calls `/api/search` for admin and VA too, and gets 403, so they see page results only and the browser console logs the refusal. This predates SA-02; the placeholder now says "Search pages" for staff. Not changed.
+
 ### KI-058: Admin client presence page errors when the module is off (low)
 Found 2026-12-31 by SA-01. `/admin/clients/[tenantId]/presence` shows "Something went wrong" for a client without the `opm` module, because `listPresence` throws `ModuleDisabledError`. It should say the module is off. Not changed.
 
