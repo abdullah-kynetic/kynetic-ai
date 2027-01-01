@@ -11,11 +11,14 @@ type Line = {
   optional?: boolean;
 };
 
-const columns =
-  'grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 sm:grid-cols-[minmax(0,1fr)_10rem_7rem]';
+const base = 'grid grid-cols-[minmax(0,1fr)_auto] gap-x-3';
+const withAmounts = `${base} sm:grid-cols-[minmax(0,1fr)_10rem_7rem]`;
 
 /** The lines of a quote or invoice as the paper shows them. One column of text on a phone, three on wider screens. */
 export function PaperLines({ lines }: { lines: Line[] }) {
+  // A preview has no amounts yet, so it gives that column's room to the description.
+  const priced = lines.some((l) => l.lineTotalMinor !== null);
+  const columns = priced ? withAmounts : `${base} sm:grid-cols-[minmax(0,1fr)_auto]`;
   return (
     <div>
       <div
@@ -24,7 +27,7 @@ export function PaperLines({ lines }: { lines: Line[] }) {
       >
         <span>Description</span>
         <span className='text-right'>Qty × price</span>
-        <span className='text-right'>Amount</span>
+        {priced ? <span className='text-right'>Amount</span> : null}
       </div>
       <ul className='divide-y'>
         {lines.map((l, i) => (
@@ -36,9 +39,11 @@ export function PaperLines({ lines }: { lines: Line[] }) {
             <span className='text-muted-foreground col-start-1 row-start-2 text-sm tabular-nums sm:col-start-2 sm:row-start-1 sm:text-right'>
               {l.quantity} × {l.unitPriceMinor === null ? '–' : usd(l.unitPriceMinor)}
             </span>
-            <span className='col-start-2 row-start-1 text-right font-medium tabular-nums sm:col-start-3'>
-              {l.lineTotalMinor === null ? null : usd(l.lineTotalMinor)}
-            </span>
+            {l.lineTotalMinor === null ? null : (
+              <span className='col-start-2 row-start-1 text-right font-medium tabular-nums sm:col-start-3'>
+                {usd(l.lineTotalMinor)}
+              </span>
+            )}
           </li>
         ))}
       </ul>
