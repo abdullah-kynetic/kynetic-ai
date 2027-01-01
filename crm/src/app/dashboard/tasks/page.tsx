@@ -1,7 +1,10 @@
 import { currentTime } from '@/components/timeline/format';
 import { PortalPageContainer as PageContainer } from '@/components/layout/page-container';
+import { AddTask } from '@/components/tasks/add-task';
+import { listView } from '@/components/tasks/list';
 import { presentTasks } from '@/components/tasks/present';
-import { TaskList, type TaskGroup } from '@/components/tasks/task-list';
+import { readTaskView, taskHref, type RawSearchParams } from '@/components/tasks/search-params';
+import { TasksScreen } from '@/components/tasks/tasks-screen';
 import { NoAccess } from '@/components/ui/states';
 import { moduleSatisfied } from '@/server/modules/keys';
 import { loadShellContext } from '@/server/shell';
@@ -16,11 +19,14 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false }
 };
 
-// My Tasks (M3-02; PRD F-20): open tasks grouped Overdue, Today, Upcoming. CRM Lite.
+const PATH = '/dashboard/leads/tasks';
+
+// My Tasks (M3-02; PRD F-20): open tasks as a filtered table or grouped Overdue, Today, Upcoming.
+// CRM Lite.
 export default async function TasksPage({
   searchParams
 }: {
-  searchParams: Promise<{ scope?: string | string[] }>;
+  searchParams: Promise<RawSearchParams>;
 }) {
   const [sp, cookieStore, requestHeaders] = await Promise.all([searchParams, cookies(), headers()]);
   const shell = await loadShellContext(requestHeaders, cookieStore.get('tenant_id')?.value);
@@ -40,7 +46,8 @@ export default async function TasksPage({
   }
 
   const ctx = { tenantId: shell.tenant.id, userId: shell.user.id, role: shell.role };
-  const scope = sp.scope === 'all' ? 'all' : 'mine';
+  const view = readTaskView(sp);
+  const { scope } = view;
   const at = currentTime();
   const [timezone, assignees, mine] = await Promise.all([
     getTenantTimezone(ctx),
@@ -48,37 +55,48 @@ export default async function TasksPage({
     listMyTasks(ctx, { scope }, { now: at })
   ]);
 
-  const groups: TaskGroup[] = [
-    { key: 'overdue', label: 'Overdue', tone: 'error', tasks: mine.overdue },
-    { key: 'today', label: 'Today', tasks: mine.today },
-    { key: 'upcoming', label: 'Upcoming', tasks: mine.upcoming }
-  ];
-  const open = [...mine.overdue, ...mine.today, ...mine.upcoming];
-  const overdueText = presentTasks(mine.overdue, timezone, at, true);
-  const rest = presentTasks([...mine.today, ...mine.upcoming], timezone, at);
+  const list = listView(mine, view);
+  const { dueLocal, dueText } = presentTasks(list.rows, timezone, at);
+  const pageHref = (page: number) => taskHref(PATH, sp, { page: String(page) });
 
   return (
     <PageContainer
       pageTitle='My Tasks'
       pageDescription={scope === 'all' ? 'Every open task on the team.' : 'Your open follow-ups.'}
       pageHeaderAction={
-        <Link
-          className='text-primary-text inline-flex min-h-11 items-center text-sm underline-offset-4 hover:underline'
-          href={scope === 'all' ? '/dashboard/tasks' : '/dashboard/tasks?scope=all'}
-        >
-          {scope === 'all' ? 'Show only mine' : 'Show the whole team'}
-        </Link>
+        <>
+          <Link
+            className='text-primary-text inline-flex min-h-11 items-center text-sm underline-offset-4 hover:underline'
+            href={taskHref(PATH, sp, { scope: scope === 'all' ? null : 'all', page: null })}
+          >
+            {scope === 'all' ? 'Show only mine' : 'Show the whole team'}
+          </Link>
+          <AddTask assignees={assignees} timezone={timezone} currentUserId={shell.user.id} />
+        </>
       }
     >
-      <TaskList
-        groups={groups}
+      <TasksScreen
+        view={view.view}
+        rows={list.rows}
+        open={list.open}
+        total={list.total}
+        page={list.page}
+        pageCount={list.pageCount}
+        perPage={view.perPage}
+        counts={{ status: list.statusCounts, priority: list.priorityCounts }}
+        groupTotals={list.groupTotals}
         assignees={assignees}
         timezone={timezone}
         currentUserId={shell.user.id}
-        showContact
-        dueLocal={{ ...overdueText.dueLocal, ...rest.dueLocal }}
-        dueText={{ ...overdueText.dueText, ...rest.dueText }}
-        emptyTitle={open.length === 0 ? "Nothing due. You're caught up." : undefined}
+        dueLocal={dueLocal}
+        dueText={dueText}
+        hrefs={{
+          table: taskHref(PATH, sp, { view: null, page: null }),
+          groups: taskHref(PATH, sp, { view: 'groups', page: null }),
+          previous: list.page > 1 ? pageHref(list.page - 1) : null,
+          next: list.page < list.pageCount ? pageHref(list.page + 1) : null,
+          clear: taskHref(PATH, sp, { title: null, status: null, priority: null, page: null })
+        }}
       />
     </PageContainer>
   );
