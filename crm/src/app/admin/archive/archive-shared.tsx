@@ -33,8 +33,8 @@ export function ArchiveTabs({ current }: { current: string }) {
           aria-current={t.href === current ? 'page' : undefined}
           className={
             t.href === current
-              ? 'bg-primary text-primary-foreground rounded-md px-3 py-1.5'
-              : 'hover:bg-muted rounded-md border px-3 py-1.5'
+              ? 'bg-primary text-primary-foreground rounded-md px-3 py-1.5 tap-target'
+              : 'hover:bg-muted rounded-md border px-3 py-1.5 tap-target'
           }
         >
           {t.label}
@@ -68,7 +68,10 @@ export function Pager({
   return (
     <nav aria-label={label} className='mt-4 flex items-center gap-3 text-sm'>
       {page > 1 ? (
-        <Link href={href(page - 1)} className='text-foreground underline underline-offset-2'>
+        <Link
+          href={href(page - 1)}
+          className='text-foreground underline underline-offset-2 tap-target'
+        >
           Previous
         </Link>
       ) : null}
@@ -76,7 +79,10 @@ export function Pager({
         {(page - 1) * ARCHIVE_PAGE_SIZE + 1}-{(page - 1) * ARCHIVE_PAGE_SIZE + count}
       </span>
       {hasNext ? (
-        <Link href={href(page + 1)} className='text-foreground underline underline-offset-2'>
+        <Link
+          href={href(page + 1)}
+          className='text-foreground underline underline-offset-2 tap-target'
+        >
           Next
         </Link>
       ) : null}

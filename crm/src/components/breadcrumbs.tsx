@@ -16,8 +16,8 @@ export function Breadcrumbs() {
   if (items.length === 0) return null;
 
   return (
-    <Breadcrumb>
-      <BreadcrumbList>
+    <Breadcrumb className='min-w-0 overflow-hidden'>
+      <BreadcrumbList className='flex-nowrap'>
         {items.map((item, index) => (
           <Fragment key={item.title}>
             {index !== items.length - 1 && (
@@ -31,8 +31,8 @@ export function Breadcrumbs() {
               </BreadcrumbSeparator>
             )}
             {index === items.length - 1 && (
-              <BreadcrumbItem>
-                <BreadcrumbPage>{item.title}</BreadcrumbPage>
+              <BreadcrumbItem className='min-w-0'>
+                <BreadcrumbPage className='truncate'>{item.title}</BreadcrumbPage>
               </BreadcrumbItem>
             )}
           </Fragment>

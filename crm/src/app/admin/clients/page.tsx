@@ -55,7 +55,7 @@ async function BoardView() {
         <p className='text-muted-foreground text-sm'>
           Onboard your first client and it will appear on this board.
         </p>
-        <Link className='text-primary underline' href='/admin/clients/new'>
+        <Link className='text-primary-text underline' href='/admin/clients/new'>
           Onboard a client
         </Link>
       </section>

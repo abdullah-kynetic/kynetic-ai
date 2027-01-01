@@ -96,10 +96,10 @@ export default async function BookingsOverviewPage() {
             </ul>
           )}
           <div className='mt-3 flex gap-4 text-sm'>
-            <Link className='text-primary underline' href='/dashboard/bookings/appointments'>
+            <Link className='text-primary-text underline' href='/dashboard/bookings/appointments'>
               Open appointments
             </Link>
-            <Link className='text-primary underline' href='/dashboard/bookings/calls'>
+            <Link className='text-primary-text underline' href='/dashboard/bookings/calls'>
               Open calls
             </Link>
           </div>

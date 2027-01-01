@@ -50,7 +50,7 @@ export default async function InvoicesPage({
       <p className='text-muted-foreground text-sm'>
         Invoice drafts for won deals. Nothing is sent or charged. Create drafts and simulate payment
         events in{' '}
-        <Link className='underline' href='/admin/money/billing'>
+        <Link className='underline tap-target' href='/admin/money/billing'>
           Billing
         </Link>
         .

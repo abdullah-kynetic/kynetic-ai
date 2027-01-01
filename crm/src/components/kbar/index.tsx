@@ -1,15 +1,31 @@
 'use client';
+
 import { navGroups as clientNavGroups } from '@/config/nav-config';
 import type { NavGroup } from '@/types';
-import { KBarAnimator, KBarPortal, KBarPositioner, KBarProvider, KBarSearch } from 'kbar';
-import { Kbd } from '@/components/ui/kbd';
-import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
-import { useRegisterActions, type Action } from 'kbar';
-import RenderResults from './render-result';
-import useThemeSwitching from './use-theme-switching';
-import { useFilteredNavGroups } from '@/hooks/use-nav';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentType
+} from 'react';
+import type PaletteComponent from './palette';
 
+type PaletteProps = React.ComponentProps<typeof PaletteComponent>;
+
+const OpenSearchContext = createContext<() => void>(() => {});
+
+/** Opens the command palette, loading it first if it has not arrived yet. */
+export function useOpenSearch() {
+  return useContext(OpenSearchContext);
+}
+
+/**
+ * The palette is not needed to show a page, so its code loads once the browser is idle, or at once
+ * when someone asks for it. The page is rendered beside it, never inside it, so it does not remount.
+ */
 export default function KBar({
   children,
   groups = clientNavGroups,
@@ -19,136 +35,52 @@ export default function KBar({
   groups?: NavGroup[];
   role?: string;
 }) {
-  const router = useRouter();
-  const [searchQuery, setSearchQuery] = useState('');
-  const filteredGroups = useFilteredNavGroups(groups, role);
+  const [Palette, setPalette] = useState<ComponentType<PaletteProps> | null>(null);
+  const toggle = useRef<(() => void) | null>(null);
+  const openRequested = useRef(false);
 
-  // These action are for the navigation
-  const actions = useMemo(() => {
-    // Define navigateTo inside the useMemo callback to avoid dependency array issues
-    const navigateTo = (url: string) => {
-      router.push(url);
-    };
+  const load = useCallback(() => {
+    void import('./palette').then((module) => setPalette(() => module.default));
+  }, []);
 
-    const allItems = filteredGroups.flatMap((group) => group.items);
+  const open = useCallback(() => {
+    if (toggle.current) return toggle.current();
+    openRequested.current = true;
+    load();
+  }, [load]);
 
-    return allItems.flatMap((navItem) => {
-      // Only include base action if the navItem has a real URL and is not just a container
-      const baseAction =
-        navItem.url !== '#'
-          ? {
-              id: `${navItem.title.toLowerCase()}Action`,
-              name: navItem.title,
-              shortcut: navItem.shortcut,
-              keywords: navItem.title.toLowerCase(),
-              section: 'Navigation',
-              subtitle: `Go to ${navItem.title}`,
-              perform: () => navigateTo(navItem.url)
-            }
-          : null;
-
-      // Map child items into actions
-      const childActions =
-        navItem.items?.map((childItem) => ({
-          id: `${childItem.title.toLowerCase()}Action`,
-          name: childItem.title,
-          shortcut: childItem.shortcut,
-          keywords: childItem.title.toLowerCase(),
-          section: navItem.title,
-          subtitle: `Go to ${childItem.title}`,
-          perform: () => navigateTo(childItem.url)
-        })) ?? [];
-
-      // Return only valid actions (ignoring null base actions for containers)
-      return baseAction ? [baseAction, ...childActions] : childActions;
-    });
-  }, [router, filteredGroups]);
-
-  return (
-    <KBarProvider actions={actions} options={{ callbacks: { onQueryChange: setSearchQuery } }}>
-      <ContactSearchActions searchQuery={searchQuery} />
-      <KBarComponent>{children}</KBarComponent>
-    </KBarProvider>
-  );
-}
-
-const NO_ACTIONS: Action[] = [];
-
-function ContactSearchActions({ searchQuery }: { searchQuery: string }) {
-  const router = useRouter();
-  const [actions, setActions] = useState<Action[]>([]);
+  const onReady = useCallback((paletteToggle: () => void) => {
+    toggle.current = paletteToggle;
+    if (!openRequested.current) return;
+    openRequested.current = false;
+    paletteToggle();
+  }, []);
 
   useEffect(() => {
-    const q = searchQuery.trim();
-    if (q.length < 2) return;
-    const controller = new AbortController();
-    const timeout = setTimeout(() => {
-      void fetch(`/api/search?q=${encodeURIComponent(q)}`, { signal: controller.signal })
-        .then(async (response) => {
-          if (!response.ok) return [];
-          const body = (await response.json()) as {
-            results?: { id: string; name: string; phone: string | null }[];
-          };
-          return body.results ?? [];
-        })
-        .then((results) =>
-          setActions(
-            results.map((result) => ({
-              id: `contact-${result.id}`,
-              name: result.name,
-              subtitle: result.phone ?? 'Contact',
-              section: 'Contacts',
-              perform: () => router.push(`/dashboard/contacts/${result.id}`)
-            }))
-          )
-        )
-        .catch((error: unknown) => {
-          if (error instanceof DOMException && error.name === 'AbortError') return;
-          setActions([]);
-        });
-    }, 180);
-    return () => {
-      clearTimeout(timeout);
-      controller.abort();
+    if (typeof window.requestIdleCallback !== 'function') {
+      const timer = window.setTimeout(load, 2000);
+      return () => window.clearTimeout(timer);
+    }
+    const idle = window.requestIdleCallback(load, { timeout: 4000 });
+    return () => window.cancelIdleCallback(idle);
+  }, [load]);
+
+  // Until the palette is here to listen for itself, Cmd+K and Ctrl+K are caught by the shell.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (toggle.current || event.key.toLowerCase() !== 'k' || !(event.metaKey || event.ctrlKey))
+        return;
+      event.preventDefault();
+      open();
     };
-  }, [router, searchQuery]);
-
-  // Short queries show no results; derived here instead of resetting state inside the effect.
-  const visibleActions = searchQuery.trim().length < 2 ? NO_ACTIONS : actions;
-  useRegisterActions(visibleActions, [visibleActions]);
-  return null;
-}
-
-const KBarComponent = ({ children }: { children: React.ReactNode }) => {
-  useThemeSwitching();
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open]);
 
   return (
-    <>
-      <KBarPortal>
-        <KBarPositioner className='bg-black/10 supports-backdrop-filter:backdrop-blur-xs fixed inset-0 z-99999 flex items-start! justify-center p-4! pt-[14vh]!'>
-          <KBarAnimator className='bg-popover text-popover-foreground ring-foreground/10 relative mx-auto w-full max-w-150 overflow-hidden rounded-xl shadow-lg ring-1'>
-            <div className='bg-popover sticky top-0 z-10 border-b'>
-              <KBarSearch className='placeholder:text-muted-foreground w-full border-none bg-transparent px-4 py-3.5 text-sm outline-hidden focus:ring-0 focus:outline-hidden' />
-            </div>
-            <div className='h-100'>
-              <RenderResults />
-            </div>
-            <div className='text-muted-foreground flex items-center gap-3 border-t px-3 py-2 text-xs'>
-              <span className='flex items-center gap-1'>
-                <Kbd>↑</Kbd>
-                <Kbd>↓</Kbd> navigate
-              </span>
-              <span className='flex items-center gap-1'>
-                <Kbd>↵</Kbd> open
-              </span>
-              <span className='flex items-center gap-1'>
-                <Kbd>esc</Kbd> close
-              </span>
-            </div>
-          </KBarAnimator>
-        </KBarPositioner>
-      </KBarPortal>
+    <OpenSearchContext.Provider value={open}>
       {children}
-    </>
+      {Palette && <Palette groups={groups} role={role} onReady={onReady} />}
+    </OpenSearchContext.Provider>
   );
-};
+}

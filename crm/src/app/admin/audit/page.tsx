@@ -55,7 +55,7 @@ function Json({ label, value }: { label: string; value: unknown }) {
 function Detail({ row }: { row: AuditRow }) {
   return (
     <details>
-      <summary className='text-foreground cursor-pointer text-sm underline underline-offset-2'>
+      <summary className='text-foreground cursor-pointer text-sm underline underline-offset-2 tap-target'>
         View
         <span className='sr-only'>
           {' '}
@@ -244,7 +244,10 @@ export default async function AuditLogPage({
           </div>
           <nav aria-label='Audit log pages' className='mt-4 flex items-center gap-3 text-sm'>
             {result.page > 1 ? (
-              <Link href={pageHref(result.page - 1)} className='text-primary hover:underline'>
+              <Link
+                href={pageHref(result.page - 1)}
+                className='text-primary-text hover:underline tap-target'
+              >
                 Previous
               </Link>
             ) : null}
@@ -253,7 +256,10 @@ export default async function AuditLogPage({
               {(result.page - 1) * AUDIT_PAGE_SIZE + result.rows.length}
             </span>
             {result.hasNext && result.page < 20 ? (
-              <Link href={pageHref(result.page + 1)} className='text-primary hover:underline'>
+              <Link
+                href={pageHref(result.page + 1)}
+                className='text-primary-text hover:underline tap-target'
+              >
                 Next
               </Link>
             ) : null}

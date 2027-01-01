@@ -1,3 +1,4 @@
+import { HydrationBoundary } from '@/components/perf/hydration-boundary';
 import { navGroups } from '@/config/nav-config';
 import { clientNavFor } from '@/config/shop-nav';
 import { StaticWorkspaceCard } from '@/components/workspace/workspace-card';
@@ -132,10 +133,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
                 user={{ ...shell.user, roleLabel: roleLabel(shell.role) }}
               />
               <SidebarInset id='main-content' tabIndex={-1} className='scroll-mt-16'>
-                <Header
-                  user={{ ...shell.user, roleLabel: roleLabel(shell.role) }}
-                  adminHref={adminHref}
-                />
+                <HydrationBoundary>
+                  <Header
+                    user={{ ...shell.user, roleLabel: roleLabel(shell.role) }}
+                    adminHref={adminHref}
+                  />
+                </HydrationBoundary>
                 {shell.tenant ? children : <NoClientSelected />}
               </SidebarInset>
             </SidebarProvider>

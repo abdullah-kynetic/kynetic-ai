@@ -5,7 +5,7 @@ import { NoAccess } from '@/components/ui/states';
 import { contactsActorScope } from '@/server/contacts';
 import { listStagesWithCounts } from '@/server/deals';
 import { AppError } from '@/server/errors';
-import { CountChart } from '../metrics-charts';
+import { CountChart } from '../count-chart';
 import { loadAreaMetrics, percentLabel } from '../area-data';
 
 export const dynamic = 'force-dynamic';
@@ -63,10 +63,10 @@ export default async function LeadsOverviewPage() {
             add one by hand or import a list.
           </p>
           <div className='flex gap-4 text-sm'>
-            <Link className='text-primary underline' href='/dashboard/leads/contacts'>
+            <Link className='text-primary-text underline' href='/dashboard/leads/contacts'>
               Open contacts
             </Link>
-            <Link className='text-primary underline' href='/dashboard/leads/import'>
+            <Link className='text-primary-text underline' href='/dashboard/leads/import'>
               Import leads
             </Link>
           </div>
@@ -106,7 +106,7 @@ export default async function LeadsOverviewPage() {
             <p className='text-muted-foreground mt-3 text-sm'>No recent activity.</p>
           )}
           <Link
-            className='text-primary mt-3 inline-block text-sm underline'
+            className='text-primary-text mt-3 inline-block text-sm underline'
             href='/dashboard/leads/contacts'
           >
             See all contacts

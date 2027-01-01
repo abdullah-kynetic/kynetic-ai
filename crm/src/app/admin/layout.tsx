@@ -1,3 +1,4 @@
+import { HydrationBoundary } from '@/components/perf/hydration-boundary';
 import KBar from '@/components/kbar';
 import AppSidebar from '@/components/layout/app-sidebar';
 import Header from '@/components/layout/header';
@@ -82,7 +83,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             user={{ name: user.name, email: user.email, roleLabel: roleText }}
           />
           <SidebarInset id='main-content' tabIndex={-1} className='scroll-mt-16'>
-            <Header user={{ name: user.name, email: user.email, roleLabel: roleText }} />
+            <HydrationBoundary>
+              <Header user={{ name: user.name, email: user.email, roleLabel: roleText }} />
+            </HydrationBoundary>
             {children}
           </SidebarInset>
         </SidebarProvider>

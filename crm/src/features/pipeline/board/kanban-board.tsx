@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import * as React from 'react';
 
 import { moveDealAction } from '@/app/dashboard/pipeline/actions';
+import { HydrationBoundary } from '@/components/perf/hydration-boundary';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge, StatusBadge, type StatusTone } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -258,69 +259,70 @@ export function KanbanBoardView({ data, canWrite }: { data: BoardData; canWrite:
             const isCollapsed = collapsed.has(stage.id);
             const collapsible = stage.isWon || stage.isLost;
             return (
-              <KanbanColumn
-                key={stage.id}
-                value={stage.id}
-                aria-label={stage.name}
-                className={cn(
-                  'h-fit max-h-full w-72 shrink-0 snap-start md:w-72',
-                  isCollapsed && 'w-44'
-                )}
-              >
-                <div className='flex items-start justify-between gap-2'>
-                  <div className='min-w-0'>
-                    <div className='flex items-center gap-2'>
-                      <span
-                        aria-hidden='true'
-                        className={cn('size-2.5 shrink-0 rounded-full', TONE_DOT[tone])}
-                      />
-                      <h2 className='truncate text-sm font-medium'>{stage.name}</h2>
-                      <Badge variant='outline' className='tabular-nums'>
-                        {count}
-                      </Badge>
-                    </div>
-                    <p className='text-muted-foreground mt-0.5 text-xs tabular-nums'>
-                      {formatCents(totalCents)}
-                    </p>
-                  </div>
-                  {collapsible ? (
-                    <Button
-                      type='button'
-                      variant='ghost'
-                      size='icon'
-                      aria-expanded={!isCollapsed}
-                      aria-label={`${isCollapsed ? 'Expand' : 'Collapse'} ${stage.name}`}
-                      onClick={() => toggle(stage.id)}
-                    >
-                      {isCollapsed ? <IconChevronRight /> : <IconChevronDown />}
-                    </Button>
-                  ) : null}
-                </div>
-                <div
-                  className={cn('flex min-h-12 flex-col gap-2', isCollapsed && 'hidden')}
-                  data-testid={`stage-${stage.name}`}
+              <HydrationBoundary key={stage.id}>
+                <KanbanColumn
+                  value={stage.id}
+                  aria-label={stage.name}
+                  className={cn(
+                    'h-fit max-h-full w-72 shrink-0 snap-start md:w-72',
+                    isCollapsed && 'w-44'
+                  )}
                 >
-                  {deals.map((deal) => (
-                    <KanbanItem key={deal.id} value={deal.id} disabled={!canWrite}>
-                      <DealCard
-                        deal={deal}
-                        stages={data.stages}
-                        contactName={data.contactNames[deal.id]}
-                        ownerName={deal.ownerId ? ownerName.get(deal.ownerId) : undefined}
-                        isOverdue={overdue.has(deal.id)}
-                        body={data.bodies?.[deal.id]}
-                        canWrite={canWrite}
-                        onMove={(stageId) => requestMove(deal.id, { stageId })}
-                      />
-                    </KanbanItem>
-                  ))}
-                  {deals.length === 0 ? (
-                    <p className='text-muted-foreground rounded-md border border-dashed p-3 text-center text-xs'>
-                      No deals here
-                    </p>
-                  ) : null}
-                </div>
-              </KanbanColumn>
+                  <div className='flex items-start justify-between gap-2'>
+                    <div className='min-w-0'>
+                      <div className='flex items-center gap-2'>
+                        <span
+                          aria-hidden='true'
+                          className={cn('size-2.5 shrink-0 rounded-full', TONE_DOT[tone])}
+                        />
+                        <h2 className='truncate text-sm font-medium'>{stage.name}</h2>
+                        <Badge variant='outline' className='tabular-nums'>
+                          {count}
+                        </Badge>
+                      </div>
+                      <p className='text-muted-foreground mt-0.5 text-xs tabular-nums'>
+                        {formatCents(totalCents)}
+                      </p>
+                    </div>
+                    {collapsible ? (
+                      <Button
+                        type='button'
+                        variant='ghost'
+                        size='icon'
+                        aria-expanded={!isCollapsed}
+                        aria-label={`${isCollapsed ? 'Expand' : 'Collapse'} ${stage.name}`}
+                        onClick={() => toggle(stage.id)}
+                      >
+                        {isCollapsed ? <IconChevronRight /> : <IconChevronDown />}
+                      </Button>
+                    ) : null}
+                  </div>
+                  <div
+                    className={cn('flex min-h-12 flex-col gap-2', isCollapsed && 'hidden')}
+                    data-testid={`stage-${stage.name}`}
+                  >
+                    {deals.map((deal) => (
+                      <KanbanItem key={deal.id} value={deal.id} disabled={!canWrite}>
+                        <DealCard
+                          deal={deal}
+                          stages={data.stages}
+                          contactName={data.contactNames[deal.id]}
+                          ownerName={deal.ownerId ? ownerName.get(deal.ownerId) : undefined}
+                          isOverdue={overdue.has(deal.id)}
+                          body={data.bodies?.[deal.id]}
+                          canWrite={canWrite}
+                          onMove={(stageId) => requestMove(deal.id, { stageId })}
+                        />
+                      </KanbanItem>
+                    ))}
+                    {deals.length === 0 ? (
+                      <p className='text-muted-foreground rounded-md border border-dashed p-3 text-center text-xs'>
+                        No deals here
+                      </p>
+                    ) : null}
+                  </div>
+                </KanbanColumn>
+              </HydrationBoundary>
             );
           })}
         </KanbanBoard>

@@ -6,7 +6,10 @@ export default function FreeAuditsPage() {
       <p className='text-muted-foreground text-sm'>
         Prepare an audit from a qualified prospect before sending a proposal.
       </p>
-      <Link href='/admin/prospecting/fully-enriched' className='text-primary text-sm underline'>
+      <Link
+        href='/admin/prospecting/fully-enriched'
+        className='text-primary-text text-sm underline'
+      >
         Choose a qualified prospect
       </Link>
     </section>

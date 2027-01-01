@@ -18,6 +18,7 @@
     "test": "vitest run",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "test:e2e": "playwright test",
+    "test:perf": "bun tests/perf/run.ts",
     "e2e:server": "bun tests/e2e/server.ts",
     "demo": "bun tests/demo/serve.ts",
     "check": "bun run typecheck && bun run lint && bun run format:check && bun run test",

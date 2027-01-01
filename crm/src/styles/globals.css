@@ -51,6 +51,46 @@
   }
 }
 
+/* A fieldset will not shrink below its contents by default, which pushes narrow screens sideways. */
+@layer base {
+  fieldset {
+    min-width: 0;
+  }
+}
+
+/* Touch screens get 44px controls (spec design rule 9), also where a page uses a plain element rather
+   than the shared component. Switches and checkboxes keep their own shape; their label is the target. */
+@layer base {
+  @media (pointer: coarse) {
+    :where(
+      select,
+      summary,
+      input:not([type='checkbox'], [type='radio'], [type='range'], [type='hidden']),
+      button:not([role='switch'], [role='checkbox'], [role='radio'])
+    ) {
+      min-height: 2.75rem;
+    }
+  }
+}
+
+/* iOS zooms the page when a field with text under 16px takes focus. Unlayered, so it beats text-sm. */
+@media (max-width: 47.9375rem) {
+  input,
+  select,
+  textarea {
+    font-size: 1rem;
+  }
+}
+
+/* A link or disclosure that stands on its own line gets a 44px target on touch screens. */
+@utility tap-target {
+  @media (pointer: coarse) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+}
+
 /* Native selects: a consistent inset for the text and a chevron with breathing room,
    instead of the browser's flush-left text and edge-hugging arrow. */
 select:not([multiple]):not([size]) {

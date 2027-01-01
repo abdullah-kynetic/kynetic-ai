@@ -32,7 +32,7 @@ export function AreaLayout({
   const tabClass = (selected: boolean) =>
     `focus-visible:ring-ring inline-flex min-h-11 items-center whitespace-nowrap rounded-t-md px-3 text-sm font-medium ds:px-2 focus-visible:ring-2 focus-visible:outline-none ${selected ? 'border-primary text-foreground border-b-2' : 'text-muted-foreground hover:text-foreground'}`;
   return (
-    <div className='mx-auto flex w-full max-w-7xl flex-1 flex-col gap-5 px-4 pt-2 pb-8 md:px-6 md:pt-4 ds:mx-0 ds:max-w-none ds:gap-2 ds:px-3 ds:pt-3 ds:pb-3 md:ds:px-3 md:ds:pt-3'>
+    <div className='mx-auto flex w-full max-w-7xl min-w-0 flex-1 flex-col gap-5 px-4 pt-2 pb-8 md:px-6 md:pt-4 ds:mx-0 ds:max-w-none ds:gap-2 ds:px-3 ds:pt-3 ds:pb-3 md:ds:px-3 md:ds:pt-3'>
       <header className={onDetail ? 'sr-only' : 'space-y-2 ds:space-y-0'}>
         <h1 className='text-[22px]/[1.2] font-medium tracking-[-0.01em] md:text-[24px]/[1.2]'>
           {area.title}

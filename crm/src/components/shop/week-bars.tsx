@@ -16,14 +16,14 @@ export function WeekBars({ weeks, timeZone }: { weeks: WeekStats[]; timeZone: st
       : `Money in per week over the last ${weeks.length} weeks. Best week: ${money(best.moneyInCents)} (week of ${day(best.weekStart, timeZone)}). This week: ${money(current.moneyInCents)}.`;
   return (
     <figure className='grid gap-3' data-testid='week-bars'>
-      <div className='flex h-40 items-end gap-2' aria-hidden='true'>
+      <div className='flex h-40 items-end gap-1 sm:gap-2' aria-hidden='true'>
         {weeks.map((w, i) => (
           <div key={w.weekStart} className='flex h-full min-w-0 flex-1 flex-col justify-end gap-1'>
             <div
               className={`rounded-t-sm ${i === weeks.length - 1 ? 'bg-primary' : 'bg-primary/45'}`}
               style={{ height: max > 0 ? `${Math.max(2, (w.moneyInCents / max) * 100)}%` : '2px' }}
             />
-            <span className='text-muted-foreground text-center text-[10px] whitespace-nowrap'>
+            <span className='text-muted-foreground text-center text-[10px] leading-tight sm:whitespace-nowrap'>
               {day(w.weekStart, timeZone)}
             </span>
           </div>

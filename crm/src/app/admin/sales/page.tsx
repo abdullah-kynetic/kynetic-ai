@@ -50,7 +50,7 @@ export default async function PipelinePage({
     <div className='flex min-w-0 flex-col gap-4'>
       <p className='text-muted-foreground text-[15px]'>
         Everyone you are in contact with. People who have not answered, or said no, are on the{' '}
-        <Link className='underline' href='/admin/sales/leads'>
+        <Link className='underline tap-target' href='/admin/sales/leads'>
           Leads tab
         </Link>
         .
@@ -161,7 +161,7 @@ export default async function PipelinePage({
                   >
                     <Link
                       href={`/admin/clients/${c.tenantId}/build`}
-                      className='grid gap-1 hover:underline'
+                      className='grid gap-1 hover:underline tap-target'
                     >
                       <span className='font-medium'>{c.name}</span>
                       <span className='text-muted-foreground text-xs'>

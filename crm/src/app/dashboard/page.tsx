@@ -1,6 +1,7 @@
 import { isModuleEnabled, requireModule } from '@/server/modules';
 import { StatTiles } from '@/components/layout/stat-tiles';
-import { CountChart, DailyTrend } from './metrics-charts';
+import { CountChart } from './count-chart';
+import { DailyTrend } from './metrics-charts';
 import { PortalPageContainer as PageContainer } from '@/components/layout/page-container';
 import { SetupProgressCard } from '@/components/onboarding/setup-progress-card';
 import { Button } from '@/components/ui/button';

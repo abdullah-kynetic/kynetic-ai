@@ -1,0 +1,132 @@
+{
+  "recordedAt": "2026-12-31T21:45:40.390Z",
+  "commit": "328852bb73a5cda234b4ac460122435a7b9501b4",
+  "machine": {
+    "cpus": 4,
+    "chromium": "159.0.8154.112"
+  },
+  "profile": {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "cpuSlowdown": 4,
+    "latencyMs": 150,
+    "downloadBitsPerSecond": 1600000,
+    "uploadBitsPerSecond": 750000
+  },
+  "runs": 5,
+  "percentile": 75,
+  "routes": {
+    "/dashboard": {
+      "at": "/dashboard",
+      "lcpMs": 1180,
+      "cls": 0,
+      "tbtMs": 510,
+      "interactionMs": 16,
+      "scriptBytes": 427967,
+      "interaction": "change the date range",
+      "misses": ["P2 TBT"]
+    },
+    "/dashboard/pipeline": {
+      "at": "/dashboard/leads/pipeline",
+      "lcpMs": 1144,
+      "cls": 0,
+      "tbtMs": 259,
+      "interactionMs": 176,
+      "scriptBytes": 341134,
+      "interaction": "open a card's stage menu",
+      "misses": ["P2 TBT"]
+    },
+    "/dashboard/messages": {
+      "at": "/dashboard/bookings/messages",
+      "lcpMs": 1160,
+      "cls": 0,
+      "tbtMs": 106,
+      "interactionMs": 56,
+      "scriptBytes": 316878,
+      "interaction": "open a thread",
+      "misses": []
+    },
+    "/dashboard/appointments": {
+      "at": "/dashboard/bookings/appointments",
+      "lcpMs": 1188,
+      "cls": 0,
+      "tbtMs": 213,
+      "interactionMs": 16,
+      "scriptBytes": 317992,
+      "interaction": "switch to agenda view",
+      "misses": ["P2 TBT"]
+    },
+    "/dashboard/money/invoices": {
+      "at": "/dashboard/money/invoices",
+      "lcpMs": 1168,
+      "cls": 0,
+      "tbtMs": 130,
+      "interactionMs": 80,
+      "scriptBytes": 313246,
+      "interaction": "open an invoice",
+      "misses": []
+    },
+    "/dashboard/tasks": {
+      "at": "/dashboard/leads/tasks",
+      "lcpMs": 1192,
+      "cls": 0,
+      "tbtMs": 177,
+      "interactionMs": 16,
+      "scriptBytes": 320504,
+      "interaction": "show the whole team",
+      "misses": []
+    },
+    "/dashboard/documents": {
+      "at": "/dashboard/help/documents",
+      "lcpMs": 1180,
+      "cls": 0,
+      "tbtMs": 109,
+      "interactionMs": 56,
+      "scriptBytes": 314051,
+      "interaction": "switch to the Reports tab",
+      "misses": []
+    },
+    "/dashboard/settings/team": {
+      "at": "/dashboard/settings/team",
+      "lcpMs": 1148,
+      "cls": 0,
+      "tbtMs": 259,
+      "interactionMs": 56,
+      "scriptBytes": 314314,
+      "interaction": "switch to the Account tab",
+      "misses": ["P2 TBT"]
+    },
+    "/admin": {
+      "at": "/admin",
+      "lcpMs": 1188,
+      "cls": 0,
+      "tbtMs": 151,
+      "interactionMs": 80,
+      "scriptBytes": 315210,
+      "interaction": "open all clients",
+      "misses": []
+    },
+    "/admin/sales": {
+      "at": "/admin/sales",
+      "lcpMs": 1304,
+      "cls": 0,
+      "tbtMs": 151,
+      "interactionMs": 64,
+      "scriptBytes": 330956,
+      "interaction": "switch to the Leads tab",
+      "misses": []
+    },
+    "/admin/users": {
+      "at": "/admin/settings/team",
+      "lcpMs": 1156,
+      "cls": 0,
+      "tbtMs": 123,
+      "interactionMs": 40,
+      "scriptBytes": 322087,
+      "interaction": "type in the user search",
+      "misses": []
+    }
+  }
+}
