@@ -1,5 +1,9 @@
 # Progress
 
+## SA-03 pipeline board (2027-01-01)
+
+Branch `t3/sa-03-pipeline`, PR #474 (draft, stacks on #473), nothing deployed, `PROVIDER_MODE=stub` and `OUTBOUND_ENABLED=false` untouched, no migration, no new package, no server function changed. Client and agency pipelines have the Studio Admin kanban look and a Board or Table switch held in the address (`?view=table`); the same filters apply to both. A column shows 5 cards, then "Show more". Keyboard drag on the client board now moves a card between columns (it did nothing before). The agency board scrolls its columns at 1280 px so cards stay readable. Screenshots: `docs/saas/studio-admin-hq/shots/03-pipeline/`. Not met: P2 with 500 open deals (see KI-061); J3 has no quote action on the deal.
+
 ## SA-02 Studio Admin frame (2027-01-01)
 
 Branch `t3/sa-02-shell`, PR #473 (draft), nothing deployed, `PROVIDER_MODE=stub` and `OUTBOUND_ENABLED=false` untouched, no migration, no new package, no server function changed. New frame for admin, VA and client: grouped sidebar (espresso in both themes, cream logo chip, 3 px marker), search moved to the top bar, account menu in the header and sidebar foot. Staff get sidebar collapse and content width, saved in cookies read on the server; clients get neither. `crm/THIRD_PARTY_NOTICES.md` added. Screenshots: `docs/saas/studio-admin-hq/shots/02-shell/`.
