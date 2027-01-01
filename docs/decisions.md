@@ -2,6 +2,10 @@
 
 Business decision log, entries newest first. Since 2026-11-12 the portal (`crm/`) is the source of truth for lead, client and call data; Twenty notes below are the archived copy (read-only per `CLAUDE.md`, reported removed 2026-11-15 in project memory: flag both). On a mismatch, flag both values. Do not reopen these without asking. Current choices not logged here as D-numbers (GoHighLevel-style multi-tenant SaaS direction 2026-12-09, tenant zero, the 2026-12-15 consent and observability decisions, Phase 0 approval 2026-12-16) are in `docs/STATUS.md` and `docs/saas/DECISIONS-NEEDED.md`.
 
+## SA-07 team and roles choices (2027-01-01)
+
+No new D-number. The build session chose these; Abdullah can change them. The roles table is built from the permission map through `can()`; only the wording is in `crm/src/lib/role-table.ts`, and a new action does not compile without wording. A client sees Owner and Staff columns only, no agency rows, and no rows for a service that is off. "Invite staff" and "Invite user" are now the header button and open the same form in a dialog. The table or cards choice is kept in a `people_view` cookie; a phone with no saved choice starts on cards.
+
 ## SA-02 frame choices (2027-01-01)
 
 No new D-number. The build session chose these; Abdullah can change them. The sidebar is espresso in both themes, as `DESIGN_SYSTEM.md` "Shell chrome" and the approved plan say; root `DESIGN.md` still describes a light sidebar and is not edited. Clients can no longer collapse the desktop sidebar (plan D3: no layout controls for clients). Agency pages reachable in the sidebar are grouped as Business and Account, client pages as Workspace and Account.
