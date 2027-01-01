@@ -1,3 +1,4 @@
+// Adapted from next-shadcn-admin-dashboard-baseui (MIT, Copyright (c) 2024 Mohammed Arham Khan). See crm/THIRD_PARTY_NOTICES.md.
 'use client';
 
 import { useRouter } from 'next/navigation';
@@ -5,27 +6,24 @@ import {
   createContext,
   useContext,
   useEffect,
+  useMemo,
+  useRef,
   useState,
   useTransition,
+  type DragEvent,
   type ReactNode
 } from 'react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
 import { firstConflict } from '@/components/calendar/layout';
-import { zonedDateTime, zonedLocalTime, zonedTimeLabel } from './model';
+import { cn } from '@/lib/utils';
+import { KIND_CHIP, KIND_LABEL, type AppointmentKind } from './appointment-types';
+import { AppointmentSheet } from './appointment-sheet';
+import { zonedLocalTime, zonedTimeLabel } from './model';
 
 // SPEC-2-04 interactions on the staff calendar: drag a card to an hour cell (A2), the same move by
-// keyboard through a dialog (A4, WCAG 2.5.7), a tap-to-open drawer with Move, Complete, No show and
-// Cancel at phone width with drag off (A6), and a read-only calendar for view-as (A7). Every write
-// goes through the existing server actions; the database stays the authority on conflicts.
+// keyboard through the detail sheet (A4, WCAG 2.5.7), a tap-to-open sheet with Move, Complete, No
+// show and Cancel at phone width with drag off (A6), and a read-only calendar for view-as (A7).
+// Every write goes through the existing server actions; the database stays the authority on conflicts.
 
 export type InteractiveItem = {
   id: string;
@@ -34,13 +32,16 @@ export type InteractiveItem = {
   updatedAt: string;
   status: string;
   contactName: string | null;
+  contactId: string | null;
+  kind: AppointmentKind;
+  notes: string | null;
 };
 
 export type MoveResult =
   | { ok: true; updatedAt: string }
   | { ok: false; reason: 'conflict' | 'stale' | 'read_only' | 'invalid' };
 
-type Actions = {
+export type CalendarActions = {
   moveAction: (
     id: string,
     startsAt: string,
@@ -52,7 +53,7 @@ type Actions = {
 };
 
 export const READ_ONLY_TEXT = 'You can view but not change the calendar.';
-const STATUS_TEXT: Record<string, string> = {
+export const STATUS_TEXT: Record<string, string> = {
   scheduled: 'Scheduled',
   completed: '✓ Completed',
   no_show: '⚠ No show',
@@ -60,14 +61,9 @@ const STATUS_TEXT: Record<string, string> = {
 };
 
 type Ctx = {
-  timeZone: string;
   canEdit: boolean;
   phone: boolean;
-  items: InteractiveItem[];
-  draggingId: string | null;
-  setDraggingId: (id: string | null) => void;
   open: (id: string) => void;
-  moveTo: (item: InteractiveItem, startMs: number) => void;
 };
 const CalendarContext = createContext<Ctx | null>(null);
 const useCalendar = () => {
@@ -88,30 +84,48 @@ function usePhoneWidth() {
   return phone;
 }
 
-const nameOf = (item: InteractiveItem) => item.contactName ?? 'Appointment';
+export const nameOf = (item: InteractiveItem) => item.contactName ?? 'Appointment';
 
+const span = (item: InteractiveItem) => ({
+  id: item.id,
+  startMs: new Date(item.startsAt).getTime(),
+  endMs: new Date(item.endsAt).getTime()
+});
+
+const hourCell = (target: EventTarget) =>
+  target instanceof Element ? target.closest<HTMLElement>('td[data-cell]') : null;
+
+/**
+ * Wraps the calendar: holds the open appointment and takes drops on any hour cell. One set of
+ * handlers for the whole grid, so the cells themselves stay plain server markup.
+ */
 export function CalendarInteractions({
   timeZone,
   canEdit,
   items,
+  initialOpenId,
   children,
   ...actions
-}: Actions & {
+}: CalendarActions & {
   timeZone: string;
   canEdit: boolean;
+  /** Every appointment in the window, hidden types too: a drop must not land on a hidden one. */
   items: InteractiveItem[];
+  initialOpenId?: string;
   children: ReactNode;
 }) {
   const router = useRouter();
   const phone = usePhoneWidth();
-  const [draggingId, setDraggingId] = useState<string | null>(null);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const dragging = useRef<string | null>(null);
+  const marked = useRef<HTMLElement | null>(null);
+  const [openId, setOpenId] = useState<string | null>(initialOpenId ?? null);
   const [banner, setBanner] = useState<string | null>(null);
   const [, startTransition] = useTransition();
   const opened = items.find((item) => item.id === openId) ?? null;
+  const accepts = canEdit && !phone;
 
   const send = async (item: InteractiveItem, startMs: number, version: string) => {
-    const duration = new Date(item.endsAt).getTime() - new Date(item.startsAt).getTime();
+    const duration = span(item).endMs - span(item).startMs;
     return actions.moveAction(
       item.id,
       new Date(startMs).toISOString(),
@@ -120,20 +134,20 @@ export function CalendarInteractions({
     );
   };
 
+  const clashFor = (item: InteractiveItem, startMs: number) =>
+    firstConflict(
+      { id: item.id, startMs, endMs: startMs + (span(item).endMs - span(item).startMs) },
+      items
+        .filter((other) => other.status !== 'cancelled')
+        .map((other) => ({ ...other, ...span(other) }))
+    );
+
   const moveTo = (item: InteractiveItem, startMs: number) => {
     if (!canEdit) {
       setBanner(READ_ONLY_TEXT);
       return;
     }
-    const duration = new Date(item.endsAt).getTime() - new Date(item.startsAt).getTime();
-    const others = items
-      .filter((other) => other.status !== 'cancelled')
-      .map((other) => ({
-        ...other,
-        startMs: new Date(other.startsAt).getTime(),
-        endMs: new Date(other.endsAt).getTime()
-      }));
-    const clash = firstConflict({ id: item.id, startMs, endMs: startMs + duration }, others);
+    const clash = clashFor(item, startMs);
     if (clash) {
       // The card snaps back: nothing is sent.
       setBanner(
@@ -141,7 +155,7 @@ export function CalendarInteractions({
       );
       return;
     }
-    const previousStart = new Date(item.startsAt).getTime();
+    const previousStart = span(item).startMs;
     startTransition(async () => {
       const result = await send(item, startMs, item.updatedAt);
       if (result.ok) {
@@ -173,240 +187,115 @@ export function CalendarInteractions({
     });
   };
 
+  const mark = (cell: HTMLElement | null, state?: 'ok' | 'conflict') => {
+    if (marked.current && marked.current !== cell) delete marked.current.dataset.dropState;
+    marked.current = cell;
+    if (cell && state) cell.dataset.dropState = state;
+  };
+  const startOf = (cell: HTMLElement) => {
+    const [day, hour] = (cell.dataset.cell ?? '').split('T');
+    return zonedLocalTime(day!, Number(hour) * 60, timeZone).getTime();
+  };
+
+  const drop = {
+    onDragStart: (event: DragEvent) => {
+      const card = (event.target as Element).closest<HTMLElement>('[data-appointment-id]');
+      if (!card) return;
+      dragging.current = card.dataset.appointmentId ?? null;
+      event.dataTransfer.setData('text/plain', dragging.current ?? '');
+      event.dataTransfer.effectAllowed = 'move';
+    },
+    onDragEnd: () => {
+      dragging.current = null;
+      mark(null);
+    },
+    onDragEnter: (event: DragEvent) => {
+      if (accepts && hourCell(event.target)) event.preventDefault();
+    },
+    onDragOver: (event: DragEvent) => {
+      // Always accept the drop on a wide editable grid: an unaccepted dragover means the browser
+      // never drops.
+      const cell = hourCell(event.target);
+      if (!accepts || !cell) return mark(null);
+      event.preventDefault();
+      event.dataTransfer.dropEffect = 'move';
+      const moving = items.find((item) => item.id === dragging.current);
+      if (moving) mark(cell, clashFor(moving, startOf(cell)) ? 'conflict' : 'ok');
+    },
+    onDrop: (event: DragEvent) => {
+      const cell = hourCell(event.target);
+      mark(null);
+      if (!accepts || !cell) return;
+      event.preventDefault();
+      const id = event.dataTransfer.getData('text/plain') || dragging.current;
+      dragging.current = null;
+      const moving = items.find((item) => item.id === id);
+      if (moving) moveTo(moving, startOf(cell));
+    }
+  };
+
+  // Stable, so opening the sheet does not render every chip again.
+  const card = useMemo(() => ({ canEdit, phone, open: setOpenId }), [canEdit, phone]);
+
+  const alert = banner ? (
+    <p role='alert' className='border-destructive rounded border p-3 text-sm'>
+      {banner}
+    </p>
+  ) : null;
+
   return (
-    <CalendarContext.Provider
-      value={{
-        timeZone,
-        canEdit,
-        phone,
-        items,
-        draggingId,
-        setDraggingId,
-        open: setOpenId,
-        moveTo
-      }}
-    >
-      {!canEdit ? <p className='rounded border p-3 text-sm'>{READ_ONLY_TEXT}</p> : null}
-      {banner ? (
-        <p role='alert' className='rounded border border-destructive p-3 text-sm'>
-          {banner}
-        </p>
-      ) : null}
-      {children}
-      <Dialog open={opened !== null} onOpenChange={(next) => (next ? null : setOpenId(null))}>
-        {opened ? (
-          <AppointmentDialog
-            item={opened}
-            onDone={() => {
-              setOpenId(null);
-              router.refresh();
-            }}
-            {...actions}
-          />
-        ) : null}
-      </Dialog>
+    <CalendarContext.Provider value={card}>
+      <div className='grid min-w-0 gap-3' {...drop}>
+        {!canEdit ? <p className='rounded border p-3 text-sm'>{READ_ONLY_TEXT}</p> : null}
+        {opened ? null : alert}
+        {children}
+      </div>
+      <AppointmentSheet
+        item={opened}
+        timeZone={timeZone}
+        canEdit={canEdit}
+        alert={alert}
+        moveTo={moveTo}
+        onClose={() => {
+          setOpenId(null);
+          setBanner(null);
+        }}
+        onDone={() => {
+          setOpenId(null);
+          router.refresh();
+        }}
+        statusAction={actions.statusAction}
+        cancelAction={actions.cancelAction}
+      />
     </CalendarContext.Provider>
   );
 }
 
-function AppointmentDialog({
-  item,
-  onDone,
-  statusAction,
-  cancelAction
-}: Actions & { item: InteractiveItem; onDone: () => void }) {
-  const { timeZone, canEdit, moveTo } = useCalendar();
-  const when = zonedDateTime(item.startsAt, timeZone);
-  const hh = String(Math.floor(when.minutes / 60)).padStart(2, '0');
-  const mm = String(when.minutes % 60).padStart(2, '0');
-  const [date, setDate] = useState(when.date);
-  const [time, setTime] = useState(`${hh}:${mm}`);
-  const [confirmCancel, setConfirmCancel] = useState(false);
-  const [pending, startTransition] = useTransition();
-  const editable = canEdit && item.status === 'scheduled';
-  const run = (fn: () => Promise<void>) =>
-    startTransition(async () => {
-      await fn();
-      onDone();
-    });
-
-  return (
-    <DialogContent>
-      <DialogHeader>
-        <DialogTitle>{nameOf(item)}</DialogTitle>
-        <DialogDescription>
-          {when.date} at {zonedTimeLabel(item.startsAt, timeZone)} ·{' '}
-          {STATUS_TEXT[item.status] ?? item.status}. Times are {timeZone}.
-        </DialogDescription>
-      </DialogHeader>
-      {!canEdit ? <p>{READ_ONLY_TEXT}</p> : null}
-      {editable ? (
-        <form
-          className='grid gap-3 sm:grid-cols-3'
-          onSubmit={(event) => {
-            event.preventDefault();
-            const [h, m] = time.split(':').map(Number);
-            if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(h) || Number.isNaN(m)) return;
-            moveTo(item, zonedLocalTime(date, h! * 60 + m!, timeZone).getTime());
-          }}
-        >
-          <div className='grid gap-1'>
-            <label htmlFor={`move-date-${item.id}`}>New date</label>
-            <Input
-              id={`move-date-${item.id}`}
-              type='date'
-              value={date}
-              required
-              onChange={(event) => setDate(event.target.value)}
-            />
-          </div>
-          <div className='grid gap-1'>
-            <label htmlFor={`move-time-${item.id}`}>New start time</label>
-            <Input
-              id={`move-time-${item.id}`}
-              type='time'
-              step={900}
-              value={time}
-              required
-              onChange={(event) => setTime(event.target.value)}
-            />
-          </div>
-          <Button type='submit' className='self-end' disabled={pending}>
-            Move
-          </Button>
-        </form>
-      ) : null}
-      {editable ? (
-        <div className='flex flex-wrap gap-2'>
-          <Button
-            type='button'
-            variant='outline'
-            disabled={pending}
-            onClick={() => run(() => statusAction(item.id, 'completed'))}
-          >
-            Mark completed
-          </Button>
-          <Button
-            type='button'
-            variant='outline'
-            disabled={pending}
-            onClick={() => run(() => statusAction(item.id, 'no_show'))}
-          >
-            Mark no show
-          </Button>
-          {confirmCancel ? (
-            <Button
-              type='button'
-              variant='destructive'
-              disabled={pending}
-              onClick={() => run(() => cancelAction(item.id))}
-            >
-              Yes, cancel it
-            </Button>
-          ) : (
-            <Button
-              type='button'
-              variant='outline'
-              disabled={pending}
-              onClick={() => setConfirmCancel(true)}
-            >
-              Cancel appointment
-            </Button>
-          )}
-        </div>
-      ) : null}
-    </DialogContent>
-  );
-}
-
-/** One appointment. A button, so Enter opens the move dialog; draggable on wide screens. */
+/** One appointment chip. A button, so Enter opens the detail sheet; draggable on wide screens. */
 export function AppointmentCard({ item, label }: { item: InteractiveItem; label: string }) {
-  const { canEdit, phone, open, setDraggingId } = useCalendar();
+  const { canEdit, phone, open } = useCalendar();
   const draggable = canEdit && !phone && item.status === 'scheduled';
   return (
     <button
       type='button'
-      className='hover:bg-muted min-h-11 w-full rounded border p-2 text-left text-sm'
+      className={cn(
+        'focus-visible:ring-ring min-h-11 w-full min-w-0 rounded-md border border-l-4 p-1.5 text-left text-xs break-words focus-visible:ring-2 focus-visible:outline-none',
+        KIND_CHIP[item.kind]
+      )}
       data-appointment-id={item.id}
       data-status={item.status}
+      data-kind={item.kind}
       draggable={draggable}
       title={canEdit ? undefined : READ_ONLY_TEXT}
       onClick={() => open(item.id)}
-      onDragStart={(event) => {
-        event.dataTransfer.setData('text/plain', item.id);
-        event.dataTransfer.effectAllowed = 'move';
-        setDraggingId(item.id);
-      }}
-      onDragEnd={() => setDraggingId(null)}
     >
-      <span className='font-medium'>{label}</span> · {nameOf(item)} ·{' '}
-      <span>{STATUS_TEXT[item.status] ?? item.status}</span>
+      <span className='font-semibold tabular-nums'>{label}</span> · {nameOf(item)}
+      {/* "Scheduled" is the normal case: said, not drawn, so a week column stays readable. */}
+      <span className={item.status === 'scheduled' ? 'sr-only' : undefined}>
+        {' · '}
+        {STATUS_TEXT[item.status] ?? item.status}
+      </span>
+      <span className='sr-only'> · {KIND_LABEL[item.kind]}</span>
     </button>
-  );
-}
-
-/** An hour cell on the day or week grid. Accepts a dropped card; shades red when it would overlap. */
-export function DropCell({
-  day,
-  hour,
-  outsideHours,
-  children
-}: {
-  day: string;
-  hour: number;
-  outsideHours: boolean;
-  children: ReactNode;
-}) {
-  const { timeZone, canEdit, phone, items, draggingId, moveTo, setDraggingId } = useCalendar();
-  const [over, setOver] = useState<null | 'ok' | 'conflict'>(null);
-  const startMs = () => zonedLocalTime(day, hour * 60, timeZone).getTime();
-  const accepts = canEdit && !phone;
-  return (
-    <td
-      className={`border p-1 align-top ${outsideHours ? 'bg-muted' : ''} ${
-        over === 'conflict' ? 'bg-destructive/20' : over === 'ok' ? 'bg-primary/10' : ''
-      }`}
-      data-outside-hours={outsideHours ? 'true' : undefined}
-      data-cell={`${day}T${String(hour).padStart(2, '0')}`}
-      data-drop-state={over ?? undefined}
-      onDragEnter={(event) => {
-        if (accepts) event.preventDefault();
-      }}
-      onDragOver={(event) => {
-        // Always accept the drop on a wide editable grid: the first dragover can arrive before the
-        // dragstart state has rendered, and an unaccepted dragover means the browser never drops.
-        if (!accepts) return;
-        event.preventDefault();
-        event.dataTransfer.dropEffect = 'move';
-        if (!draggingId) return;
-        const moving = items.find((item) => item.id === draggingId);
-        if (!moving) return;
-        const start = startMs();
-        const duration = new Date(moving.endsAt).getTime() - new Date(moving.startsAt).getTime();
-        const clash = firstConflict(
-          { id: moving.id, startMs: start, endMs: start + duration },
-          items
-            .filter((other) => other.status !== 'cancelled')
-            .map((other) => ({
-              id: other.id,
-              startMs: new Date(other.startsAt).getTime(),
-              endMs: new Date(other.endsAt).getTime()
-            }))
-        );
-        setOver(clash ? 'conflict' : 'ok');
-      }}
-      onDragLeave={() => setOver(null)}
-      onDrop={(event) => {
-        setOver(null);
-        if (!accepts) return;
-        event.preventDefault();
-        const id = event.dataTransfer.getData('text/plain') || draggingId;
-        setDraggingId(null);
-        const moving = items.find((item) => item.id === id);
-        if (moving) moveTo(moving, startMs());
-      }}
-    >
-      {children}
-    </td>
   );
 }

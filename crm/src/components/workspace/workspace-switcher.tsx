@@ -111,7 +111,7 @@ export function WorkspaceSwitcher({
     <Popover open={open} onOpenChange={changeOpen}>
       <PopoverTrigger
         data-slot='workspace-card'
-        className='bg-card border-border hover:bg-card/70 focus-visible:ring-ring flex w-full items-center gap-2.5 rounded-lg border p-2.5 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:p-0'
+        className='bg-card border-border hover:bg-card/70 focus-visible:ring-ring flex w-full items-center gap-2.5 rounded-lg border p-2.5 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none group-data-[collapsible=icon]:size-11 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:p-0'
       >
         <WorkspaceTile name={agencyName} />
         <WorkspaceText name={agencyName} detail={agencyDetail} />

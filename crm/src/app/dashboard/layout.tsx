@@ -5,6 +5,9 @@ import { StaticWorkspaceCard } from '@/components/workspace/workspace-card';
 import KBar from '@/components/kbar';
 import AppSidebar from '@/components/layout/app-sidebar';
 import Header from '@/components/layout/header';
+import { LayoutPreferencesProvider } from '@/components/layout/layout-preferences-provider';
+import { SIDEBAR_SIZE } from '@/components/layout/sidebar-size';
+import { layoutPreferences } from '@/lib/layout-preferences';
 import { ModulesProvider } from '@/components/modules/module-gate';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { ViewAsProvider } from '@/components/view-as/view-as-context';
@@ -88,9 +91,15 @@ export default async function DashboardLayout({ children }: { children: React.Re
   if (buildState && !isAllowedDuringBuild(requestPath(requestHeaders)))
     redirect('/dashboard/build');
   const groups = buildState ? buildNavGroups : clientNavFor(shell.modules, navGroups);
-  const adminHref =
-    (shell.role === 'admin' || shell.role === 'va') && !shell.viewAs ? '/admin' : undefined;
-  const defaultOpen = cookieStore.get('sidebar_state')?.value !== 'false';
+  // Under view-as the page is the client's: no way into the admin side and no layout controls.
+  const staff = (shell.role === 'admin' || shell.role === 'va') && !shell.viewAs;
+  const layout = layoutPreferences((name) => cookieStore.get(name)?.value, staff);
+  const account = {
+    user: { ...shell.user, roleLabel: roleLabel(shell.role) },
+    settingsHref: '/dashboard/settings',
+    helpHref: '/dashboard/help',
+    adminHref: staff ? '/admin' : undefined
+  };
   const viewAs = shell.viewAs;
   return (
     <ModulesProvider modules={shell.modules}>
@@ -112,7 +121,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
             />
           )}
           <KBar groups={groups} role={shell.role}>
-            <SidebarProvider defaultOpen={defaultOpen}>
+            <SidebarProvider defaultOpen={layout.sidebarOpen} locked={!staff} style={SIDEBAR_SIZE}>
               <a
                 href='#main-content'
                 className='bg-background ring-ring sr-only rounded-md px-3 py-2 text-sm font-medium shadow focus:not-sr-only focus:absolute focus:top-2 focus:start-2 focus:z-50 focus:ring-2'
@@ -129,17 +138,16 @@ export default async function DashboardLayout({ children }: { children: React.Re
                     logoUrl={shell.tenant?.logoUrl}
                   />
                 }
-                footerLinks={[]}
-                user={{ ...shell.user, roleLabel: roleLabel(shell.role) }}
+                account={account}
+                collapsible={staff}
               />
               <SidebarInset id='main-content' tabIndex={-1} className='scroll-mt-16'>
-                <HydrationBoundary>
-                  <Header
-                    user={{ ...shell.user, roleLabel: roleLabel(shell.role) }}
-                    adminHref={adminHref}
-                  />
-                </HydrationBoundary>
-                {shell.tenant ? children : <NoClientSelected />}
+                <LayoutPreferencesProvider initialContentWidth={layout.contentWidth}>
+                  <HydrationBoundary>
+                    <Header account={account} layoutControls={staff} />
+                  </HydrationBoundary>
+                  {shell.tenant ? children : <NoClientSelected />}
+                </LayoutPreferencesProvider>
               </SidebarInset>
             </SidebarProvider>
           </KBar>

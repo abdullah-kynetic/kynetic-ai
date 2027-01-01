@@ -1,5 +1,13 @@
 # Progress
 
+## SA-05 appointments calendar (2027-01-01)
+
+Branch `t3/sa-05-calendar` from `t3/sa-02-shell`, PR #476 (draft, stacks on #473, merge after it), nothing deployed, `PROVIDER_MODE=stub` and `OUTBOUND_ENABLED=false` untouched, no migration, no new package, no server function changed. Appointments have the Studio Admin calendar look: header with period and counts, segmented view switch, side panel (mini month, "Booked by" filters, booking form; its own screen below 1280 px), colored chips by who booked, detail sheet, month chips that open the sheet, busy time from connected calendars. The booking form now reads its times in the business time zone. Local run: 1365 unit, 2119 integration (2 skipped), 399 browser (6 skipped) pass; appointments route LCP 1152 to 1212 ms, blocking time 108 to 178 ms, CLS 0, JavaScript 314 KB. Screenshots: `docs/saas/studio-admin-hq/shots/05-calendar/`.
+
+## SA-02 Studio Admin frame (2027-01-01)
+
+Branch `t3/sa-02-shell`, PR #473 (draft), nothing deployed, `PROVIDER_MODE=stub` and `OUTBOUND_ENABLED=false` untouched, no migration, no new package, no server function changed. New frame for admin, VA and client: grouped sidebar (espresso in both themes, cream logo chip, 3 px marker), search moved to the top bar, account menu in the header and sidebar foot. Staff get sidebar collapse and content width, saved in cookies read on the server; clients get neither. `crm/THIRD_PARTY_NOTICES.md` added. Screenshots: `docs/saas/studio-admin-hq/shots/02-shell/`.
+
 ## SA-01 theme guard, speed and accessibility (2026-12-31)
 
 Branch `t3/sa-01-theme-guard`, PR #470, nothing deployed, `PROVIDER_MODE=stub` and `OUTBOUND_ENABLED=false` untouched, no migration, no new package. Raw Tailwind color classes 3 to 0; 16 hex values stay, each with a reason in `crm/tests/unit/theme-contract.allow.json`. New `bun run test:perf` (11 routes, phone profile) with a baseline from `main` at `328852b`. Speed: all 11 routes now meet P1 to P4. Blocking time on `/dashboard` 510 to 98 ms, pipeline 259 to 119, appointments 213 to 100, team settings 259 to 117; dashboard JavaScript 418 to 306 KB. Accessibility: 320 px screens no longer scroll sideways on the ones found, touch targets and 16 px fields on phones, one page heading, labelled main navigation, readable link color. Last run before merge: `verify:e2e` all pass (1355 unit, 2119 integration with 2 skipped, 377 browser with 6 skipped), `test:perf` pass, GitHub `check` and `e2e` pass.

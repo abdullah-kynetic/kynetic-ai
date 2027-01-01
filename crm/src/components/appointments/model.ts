@@ -162,3 +162,45 @@ export function zonedTimeLabel(iso: string | Date, timeZone: string): string {
     .format(new Date(iso))
     .replace(/[\u202f\u00a0]/g, ' ');
 }
+
+/** A `datetime-local` value read as wall time in the business zone, as a UTC ISO string. */
+export function zonedInputToIso(value: string, timeZone: string): string {
+  const match = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})/.exec(value);
+  if (!match) return value;
+  return zonedLocalTime(
+    match[1]!,
+    Number(match[2]) * 60 + Number(match[3]),
+    timeZone
+  ).toISOString();
+}
+
+export type BusyBlock = { startsAt: string; endsAt: string };
+export type BusyPart = { day: string; hour: number; label: string };
+
+/**
+ * Splits busy time from connected calendars over the shown days. Each part sits in the row of its
+ * first hour on the grid, or `hour` is clamped to the grid edge when it starts before it.
+ */
+export function busyParts(blocks: BusyBlock[], days: string[], timeZone: string): BusyPart[] {
+  const parts: BusyPart[] = [];
+  for (const day of days) {
+    const from = zonedMidnight(day, timeZone).getTime();
+    const to = zonedMidnight(addCalendarDays(day, 1), timeZone).getTime();
+    for (const block of blocks) {
+      const start = Math.max(from, new Date(block.startsAt).getTime());
+      const end = Math.min(to, new Date(block.endsAt).getTime());
+      if (start >= end) continue;
+      const hour = Math.floor(zonedDateTime(new Date(start).toISOString(), timeZone).minutes / 60);
+      const label =
+        start === from && end === to
+          ? 'all day'
+          : `${zonedTimeLabel(new Date(start), timeZone)} to ${zonedTimeLabel(new Date(end), timeZone)}`;
+      parts.push({
+        day,
+        hour: Math.min(Math.max(hour, CALENDAR_START_HOUR), CALENDAR_END_HOUR - 1),
+        label
+      });
+    }
+  }
+  return parts;
+}
