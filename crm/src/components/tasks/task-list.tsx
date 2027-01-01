@@ -14,7 +14,7 @@ import { notify } from '@/lib/notify';
 import type { Assignee, TaskRow } from '@/server/tasks';
 import { IconPlus } from '@tabler/icons-react';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { blankTask, TaskSheet, type TaskDraft } from './task-sheet';
 
 export type TaskGroup = {
@@ -59,70 +59,84 @@ export function useTaskActions({
   const [sheet, setSheet] = useState<{ draft: TaskDraft; key: number } | null>(null);
   // Optimistic: a ticked task leaves the list at once and comes back if the save fails (F-20).
   const [done, setDone] = useState<ReadonlySet<string>>(new Set());
-  const toggle = (id: string, on: boolean) =>
-    setDone((cur) => {
-      const next = new Set(cur);
-      if (on) next.add(id);
-      else next.delete(id);
-      return next;
-    });
+  // Stable handlers, so the rows can skip rendering when only the sheet opens or a filter changes.
+  const toggle = useCallback(
+    (id: string, on: boolean) =>
+      setDone((cur) => {
+        const next = new Set(cur);
+        if (on) next.add(id);
+        else next.delete(id);
+        return next;
+      }),
+    []
+  );
 
-  async function complete(t: TaskRow) {
-    toggle(t.id, true);
-    const res = await completeTaskAction(t.id);
-    if (!res.ok) {
-      toggle(t.id, false);
-      notify.error(res.error.message);
-      return;
-    }
-    router.refresh();
-    notify.success('Task completed', {
-      action: {
-        label: 'Undo',
-        onClick: async () => {
-          const undo = await reopenTaskAction(t.id);
-          if (!undo.ok) return notify.error(undo.error.message);
-          toggle(t.id, false);
-          router.refresh();
+  const complete = useCallback(
+    async (t: TaskRow) => {
+      toggle(t.id, true);
+      const res = await completeTaskAction(t.id);
+      if (!res.ok) {
+        toggle(t.id, false);
+        notify.error(res.error.message);
+        return;
+      }
+      router.refresh();
+      notify.success('Task completed', {
+        action: {
+          label: 'Undo',
+          onClick: async () => {
+            const undo = await reopenTaskAction(t.id);
+            if (!undo.ok) return notify.error(undo.error.message);
+            toggle(t.id, false);
+            router.refresh();
+          }
         }
-      }
-    });
-  }
+      });
+    },
+    [router, toggle]
+  );
 
-  async function remove(t: TaskRow) {
-    toggle(t.id, true);
-    const res = await deleteTaskAction(t.id);
-    if (!res.ok) {
-      toggle(t.id, false);
-      notify.error(res.error.message);
-      return;
-    }
-    router.refresh();
-    notify.success('Task deleted', {
-      action: {
-        label: 'Undo',
-        onClick: async () => {
-          const undo = await restoreTaskAction(t.id);
-          if (!undo.ok) return notify.error(undo.error.message);
-          toggle(t.id, false);
-          router.refresh();
+  const remove = useCallback(
+    async (t: TaskRow) => {
+      toggle(t.id, true);
+      const res = await deleteTaskAction(t.id);
+      if (!res.ok) {
+        toggle(t.id, false);
+        notify.error(res.error.message);
+        return;
+      }
+      router.refresh();
+      notify.success('Task deleted', {
+        action: {
+          label: 'Undo',
+          onClick: async () => {
+            const undo = await restoreTaskAction(t.id);
+            if (!undo.ok) return notify.error(undo.error.message);
+            toggle(t.id, false);
+            router.refresh();
+          }
         }
-      }
-    });
-  }
+      });
+    },
+    [router, toggle]
+  );
 
-  const edit = (t: TaskRow) =>
-    setSheet({
-      key: Date.now(),
-      draft: {
-        id: t.id,
-        title: t.title,
-        dueLocal: dueLocal[t.id] ?? '',
-        priority: t.priority as TaskDraft['priority'],
-        assigneeId: t.assigneeId ?? ''
-      }
-    });
+  const edit = useCallback(
+    (t: TaskRow) =>
+      setSheet({
+        key: Date.now(),
+        draft: {
+          id: t.id,
+          title: t.title,
+          dueLocal: dueLocal[t.id] ?? '',
+          priority: t.priority as TaskDraft['priority'],
+          assigneeId: t.assigneeId ?? ''
+        }
+      }),
+    [dueLocal]
+  );
   const add = () => setSheet({ key: Date.now(), draft: blankTask(currentUserId) });
+  const rowActions = useMemo(() => ({ complete, edit, remove }), [complete, edit, remove]);
 
   const sheetElement = sheet && (
     <TaskSheet
@@ -136,7 +150,7 @@ export function useTaskActions({
     />
   );
 
-  return { done, complete, remove, edit, add, sheetElement };
+  return { done, add, sheetElement, rowActions };
 }
 
 /** One task as a row with its checkbox, used by the grouped list and the phone view of the table. */
@@ -153,7 +167,7 @@ export function TaskItem({
   dueText: string | undefined;
   currentUserId: string;
   showContact?: boolean;
-  actions: Pick<ReturnType<typeof useTaskActions>, 'complete' | 'edit' | 'remove'>;
+  actions: ReturnType<typeof useTaskActions>['rowActions'];
 }) {
   return (
     <li className='flex items-center gap-3 px-3 py-1'>
@@ -194,7 +208,7 @@ export function TaskItem({
 
 export function TaskList(props: Props) {
   const actions = useTaskActions(props);
-  const { done, add, sheetElement } = actions;
+  const { done, add, sheetElement, rowActions } = actions;
 
   const visible = props.groups
     .map((g) => {
@@ -241,7 +255,7 @@ export function TaskList(props: Props) {
                 dueText={props.dueText[t.id]}
                 currentUserId={props.currentUserId}
                 showContact={props.showContact}
-                actions={actions}
+                actions={rowActions}
               />
             ))}
           </ul>

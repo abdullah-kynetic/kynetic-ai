@@ -236,23 +236,19 @@ function Toolbar({
 function SortHead({
   field,
   label,
-  state,
-  className
+  sort,
+  setQuery
 }: {
   field: TaskSortField;
   label: string;
-  state: ListState;
-  className?: string;
+  sort: string | null;
+  setQuery: ListState[1];
 }) {
-  const [query, setQuery] = state;
-  const [sortField, direction] = (query.sort ?? 'due.asc').split('.');
+  const [sortField, direction] = (sort ?? 'due.asc').split('.');
   const active = sortField === field;
   const Icon = !active ? IconSelector : direction === 'desc' ? IconChevronDown : IconChevronUp;
   return (
-    <TableHead
-      className={className}
-      aria-sort={active ? (direction === 'desc' ? 'descending' : 'ascending') : 'none'}
-    >
+    <TableHead aria-sort={active ? (direction === 'desc' ? 'descending' : 'ascending') : 'none'}>
       <Button
         variant='ghost'
         size='sm'
@@ -271,19 +267,48 @@ function SortHead({
   );
 }
 
-function TaskTable({
+type RowsProps = {
+  rows: ListedTask[];
+  dueText: Record<string, string>;
+  currentUserId: string;
+  actions: ReturnType<typeof useTaskActions>['rowActions'];
+};
+
+/** The phone view: the same rows as the grouped list. */
+const TaskCards = React.memo(function TaskCards({
+  rows,
+  dueText,
+  currentUserId,
+  actions
+}: RowsProps) {
+  return (
+    <ul aria-label='Tasks' className='divide-y rounded-lg border md:hidden'>
+      {rows.map((t) => (
+        <TaskItem
+          key={t.id}
+          task={t}
+          overdue={t.status === 'overdue'}
+          dueText={dueText[t.id]}
+          currentUserId={currentUserId}
+          showContact
+          actions={actions}
+        />
+      ))}
+    </ul>
+  );
+});
+
+const TaskTable = React.memo(function TaskTable({
   rows,
   dueText,
   currentUserId,
   actions,
-  state,
+  sort,
+  setQuery,
   hidden
-}: {
-  rows: ListedTask[];
-  dueText: Record<string, string>;
-  currentUserId: string;
-  actions: ReturnType<typeof useTaskActions>;
-  state: ListState;
+}: RowsProps & {
+  sort: string | null;
+  setQuery: ListState[1];
   hidden: ReadonlySet<ColumnId>;
 }) {
   return (
@@ -294,11 +319,13 @@ function TaskTable({
             <TableHead className='w-14'>
               <span className='sr-only'>Done</span>
             </TableHead>
-            <SortHead field='title' label='Task' state={state} />
+            <SortHead field='title' label='Task' sort={sort} setQuery={setQuery} />
             {!hidden.has('status') && <TableHead>Status</TableHead>}
-            {!hidden.has('due') && <SortHead field='due' label='Due' state={state} />}
+            {!hidden.has('due') && (
+              <SortHead field='due' label='Due' sort={sort} setQuery={setQuery} />
+            )}
             {!hidden.has('priority') && (
-              <SortHead field='priority' label='Priority' state={state} />
+              <SortHead field='priority' label='Priority' sort={sort} setQuery={setQuery} />
             )}
             {!hidden.has('assignee') && <TableHead>Assigned to</TableHead>}
             <TableHead className='w-16'>
@@ -384,7 +411,7 @@ function TaskTable({
       </Table>
     </div>
   );
-}
+});
 
 export type TasksScreenProps = {
   view: 'table' | 'groups';
@@ -422,7 +449,10 @@ export function TasksScreen(props: TasksScreenProps) {
       if (!next.delete(id)) next.add(id);
       return next;
     });
-  const visible = rows.filter((t) => !actions.done.has(t.id));
+  const visible = React.useMemo(
+    () => rows.filter((t) => !actions.done.has(t.id)),
+    [rows, actions.done]
+  );
 
   const groups: TaskGroup[] = (Object.keys(STATUS) as TaskStatus[]).map((key) => ({
     key,
@@ -497,25 +527,19 @@ export function TasksScreen(props: TasksScreenProps) {
   } else {
     body = (
       <>
-        <ul aria-label='Tasks' className='divide-y rounded-lg border md:hidden'>
-          {visible.map((t) => (
-            <TaskItem
-              key={t.id}
-              task={t}
-              overdue={t.status === 'overdue'}
-              dueText={dueText[t.id]}
-              currentUserId={currentUserId}
-              showContact
-              actions={actions}
-            />
-          ))}
-        </ul>
+        <TaskCards
+          rows={visible}
+          dueText={dueText}
+          currentUserId={currentUserId}
+          actions={actions.rowActions}
+        />
         <TaskTable
           rows={visible}
           dueText={dueText}
           currentUserId={currentUserId}
-          actions={actions}
-          state={state}
+          actions={actions.rowActions}
+          sort={state[0].sort}
+          setQuery={state[1]}
           hidden={hidden}
         />
         {pager}
