@@ -58,7 +58,7 @@ export function StaticWorkspaceCard({
   return (
     <div
       data-slot='workspace-card'
-      className='bg-card border-border flex items-center gap-2.5 rounded-lg border p-2.5 group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:p-0'
+      className='bg-card border-border flex items-center gap-2.5 rounded-lg border p-2.5 group-data-[collapsible=icon]:size-11 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:p-0'
     >
       <WorkspaceTile name={name} logoUrl={logoUrl} />
       <WorkspaceText name={name} detail={detail} />
