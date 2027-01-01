@@ -1,5 +1,9 @@
 # Progress
 
+## SA-05 appointments calendar (2027-01-01)
+
+Branch `t3/sa-05-calendar` from `t3/sa-02-shell`, PR #476 (draft, stacks on #473, merge after it), nothing deployed, `PROVIDER_MODE=stub` and `OUTBOUND_ENABLED=false` untouched, no migration, no new package, no server function changed. Appointments have the Studio Admin calendar look: header with period and counts, segmented view switch, side panel (mini month, "Booked by" filters, booking form; its own screen below 1280 px), colored chips by who booked, detail sheet, month chips that open the sheet, busy time from connected calendars. The booking form now reads its times in the business time zone. Local run: 1365 unit, 2119 integration (2 skipped), 399 browser (6 skipped) pass; appointments route LCP 1152 to 1212 ms, blocking time 108 to 178 ms, CLS 0, JavaScript 314 KB. Screenshots: `docs/saas/studio-admin-hq/shots/05-calendar/`.
+
 ## SA-02 Studio Admin frame (2027-01-01)
 
 Branch `t3/sa-02-shell`, PR #473 (draft), nothing deployed, `PROVIDER_MODE=stub` and `OUTBOUND_ENABLED=false` untouched, no migration, no new package, no server function changed. New frame for admin, VA and client: grouped sidebar (espresso in both themes, cream logo chip, 3 px marker), search moved to the top bar, account menu in the header and sidebar foot. Staff get sidebar collapse and content width, saved in cookies read on the server; clients get neither. `crm/THIRD_PARTY_NOTICES.md` added. Screenshots: `docs/saas/studio-admin-hq/shots/02-shell/`.

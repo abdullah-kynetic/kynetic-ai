@@ -5,6 +5,9 @@
 > The portal in `crm/` is the source of truth for lead, client and call data. `CLAUDE.md` says Twenty is a frozen read-only safety copy; project memory says it was removed on 2026-11-15 and `crm.kyneticai.com` returns 502. Both values are recorded here and the mismatch is not resolved. The old `COMPLETION-PLAN.md` is historical evidence, not a plan.
 
 ## Open
+### KI-070: The booking action reads local times in the server's zone (low)
+Found 2027-01-01 by SA-05. `createAppointmentAction` does `new Date()` on a `datetime-local` value, so a bare local time is read in the server's zone, not the business zone. The appointments form now sends instants, so its bookings are right. Anything else that posted bare local times to that action would still be wrong. The action itself is not changed.
+
 ### KI-060: Contact search refuses agency staff (low)
 Found 2027-01-01 by SA-02. The command palette calls `/api/search` for admin and VA too, and gets 403, so they see page results only and the browser console logs the refusal. This predates SA-02; the placeholder now says "Search pages" for staff. Not changed.
 

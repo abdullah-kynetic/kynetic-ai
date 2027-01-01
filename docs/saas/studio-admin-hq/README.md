@@ -174,3 +174,6 @@ Claude Code sessions add any back end question they hit here, with the part numb
 - Part 1: `/admin/clients/[tenantId]/presence` errors when the client's presence module is off (KI-058). Should the server function return "module off" so the screen can say so?
 - Part 2 (design, not back end): `DESIGN_SYSTEM.md` and this plan keep an espresso sidebar in both themes; root `DESIGN.md` describes a light sidebar with search inside it. Part 2 followed the plan (one separate commit). Which should stand?
 - Part 2: contact search (`/api/search`) answers 403 for agency staff, so their palette lists pages only. Should staff get a search across clients?
+- Part 5: `createAppointmentAction` parses a `datetime-local` value in the server's zone (KI-070). Part 5 converts in the form. Should the action take the business zone itself, and return a reason when it refuses (today the screen can only say "could not be booked")?
+- Part 5: should calendar colors go by service instead of by who booked? The list read returns `serviceId` but no service name.
+- Part 5: the calendar now shows busy time from connected calendars (times only, no titles) to anyone who can open Appointments, using `listResources` and `busyBlocksForResource`. Is that right for staff?
