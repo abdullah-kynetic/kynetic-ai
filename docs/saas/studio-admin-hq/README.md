@@ -174,3 +174,6 @@ Claude Code sessions add any back end question they hit here, with the part numb
 - Part 1: `/admin/clients/[tenantId]/presence` errors when the client's presence module is off (KI-058). Should the server function return "module off" so the screen can say so?
 - Part 2 (design, not back end): `DESIGN_SYSTEM.md` and this plan keep an espresso sidebar in both themes; root `DESIGN.md` describes a light sidebar with search inside it. Part 2 followed the plan (one separate commit). Which should stand?
 - Part 2: contact search (`/api/search`) answers 403 for agency staff, so their palette lists pages only. Should staff get a search across clients?
+- Part 10: J4 asks how each system did, but only Alex calls and reviews have a count the portal already reads. Should missed-call text-back, quote follow-up, reactivation and the rest get a client-safe weekly number (a new read)?
+- Part 10: `getDashboardMetrics` returns the latest 8 activity rows of every kind, and the dashboard now hides technical ones on screen (KI-121). Should the read return only client-safe rows?
+- Part 10: the plan says "charts stay on Recharts", but the client dashboard's daily chart is a server drawn SVG since Part 1. It was kept, because adding Recharts back would break P4. Is that right?

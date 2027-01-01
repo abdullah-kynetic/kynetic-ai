@@ -486,3 +486,13 @@ Found 2026-12-16 by P0-01. Flow map row L1 (L4, L10 mapped by S3-02; D2, D6, G1,
 
 ### KI-050: Open PRs that add tests for pending ids fail spec-trace until they delete the line (low, 2026-12-17)
 Since T0-T, a test for an id listed in `docs/saas/specs/phase-<n>/TRACE-PENDING.txt` makes `spec-trace` fail ("now has a test: remove it"). PRs opened before T0-T merged (#342) need to delete their newly tested ids from the phase list when they rebase on main.
+
+### KI-120: Client screens other than the dashboard still list technical activity rows (medium)
+Found 2026-12-31 (Part 10). Activity rows include run notes such as `blocked: <reason> (sms)`, `Alex call could not start` and `Text failed: <code>`. The client dashboard now hides them on screen (`crm/src/app/dashboard/client-view.ts`). `/dashboard/leads` "Recent activity" and the contact timelines still show them to clients, against the Dec 12 rule. Not changed here.
+
+### KI-121: Dashboard recent activity can show fewer than eight rows (low)
+`getDashboardMetrics` returns the latest 8 activity rows of every kind and the dashboard filters them on screen, so a run of blocked sends can leave the card short or say "No recent activity." while older results exist. A fix needs a change to the read.
+
+### KI-122: A dashboard number and the list it opens can differ (low)
+The tiles count the daily rollup (`metrics_daily`). The lists behind them read live rows: Leads opens contacts created in the range, Calls opens calls in the range, and Booked opens the calendar, which has no range filter.
+

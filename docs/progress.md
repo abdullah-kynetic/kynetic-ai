@@ -1,5 +1,9 @@
 # Progress
 
+## SA-10 home screens (2027-01-01)
+
+Branch `t3/sa-10-dashboards`, PR #480 (draft, stacks on #473), nothing deployed, `PROVIDER_MODE=stub` and `OUTBOUND_ENABLED=false` untouched, no migration, no new package, no server function changed. Client `/dashboard`: today's appointments and tasks due first, then what came in, Alex calls and reviews, each number linking to its list; cards for modules that are off are gone; technical activity rows are hidden. Agency `/admin`: numbers link to their lists, blocks in the Studio card look with one primary button. Screenshots: `docs/saas/studio-admin-hq/shots/10-dashboards/`.
+
 ## SA-02 Studio Admin frame (2027-01-01)
 
 Branch `t3/sa-02-shell`, PR #473 (draft), nothing deployed, `PROVIDER_MODE=stub` and `OUTBOUND_ENABLED=false` untouched, no migration, no new package, no server function changed. New frame for admin, VA and client: grouped sidebar (espresso in both themes, cream logo chip, 3 px marker), search moved to the top bar, account menu in the header and sidebar foot. Staff get sidebar collapse and content width, saved in cookies read on the server; clients get neither. `crm/THIRD_PARTY_NOTICES.md` added. Screenshots: `docs/saas/studio-admin-hq/shots/02-shell/`.
