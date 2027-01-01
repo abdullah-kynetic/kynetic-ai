@@ -86,16 +86,18 @@ test('The list and grid switch keeps the folder, the search and the same links',
     await expect(page).toHaveURL(/\/dashboard\/help\/documents\?kind=agreement&q=sample/);
     const hrefs = () =>
       downloads(page).evaluateAll((all) => all.map((a) => a.getAttribute('href')));
+    await expect(downloads(page)).toHaveCount(2);
     const grid = await hrefs();
-    expect(grid).toHaveLength(2);
     await page.getByRole('link', { name: 'List', exact: true }).click();
     await expect(page).toHaveURL(/view=list/);
     await expect(page.getByRole('table')).toBeVisible();
     await expect(page).toHaveURL(/q=sample/);
     await expect(page).toHaveURL(/kind=agreement/);
+    await expect(downloads(page)).toHaveCount(2);
     expect(await hrefs()).toEqual(grid);
     await page.getByRole('link', { name: 'Grid', exact: true }).click();
     await expect(page.getByRole('table')).toHaveCount(0);
+    await expect(downloads(page)).toHaveCount(2);
     expect(await hrefs()).toEqual(grid);
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
   });
@@ -104,7 +106,7 @@ test('The list and grid switch keeps the folder, the search and the same links',
 test('P5 a long library is paged, and a search with no match says so', async ({ browser }) => {
   await asOwnerB(browser, async (page) => {
     await page.goto(PAGE);
-    await expect(folder(page, 'All documents')).toContainText('61 files');
+    await expect(folder(page, 'All files')).toContainText('61 files');
     await expect(downloads(page)).toHaveCount(24);
     const pages = page.getByRole('navigation', { name: 'Document pages' });
     await expect(pages).toContainText('Showing 1 to 24 of 61');
@@ -116,8 +118,8 @@ test('P5 a long library is paged, and a search with no match says so', async ({ 
 
     await page.getByRole('searchbox', { name: 'Search documents' }).fill('no such file');
     await page.getByRole('searchbox', { name: 'Search documents' }).press('Enter');
-    await expect(page.getByRole('heading', { name: 'No documents match' })).toBeVisible();
-    await page.getByRole('link', { name: 'Show all documents' }).click();
+    await expect(page.getByRole('heading', { name: 'No files match' })).toBeVisible();
+    await page.getByRole('link', { name: 'Show all files' }).click();
     await expect(downloads(page)).toHaveCount(24);
     await expect(page.getByRole('searchbox', { name: 'Search documents' })).toHaveValue('');
   });
@@ -133,9 +135,7 @@ test('Another client sees none of them and cannot open one by its link', async (
     theirs = (await downloads(page).first().getAttribute('href'))!;
   });
   await authenticatedPage.goto(`${PAGE}?q=signed+contract`);
-  await expect(
-    authenticatedPage.getByRole('heading', { name: 'No documents match' })
-  ).toBeVisible();
+  await expect(authenticatedPage.getByRole('heading', { name: 'No files match' })).toBeVisible();
   const response = await authenticatedPage.request.get(theirs, { maxRedirects: 0 });
   expect(response.status()).toBe(404);
 });
@@ -167,7 +167,7 @@ for (const mode of ['light', 'dark'] as const) {
           if (view === 'list')
             expect(
               await page
-                .locator('[data-slot="table-container"]')
+                .locator('#main-content [data-slot="table-container"]')
                 .evaluate((el) => el.scrollWidth - el.clientWidth),
               at
             ).toBeLessThanOrEqual(0);
@@ -193,22 +193,25 @@ test('P6 every control is reached by keyboard with a visible focus ring', async 
     await page.goto(`${PAGE}?kind=agreement`);
     await page.getByRole('searchbox', { name: 'Search documents' }).focus();
     const reached: string[] = [];
-    for (let i = 0; i < 20; i++) {
+    // Tab until focus leaves the page's content, so every control after the search box is checked.
+    for (let i = 0; i < 40; i++) {
       await page.keyboard.press('Tab');
       const seen = await page.evaluate(() => {
         const el = document.activeElement as HTMLElement;
         const style = getComputedStyle(el);
         return {
+          inside: document.getElementById('main-content')!.contains(el) && el.id !== 'main-content',
           name: el.getAttribute('aria-label') ?? el.textContent?.trim() ?? '',
           ring: style.boxShadow !== 'none' || style.outlineStyle !== 'none'
         };
       });
+      if (!seen.inside) break;
       expect(seen.ring, `focus ring on ${seen.name}`).toBe(true);
       reached.push(seen.name);
     }
     for (const name of ['Search', 'Grid', 'List', 'Download Sample signed contract'])
       expect(reached).toContain(name);
-    expect(reached.some((name) => name.startsWith('All documents'))).toBe(true);
+    expect(reached.some((name) => name.startsWith('All files'))).toBe(true);
     await page.getByRole('link', { name: 'List', exact: true }).focus();
     await page.keyboard.press('Enter');
     await expect(page.getByRole('table')).toBeVisible();

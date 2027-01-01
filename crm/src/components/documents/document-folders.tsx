@@ -19,7 +19,7 @@ export function DocumentFolders({
   state: DocumentsState;
   timeZone: string;
 }) {
-  const cards = [{ kind: '', name: 'All documents', ...all }, ...folders];
+  const cards = [{ kind: '', name: 'All files', ...all }, ...folders];
   return (
     <section aria-labelledby='document-folders' className='flex flex-col gap-2'>
       <h3 id='document-folders' className='text-lg font-medium'>

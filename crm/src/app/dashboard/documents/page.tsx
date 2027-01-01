@@ -60,7 +60,7 @@ export default async function DocumentsPage({
           <section aria-labelledby='document-files' className='flex min-w-0 flex-col gap-3'>
             <div className='flex flex-wrap items-center justify-between gap-3'>
               <h3 id='document-files' className='text-lg font-medium'>
-                {state.kind ? folderName(state.kind) : 'All documents'}
+                {state.kind ? folderName(state.kind) : 'All files'}
               </h3>
               <div role='group' aria-label='File view' className='flex gap-1'>
                 {VIEWS.map(({ view, label, icon: Icon }) => (
@@ -84,7 +84,7 @@ export default async function DocumentsPage({
             </div>
             {shown.items.length === 0 ? (
               <EmptyState
-                title='No documents match'
+                title='No files match'
                 description='Try another word or another folder.'
                 action={
                   <Link
@@ -92,7 +92,7 @@ export default async function DocumentsPage({
                     prefetch={false}
                     className={buttonVariants({ variant: 'outline' })}
                   >
-                    Show all documents
+                    Show all files
                   </Link>
                 }
               />
