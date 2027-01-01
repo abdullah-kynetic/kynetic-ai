@@ -1,0 +1,50 @@
+{
+  "slug": "sample-pinecrest-austin",
+  "business": {
+    "name": "Sample Pinecrest Renovations",
+    "legal_name": "",
+    "owner_first_name": "",
+    "owner_full_name": "Marcus Example",
+    "logo_url": "/demo-assets/sample-pinecrest-austin/logo.svg",
+    "logo_fallback_text": "Pinecrest Renovations",
+    "colors": { "primary": "#12403a", "accent": "#e0a526", "background": "#fbfaf6", "text": "#16221f" },
+    "phone_display": "(555) 010-0177",
+    "website": "",
+    "city": "Round Rock",
+    "metro": "Austin",
+    "service_area": ["Round Rock", "Cedar Park", "Georgetown"],
+    "specialties": ["whole home", "basement", "addition"],
+    "rating": 4.6,
+    "review_count": 58,
+    "project_photos": []
+  },
+  "competitor": {
+    "name": "Sample Rival Builders",
+    "anonymize_in_public": true,
+    "meta_ads_active": 9,
+    "longest_running_ad_start": "2025-06-15",
+    "months_running": 18,
+    "prospect_meta_ads_active": 1,
+    "ads": [
+      { "headline": "Basement finishing, one price, no surprises", "primary_text": "Get a fixed quote after one visit.", "image_url": "", "library_url": "" },
+      { "headline": "Add a room, not a headache", "primary_text": "Licensed, insured, and answering your call within the hour.", "image_url": "", "library_url": "" }
+    ],
+    "custom_ads_for_prospect": [
+      { "headline": "Round Rock whole-home remodels, planned with you", "primary_text": "See a preview of your space before you commit.", "image_url": "", "library_url": "" }
+    ]
+  },
+  "gap": {
+    "missed_calls_per_month": 11,
+    "quotes_sent_per_month": 8,
+    "avg_job_value": 68000,
+    "estimate_low": 136000,
+    "estimate_high": 340000,
+    "estimate_basis": "Estimate only. Sample numbers for a fake business. Not a guarantee.",
+    "sources": ["Sample data. No real business."]
+  },
+  "modules": ["quote_follow_up", "review_requests", "instant_quote"],
+  "site_wedge": { "enabled": true, "room_remodel_preview": true, "sample_rooms": ["kitchen", "bathroom"] },
+  "voice_demo": { "enabled": false, "test_number_display": "" },
+  "loom": { "url": "", "recorded_on": "" },
+  "meta": { "prepared_by": "Kynetic AI (sample)", "data_checked_on": "2026-12-25", "is_sample": true }
+}

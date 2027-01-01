@@ -1,0 +1,52 @@
+{
+  "slug": "sample-kitchen-bath-plano",
+  "business": {
+    "name": "Sample Kitchen & Bath",
+    "legal_name": "Sample Kitchen & Bath LLC",
+    "owner_first_name": "Dana",
+    "owner_full_name": "Dana Sample",
+    "logo_url": "/demo-assets/sample-kitchen-bath-plano/logo.svg",
+    "logo_fallback_text": "Sample Kitchen & Bath",
+    "colors": { "primary": "#281f1c", "accent": "#d9662a", "background": "#ffffff", "text": "#1a1a1a" },
+    "phone_display": "(555) 010-0142",
+    "website": "https://example.com",
+    "city": "Plano",
+    "metro": "DFW",
+    "service_area": ["Plano", "Frisco", "Allen", "McKinney"],
+    "specialties": ["kitchen", "bathroom"],
+    "rating": 4.8,
+    "review_count": 142,
+    "project_photos": []
+  },
+  "competitor": {
+    "name": "Sample Competitor Remodeling",
+    "anonymize_in_public": true,
+    "meta_ads_active": 6,
+    "longest_running_ad_start": "2025-12-01",
+    "months_running": 12,
+    "prospect_meta_ads_active": 0,
+    "ads": [
+      { "headline": "Your dream kitchen, finished in 6 weeks", "primary_text": "Free in-home design visit. See your kitchen before we build it.", "image_url": "", "library_url": "" },
+      { "headline": "Bathroom remodel specials this month", "primary_text": "Walk-in shower upgrades with a written timeline and price.", "image_url": "", "library_url": "" },
+      { "headline": "Seen our reviews? 4.9 stars and counting", "primary_text": "Book a free estimate. We answer every call.", "image_url": "", "library_url": "" }
+    ],
+    "custom_ads_for_prospect": [
+      { "headline": "Plano kitchens, priced before you call", "primary_text": "Pick your finishes, see a preview of your room, get a range in 60 seconds.", "image_url": "", "library_url": "" },
+      { "headline": "Same-day answer on your bathroom remodel", "primary_text": "Text us a photo. A real person confirms your quote window today.", "image_url": "", "library_url": "" }
+    ]
+  },
+  "gap": {
+    "missed_calls_per_month": 18,
+    "quotes_sent_per_month": 14,
+    "avg_job_value": 32000,
+    "estimate_low": 96000,
+    "estimate_high": 224000,
+    "estimate_basis": "Estimate only. Sample numbers for a fake business. Not a guarantee.",
+    "sources": ["Sample data. No real business."]
+  },
+  "modules": ["speed_to_lead", "quote_follow_up", "reactivation"],
+  "site_wedge": { "enabled": true, "room_remodel_preview": true, "sample_rooms": ["kitchen", "bathroom"] },
+  "voice_demo": { "enabled": false, "test_number_display": "" },
+  "loom": { "url": "", "recorded_on": "" },
+  "meta": { "prepared_by": "Kynetic AI (sample)", "data_checked_on": "2026-12-25", "is_sample": true }
+}
