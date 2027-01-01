@@ -191,6 +191,7 @@
 }
 .agency-form {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
   max-width: none;
   margin: 0;
@@ -641,4 +642,10 @@
 .agency-table td {
   padding: 0.75rem;
   border-top: 1px solid var(--border);
+}
+
+/* A select is as wide as its longest option unless told otherwise, which pushes a phone sideways. */
+.agency-form :is(label, select) {
+  min-width: 0;
+  max-width: 100%;
 }

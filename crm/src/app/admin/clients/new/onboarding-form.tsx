@@ -199,7 +199,7 @@ export function OnboardingForm({
             Pick at least one day, and open before close.
           </p>
         )}
-        <div className='flex gap-4'>
+        <div className='flex flex-wrap gap-4'>
           <FieldRow id='open' label='Opens'>
             <Input id='open' name='open' type='time' defaultValue='08:00' required />
           </FieldRow>
