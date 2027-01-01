@@ -1,3 +1,4 @@
+// Adapted from next-shadcn-admin-dashboard-baseui (MIT, Copyright (c) 2024 Mohammed Arham Khan). See crm/THIRD_PARTY_NOTICES.md.
 import { KBarResults, useMatches } from 'kbar';
 import ResultItem from './result-item';
 
@@ -17,7 +18,7 @@ export default function RenderResults() {
       items={results}
       onRender={({ item, active }) =>
         typeof item === 'string' ? (
-          <div className='text-muted-foreground px-4 pt-3 pb-1 text-xs font-medium'>{item}</div>
+          <div className='text-muted-foreground px-4.5 pt-3 pb-1 text-xs font-medium'>{item}</div>
         ) : (
           <ResultItem action={item} active={active} currentRootActionId={rootActionId ?? ''} />
         )

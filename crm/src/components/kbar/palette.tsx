@@ -1,13 +1,20 @@
+// Adapted from next-shadcn-admin-dashboard-baseui (MIT, Copyright (c) 2024 Mohammed Arham Khan). See crm/THIRD_PARTY_NOTICES.md.
 'use client';
 import type { NavGroup } from '@/types';
 import { KBarAnimator, KBarPortal, KBarPositioner, KBarProvider, KBarSearch, useKBar } from 'kbar';
 import { Kbd } from '@/components/ui/kbd';
+import { Icons } from '@/components/icons';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { useRegisterActions, type Action } from 'kbar';
 import RenderResults from './render-result';
 import useThemeSwitching from './use-theme-switching';
 import { useFilteredNavGroups } from '@/hooks/use-nav';
+
+function navIcon(name?: keyof typeof Icons) {
+  const Icon = name ? Icons[name] : Icons.logo;
+  return <Icon aria-hidden className='size-4' />;
+}
 
 export default function Palette({
   groups,
@@ -39,6 +46,7 @@ export default function Palette({
               id: `${navItem.title.toLowerCase()}Action`,
               name: navItem.title,
               shortcut: navItem.shortcut,
+              icon: navIcon(navItem.icon),
               keywords: navItem.title.toLowerCase(),
               section: 'Navigation',
               subtitle: `Go to ${navItem.title}`,
@@ -52,6 +60,7 @@ export default function Palette({
           id: `${childItem.title.toLowerCase()}Action`,
           name: childItem.title,
           shortcut: childItem.shortcut,
+          icon: navIcon(childItem.icon),
           keywords: childItem.title.toLowerCase(),
           section: navItem.title,
           subtitle: `Go to ${childItem.title}`,
@@ -96,6 +105,7 @@ function ContactSearchActions({ searchQuery }: { searchQuery: string }) {
             results.map((result) => ({
               id: `contact-${result.id}`,
               name: result.name,
+              icon: <Icons.account aria-hidden className='size-4' />,
               subtitle: result.phone ?? 'Contact',
               section: 'Contacts',
               perform: () => router.push(`/dashboard/contacts/${result.id}`)
@@ -133,10 +143,16 @@ const KBarComponent = () => {
     <KBarPortal>
       <KBarPositioner className='bg-black/10 supports-backdrop-filter:backdrop-blur-xs fixed inset-0 z-99999 flex items-start! justify-center p-4! pt-[14vh]!'>
         <KBarAnimator className='bg-popover text-popover-foreground ring-foreground/10 relative mx-auto w-full max-w-150 overflow-hidden rounded-xl shadow-lg ring-1'>
-          <div className='bg-popover sticky top-0 z-10 border-b'>
-            <KBarSearch className='placeholder:text-muted-foreground w-full border-none bg-transparent px-4 py-3.5 text-sm outline-hidden focus:ring-0 focus:outline-hidden' />
+          <div className='bg-popover sticky top-0 z-10 border-b p-2'>
+            <div className='bg-muted focus-within:ring-ring flex items-center gap-2 rounded-lg px-3 focus-within:ring-2'>
+              <Icons.search aria-hidden className='text-muted-foreground size-4 shrink-0' />
+              <KBarSearch
+                defaultPlaceholder='Search pages and contacts'
+                className='placeholder:text-muted-foreground h-11 w-full border-none bg-transparent text-sm outline-hidden focus:ring-0 focus:outline-hidden max-md:text-base'
+              />
+            </div>
           </div>
-          <div className='h-100'>
+          <div className='h-80 max-h-[50vh]'>
             <RenderResults />
           </div>
           <div className='text-muted-foreground flex items-center gap-3 border-t px-3 py-2 text-xs'>
