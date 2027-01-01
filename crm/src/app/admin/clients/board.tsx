@@ -69,7 +69,7 @@ function Card({ card, canMove }: { card: ClientCard; canMove: boolean }) {
       </button>
       <Link
         href={`/admin/clients/${card.id}`}
-        className='text-primary-text mt-2 inline-block text-xs underline-offset-4 hover:underline'
+        className='text-primary-text mt-2 inline-block text-xs underline-offset-4 hover:underline tap-target'
       >
         Open client
       </Link>

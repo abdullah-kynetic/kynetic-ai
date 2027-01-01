@@ -334,8 +334,8 @@ function OutcomeLink({
       aria-current={active ? 'true' : undefined}
       className={
         active
-          ? 'bg-primary text-primary-foreground inline-flex h-8 items-center rounded-full px-3 text-sm font-medium'
-          : 'border-input hover:bg-muted inline-flex h-8 items-center rounded-full border px-3 text-sm'
+          ? 'bg-primary text-primary-foreground inline-flex h-8 items-center pointer-coarse:h-11 rounded-full px-3 text-sm font-medium'
+          : 'border-input hover:bg-muted inline-flex h-8 items-center pointer-coarse:h-11 rounded-full border px-3 text-sm'
       }
     >
       {children}
@@ -370,7 +370,7 @@ function ContactCell({ call }: { call: CallListRow }) {
   return call.contact ? (
     <Link
       href={`/dashboard/contacts/${call.contact.id}`}
-      className='text-primary-text font-medium underline-offset-4 hover:underline'
+      className='text-primary-text font-medium underline-offset-4 hover:underline tap-target'
     >
       {call.contact.name}
     </Link>

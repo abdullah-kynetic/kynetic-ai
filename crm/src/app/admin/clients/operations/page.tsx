@@ -10,13 +10,13 @@ export default async function ClientOperations({
   return (
     <div className='space-y-5'>
       <div className='flex flex-wrap gap-3 text-sm'>
-        <Link href='/admin/help' className='underline'>
+        <Link href='/admin/help' className='underline tap-target'>
           Support requests
         </Link>
-        <Link href='/admin/help/system-requests' className='underline'>
+        <Link href='/admin/help/system-requests' className='underline tap-target'>
           System requests
         </Link>
-        <Link href='/admin/clients/new' className='underline'>
+        <Link href='/admin/clients/new' className='underline tap-target'>
           Onboard a client
         </Link>
       </div>

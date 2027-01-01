@@ -25,7 +25,7 @@ function Card({ card }: { card: PlatformTenantCard }) {
     <li className='rounded-lg border p-4'>
       <div className='flex flex-wrap items-center justify-between gap-2'>
         <h2 className='text-base font-medium'>
-          <Link className='underline' href={`/admin/clients/health/${card.tenantId}`}>
+          <Link className='underline tap-target' href={`/admin/clients/health/${card.tenantId}`}>
             {card.name}
           </Link>
         </h2>
