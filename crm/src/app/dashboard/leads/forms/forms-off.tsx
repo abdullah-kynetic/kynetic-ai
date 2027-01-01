@@ -10,7 +10,7 @@ export function FormsOff() {
         title='Forms are not enabled for this account'
         description='Ask Kynetic to turn on lead forms for your business.'
         action={
-          <Link className='text-primary underline' href='/dashboard/help'>
+          <Link className='text-primary-text underline' href='/dashboard/help'>
             Contact Kynetic
           </Link>
         }

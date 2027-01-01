@@ -173,7 +173,7 @@ function HostCard({
             href={`https://${host.hostname}`}
             target='_blank'
             rel='noreferrer'
-            className='text-primary text-sm underline'
+            className='text-primary-text text-sm underline'
           >
             Open
           </a>

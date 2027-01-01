@@ -21,7 +21,7 @@ export function FunnelDashboard({ funnel }: { funnel: ProspectFunnel }) {
         <p className='text-muted-foreground text-sm'>
           Add a synthetic prospect on the Scraped leads tab and it will show up in this funnel.
         </p>
-        <Link className='text-primary underline' href='/admin/prospecting/scraped'>
+        <Link className='text-primary-text underline' href='/admin/prospecting/scraped'>
           Open Scraped leads
         </Link>
       </section>
