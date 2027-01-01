@@ -10,7 +10,9 @@ async function shot(page: import('@playwright/test').Page, name: string) {
 
 test('admin client overview, systems, templates, and requests render', async ({ adminPage }) => {
   await adminPage.goto('/admin/clients/11111111-1111-4111-8111-111111111111');
-  await expect(adminPage.getByRole('heading', { name: 'Synthetic Brand Co' })).toBeVisible();
+  await expect(
+    adminPage.getByRole('heading', { name: 'Lone Star Kitchen & Bath (demo)' })
+  ).toBeVisible();
   await expect(adminPage.getByRole('heading', { name: 'Profile' })).toBeVisible();
   await expect(adminPage.getByRole('heading', { name: 'Booking guarantee' })).toBeVisible();
   await expect(adminPage.getByText('No pipeline yet.')).toHaveCount(0);

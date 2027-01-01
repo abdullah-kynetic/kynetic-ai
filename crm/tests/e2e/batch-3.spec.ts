@@ -14,13 +14,17 @@ test('usage page lists clients and downloads a csv', async ({
 }) => {
   await adminPage.goto('/admin/usage');
   await expect(adminPage.getByRole('heading', { name: 'Usage' })).toBeVisible();
-  await expect(adminPage.getByRole('row').filter({ hasText: 'Synthetic Brand Co' })).toBeVisible();
-  await expect(adminPage.getByRole('row').filter({ hasText: 'Tenant C' })).toContainText('0.0');
+  await expect(
+    adminPage.getByRole('row').filter({ hasText: 'Lone Star Kitchen & Bath (demo)' })
+  ).toBeVisible();
+  await expect(
+    adminPage.getByRole('row').filter({ hasText: 'Bayou Home Remodeling (demo)' })
+  ).toContainText('0.0');
   await adminPage.screenshot({ path: `${shots}/usage.png`, fullPage: true });
   const month = new Date().toISOString().slice(0, 7);
   const csv = await adminPage.request.get(`/admin/usage/export?month=${month}`);
   expect(csv.status()).toBe(200);
-  expect(await csv.text()).toContain('Synthetic Brand Co');
+  expect(await csv.text()).toContain('Lone Star Kitchen & Bath (demo)');
   await vaPage.goto('/admin/usage');
   await expect(vaPage.getByRole('heading', { name: 'Usage' })).toBeVisible();
   await vaPage.goto('/admin/clients/11111111-1111-4111-8111-111111111111');
@@ -49,7 +53,9 @@ test.describe('offboarding', () => {
 
   test('asks for the slug and shows an empty export list', async ({ adminPage }) => {
     await adminPage.goto('/admin/clients/33333333-3333-4333-8333-333333333333/offboard');
-    await expect(adminPage.getByRole('heading', { name: 'Offboard Tenant C' })).toBeVisible();
+    await expect(
+      adminPage.getByRole('heading', { name: 'Offboard Bayou Home Remodeling (demo)' })
+    ).toBeVisible();
     await expect(adminPage.getByText('No export yet.')).toBeVisible();
     await adminPage.screenshot({ path: `${shots}/offboard-empty.png`, fullPage: true });
     await adminPage.getByLabel('Client slug').fill('wrong-slug');

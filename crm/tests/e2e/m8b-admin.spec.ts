@@ -6,14 +6,19 @@ test('F-53/F-54 admin all-clients table shows synthetic tenants and health thres
   await adminPage.goto('/admin/clients/operations');
   await expect(adminPage.getByRole('heading', { name: 'All clients' })).toBeVisible();
   await expect(adminPage.getByText(/green ≥70, yellow ≥40, red <40/)).toBeVisible();
-  await expect(adminPage.getByRole('row').filter({ hasText: 'Synthetic Brand Co' })).toContainText(
-    '·'
-  );
-  await expect(adminPage.getByRole('row').filter({ hasText: 'Tenant C' })).toBeVisible();
+  await expect(
+    adminPage.getByRole('row').filter({ hasText: 'Lone Star Kitchen & Bath (demo)' })
+  ).toContainText('·');
+  await expect(
+    adminPage.getByRole('row').filter({ hasText: 'Bayou Home Remodeling (demo)' })
+  ).toBeVisible();
   // The synthetic Kynetic agency tenant exists once the agency specs have run; it is not a client row.
   // Other specs onboard clients (E2E ...) into the same database, so only the seeded rows are counted.
   await expect(
-    adminPage.getByRole('row').filter({ hasNotText: /Kynetic AI \(synthetic\)|E2E |Ready Roofing/ })
+    adminPage.getByRole('row').filter({
+      hasNotText:
+        /Kynetic AI \((synthetic|demo)\)|E2E |Ready Roofing|Hill Country Collision|Panhandle Body Shop|Alamo City Bath/
+    })
   ).toHaveCount(4);
 });
 

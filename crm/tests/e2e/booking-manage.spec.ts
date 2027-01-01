@@ -15,7 +15,7 @@ test('SPEC-2-03-A6 the manage page shows the appointment and offers new times wi
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`/b/${E2E_MANAGE_TOKEN}`);
   await expect(page.getByRole('heading', { name: 'Your appointment' })).toBeVisible();
-  await expect(page.getByText('E2E Book Demo')).toBeVisible();
+  await expect(page.getByText('Alamo City Bath Remodeling (demo)')).toBeVisible();
   await expect(page.getByText('Free estimate')).toBeVisible();
   await expect(page.getByText(/ at \d{1,2}:\d{2}\s(AM|PM) C[SD]T/)).toBeVisible();
   expect(await scan(page)).toEqual([]);
@@ -50,6 +50,6 @@ test('SPEC-2-03-A7 an unknown link gets the same page as an expired or revoked o
 }) => {
   await page.goto('/b/not-a-real-token-0123456789abcdef');
   await expect(page.getByRole('heading', { name: 'This link no longer works' })).toBeVisible();
-  await expect(page.getByText('E2E Book Demo')).toHaveCount(0);
+  await expect(page.getByText('Alamo City Bath Remodeling (demo)')).toHaveCount(0);
   expect(await scan(page)).toEqual([]);
 });

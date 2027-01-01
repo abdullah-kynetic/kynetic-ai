@@ -126,7 +126,9 @@ test('SPEC-2-04-A7 a read-only viewer cannot move anything', async ({ adminPage:
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/admin');
   await page.getByRole('button', { name: /Switch workspace/ }).click();
-  await page.getByRole('button', { name: 'View as client: Synthetic Brand Co' }).click();
+  await page
+    .getByRole('button', { name: 'View as client: Lone Star Kitchen & Bath (demo)' })
+    .click();
   await expect(page).toHaveURL(/\/dashboard/);
 
   await page.goto(day('2099-03-05'));

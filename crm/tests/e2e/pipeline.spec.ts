@@ -27,7 +27,7 @@ test('dragging a client card on the pipeline saves its stage and survives a relo
 }) => {
   await page.setViewportSize({ width: 2400, height: 1000 });
   await page.goto('/admin/sales');
-  const NAME = 'Synthetic Brand Co';
+  const NAME = 'Lone Star Kitchen & Bath (demo)';
   const handle = page.getByRole('button', { name: `Drag ${NAME} to another stage` });
   await expect(handle).toBeVisible();
   // A drag that lands before the page has hydrated does nothing, so retry until the card moves.

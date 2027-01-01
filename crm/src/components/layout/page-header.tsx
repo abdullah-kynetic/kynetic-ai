@@ -20,7 +20,8 @@ export function PageHeader({
         {createElement(
           tag,
           {
-            className: 'text-[22px]/[1.2] font-medium tracking-[-0.01em] md:text-[24px]/[1.2]'
+            className:
+              'text-[22px]/[1.2] font-medium tracking-[-0.01em] md:text-[24px]/[1.2] ds:text-base/6 ds:tracking-normal'
           },
           title
         )}

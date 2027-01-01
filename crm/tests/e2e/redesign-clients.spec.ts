@@ -10,12 +10,13 @@ test('Clients tables: headline, numbers, pills with words, and the health legend
   await expect(
     page.getByRole('main').getByRole('link', { name: 'Onboard a client' }).first()
   ).toBeVisible();
-  await expect(page.getByRole('row').filter({ hasText: 'Tenant C' })).toContainText('At risk');
+  await expect(
+    page.getByRole('row').filter({ hasText: 'Bayou Home Remodeling (demo)' })
+  ).toContainText('At risk');
   await page.goto('/admin/clients');
   await expect(page.getByRole('heading', { level: 1, name: 'Clients' })).toHaveCount(1);
-  await expect(
-    page.getByRole('list', { name: 'Clients in numbers' }).getByRole('listitem')
-  ).toHaveCount(5);
+  // The count cards repeated the column counts, so they are gone (CLIENTS-TABLE-A3).
+  await expect(page.getByRole('list', { name: 'Clients in numbers' })).toHaveCount(0);
 });
 
 test('Client page: tabs sit above the content and mark the current page', async ({
