@@ -39,8 +39,8 @@ export function InboxShell({
           '@min-[42rem]:grid-cols-[18rem_minmax(0,1fr)]',
           details && '@min-[58rem]:grid-cols-[18rem_minmax(0,1fr)_16rem]',
           detailsBelowList
-            ? '@min-[58rem]:h-[max(30rem,calc(100dvh-22rem))] @min-[58rem]:grid-rows-[minmax(0,1fr)]'
-            : '@min-[42rem]:h-[max(30rem,calc(100dvh-22rem))] @min-[42rem]:grid-rows-[minmax(0,1fr)]'
+            ? '@min-[58rem]:h-[max(28rem,calc(100dvh-23rem))] @min-[58rem]:grid-rows-[minmax(0,1fr)]'
+            : '@min-[42rem]:h-[max(28rem,calc(100dvh-23rem))] @min-[42rem]:grid-rows-[minmax(0,1fr)]'
         )}
       >
         <section
