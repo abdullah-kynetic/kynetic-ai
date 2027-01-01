@@ -2,6 +2,14 @@
 
 Business decision log, entries newest first. Since 2026-11-12 the portal (`crm/`) is the source of truth for lead, client and call data; Twenty notes below are the archived copy (read-only per `CLAUDE.md`, reported removed 2026-11-15 in project memory: flag both). On a mismatch, flag both values. Do not reopen these without asking. Current choices not logged here as D-numbers (GoHighLevel-style multi-tenant SaaS direction 2026-12-09, tenant zero, the 2026-12-15 consent and observability decisions, Phase 0 approval 2026-12-16) are in `docs/STATUS.md` and `docs/saas/DECISIONS-NEEDED.md`.
 
+## SA-10 home screen choices (2027-01-01)
+
+No new D-number. The build session chose these; Abdullah can change them. "Booked today" is shown as today's appointments in the business time zone, and "Tasks due" is the signed-in person's overdue and due-today tasks. A card follows the same module rule as the sidebar: Alex calls needs `alex_core`, Tasks due needs CRM, Reviews needs `opm`. The client activity list shows calls, texts, emails, stage changes, notes, tasks, appointments, new leads and referrals, and no run notes or failures. The daily chart stays the server drawn SVG from Part 1, not Recharts.
+
+## SA-02 frame choices (2027-01-01)
+
+No new D-number. The build session chose these; Abdullah can change them. The sidebar is espresso in both themes, as `DESIGN_SYSTEM.md` "Shell chrome" and the approved plan say; root `DESIGN.md` still describes a light sidebar and is not edited. Clients can no longer collapse the desktop sidebar (plan D3: no layout controls for clients). Agency pages reachable in the sidebar are grouped as Business and Account, client pages as Workspace and Account.
+
 ## SA-01 theme guard choices (2026-12-31)
 
 No new D-number. The build session chose these; Abdullah can change them. The ROI price-floor box uses the `warning` token, so its border is darker than the old amber. The kanban column uses `bg-muted`. Font, radius and shadow tokens are listed as the same in both modes; `--scrim` got an explicit dark value equal to the light one. The perf harness keeps the plan's route names as keys and loads the screen each one lands on. A budget miss fails the run even when the baseline already has it.

@@ -5,6 +5,9 @@
 > The portal in `crm/` is the source of truth for lead, client and call data. `CLAUDE.md` says Twenty is a frozen read-only safety copy; project memory says it was removed on 2026-11-15 and `crm.kyneticai.com` returns 502. Both values are recorded here and the mismatch is not resolved. The old `COMPLETION-PLAN.md` is historical evidence, not a plan.
 
 ## Open
+### KI-060: Contact search refuses agency staff (low)
+Found 2027-01-01 by SA-02. The command palette calls `/api/search` for admin and VA too, and gets 403, so they see page results only and the browser console logs the refusal. This predates SA-02; the placeholder now says "Search pages" for staff. Not changed.
+
 ### KI-058: Admin client presence page errors when the module is off (low)
 Found 2026-12-31 by SA-01. `/admin/clients/[tenantId]/presence` shows "Something went wrong" for a client without the `opm` module, because `listPresence` throws `ModuleDisabledError`. It should say the module is off. Not changed.
 
@@ -483,3 +486,13 @@ Found 2026-12-16 by P0-01. Flow map row L1 (L4, L10 mapped by S3-02; D2, D6, G1,
 
 ### KI-050: Open PRs that add tests for pending ids fail spec-trace until they delete the line (low, 2026-12-17)
 Since T0-T, a test for an id listed in `docs/saas/specs/phase-<n>/TRACE-PENDING.txt` makes `spec-trace` fail ("now has a test: remove it"). PRs opened before T0-T merged (#342) need to delete their newly tested ids from the phase list when they rebase on main.
+
+### KI-120: Client screens other than the dashboard still list technical activity rows (medium)
+Found 2026-12-31 (Part 10). Activity rows include run notes such as `blocked: <reason> (sms)`, `Alex call could not start` and `Text failed: <code>`. The client dashboard now hides them on screen (`crm/src/app/dashboard/client-view.ts`). `/dashboard/leads` "Recent activity" and the contact timelines still show them to clients, against the Dec 12 rule. Not changed here.
+
+### KI-121: Dashboard recent activity can show fewer than eight rows (low)
+`getDashboardMetrics` returns the latest 8 activity rows of every kind and the dashboard filters them on screen, so a run of blocked sends can leave the card short or say "No recent activity." while older results exist. A fix needs a change to the read.
+
+### KI-122: A dashboard number and the list it opens can differ (low)
+The tiles count the daily rollup (`metrics_daily`). The lists behind them read live rows: Leads opens contacts created in the range, Calls opens calls in the range, and Booked opens the calendar, which has no range filter.
+
