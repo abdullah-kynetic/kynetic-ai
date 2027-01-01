@@ -2,6 +2,14 @@
 
 Business decision log, entries newest first. Since 2026-11-12 the portal (`crm/`) is the source of truth for lead, client and call data; Twenty notes below are the archived copy (read-only per `CLAUDE.md`, reported removed 2026-11-15 in project memory: flag both). On a mismatch, flag both values. Do not reopen these without asking. Current choices not logged here as D-numbers (GoHighLevel-style multi-tenant SaaS direction 2026-12-09, tenant zero, the 2026-12-15 consent and observability decisions, Phase 0 approval 2026-12-16) are in `docs/STATUS.md` and `docs/saas/DECISIONS-NEEDED.md`.
 
+## SA-06 money screen choices (2027-01-01)
+
+No new D-number. The build session chose these; Abdullah can change them. The paper preview beside a new quote or invoice repeats what is typed and shows no amounts, because the plan says the preview shows only the server's numbers and no server preview function exists; the form keeps its old running total line. Quote and invoice lists filter by status through `?status=`. The paper follows the theme on screen and prints black on white. The public quote and invoice pages got the paper look with the same words and amounts (column headings added on wide screens). Agency money pages were already cards, so they changed little.
+
+## SA-02 frame choices (2027-01-01)
+
+No new D-number. The build session chose these; Abdullah can change them. The sidebar is espresso in both themes, as `DESIGN_SYSTEM.md` "Shell chrome" and the approved plan say; root `DESIGN.md` still describes a light sidebar and is not edited. Clients can no longer collapse the desktop sidebar (plan D3: no layout controls for clients). Agency pages reachable in the sidebar are grouped as Business and Account, client pages as Workspace and Account.
+
 ## SA-01 theme guard choices (2026-12-31)
 
 No new D-number. The build session chose these; Abdullah can change them. The ROI price-floor box uses the `warning` token, so its border is darker than the old amber. The kanban column uses `bg-muted`. Font, radius and shadow tokens are listed as the same in both modes; `--scrim` got an explicit dark value equal to the light one. The perf harness keeps the plan's route names as keys and loads the screen each one lands on. A budget miss fails the run even when the baseline already has it.

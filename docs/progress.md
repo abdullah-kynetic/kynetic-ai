@@ -1,5 +1,13 @@
 # Progress
 
+## SA-06 money screens in the Studio Admin look (2027-01-01)
+
+Branch `t3/sa-06-money`, PR #477 (draft), stacked on #473 (SA-02) and to be merged after it. Nothing deployed, `PROVIDER_MODE=stub` and `OUTBOUND_ENABLED=false` untouched, no migration, no new package, no business logic changed (`moneyPageContext` also returns the business name). Quote and invoice lists with status filter; a paper view with print for both detail pages; new quote and invoice form rewritten on TanStack Form with a preview that computes nothing; paper look on `/q` and `/i`; light card changes on reminders, tax and agency money. Amounts on the demo data match the SA-02 base to the cent. `verify:e2e`: 1359 unit, 2119 integration (2 skipped) pass; browser tests 396 pass and 1 deal panel scan failed once, then 397 pass and 6 skipped on a full rerun. `test:perf` on this shared machine: LCP and CLS within target; blocking time swings above 200 ms on many routes, untouched ones too; the invoices route alone passed 3 of 3. Screenshots: `docs/saas/studio-admin-hq/shots/06-money/`. Open: KI-080, KI-081.
+
+## SA-02 Studio Admin frame (2027-01-01)
+
+Branch `t3/sa-02-shell`, PR #473 (draft), nothing deployed, `PROVIDER_MODE=stub` and `OUTBOUND_ENABLED=false` untouched, no migration, no new package, no server function changed. New frame for admin, VA and client: grouped sidebar (espresso in both themes, cream logo chip, 3 px marker), search moved to the top bar, account menu in the header and sidebar foot. Staff get sidebar collapse and content width, saved in cookies read on the server; clients get neither. `crm/THIRD_PARTY_NOTICES.md` added. Screenshots: `docs/saas/studio-admin-hq/shots/02-shell/`.
+
 ## SA-01 theme guard, speed and accessibility (2026-12-31)
 
 Branch `t3/sa-01-theme-guard`, PR #470, nothing deployed, `PROVIDER_MODE=stub` and `OUTBOUND_ENABLED=false` untouched, no migration, no new package. Raw Tailwind color classes 3 to 0; 16 hex values stay, each with a reason in `crm/tests/unit/theme-contract.allow.json`. New `bun run test:perf` (11 routes, phone profile) with a baseline from `main` at `328852b`. Speed: all 11 routes now meet P1 to P4. Blocking time on `/dashboard` 510 to 98 ms, pipeline 259 to 119, appointments 213 to 100, team settings 259 to 117; dashboard JavaScript 418 to 306 KB. Accessibility: 320 px screens no longer scroll sideways on the ones found, touch targets and 16 px fields on phones, one page heading, labelled main navigation, readable link color. Last run before merge: `verify:e2e` all pass (1355 unit, 2119 integration with 2 skipped, 377 browser with 6 skipped), `test:perf` pass, GitHub `check` and `e2e` pass.

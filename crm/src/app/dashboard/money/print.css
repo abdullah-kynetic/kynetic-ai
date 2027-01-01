@@ -1,0 +1,39 @@
+/* Printing a quote or invoice: only the paper, black on white in either theme. Pages without a
+   paper print as before. */
+@media print {
+  body:has([data-print-paper])
+    :not(:has([data-print-paper])):not([data-print-paper]):not([data-print-paper] *),
+  body:has([data-print-paper]) [data-print-hide] {
+    display: none !important;
+  }
+
+  html:has([data-print-paper]),
+  body:has([data-print-paper]),
+  body :has([data-print-paper]) {
+    display: block !important;
+    position: static !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: white !important;
+  }
+
+  [data-print-paper],
+  [data-print-paper] * {
+    color: black !important;
+    background: transparent !important;
+    border-color: silver !important;
+    box-shadow: none !important;
+  }
+
+  [data-print-paper] {
+    border: 0 !important;
+    padding: 0 !important;
+  }
+}

@@ -172,3 +172,7 @@ For you: production is many migrations behind `main` today. Shipping the back en
 Claude Code sessions add any back end question they hit here, with the part number.
 
 - Part 1: `/admin/clients/[tenantId]/presence` errors when the client's presence module is off (KI-058). Should the server function return "module off" so the screen can say so?
+- Part 2 (design, not back end): `DESIGN_SYSTEM.md` and this plan keep an espresso sidebar in both themes; root `DESIGN.md` describes a light sidebar with search inside it. Part 2 followed the plan (one separate commit). Which should stand?
+- Part 2: contact search (`/api/search`) answers 403 for agency staff, so their palette lists pages only. Should staff get a search across clients?
+- Part 6: should there be a server preview of a quote or invoice (the existing `computeTotals` behind a route), so the paper shows totals before saving and the form stops working them out in the browser (KI-080)?
+- Part 6: J3 wants the deal and the dashboard to show the quote and invoice amounts, and a quote started from the deal. Neither exists (KI-081). Build them, or drop them from J3?

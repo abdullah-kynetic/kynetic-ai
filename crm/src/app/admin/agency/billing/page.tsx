@@ -227,7 +227,7 @@ export default async function AgencyBilling({
           </article>
         ))}
       </section>
-      <section className='my-6 space-y-3'>
+      <section className='bg-card my-6 space-y-3 rounded-[var(--radius-card)] border p-5'>
         <h2 className='font-medium'>Overdue reminder drafts</h2>
         <form action={dunningAction}>
           <Button type='submit' variant='outline'>

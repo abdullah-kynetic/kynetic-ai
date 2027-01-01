@@ -7,7 +7,7 @@ import { IDS, seedTwoTenants } from '../helpers/fixtures';
 import { importArchive } from '../../src/server/archive';
 import { seedPhase3 } from './phase3-seed';
 import { hashLinkToken } from '../../src/server/quotes/links';
-import { E2E_INVOICE_TOKEN, E2E_QUOTE_TOKEN } from './money-links';
+import { E2E_ACCEPT_TOKEN, E2E_INVOICE_TOKEN, E2E_QUOTE_TOKEN } from './money-links';
 import { CAL_APPOINTMENTS, E2E_MANAGE_PAST_TOKEN, E2E_MANAGE_TOKEN } from './booking-links';
 import { hashToken as hashManageToken } from '../../src/server/appointments/booking-links';
 import { seedShopDemo } from '../../src/server/db/seed/shop-demo';
@@ -148,6 +148,16 @@ async function main(): Promise<void> {
   await db.admin`update quotes set status = 'sent', terms_hash = ${'1'.repeat(64)}, sent_at = now() where id = ${e2eQuote!.id}`;
   await db.admin`insert into quote_links (tenant_id, quote_id, token_hash, expires_at)
     values (${IDS.tenantA}, ${e2eQuote!.id}, ${hashLinkToken(E2E_QUOTE_TOKEN)}, now() + interval '30 days')`;
+  // SA-06: a second open quote for the money path (payment schedule, accept, deposit invoice). Only
+  // money-studio.spec.ts changes it.
+  const [e2eAccept] =
+    await db.admin`insert into quotes (tenant_id, number, contact_id, title, subtotal_minor, total_minor, valid_until)
+    values (${IDS.tenantA}, 'Q-0901', ${seeded.a.contactId}, 'Sample deck repair', 123450, 123450, '2099-01-01') returning id`;
+  await db.admin`insert into quote_lines (tenant_id, quote_id, position, description, quantity, unit_price_minor, line_total_minor)
+    values (${IDS.tenantA}, ${e2eAccept!.id}, 0, 'Sample boards', 1, 123450, 123450)`;
+  await db.admin`update quotes set status = 'sent', terms_hash = ${'2'.repeat(64)}, sent_at = now() where id = ${e2eAccept!.id}`;
+  await db.admin`insert into quote_links (tenant_id, quote_id, token_hash, expires_at)
+    values (${IDS.tenantA}, ${e2eAccept!.id}, ${hashLinkToken(E2E_ACCEPT_TOKEN)}, now() + interval '30 days')`;
   const [e2eInv] =
     await db.admin`insert into invoices (tenant_id, contact_id, subtotal_minor, total_minor, due_on)
     values (${IDS.tenantA}, ${seeded.a.contactId}, 100000, 100000, '2099-01-01') returning id`;

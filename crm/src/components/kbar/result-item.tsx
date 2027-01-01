@@ -1,3 +1,4 @@
+// Adapted from next-shadcn-admin-dashboard-baseui (MIT, Copyright (c) 2024 Mohammed Arham Khan). See crm/THIRD_PARTY_NOTICES.md.
 import type { ActionId, ActionImpl } from 'kbar';
 import * as React from 'react';
 import { Kbd } from '@/components/ui/kbd';
@@ -26,11 +27,11 @@ const ResultItem = React.forwardRef(
       <div
         ref={ref}
         className={cn(
-          'relative mx-1.5 flex cursor-pointer items-center justify-between rounded-lg px-2.5 py-2.5 text-sm',
-          active && 'bg-accent text-accent-foreground'
+          'relative mx-2 flex min-h-11 cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 text-sm',
+          active && 'bg-muted text-foreground'
         )}
       >
-        <div className='flex items-center gap-2'>
+        <div className='flex items-center gap-2.5'>
           {action.icon}
           <div className='flex flex-col'>
             <div>
