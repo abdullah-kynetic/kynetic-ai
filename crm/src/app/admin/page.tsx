@@ -8,6 +8,17 @@ import { agencyKpiTiles } from '@/server/agency/today-kpis';
 import { AreaLayout } from '@/components/layout/area-layout';
 import { adminAreas } from '@/config/area-nav';
 
+/** The list behind each agency number (admin only, like the scoreboard itself). */
+const SCOREBOARD_LINKS: Record<string, string> = {
+  'Signed this week': '/admin/sales/contracts',
+  'Calls to audit booked': '/admin/sales/audits',
+  'Audit to proposal': '/admin/sales',
+  'Proposal to signed': '/admin/sales',
+  MRR: '/admin/money',
+  'Cash collected': '/admin/money',
+  'Clients at risk': '/admin/clients'
+};
+
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
 export const dynamic = 'force-dynamic';
@@ -42,14 +53,16 @@ export default async function AdminHomePage() {
             value: needs,
             unit: plural(needs, 'item', 'items'),
             tone: needs ? 'alert' : 'gain',
-            word: needs ? 'Act today' : 'Clear'
+            word: needs ? 'Act today' : 'Clear',
+            href: '#today-needs-you-now'
           } satisfies Kpi,
           {
             label: 'Callbacks due',
             value: callbacks,
             unit: plural(callbacks, 'call', 'calls'),
             tone: callbacks ? 'attention' : 'gain',
-            word: callbacks ? 'Due' : 'None due'
+            word: callbacks ? 'Due' : 'None due',
+            href: '/admin/prospecting/dialer'
           } satisfies Kpi
         ]
       : []),
@@ -58,14 +71,16 @@ export default async function AdminHomePage() {
       value: clients,
       unit: `of ${data.totalClients} ${plural(data.totalClients, 'client', 'clients')}`,
       tone: clients ? 'attention' : 'gain',
-      word: clients ? 'Needs a look' : 'On track'
+      word: clients ? 'Needs a look' : 'On track',
+      href: '#today-clients-needing-attention'
     },
     {
       label: 'Open support requests',
       value: support,
       unit: plural(support, 'request', 'requests'),
       tone: support ? 'attention' : 'gain',
-      word: support ? 'Open' : 'Clear'
+      word: support ? 'Open' : 'Clear',
+      href: '/admin/support'
     }
   ];
   return (
@@ -86,7 +101,8 @@ export default async function AdminHomePage() {
               label: tile.label,
               value: tile.value,
               key: index === 0,
-              note: tile.note
+              note: tile.note,
+              href: SCOREBOARD_LINKS[tile.label]
             }))}
           />
         )}
@@ -95,12 +111,12 @@ export default async function AdminHomePage() {
           {data.needsYouNow && (
             <TodayBlock
               title='Needs you now'
-              action={{ href: '/admin/operations', label: 'Open operations' }}
+              action={{ href: '/admin/operations', label: 'Open operations', primary: true }}
             >
               {data.needsYouNow.notices.length ||
               data.needsYouNow.agencyAlerts.length ||
               data.needsYouNow.failedJobs.length ? (
-                <ul className='list-disc space-y-1.5 ps-5 text-sm'>
+                <ul className='divide-y text-sm [&>li]:py-2'>
                   {data.needsYouNow.notices.map((notice) => (
                     <li key={notice.id}>{notice.title}</li>
                   ))}
@@ -132,7 +148,7 @@ export default async function AdminHomePage() {
               data.salesToday.dialer.callbacksDue.length ||
               data.salesToday.leads.length ||
               data.salesToday.flaggedCalls.length ? (
-                <ul className='list-disc space-y-1.5 ps-5 text-sm'>
+                <ul className='divide-y text-sm [&>li]:py-2'>
                   {data.salesToday.dialer.next ? (
                     <li>
                       <TodayLink href='/admin/prospecting/dialer'>
@@ -166,10 +182,14 @@ export default async function AdminHomePage() {
           )}
           <TodayBlock
             title='Clients needing attention'
-            action={{ href: '/admin/clients', label: 'Open all clients' }}
+            action={{
+              href: '/admin/clients',
+              label: 'Open all clients',
+              primary: !data.needsYouNow
+            }}
           >
             {data.clientsNeedingAttention.length ? (
-              <ul className='space-y-2 text-sm'>
+              <ul className='divide-y text-sm [&>li]:py-2'>
                 {data.clientsNeedingAttention.map((client) => (
                   <li key={client.tenantId}>
                     <TodayLink href={`/admin/clients/${client.tenantId}`}>{client.name}</TodayLink>{' '}

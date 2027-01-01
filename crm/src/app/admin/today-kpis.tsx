@@ -4,7 +4,14 @@ import { useEffect, useRef, useState } from 'react';
 import { StatTiles } from '@/components/layout/stat-tiles';
 import { StatusPill, type Tone } from './today-block';
 
-export type Kpi = { label: string; value: number; unit: string; tone: Tone; word: string };
+export type Kpi = {
+  label: string;
+  value: number;
+  unit: string;
+  tone: Tone;
+  word: string;
+  href: string;
+};
 
 const COUNT_MS = 240;
 
@@ -39,6 +46,7 @@ export function TodayKpis({ items }: { items: Kpi[] }) {
         label: kpi.label,
         value: <CountUp value={kpi.value} />,
         key: index === 0,
+        href: kpi.href,
         note: (
           <>
             <StatusPill tone={kpi.tone}>{kpi.word}</StatusPill>
