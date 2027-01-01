@@ -119,21 +119,19 @@ export default async function DashboardLayout({ children }: { children: React.Re
               >
                 Skip to content
               </a>
-              <HydrationBoundary>
-                <AppSidebar
-                  groups={groups}
-                  role={shell.role}
-                  workspace={
-                    <StaticWorkspaceCard
-                      name={shell.tenant?.name ?? 'Kynetic AI'}
-                      detail={shell.tenant ? 'Client portal' : 'Agency admin'}
-                      logoUrl={shell.tenant?.logoUrl}
-                    />
-                  }
-                  footerLinks={[]}
-                  user={{ ...shell.user, roleLabel: roleLabel(shell.role) }}
-                />
-              </HydrationBoundary>
+              <AppSidebar
+                groups={groups}
+                role={shell.role}
+                workspace={
+                  <StaticWorkspaceCard
+                    name={shell.tenant?.name ?? 'Kynetic AI'}
+                    detail={shell.tenant ? 'Client portal' : 'Agency admin'}
+                    logoUrl={shell.tenant?.logoUrl}
+                  />
+                }
+                footerLinks={[]}
+                user={{ ...shell.user, roleLabel: roleLabel(shell.role) }}
+              />
               <SidebarInset id='main-content' tabIndex={-1} className='scroll-mt-16'>
                 <HydrationBoundary>
                   <Header
@@ -141,9 +139,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
                     adminHref={adminHref}
                   />
                 </HydrationBoundary>
-                <HydrationBoundary>
-                  {shell.tenant ? children : <NoClientSelected />}
-                </HydrationBoundary>
+                {shell.tenant ? children : <NoClientSelected />}
               </SidebarInset>
             </SidebarProvider>
           </KBar>

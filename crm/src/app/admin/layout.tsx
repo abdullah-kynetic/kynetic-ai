@@ -70,25 +70,23 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           >
             Skip to content
           </a>
-          <HydrationBoundary>
-            <AppSidebar
-              groups={groups}
-              workspace={
-                workspaces ? (
-                  <WorkspaceSwitcher workspaces={workspaces} />
-                ) : (
-                  <StaticWorkspaceCard name='Kynetic AI' detail='Support' />
-                )
-              }
-              footerLinks={[]}
-              user={{ name: user.name, email: user.email, roleLabel: roleText }}
-            />
-          </HydrationBoundary>
+          <AppSidebar
+            groups={groups}
+            workspace={
+              workspaces ? (
+                <WorkspaceSwitcher workspaces={workspaces} />
+              ) : (
+                <StaticWorkspaceCard name='Kynetic AI' detail='Support' />
+              )
+            }
+            footerLinks={[]}
+            user={{ name: user.name, email: user.email, roleLabel: roleText }}
+          />
           <SidebarInset id='main-content' tabIndex={-1} className='scroll-mt-16'>
             <HydrationBoundary>
               <Header user={{ name: user.name, email: user.email, roleLabel: roleText }} />
             </HydrationBoundary>
-            <HydrationBoundary>{children}</HydrationBoundary>
+            {children}
           </SidebarInset>
         </SidebarProvider>
       </KBar>
