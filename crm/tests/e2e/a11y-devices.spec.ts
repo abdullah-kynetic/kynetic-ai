@@ -2,7 +2,12 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from './fixtures';
 
 // The narrowest phone in use is 320 CSS pixels (WCAG 1.4.10 reflow).
-const owner = ['/dashboard', '/dashboard/leads', '/dashboard/money/invoices', '/dashboard/bookings'];
+const owner = [
+  '/dashboard',
+  '/dashboard/leads',
+  '/dashboard/money/invoices',
+  '/dashboard/bookings'
+];
 const admin = ['/admin', '/admin/money/billing', '/admin/clients/new', '/admin/settings'];
 
 for (const [who, paths] of [
