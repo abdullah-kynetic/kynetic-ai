@@ -64,7 +64,7 @@ export default async function PublicInvoicePage({
       ) : sp.return === '1' ? (
         <PaymentCheck token={token} />
       ) : invoice.paymentUrl ? (
-        <div className='bg-background/95 sticky bottom-0 -mx-4 border-t p-4 sm:static sm:mx-0 sm:border-0 sm:p-0'>
+        <div className='bg-card/95 sticky bottom-0 -mx-4 border-t p-4 sm:static sm:mx-0 sm:border-0 sm:p-0'>
           <a
             href={invoice.paymentUrl}
             className='bg-primary text-primary-foreground focus-visible:ring-ring inline-flex min-h-11 w-full items-center justify-center rounded-md px-4 text-sm font-medium focus-visible:ring-2 focus-visible:outline-none sm:w-auto'

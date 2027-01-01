@@ -21,6 +21,7 @@ export async function moneyPageContext(module: 'quotes' | 'invoices') {
   };
   return {
     on: moduleSatisfied(enabled, { module }),
+    business: shell.tenant.name,
     ctx: { tenantId: shell.tenant.id, userId: shell.user.id, role: shell.role },
     isOwner: shell.role === 'owner' || shell.role === 'admin'
   };

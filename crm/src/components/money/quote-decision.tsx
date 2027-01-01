@@ -107,7 +107,7 @@ export function QuoteDecision({ token, totalMinor }: { token: string; totalMinor
           {message}
         </p>
       ) : null}
-      <div className='bg-background/95 sticky bottom-0 -mx-4 flex flex-col gap-2 border-t p-4 sm:static sm:mx-0 sm:flex-row sm:border-0 sm:p-0'>
+      <div className='bg-card/95 sticky bottom-0 -mx-4 flex flex-col gap-2 border-t p-4 sm:static sm:mx-0 sm:flex-row sm:border-0 sm:p-0'>
         <Button
           type='submit'
           className='min-h-11 flex-1'
