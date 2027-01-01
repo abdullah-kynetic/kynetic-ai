@@ -33,7 +33,7 @@ function BubbleContent({
       data-slot='bubble-content'
       className={cn(
         'w-fit max-w-full min-w-0 rounded-xl px-3 py-2 text-sm leading-relaxed break-words whitespace-pre-wrap',
-        tone === 'out' ? 'bg-primary text-primary-foreground' : 'bg-secondary',
+        tone === 'out' ? 'bg-primary text-primary-foreground' : 'border-border bg-muted border',
         className
       )}
       {...props}

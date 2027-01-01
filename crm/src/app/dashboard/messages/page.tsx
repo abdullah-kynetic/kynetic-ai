@@ -219,7 +219,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Sea
                 <div className='flex justify-center p-3'>
                   <Link
                     href={url({ cursor: page.nextCursor })}
-                    className={buttonVariants({ variant: 'outline' })}
+                    className={cn(buttonVariants({ variant: 'outline' }))}
                   >
                     Older conversations
                   </Link>
@@ -289,7 +289,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Sea
         <div className='border-b p-3 @min-[58rem]:hidden'>
           <Link
             href={url({ thread: selectedParam!, ...at })}
-            className={buttonVariants({ variant: 'outline', size: 'sm' })}
+            className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}
           >
             Back to conversation
           </Link>

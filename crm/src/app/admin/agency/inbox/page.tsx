@@ -54,7 +54,10 @@ function Message({ m }: { m: InboxRow }) {
           <time dateTime={m.at}>{agencyDateTime(m.at)}</time>
           <AgencyStatus value={m.status} />
           {m.channel !== 'dm' && (
-            <Link className='tap-target' href={composeHref(m.contact_id, m.channel)}>
+            <Link
+              className='tap-target text-primary-text underline underline-offset-4'
+              href={composeHref(m.contact_id, m.channel)}
+            >
               Compose reply
             </Link>
           )}

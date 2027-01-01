@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { Initials } from '@/components/inbox/initials';
 import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import type { ContactDetail, ConsentStatus } from '@/server/contacts/detail';
 
 const CHANNEL: Record<ConsentStatus['channel'], string> = {
@@ -39,7 +40,7 @@ export function ContactDetails({ detail }: { detail: ContactDetail }) {
       </div>
       <Link
         href={`/dashboard/leads/contacts/${contact.id}`}
-        className={buttonVariants({ variant: 'outline' })}
+        className={cn(buttonVariants({ variant: 'outline' }))}
       >
         Open contact
       </Link>

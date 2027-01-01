@@ -39,8 +39,8 @@ export function InboxShell({
           '@min-[42rem]:grid-cols-[18rem_minmax(0,1fr)]',
           details && '@min-[58rem]:grid-cols-[18rem_minmax(0,1fr)_16rem]',
           detailsBelowList
-            ? '@min-[58rem]:h-[max(36rem,calc(100dvh-14rem))] @min-[58rem]:grid-rows-[minmax(0,1fr)]'
-            : '@min-[42rem]:h-[max(36rem,calc(100dvh-14rem))] @min-[42rem]:grid-rows-[minmax(0,1fr)]'
+            ? '@min-[58rem]:h-[max(30rem,calc(100dvh-22rem))] @min-[58rem]:grid-rows-[minmax(0,1fr)]'
+            : '@min-[42rem]:h-[max(30rem,calc(100dvh-22rem))] @min-[42rem]:grid-rows-[minmax(0,1fr)]'
         )}
       >
         <section
@@ -55,7 +55,8 @@ export function InboxShell({
         <section
           aria-label={threadLabel}
           className={cn(
-            'min-h-0 min-w-0 flex-col',
+            // Scrolls as a whole only when the actions and reply box outgrow the column.
+            'min-h-0 min-w-0 flex-col overflow-y-auto',
             view === 'thread' && 'flex',
             view === 'list' && 'hidden @min-[42rem]:flex',
             view === 'details' && 'hidden @min-[58rem]:flex'
