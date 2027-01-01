@@ -30,7 +30,9 @@ export function TodayCard({
       className='bg-card grid min-w-0 grid-cols-[1fr_auto] content-start items-center gap-x-3 gap-y-2 rounded-[var(--radius-card)] border p-4 sm:p-5'
     >
       <h2 id={id} className='text-base font-medium'>
-        {title}{' '}
+        {title}
+        {/* The count stays on the line of the last word. */}
+        {'\u00a0'}
         <span className='text-muted-foreground font-mono text-sm tabular-nums'>{count}</span>
       </h2>
       <Link href={href} className={buttonVariants({ variant: 'outline' })}>
