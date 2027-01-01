@@ -268,8 +268,8 @@ function AgendaList({ placed, busy }: { placed: PlacedItem[]; busy: BusyPart[] }
               ))}
             {busy
               .filter((part) => part.day === day)
-              .map((part) => (
-                <li key={`busy-${part.label}`}>
+              .map((part, index) => (
+                <li key={`busy-${index}`}>
                   <BusyChip label={part.label} />
                 </li>
               ))}
@@ -360,9 +360,8 @@ function MonthGrid({
                 ) : null}
                 {busy
                   .filter((part) => part.day === day)
-                  .slice(0, 1)
-                  .map((part) => (
-                    <li key='busy'>
+                  .map((part, index) => (
+                    <li key={`busy-${index}`}>
                       <BusyChip label={part.label} />
                     </li>
                   ))}
@@ -465,8 +464,8 @@ function HourGrid({
                             <AppointmentCard item={item} label={when.label} />
                           </li>
                         ))}
-                        {blocked.map((part) => (
-                          <li key={`busy-${part.label}`}>
+                        {blocked.map((part, index) => (
+                          <li key={`busy-${index}`}>
                             <BusyChip label={part.label} />
                           </li>
                         ))}
