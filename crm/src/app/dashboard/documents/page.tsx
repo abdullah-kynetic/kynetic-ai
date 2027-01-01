@@ -90,7 +90,7 @@ export default async function DocumentsPage({
                   <Link
                     href={documentsHref(state, { q: '', kind: '' })}
                     prefetch={false}
-                    className={buttonVariants({ variant: 'outline' })}
+                    className={cn(buttonVariants({ variant: 'outline' }))}
                   >
                     Show all files
                   </Link>
@@ -115,7 +115,7 @@ export default async function DocumentsPage({
                     <Link
                       href={documentsHref(state, { page: shown.page - 1 })}
                       prefetch={false}
-                      className={buttonVariants({ variant: 'outline' })}
+                      className={cn(buttonVariants({ variant: 'outline' }))}
                     >
                       Previous
                     </Link>
@@ -124,7 +124,7 @@ export default async function DocumentsPage({
                     <Link
                       href={documentsHref(state, { page: shown.page + 1 })}
                       prefetch={false}
-                      className={buttonVariants({ variant: 'outline' })}
+                      className={cn(buttonVariants({ variant: 'outline' }))}
                     >
                       Next
                     </Link>

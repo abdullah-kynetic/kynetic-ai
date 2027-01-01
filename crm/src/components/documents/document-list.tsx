@@ -37,7 +37,7 @@ export function DocumentList({
           const added = formatDate(document.createdAt, { month: 'short', timeZone });
           return (
             <TableRow key={document.id}>
-              <TableCell className='w-full max-w-0 whitespace-normal'>
+              <TableCell className='w-full max-w-0 py-2 whitespace-normal'>
                 <div className='flex min-w-0 items-center gap-3'>
                   <Icons.fileTypePdf
                     className='text-muted-foreground size-5 shrink-0'
@@ -55,7 +55,7 @@ export function DocumentList({
                 {kindLabel(document.kind)}
               </TableCell>
               <TableCell className='text-muted-foreground hidden md:table-cell'>{added}</TableCell>
-              <TableCell className='text-right'>
+              <TableCell className='py-2 text-right'>
                 <DownloadLink
                   id={document.id}
                   title={document.title}

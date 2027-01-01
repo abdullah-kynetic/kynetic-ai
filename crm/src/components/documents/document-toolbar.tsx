@@ -25,7 +25,7 @@ export function DocumentToolbar({ state }: { state: DocumentsState }) {
           <Icons.search aria-hidden='true' />
         </InputGroupAddon>
       </InputGroup>
-      <Button type='submit' variant='outline'>
+      <Button type='submit' variant='outline' className='h-auto min-h-11'>
         Search
       </Button>
     </Form>
