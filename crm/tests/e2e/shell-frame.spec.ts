@@ -221,10 +221,6 @@ test('the top bar search opens the palette, which lists the areas', async ({ adm
   await page.goto('/admin');
   await page.getByRole('button', { name: 'Jump to' }).click();
   await expect(page.getByRole('combobox')).toBeFocused();
-  await expect(page.getByRole('combobox')).toHaveAttribute(
-    'placeholder',
-    'Search pages and contacts'
-  );
   await expect(page.getByPlaceholder('Search pages', { exact: true })).toBeVisible();
   await page.getByRole('combobox').fill('sales');
   // Enter opens whatever is highlighted, so wait for the highlight to land.
