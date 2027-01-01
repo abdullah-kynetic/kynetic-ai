@@ -180,7 +180,8 @@ for (const mode of ['light', 'dark'] as const) {
           ).toEqual([]);
           if (SHOTS && size.width !== 320)
             await page.screenshot({
-              path: `${SHOTS}/${view}-${size.width}-${mode}.png`
+              path: `${SHOTS}/${view}-${size.width}-${mode}.png`,
+              fullPage: true
             });
         }
       }
