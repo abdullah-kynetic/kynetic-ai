@@ -16,7 +16,14 @@ const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v
 
 // F-30: every SMS and email the account sent or received, with delivery status. Server-rendered so
 // the filters are plain links and a delivery callback shows on the next load.
-export async function MessageLogView({ searchParams }: { searchParams: SearchParams }) {
+export async function MessageLogView({
+  searchParams,
+  tabs
+}: {
+  searchParams: SearchParams;
+  /** The Inbox and Log switch, shown under the page header. */
+  tabs: React.ReactNode;
+}) {
   const [cookieStore, requestHeaders, params] = await Promise.all([
     cookies(),
     headers(),
@@ -27,6 +34,7 @@ export async function MessageLogView({ searchParams }: { searchParams: SearchPar
   if (!shell.tenant) {
     return (
       <PageContainer pageTitle='Messages'>
+        {tabs}
         <EmptyState
           title='Pick a client first'
           description='The messages log shows one client at a time.'
@@ -60,6 +68,7 @@ export async function MessageLogView({ searchParams }: { searchParams: SearchPar
   if (!page) {
     return (
       <PageContainer pageTitle='Messages'>
+        {tabs}
         <EmptyState
           title='Messages are not turned on'
           description='This account has no messaging service switched on.'
@@ -79,6 +88,7 @@ export async function MessageLogView({ searchParams }: { searchParams: SearchPar
       pageTitle='Messages'
       pageDescription='Every text and email sent or received, with delivery status'
     >
+      {tabs}
       <MessageLogFilters channel={query.channel} status={query.status} />
       {page.rows.length === 0 ? (
         <EmptyState
@@ -91,9 +101,11 @@ export async function MessageLogView({ searchParams }: { searchParams: SearchPar
         />
       ) : (
         <>
-          <MessageLogTable rows={page.rows} />
+          <div className='bg-card overflow-hidden rounded-xl border'>
+            <MessageLogTable rows={page.rows} />
+          </div>
           {page.nextCursor && (
-            <div className='mt-4 flex justify-center'>
+            <div className='flex justify-center'>
               <Link
                 href={`?${nextParams.toString()}`}
                 className={buttonVariants({ variant: 'outline' })}

@@ -18,7 +18,7 @@ export function MessageLogFilters({
   status
 }: Pick<MessageLogQuery, 'channel' | 'status'>) {
   return (
-    <form method='get' className='mb-4 flex flex-wrap items-end gap-3' aria-label='Filter messages'>
+    <form method='get' className='flex flex-wrap items-end gap-3' aria-label='Filter messages'>
       <input type='hidden' name='view' value='log' />
       <div className='flex flex-col gap-1 text-sm font-medium'>
         <label htmlFor='messages-channel'>Channel</label>

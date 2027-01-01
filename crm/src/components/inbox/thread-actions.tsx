@@ -56,6 +56,7 @@ export function ThreadActions({
       </div>
       <Button
         variant='outline'
+        size='sm'
         disabled={pending}
         onClick={() =>
           run(() => setThreadStatusAction(threadKey, status === 'closed' ? 'open' : 'closed'))
@@ -65,6 +66,7 @@ export function ThreadActions({
       </Button>
       <Button
         variant='outline'
+        size='sm'
         disabled={pending}
         onClick={() => run(() => markReadAction(threadKey))}
       >

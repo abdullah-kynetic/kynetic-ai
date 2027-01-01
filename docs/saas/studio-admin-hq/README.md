@@ -172,3 +172,8 @@ For you: production is many migrations behind `main` today. Shipping the back en
 Claude Code sessions add any back end question they hit here, with the part number.
 
 - Part 1: `/admin/clients/[tenantId]/presence` errors when the client's presence module is off (KI-058). Should the server function return "module off" so the screen can say so?
+- Part 2 (design, not back end): `DESIGN_SYSTEM.md` and this plan keep an espresso sidebar in both themes; root `DESIGN.md` describes a light sidebar with search inside it. Part 2 followed the plan (one separate commit). Which should stand?
+- Part 2: contact search (`/api/search`) answers 403 for agency staff, so their palette lists pages only. Should staff get a search across clients?
+- Part 4: `listThreads` takes no search text, so inbox search only narrows the 30 conversations on screen. Should it get a server search?
+- Part 4: a text the send gate refuses (Speed to Lead, Missed Call Text Back) leaves no message row, and a lead who has not texted has no conversation, so the inbox cannot show a held reply (J1). Should held and refused texts appear in the conversation?
+- Part 4: with sending off the reply box is closed and shows why, as before, so the owner cannot type a reply (J2). Is that what J2 means by a held send?

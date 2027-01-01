@@ -1,6 +1,9 @@
 import { PortalPageContainer as PageContainer } from '@/components/layout/page-container';
 import { buttonVariants } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/states';
+import { ContactDetails } from '@/components/inbox/contact-details';
+import { Initials } from '@/components/inbox/initials';
+import { InboxShell, type InboxView } from '@/components/inbox/inbox-shell';
 import { AutoRefresh } from '@/components/inbox/auto-refresh';
 import { ReplyBox } from '@/components/inbox/reply-box';
 import { ThreadActions } from '@/components/inbox/thread-actions';
@@ -19,6 +22,8 @@ import {
   type ThreadPage
 } from '@/server/inbox';
 import { getEnv } from '@/server/env';
+import { getContactDetail } from '@/server/contacts/detail';
+import { contactsScope } from '@/server/contacts/scope';
 import { getComposeState } from '@/server/messaging';
 import { ModuleDisabledError } from '@/server/modules';
 import { loadShellContext } from '@/server/shell';
@@ -51,18 +56,37 @@ function parseKey(raw: string | undefined): ThreadKey | null {
   return r.success ? r.data : null;
 }
 
+const tabClass = (active: boolean) =>
+  cn(
+    'inline-flex min-h-11 items-center justify-center border-b-2 px-3 text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+    active ? 'border-primary font-semibold' : 'border-transparent text-muted-foreground'
+  );
+
+/** The details column reads through the contacts permission; without it the column says so. */
+async function loadDetails(requestHeaders: Headers, contactId: string) {
+  try {
+    const scope = await contactsScope(requestHeaders);
+    return scope ? await getContactDetail(scope, contactId) : null;
+  } catch {
+    return null;
+  }
+}
+
 // SPEC-1-07: the inbox (default) and the old messages log as two tabs of one page.
 export default async function MessagesPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
   const view = first(params.view) === 'log' ? 'log' : 'inbox';
-  const tabs = (
-    <nav aria-label='Messages views' className='mb-4 flex gap-2'>
+  const tabs = (phoneHidden: boolean) => (
+    <nav
+      aria-label='Messages views'
+      className={cn('flex gap-1 border-b', phoneHidden && 'max-md:hidden')}
+    >
       {(['inbox', 'log'] as const).map((v) => (
         <Link
           key={v}
           href={v === 'inbox' ? '?' : '?view=log'}
           aria-current={view === v ? 'page' : undefined}
-          className={cn(buttonVariants({ variant: view === v ? 'default' : 'outline' }))}
+          className={tabClass(view === v)}
         >
           {v === 'inbox' ? 'Inbox' : 'Log'}
         </Link>
@@ -70,12 +94,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Sea
     </nav>
   );
   if (view === 'log') {
-    return (
-      <>
-        <div className='px-4 pt-4 md:px-6'>{tabs}</div>
-        <MessageLogView searchParams={searchParams} />
-      </>
-    );
+    return <MessageLogView searchParams={searchParams} tabs={tabs(false)} />;
   }
 
   const [cookieStore, requestHeaders] = await Promise.all([cookies(), headers()]);
@@ -131,12 +150,12 @@ export default async function MessagesPage({ searchParams }: { searchParams: Sea
 
   const thread = selectedKey ? await getThread(ctx, selectedKey, { markRead: !readOnly }) : null;
   const row = page.rows.find((r) => r.threadKey === selectedParam);
-  const [templates, members, compose] = await Promise.all([
+  const contactId = selectedKey && 'contactId' in selectedKey ? selectedKey.contactId : null;
+  const [templates, members, compose, detail] = await Promise.all([
     listTemplates(ctx),
     listAssignees(ctx),
-    selectedKey && 'contactId' in selectedKey
-      ? getComposeState(ctx, selectedKey.contactId).catch(() => null)
-      : null
+    contactId ? getComposeState(ctx, contactId).catch(() => null) : null,
+    contactId ? loadDetails(requestHeaders, contactId) : null
   ]);
   const smsState = compose?.find((c) => c.channel === 'sms');
   const disabledReason = !selectedKey
@@ -149,105 +168,149 @@ export default async function MessagesPage({ searchParams }: { searchParams: Sea
           ? (smsState.message ?? 'Sending is switched off for now.')
           : null;
 
-  const href = (key: string) => {
-    const p = new URLSearchParams({ thread: key });
+  const cursor = first(params.cursor);
+  const url = (extra: Record<string, string>) => {
+    const p = new URLSearchParams(extra);
     if (filter !== 'all') p.set('filter', filter);
     return `?${p.toString()}`;
   };
-  const showThread = Boolean(selectedKey);
+  // Keeping the cursor keeps an older conversation in the list, with its status and assignee.
+  const at: Record<string, string> = cursor ? { cursor } : {};
+  const href = (key: string) => url({ thread: key, ...at });
+  const showDetails = first(params.panel) === 'details';
+  const inboxView: InboxView = !selectedKey ? 'list' : showDetails ? 'details' : 'thread';
+  const title = thread?.contactName ?? thread?.unknownNumber ?? 'Conversation';
 
-  return (
-    <PageContainer pageTitle='Messages' pageDescription='Read and answer texts from your customers'>
-      {tabs}
-      <AutoRefresh />
-      <div className='mb-3 flex flex-wrap gap-2' role='group' aria-label='Filter conversations'>
+  const list = (
+    <>
+      <div className='flex flex-wrap border-b px-1' role='group' aria-label='Filter conversations'>
         {THREAD_FILTERS.map((f) => (
           <Link
             key={f}
             href={f === 'all' ? '?' : `?filter=${f}`}
             aria-current={filter === f ? 'true' : undefined}
-            className={cn(
-              buttonVariants({
-                variant: filter === f ? 'secondary' : 'outline',
-                size: 'sm'
-              })
-            )}
+            className={cn(tabClass(filter === f), 'min-w-11 flex-1 px-1')}
           >
             {FILTER_LABEL[f]}
           </Link>
         ))}
       </div>
-      <div className='grid min-h-[60vh] rounded-lg border md:grid-cols-[22rem_1fr]'>
-        <section
-          aria-label='Conversation list'
-          className={cn('overflow-y-auto md:border-r', showThread && 'hidden md:block')}
-        >
-          {page.rows.length === 0 ? (
-            <EmptyState
-              title={filter === 'all' ? 'No texts yet' : 'No matching conversations'}
-              description={
-                filter === 'all'
-                  ? 'When someone texts your business number, it shows here.'
-                  : 'Try a different filter.'
-              }
-            />
-          ) : (
-            <>
-              <ThreadKeys />
-              <ThreadList rows={page.rows} selected={selectedParam} hrefFor={href} />
-              {page.nextCursor && (
+      {page.rows.length === 0 ? (
+        <div className='p-3'>
+          <EmptyState
+            title={filter === 'all' ? 'No texts yet' : 'No matching conversations'}
+            description={
+              filter === 'all'
+                ? 'When someone texts your business number, it shows here.'
+                : 'Try a different filter.'
+            }
+          />
+        </div>
+      ) : (
+        <>
+          <ThreadKeys />
+          <ThreadList
+            rows={page.rows}
+            selected={selectedParam}
+            hrefFor={href}
+            more={Boolean(page.nextCursor || cursor)}
+            footer={
+              page.nextCursor ? (
                 <div className='flex justify-center p-3'>
                   <Link
-                    href={`?${new URLSearchParams({ ...(filter !== 'all' ? { filter } : {}), cursor: page.nextCursor }).toString()}`}
-                    className={buttonVariants({ variant: 'outline' })}
+                    href={url({ cursor: page.nextCursor })}
+                    className={cn(buttonVariants({ variant: 'outline' }))}
                   >
                     Older conversations
                   </Link>
                 </div>
-              )}
-            </>
-          )}
-        </section>
-        <section
-          aria-label='Conversation'
-          className={cn('flex flex-col', !showThread && 'hidden md:flex')}
+              ) : null
+            }
+          />
+        </>
+      )}
+    </>
+  );
+
+  const conversation =
+    thread && selectedKey ? (
+      <>
+        <div className='flex items-center gap-2 border-b p-3'>
+          <Link
+            href={url(at)}
+            className={cn(
+              buttonVariants({ variant: 'outline', size: 'sm' }),
+              '@min-[42rem]:hidden'
+            )}
+          >
+            Back to list
+          </Link>
+          <Initials name={title} className='max-sm:hidden' />
+          <h2 className='min-w-0 flex-1 truncate text-base font-semibold'>{title}</h2>
+          <Link
+            href={url({ thread: selectedParam!, ...at, panel: 'details' })}
+            className={cn(
+              buttonVariants({ variant: 'outline', size: 'sm' }),
+              '@min-[58rem]:hidden'
+            )}
+          >
+            Details
+          </Link>
+        </div>
+        <ThreadActions
+          threadKey={selectedKey}
+          status={row?.status ?? 'open'}
+          assigneeUserId={row?.assigneeUserId ?? null}
+          snoozedUntil={row?.snoozedUntil ?? null}
+          members={members}
+        />
+        {/* Reversed so a long conversation opens at its newest message with no script. */}
+        <div
+          role='group'
+          aria-label='Message history'
+          // A scroll region has to take focus so the keyboard can scroll it.
+          // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+          tabIndex={0}
+          className='focus-visible:ring-ring flex min-h-40 flex-1 flex-col-reverse overflow-y-auto outline-none focus-visible:ring-2 focus-visible:ring-inset'
         >
-          {thread && selectedKey ? (
-            <>
-              <div className='flex items-center gap-2 border-b p-3'>
-                <Link
-                  href={filter === 'all' ? '?' : `?filter=${filter}`}
-                  className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'md:hidden')}
-                >
-                  Back to list
-                </Link>
-                <h2 className='truncate text-base font-semibold'>
-                  {thread.contactName ?? thread.unknownNumber ?? 'Conversation'}
-                </h2>
-              </div>
-              <ThreadActions
-                threadKey={selectedKey}
-                status={row?.status ?? 'open'}
-                assigneeUserId={row?.assigneeUserId ?? null}
-                snoozedUntil={row?.snoozedUntil ?? null}
-                members={members}
-              />
-              <div className='flex-1 overflow-y-auto'>
-                <ThreadView messages={thread.messages} mediaViewing={getEnv().MMS_VIEW_ENABLED} />
-              </div>
-              <ReplyBox
-                threadKey={selectedKey}
-                templates={templates}
-                disabledReason={disabledReason}
-              />
-            </>
-          ) : (
-            <p className='text-muted-foreground m-auto p-6 text-sm'>
-              Pick a conversation to read it.
-            </p>
-          )}
-        </section>
-      </div>
+          <div className='shrink-0'>
+            <ThreadView messages={thread.messages} mediaViewing={getEnv().MMS_VIEW_ENABLED} />
+          </div>
+        </div>
+        <ReplyBox threadKey={selectedKey} templates={templates} disabledReason={disabledReason} />
+      </>
+    ) : (
+      <p className='text-muted-foreground m-auto p-6 text-sm'>Pick a conversation to read it.</p>
+    );
+
+  const details =
+    thread && selectedKey ? (
+      <>
+        <div className='border-b p-3 @min-[58rem]:hidden'>
+          <Link
+            href={url({ thread: selectedParam!, ...at })}
+            className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}
+          >
+            Back to conversation
+          </Link>
+        </div>
+        {detail ? (
+          <ContactDetails detail={detail} />
+        ) : (
+          <p className='text-muted-foreground p-4 text-sm'>
+            {contactId
+              ? 'Contact details are not available.'
+              : 'This number is not linked to a contact.'}
+          </p>
+        )}
+      </>
+    ) : null;
+
+  return (
+    <PageContainer pageTitle='Messages' pageDescription='Read and answer texts from your customers'>
+      {tabs(Boolean(selectedKey))}
+      <AutoRefresh />
+      <InboxShell view={inboxView} list={list} thread={conversation} details={details} />
     </PageContainer>
   );
 }
