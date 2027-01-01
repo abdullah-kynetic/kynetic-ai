@@ -1,8 +1,8 @@
 # Progress
 
-## SA-01 theme guard and performance baseline (2026-12-31)
+## SA-01 theme guard, speed and accessibility (2026-12-31)
 
-Branch `t3/sa-01-theme-guard`, draft PR #470, not merged, nothing deployed, `PROVIDER_MODE=stub` and `OUTBOUND_ENABLED=false` untouched. The last 3 raw Tailwind color classes now use tokens (3 to 0). 16 hex values stay, each in `crm/tests/unit/theme-contract.allow.json` with a reason. New `theme-contract.test.ts`. New `bun run test:perf` (P1 to P4, phone profile, 11 routes) with `crm/tests/perf/baseline.json` recorded on `main` at `328852b`. `verify:e2e` passed. `test:perf` does not pass: blocking time misses, see KI-057.
+Branch `t3/sa-01-theme-guard`, PR #470, nothing deployed, `PROVIDER_MODE=stub` and `OUTBOUND_ENABLED=false` untouched, no migration, no new package. Raw Tailwind color classes 3 to 0; 16 hex values stay, each with a reason in `crm/tests/unit/theme-contract.allow.json`. New `bun run test:perf` (11 routes, phone profile) with a baseline from `main` at `328852b`. Speed: all 11 routes now meet P1 to P4. Blocking time on `/dashboard` 510 to 98 ms, pipeline 259 to 119, appointments 213 to 100, team settings 259 to 117; dashboard JavaScript 418 to 306 KB. Accessibility: 320 px screens no longer scroll sideways on the ones found, touch targets and 16 px fields on phones, one page heading, labelled main navigation, readable link color. Last run before merge: `verify:e2e` all pass (1355 unit, 2119 integration with 2 skipped, 377 browser with 6 skipped), `test:perf` pass, GitHub `check` and `e2e` pass.
 
 ## S4-A1 full SEO system (2026-12-23)
 

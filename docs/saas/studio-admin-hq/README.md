@@ -171,4 +171,4 @@ For you: production is many migrations behind `main` today. Shipping the back en
 
 Claude Code sessions add any back end question they hit here, with the part number.
 
-- (none yet)
+- Part 1: `/admin/clients/[tenantId]/presence` errors when the client's presence module is off (KI-058). Should the server function return "module off" so the screen can say so?
